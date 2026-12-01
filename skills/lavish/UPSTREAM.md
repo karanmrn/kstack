@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/lavish` from [kunchenguid/lavish-axi](https://github.com/kunchenguid/lavish-axi/tree/2b32b92ec8e8fcfb7069af3e1a89c0cabc3bf9aa/skills/lavish) at commit `2b32b92`.
+This folder is a copy of `skills/lavish` from [kunchenguid/lavish-axi](https://github.com/kunchenguid/lavish-axi/tree/952b80866d6076773667e1b2ff2abe22eb79fd97/skills/lavish) at commit `952b808`.
 kstack adds only this file.
 Report problems with the skill upstream.
 

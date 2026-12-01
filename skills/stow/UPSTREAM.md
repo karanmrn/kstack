@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/stow` from [kunchenguid/firstmate](https://github.com/kunchenguid/firstmate/tree/2f000eb4301c2d733bef163621e9ac3d740f21cf/skills/stow) at commit `2f000eb`.
+This folder is a copy of `skills/stow` from [kunchenguid/firstmate](https://github.com/kunchenguid/firstmate/tree/8bfcc8832d002f6d864d0ecd1454b2ee41f96808/skills/stow) at commit `8bfcc88`.
 kstack adds only this file.
 Report problems with the skill upstream.
 
