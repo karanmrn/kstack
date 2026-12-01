@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/maintain-formal-verification-skill` from [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/2a5621683e2bbb274efea8b52dd69f5beef6c25f/skills/maintain-formal-verification-skill) at commit `2a56216`.
+This folder is a copy of `skills/maintain-formal-verification-skill` from [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/a9eca6cadf8a4f78eae1e8979bee5570e3ed89fd/skills/maintain-formal-verification-skill) at commit `a9eca6c`.
 kstack adds only this file.
 Report problems with the skill upstream.
 

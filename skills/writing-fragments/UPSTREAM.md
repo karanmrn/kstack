@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/in-progress/writing-fragments` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/d65391149dbb5fe76478e76fa8d5122b2aa5a70e/skills/in-progress/writing-fragments) at commit `d653911`.
+This folder is a copy of `skills/in-progress/writing-fragments` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/in-progress/writing-fragments) at commit `fe3b143`.
 kstack adds only this file.
 Report problems with the skill upstream.
 

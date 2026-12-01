@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/provider-adapters` from [kunchenguid/quota-axi](https://github.com/kunchenguid/quota-axi/tree/053d364b856c2cd469882a53f3aaf27096fa23d8/skills/provider-adapters) at commit `053d364`.
+This folder is a copy of `skills/provider-adapters` from [kunchenguid/quota-axi](https://github.com/kunchenguid/quota-axi/tree/b0640f79e26c44d7ddb84c094085665c70ff5cef/skills/provider-adapters) at commit `b0640f7`.
 kstack adds this file and points the Codex homes link to the upstream README at the recorded commit.
 Report problems with the skill upstream.
 

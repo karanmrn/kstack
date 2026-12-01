@@ -107,7 +107,7 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`setup-pstack`](skills/setup-pstack/) | Configure which models pstack uses per role and at what reasoning budget. | pstack |
 | [`sharpen`](skills/sharpen/) | Make a task deeper, not bigger, then rewrite the prompt. | pstack |
 | [`show-me-your-work`](skills/show-me-your-work/) | Keep a reviewable decision trail for long-running or unattended work: a TSV log with one row per decision (what, why, evidence, result). | pstack |
-| [`statechart`](skills/statechart/) | Check a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service, and draw it as a Mermaid... | pstack |
+| [`statechart`](skills/statechart/) | Check a TLA+ model with TLC or a Lean 4 proof and draw it as Mermaid. | pstack |
 | [`swarm`](skills/swarm/) | Fan out N parallel workers, drain them, and return one report. | pstack |
 | [`tdd`](skills/tdd/) | Use only when the user explicitly asks for TDD, a failing test, or a regression test, OR when the bug has an obvious cheap local test... | pstack |
 | [`teach`](skills/teach/) | Explain a body of work plainly so a person actually understands it. | pstack |

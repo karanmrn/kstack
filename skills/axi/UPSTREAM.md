@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `.agents/skills/axi` from [kunchenguid/axi](https://github.com/kunchenguid/axi/tree/039ebe11a0c84c13ff8013de850746a3d0f4e350/.agents/skills/axi) at commit `039ebe1`.
+This folder is a copy of `.agents/skills/axi` from [kunchenguid/axi](https://github.com/kunchenguid/axi/tree/a553ff177210475e1e8bbe08284ead0eac62041c/.agents/skills/axi) at commit `a553ff1`.
 kstack adds only this file.
 Report problems with the skill upstream.
 

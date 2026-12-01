@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `packages/codex-plugin/skills/compact-adviser` from [kunchenguid/compact-adviser](https://github.com/kunchenguid/compact-adviser/tree/37fa1a665b8933de68c90014312060e862cf121a/packages/codex-plugin/skills/compact-adviser) at commit `37fa1a6`.
+This folder is a copy of `packages/codex-plugin/skills/compact-adviser` from [kunchenguid/compact-adviser](https://github.com/kunchenguid/compact-adviser/tree/26bbe42e8459535aae2cd6af0c6c384f97e3d93f/packages/codex-plugin/skills/compact-adviser) at commit `26bbe42`.
 kstack adds only this file.
 Report problems with the skill upstream.
 
