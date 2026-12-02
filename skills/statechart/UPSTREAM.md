@@ -1,7 +1,9 @@
 # Upstream
 
 This folder is a copy of `skills/statechart` from [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/a9eca6cadf8a4f78eae1e8979bee5570e3ed89fd/skills/statechart) at commit `a9eca6c`.
-kstack adds only this file.
+kstack adds the feature-modelling and transition-testing workflow in `SKILL.md` and `references/feature-model.md`.
+It keeps the upstream TLA+ and Lean 4 instructions in `references/formal-models.md` and leaves the upstream scripts unchanged.
+Restore that layout and the feature workflow after refreshing the upstream copy.
 Report problems with the skill upstream.
 
 ## Licence: MIT

@@ -107,7 +107,7 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`setup-pstack`](skills/setup-pstack/) | Configure which models pstack uses per role and at what reasoning budget. | pstack |
 | [`sharpen`](skills/sharpen/) | Make a task deeper, not bigger, then rewrite the prompt. | pstack |
 | [`show-me-your-work`](skills/show-me-your-work/) | Keep a reviewable decision trail for long-running or unattended work: a TSV log with one row per decision (what, why, evidence, result). | pstack |
-| [`statechart`](skills/statechart/) | Check a TLA+ model with TLC or a Lean 4 proof and draw it as Mermaid. | pstack |
+| [`statechart`](skills/statechart/) | Model a feature as a statechart, test every transition, or render TLA+ and Lean 4 results. | pstack |
 | [`swarm`](skills/swarm/) | Fan out N parallel workers, drain them, and return one report. | pstack |
 | [`tdd`](skills/tdd/) | Use only when the user explicitly asks for TDD, a failing test, or a regression test, OR when the bug has an obvious cheap local test... | pstack |
 | [`teach`](skills/teach/) | Explain a body of work plainly so a person actually understands it. | pstack |
@@ -183,6 +183,7 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`whathappened`](skills/whathappened/) | Brief what just happened on a topic and map public opinion from X (Twitter) only. | Kun Chen |
 | [`audit-agent-worktrees`](skills/audit-agent-worktrees/) | Audit old git worktrees and clones that coding agents left behind, and delete only the ones whose work is safe. | kstack |
 | [`delegate-to-model`](skills/delegate-to-model/) | Hand a task from the current agent to another model on your subscriptions - Codex CLI, Cursor agent CLI, or any OpenRouter model - and... | kstack |
+| [`formal-verification`](skills/formal-verification/) | Select verification for a code change. | kstack |
 | [`hill-climb`](skills/hill-climb/) | Use when the user asks for hill climb or an iterative four-model review against a measurable target. | kstack |
 | [`mac-disk-cleanup`](skills/mac-disk-cleanup/) | Free disk space on a developer Mac safely. | kstack |
 | [`openrouter`](skills/openrouter/) | List, ask, compare and launch OpenRouter models from the shell. | kstack |

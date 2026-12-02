@@ -310,6 +310,11 @@
       "license": "MIT"
     },
     {
+      "name": "formal-verification",
+      "source": "karanmrn/kstack",
+      "path": "skills/formal-verification"
+    },
+    {
       "name": "frontend-ui-engineering",
       "source": "addyosmani/agent-skills",
       "path": "skills/frontend-ui-engineering",
