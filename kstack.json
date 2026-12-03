@@ -1092,6 +1092,11 @@
       "license": "MIT"
     },
     {
+      "name": "working-agreement",
+      "source": "karanmrn/kstack",
+      "path": "skills/working-agreement"
+    },
+    {
       "name": "writing-beats",
       "source": "mattpocock/skills",
       "path": "skills/in-progress/writing-beats",

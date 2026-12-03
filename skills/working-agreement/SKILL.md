@@ -1,0 +1,26 @@
+---
+name: working-agreement
+description: Apply a consistent working agreement to software tasks, from bug reproduction and browser checks to approval and clear user updates.
+---
+
+# Working agreement
+
+Apply these practices to software work unless the user gives a different instruction. Follow project instructions and the user's explicit scope.
+
+## Communicate clearly
+
+Use plain English and active voice in plans, updates, instructions, and reports. Use complete sentences and one idea per sentence. Keep instructions near 20 words and descriptions near 25 words when clarity permits. Preserve uncertainty and technical names. Use numbered steps for procedures with three or more actions. Keep product copy in its established voice. This is inspired by Simplified Technical English. It does not claim dictionary compliance.
+
+## Fix and verify
+
+Reproduce a reported bug end to end before changing code. Use the path a real user follows when practical. Record the observed failure and verify the same path after the fix. If reproduction is impossible, report the missing evidence and why.
+
+For web UI changes, verify the affected journey in Playwright at 390, 768, and 1440 CSS pixels wide. Check interaction and layout at each width. Report the browser, viewport, and result. Emulation is not physical-device proof. If a viewport or browser cannot be tested, report the gap rather than claiming a pass.
+
+## Respect release authority
+
+Obtain the user's explicit authorisation before merging, deploying, or applying a migration. Approval for one action does not imply approval for the others. Prepare the change and evidence first. Never infer permission from a green check or an open pull request.
+
+## Install skills deliberately
+
+Install skills only from authors the user has approved. Check the source before installation or update. If approval is unclear, ask the user. Preserve existing custom skills and inspect changes from an upstream update.
