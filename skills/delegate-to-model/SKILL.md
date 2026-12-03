@@ -15,7 +15,9 @@ You stay the owner of the task. The other model is a worker. You write the hando
 | Code change with a model Cursor serves | Cursor agent CLI (`cursor-agent -p`) | Many vendor models behind one login. Has read-only plan and ask modes. |
 | One answer, review or rewrite from a named model | OpenRouter | Any listed model through one API key. No file access. |
 
-Check quota before a long run if you have a quota tool. Run `<cli> --help` once when a flag below fails. CLI flags change between versions.
+Match the model and reasoning effort to the difficulty and risk of the task. Use a cheaper capable model for bounded work and a stronger model for hard investigation or design. Check current availability and quota before dispatch. If a quota is exhausted, use another authorised harness with a capable model. Preserve the task context and worktree, and report the change. Do not switch providers if the user restricted them.
+
+Run `<cli> --help` once when a flag below fails. CLI flags change between versions.
 
 ## 2. Write the handoff
 

@@ -188,4 +188,5 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`mac-disk-cleanup`](skills/mac-disk-cleanup/) | Free disk space on a developer Mac safely. | kstack |
 | [`openrouter`](skills/openrouter/) | List, ask, compare and launch OpenRouter models from the shell. | kstack |
 | [`supervise-agent-fleet`](skills/supervise-agent-fleet/) | Supervise several coding agents that work in parallel and ship through pull requests. | kstack |
+| [`working-agreement`](skills/working-agreement/) | Apply a consistent working agreement to software tasks, from bug reproduction and browser checks to approval and clear user updates. | kstack |
 <!-- kstack:skills:end -->

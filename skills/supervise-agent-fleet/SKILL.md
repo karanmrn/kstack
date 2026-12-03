@@ -26,6 +26,8 @@ Done when every task has a brief, a worktree and a running agent.
 
 Read status lines. Do not poll every agent on a timer.
 
+Track every open PR until it merges or closes. Check failures, conflicts, and review comments. Keep the user informed when a decision is needed. Monitor free disk space and machine load as the fleet grows. Reduce concurrency when the machine is under pressure.
+
 | Signal | Action |
 |---|---|
 | `working` | Leave the agent alone. |
@@ -59,7 +61,7 @@ The wave is done when every PR in it is merged or returned with a reason, and th
 
 ## 5. Clean up
 
-Remove a worktree only after its work is merged, or its unmerged commits exist on a pushed branch. Use [`audit-agent-worktrees`](../audit-agent-worktrees/SKILL.md) for old worktrees.
+After a PR merges, check the worker copy for uncommitted changes, stashes, and unlanded work. Remove an idle copy only when its work is safe and the responsible tool permits removal. Preserve copies with unresolved work or active owners. Use [`audit-agent-worktrees`](../audit-agent-worktrees/SKILL.md) for old worktrees.
 
 ## Rules
 
