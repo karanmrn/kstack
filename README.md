@@ -14,6 +14,7 @@ npx skills add karanmrn/kstack
 
 See [INSTALL.md](INSTALL.md) for installation and updates, and [CATALOG.md](CATALOG.md) for skill descriptions, sources and licences.
 Optional design, research and workflow skills use the [optional installer](INSTALL.md#optional-skills).
+See the [working agreement](docs/working-agreement.md) for general model, review and writing defaults.
 
 ## Fork and use
 
@@ -104,6 +105,7 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`principle-type-system-discipline`](skills/principle-type-system-discipline/) | Apply when designing types, reviewing a function signature, or writing code in any statically-typed language. | pstack |
 | [`recall`](skills/recall/) | Reconstruct your recent working context from your own chat history, live state, and the shared record (user reports, prior fixes,... | pstack |
 | [`reflect`](skills/reflect/) | Mine the active transcript for durable learnings and route each to a concrete edit on an existing skill. | pstack |
+| [`reframe`](skills/reframe/) | Teach the expert words for what the operator is building, borrow words from neighboring fields that solved the same problem, then... | pstack |
 | [`setup-pstack`](skills/setup-pstack/) | Configure which models pstack uses per role and at what reasoning budget. | pstack |
 | [`sharpen`](skills/sharpen/) | Make a task deeper, not bigger, then rewrite the prompt. | pstack |
 | [`show-me-your-work`](skills/show-me-your-work/) | Keep a reviewable decision trail for long-running or unattended work: a TSV log with one row per decision (what, why, evidence, result). | pstack |
@@ -116,6 +118,7 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`unslop`](skills/unslop/) | Cut AI tells from any writing. | pstack |
 | [`why`](skills/why/) | Use for 'why does X work this way', 'why we picked Y', design rationale, regressions, postmortems, or data-backed thresholds. | pstack |
 | [`babysit-pr`](skills/babysit-pr/) | Monitor a pull request through review and CI. | tstack |
+| [`catch-up`](skills/catch-up/) | Trigger this if the user says 'catch up' or 'catch me up'. | tstack |
 | [`council`](skills/council/) | Trigger this if the user says 'council'. | tstack |
 | [`file-pr`](skills/file-pr/) | File a concise pull request. | tstack |
 | [`full-send`](skills/full-send/) | Trigger this if the user says 'full send'. | tstack |

@@ -144,6 +144,13 @@
       "license": "MIT"
     },
     {
+      "name": "catch-up",
+      "source": "t3dotgg/tstack",
+      "path": "skills/catch-up",
+      "commit": "2b470e969b7a34a56a1c602d30539fcecba0efa5",
+      "license": "MIT"
+    },
+    {
       "name": "chief-of-staff",
       "source": "mattpocock/skills",
       "path": "skills/in-progress/chief-of-staff",
@@ -811,6 +818,13 @@
       "source": "backnotprop/pstack",
       "path": "skills/reflect",
       "commit": "a9eca6cadf8a4f78eae1e8979bee5570e3ed89fd",
+      "license": "MIT"
+    },
+    {
+      "name": "reframe",
+      "source": "backnotprop/pstack",
+      "path": "skills/reframe",
+      "commit": "0bd986baf1396abce4fdfbf9b9fad072c9ef1c5c",
       "license": "MIT"
     },
     {
