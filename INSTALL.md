@@ -125,6 +125,7 @@ The command does these steps:
 4. It installs each new skill with `npx skills add <source> --skill <name> -g -y`, if you already have a skill from that source.
 5. It writes `"user-invocable-only"` into `skillOverrides` in `~/.claude/settings.json` for each installed kstack skill.
    The `agent_invocable` list in `kstack.json` names the skills that agents must load themselves. Sync removes the override from those skills.
+   The list is empty: the captain wants every kstack skill to run only when the captain types its command.
    Sync does not change other keys, other skills or an override value that you set.
 6. It prints one line for each author, for example `Matt Pocock: 2 updated, 1 new`.
 
