@@ -1,0 +1,464 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+import kstack  # noqa: E402
+import kstack_sync  # noqa: E402
+
+MIT_TEXT = "MIT License\n\nCopyright (c) 2026 Example\n\nPermission is hereby granted, free of charge, to any person\n"
+GIT_ID = ["-c", "user.name=t", "-c", "user.email=t@t"]
+
+
+def write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def git(repo: Path, *args: str) -> str:
+    result = subprocess.run(["git", "-C", str(repo), *GIT_ID, *args], capture_output=True, text=True, check=True)
+    return result.stdout.strip()
+
+
+def commit_all(repo: Path, message: str) -> str:
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", message)
+    return git(repo, "rev-parse", "HEAD")
+
+
+def skill_md(name: str, body: str = "Body.") -> str:
+    return f"---\nname: {name}\ndescription: The {name} skill.\n---\n{body}\n"
+
+
+class OverrideTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.settings = Path(self.temp.name) / "settings.json"
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def write_settings(self, data: dict) -> None:
+        self.settings.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    def read_settings(self) -> dict:
+        return json.loads(self.settings.read_text(encoding="utf-8"))
+
+    def test_merges_without_touching_other_keys_or_entries(self):
+        self.write_settings(
+            {
+                "env": {"A": "1"},
+                "theme": "dark – ✓",
+                "skillOverrides": {"plugin:other": "off", "kept-off": "off", "exempt": "user-invocable-only"},
+            }
+        )
+        installed = {"alpha": "alpha", "kept-off": "kept-off", "exempt": "exempt", "vision.md-x": "vision-md-x"}
+        added, removed = kstack_sync.apply_overrides(self.settings, installed, {"exempt"})
+        self.assertEqual(added, ["alpha", "vision.md-x"])
+        self.assertEqual(removed, ["exempt"])
+        data = self.read_settings()
+        self.assertEqual(data["env"], {"A": "1"})
+        self.assertEqual(data["theme"], "dark – ✓")
+        self.assertEqual(
+            data["skillOverrides"],
+            {
+                "plugin:other": "off",
+                "kept-off": "off",
+                "alpha": "user-invocable-only",
+                "vision.md-x": "user-invocable-only",
+            },
+        )
+        self.assertIn("dark – ✓", self.settings.read_text(encoding="utf-8"))
+
+    def test_exemption_matches_the_kstack_name_of_an_installed_alias(self):
+        self.write_settings({})
+        added, _ = kstack_sync.apply_overrides(self.settings, {"vision.md-x": "vision-md-x"}, {"vision-md-x"})
+        self.assertEqual(added, [])
+
+    def test_second_run_writes_nothing(self):
+        self.write_settings({"skillOverrides": {}})
+        kstack_sync.apply_overrides(self.settings, {"alpha": "alpha"}, set())
+        before = self.settings.stat().st_mtime_ns
+        self.assertEqual(kstack_sync.apply_overrides(self.settings, {"alpha": "alpha"}, set()), ([], []))
+        self.assertEqual(self.settings.stat().st_mtime_ns, before)
+
+    def test_dry_run_does_not_write(self):
+        self.write_settings({"skillOverrides": {}})
+        text = self.settings.read_text(encoding="utf-8")
+        added, _ = kstack_sync.apply_overrides(self.settings, {"alpha": "alpha"}, set(), dry_run=True)
+        self.assertEqual(added, ["alpha"])
+        self.assertEqual(self.settings.read_text(encoding="utf-8"), text)
+
+    def test_invalid_settings_are_left_unchanged(self):
+        self.settings.write_text("{not json", encoding="utf-8")
+        with self.assertRaises(json.JSONDecodeError):
+            kstack_sync.apply_overrides(self.settings, {"alpha": "alpha"}, set())
+        self.assertEqual(self.settings.read_text(encoding="utf-8"), "{not json")
+        self.write_settings({"skillOverrides": ["wrong"]})
+        with self.assertRaises(SystemExit):
+            kstack_sync.apply_overrides(self.settings, {"alpha": "alpha"}, set())
+
+    def test_symlinked_settings_stay_a_symlink_and_leave_no_temp_files(self):
+        real = Path(self.temp.name) / "dotfiles" / "settings.json"
+        write(real, "{}\n")
+        self.settings.symlink_to(real)
+        kstack_sync.apply_overrides(self.settings, {"alpha": "alpha"}, set())
+        self.assertTrue(self.settings.is_symlink())
+        self.assertEqual(json.loads(real.read_text())["skillOverrides"], {"alpha": "user-invocable-only"})
+        self.assertEqual(sorted(p.name for p in real.parent.iterdir()), ["settings.json"])
+
+    def test_missing_settings_file_is_created(self):
+        kstack_sync.apply_overrides(self.settings, {"alpha": "alpha"}, set())
+        self.assertEqual(self.read_settings(), {"skillOverrides": {"alpha": "user-invocable-only"}})
+
+    def test_installed_kstack_skills_follow_lock_aliases(self):
+        home = Path(self.temp.name) / "agents"
+        for folder in ("alpha", "ahoy", "vision.md-x", "stranger"):
+            (home / "skills" / folder).mkdir(parents=True)
+        lock = {
+            "skills": {
+                "Ahoy": {"source": "o/r", "skillPath": "skills/ahoy/SKILL.md"},
+                "VISION.md x": {"source": "o/r", "skillPath": "skills/vision-md-x/SKILL.md"},
+                "stranger": {"source": "x/y", "skillPath": "skills/stranger/SKILL.md"},
+            }
+        }
+        write(home / ".skill-lock.json", json.dumps(lock))
+        manifest = {
+            "skills": [
+                {"name": "alpha", "source": "o/r", "path": "skills/alpha"},
+                {"name": "ahoy", "source": "o/r", "path": "skills/ahoy"},
+                {"name": "vision-md-x", "source": "o/r", "path": "skills/vision-md-x"},
+                {"name": "absent", "source": "o/r", "path": "skills/absent"},
+            ],
+            "optional": [],
+        }
+        self.assertEqual(
+            kstack_sync.installed_kstack_skills(manifest, home),
+            {"alpha": "alpha", "ahoy": "ahoy", "vision.md-x": "vision-md-x"},
+        )
+
+
+class UpstreamFixture(unittest.TestCase):
+    """A kstack repository with one core and one optional upstream source."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        base = Path(self.temp.name)
+        self.root = base / "repo"
+        self.upstream = base / "upstream" / "skills"
+        self.design = base / "upstream" / "design"
+        self.workspace = base / "work"
+        self.urls = {"example/skills": str(self.upstream), "artist/skills": str(self.design)}
+
+        write(self.upstream / "LICENSE", MIT_TEXT)
+        for name in ("alpha", "beta", "adapted", "steady", "excluded"):
+            write(self.upstream / "skills" / name / "SKILL.md", skill_md(name))
+        git(self.upstream, "init", "-q")
+        self.first = commit_all(self.upstream, "first")
+
+        write(self.design / "LICENSE", MIT_TEXT)
+        write(self.design / "skills" / "animate" / "SKILL.md", skill_md("animate"))
+        git(self.design, "init", "-q")
+        self.design_first = commit_all(self.design, "first")
+
+        skills = [
+            {"name": name, "source": "example/skills", "path": f"skills/{name}"}
+            for name in ("alpha", "beta", "adapted", "steady")
+        ]
+        skills.append({"name": "own", "source": "me/kstack", "path": "skills/own"})
+        manifest = {
+            "repository": "me/kstack",
+            "families": [{"name": "Example", "sources": ["example/*"]}, {"name": "kstack", "sources": ["me/kstack"]}],
+            "skills": skills,
+            "optional": [
+                {
+                    "name": "animate",
+                    "family": "design",
+                    "source": "artist/skills",
+                    "path": "skills/animate",
+                    "commit": self.design_first,
+                    "license": "MIT",
+                }
+            ],
+            "agent_invocable": ["steady"],
+        }
+        write(self.root / "skills" / "own" / "SKILL.md", skill_md("own"))
+        write(self.root / "README.md", "# kstack\n\n<!-- kstack:skills:start -->\n<!-- kstack:skills:end -->\n")
+        for skill in skills[:4]:
+            kstack.vendor_skill(self.root / "skills", skill, self.upstream)
+        write(self.root / "kstack.json", json.dumps(manifest))
+        kstack.save_manifest(self.root, manifest)
+        note = self.root / "skills" / "adapted" / "UPSTREAM.md"
+        lines = note.read_text(encoding="utf-8").splitlines()
+        lines[3] = "kstack adds this file and rewrites one section."
+        note.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def advance_upstream(self) -> str:
+        write(self.upstream / "skills" / "alpha" / "SKILL.md", skill_md("alpha", "New body."))
+        write(self.upstream / "skills" / "adapted" / "SKILL.md", skill_md("adapted", "New body."))
+        write(self.upstream / "skills" / "gamma" / "SKILL.md", skill_md("gamma"))
+        write(self.upstream / "skills" / "gamma" / "references" / "notes.md", "Notes.\n")
+        write(self.upstream / "skills" / "README.md", "Not a skill.\n")
+        write(self.upstream / "docs" / "delta" / "SKILL.md", skill_md("delta"))
+        write(self.upstream / "skills" / "gamma" / "examples" / "inner" / "SKILL.md", skill_md("inner"))
+        write(self.upstream / "skills" / "alpha" / "fixtures" / "nested" / "SKILL.md", skill_md("nested"))
+        write(self.upstream / "skills" / "excluded" / "sub" / "SKILL.md", skill_md("sub"))
+        (self.upstream / "skills" / "beta" / "SKILL.md").unlink()
+        return commit_all(self.upstream, "second")
+
+
+class ChangeDetectionTest(UpstreamFixture):
+    def check(self) -> list[kstack_sync.SourceResult]:
+        manifest = kstack.load_manifest(self.root)
+        sources, untracked = kstack_sync.collect_sources(manifest)
+        self.assertEqual(untracked, [])
+        return [
+            kstack_sync.check_source(self.root, manifest, source, self.workspace, self.urls.get)
+            for source in sources
+        ]
+
+    def test_unchanged_upstream_reports_nothing_and_fetches_nothing(self):
+        results = self.check()
+        self.assertEqual([r.changed or bool(r.held or r.gone) for r in results], [False, False])
+        self.assertFalse(self.workspace.exists())
+        self.assertEqual(kstack_sync.summary_lines(results, []), ["Example: unchanged", "artist: unchanged"])
+
+    def test_detects_updated_new_held_and_gone_skills(self):
+        second = self.advance_upstream()
+        core, optional = self.check()
+        self.assertEqual(core.head, second)
+        self.assertEqual([e["name"] for e in core.updated], ["alpha"])
+        self.assertEqual(
+            core.new,
+            [
+                {"name": "delta", "source": "example/skills", "path": "docs/delta"},
+                {"name": "gamma", "source": "example/skills", "path": "skills/gamma"},
+            ],
+        )
+        self.assertEqual(core.held, ["adapted"])
+        self.assertEqual(core.gone, ["beta"])
+        self.assertFalse(optional.changed)
+        self.assertEqual(
+            kstack_sync.summary_lines([core, optional], ["other/repo"]),
+            [
+                "Example: 1 updated, 2 new, 1 held for manual refresh (adapted)",
+                "artist: unchanged",
+                "Not checked (wildcard matches no tracked source): other/repo",
+            ],
+        )
+
+    def test_apply_revendors_changed_and_new_core_skills_only(self):
+        second = self.advance_upstream()
+        steady_note = (self.root / "skills" / "steady" / "UPSTREAM.md").read_text(encoding="utf-8")
+        adapted_skill = (self.root / "skills" / "adapted" / "SKILL.md").read_text(encoding="utf-8")
+        manifest = kstack.load_manifest(self.root)
+        sources, untracked = kstack_sync.collect_sources(manifest)
+        results = [kstack_sync.check_source(self.root, manifest, s, self.workspace, self.urls.get) for s in sources]
+        kstack_sync.apply_results(self.root, manifest, results)
+
+        saved = {s["name"]: s for s in kstack.load_manifest(self.root)["skills"]}
+        self.assertEqual(saved["alpha"]["commit"], second)
+        self.assertEqual(saved["gamma"]["commit"], second)
+        self.assertEqual(saved["steady"]["commit"], self.first)
+        self.assertEqual(saved["adapted"]["commit"], self.first)
+        self.assertEqual(saved["beta"]["commit"], self.first)
+        self.assertIn("New body.", (self.root / "skills" / "alpha" / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertTrue((self.root / "skills" / "gamma" / "references" / "notes.md").is_file())
+        self.assertTrue((self.root / "skills" / "beta" / "SKILL.md").is_file())
+        self.assertEqual((self.root / "skills" / "steady" / "UPSTREAM.md").read_text(encoding="utf-8"), steady_note)
+        self.assertEqual((self.root / "skills" / "adapted" / "SKILL.md").read_text(encoding="utf-8"), adapted_skill)
+        self.assertEqual(saved["delta"]["path"], "docs/delta")
+        self.assertTrue((self.root / "skills" / "delta" / "SKILL.md").is_file())
+        for name in ("excluded", "sub", "inner", "nested"):
+            self.assertNotIn(name, saved)
+        self.assertIn("[`gamma`](skills/gamma/)", (self.root / "CATALOG.md").read_text(encoding="utf-8"))
+
+    def test_optional_sources_move_pins_and_gain_new_skills(self):
+        write(self.design / "skills" / "animate" / "SKILL.md", skill_md("animate", "New body."))
+        write(self.design / "skills" / "polish" / "SKILL.md", skill_md("polish"))
+        second = commit_all(self.design, "second")
+        manifest = kstack.load_manifest(self.root)
+        manifest["optional"].append(
+            {"name": "after", "family": "other", "source": "x/y", "path": "skills/after", "commit": "c", "license": "MIT"}
+        )
+        kstack.save_manifest(self.root, manifest)
+        manifest = kstack.load_manifest(self.root)
+        sources, _ = kstack_sync.collect_sources(manifest)
+        optional = next(s for s in sources if s.name == "artist/skills")
+        result = kstack_sync.check_source(self.root, manifest, optional, self.workspace, self.urls.get)
+        kstack_sync.apply_results(self.root, manifest, [result])
+        saved = kstack.load_manifest(self.root)["optional"]
+        self.assertEqual([s["name"] for s in saved], ["animate", "polish", "after"])
+        self.assertEqual(saved[0]["commit"], second)
+        self.assertEqual(
+            saved[1],
+            {
+                "name": "polish",
+                "family": "design",
+                "source": "artist/skills",
+                "path": "skills/polish",
+                "commit": second,
+                "license": "MIT",
+            },
+        )
+        self.assertFalse((self.root / "skills" / "polish").exists())
+
+    def test_family_source_without_tracked_skills_is_scanned(self):
+        fresh = Path(self.temp.name) / "upstream" / "fresh"
+        write(fresh / "LICENSE", MIT_TEXT)
+        write(fresh / "tools" / "brand-new" / "SKILL.md", skill_md("brand-new"))
+        write(fresh / "skills" / "alpha" / "SKILL.md", skill_md("alpha"))
+        git(fresh, "init", "-q")
+        commit_all(fresh, "first")
+        self.urls["example/fresh"] = str(fresh)
+        manifest = kstack.load_manifest(self.root)
+        manifest["families"][0]["sources"] = ["example/skills", "example/fresh", "wild/*"]
+        kstack.save_manifest(self.root, manifest)
+        sources, untracked = kstack_sync.collect_sources(kstack.load_manifest(self.root))
+        self.assertEqual(untracked, ["wild/*"])
+        source = next(s for s in sources if s.name == "example/fresh")
+        self.assertEqual((source.label, source.entries), ("Example", []))
+        result = kstack_sync.check_source(self.root, manifest, source, self.workspace, self.urls.get)
+        self.assertEqual(result.new, [{"name": "brand-new", "source": "example/fresh", "path": "tools/brand-new"}])
+        self.assertEqual(result.skipped, ["alpha (name already in kstack)"])
+
+    def test_unfetchable_recorded_commit_counts_as_changed_and_stops_new_skill_check(self):
+        self.advance_upstream()
+        manifest = kstack.load_manifest(self.root)
+        for skill in manifest["skills"]:
+            if skill["source"] == "example/skills":
+                skill["commit"] = "0" * 40
+        kstack.save_manifest(self.root, manifest)
+        core, _ = self.check()
+        self.assertEqual(sorted(e["name"] for e in core.updated), ["alpha", "steady"])
+        self.assertEqual(core.new, [])
+        self.assertEqual(core.skipped, ["new-skill check (baseline commit not fetchable)"])
+
+
+class SyncCommandTest(UpstreamFixture):
+    """Run the whole command against a local origin and a fake gh and npx."""
+
+    def setUp(self):
+        super().setUp()
+        base = Path(self.temp.name)
+        self.origin = base / "origin.git"
+        git(self.root, "init", "-q", "-b", "master")
+        commit_all(self.root, "initial")
+        subprocess.run(["git", "clone", "-q", "--bare", str(self.root), str(self.origin)], check=True)
+        git(self.root, "remote", "add", "origin", str(self.origin))
+        self.home = base / "agents"
+        (self.home / "skills" / "alpha").mkdir(parents=True)
+        (self.home / "skills" / "steady").mkdir(parents=True)
+        write(
+            self.home / ".skill-lock.json",
+            json.dumps({"skills": {"alpha": {"source": "example/skills", "skillPath": "skills/alpha/SKILL.md"}}}),
+        )
+        self.settings = base / "settings.json"
+        write(self.settings, json.dumps({"theme": "dark", "skillOverrides": {"x:y": "off"}}, indent=2) + "\n")
+        self.calls: list[list[str]] = []
+        self.open_prs: list[dict] = []
+
+    def fake(self, command: list[str], cwd=None) -> str:
+        self.calls.append(command)
+        if command[:3] == ["gh", "pr", "list"]:
+            return json.dumps(self.open_prs)
+        if command[:3] == ["gh", "pr", "create"]:
+            return "https://github.com/me/kstack/pull/7"
+        if command[0] == "npx":
+            (self.home / "skills" / command[command.index("--skill") + 1]).mkdir()
+        return ""
+
+    def sync(self, **options) -> list[str]:
+        lines: list[str] = []
+        code = kstack_sync.sync(
+            self.root,
+            settings_path=self.settings,
+            agents_home=self.home,
+            runner=self.fake,
+            url_for=self.urls.get,
+            echo=lines.append,
+            **options,
+        )
+        self.assertEqual(code, 0)
+        return lines
+
+    def remote_branches(self) -> list[str]:
+        return git(self.origin, "for-each-ref", "--format=%(refname:short)", "refs/heads").splitlines()
+
+    def test_no_change_opens_no_pr_and_still_writes_overrides(self):
+        lines = self.sync()
+        self.assertEqual(lines[:2], ["Example: unchanged", "artist: unchanged"])
+        self.assertEqual(self.remote_branches(), ["master"])
+        self.assertFalse(any(c[:3] == ["gh", "pr", "create"] for c in self.calls))
+        overrides = json.loads(self.settings.read_text())["skillOverrides"]
+        self.assertEqual(overrides, {"x:y": "off", "alpha": "user-invocable-only"})
+
+    def test_change_opens_one_pr_installs_new_skill_and_overrides_it(self):
+        self.advance_upstream()
+        lines = self.sync()
+        self.assertIn("Pull request: https://github.com/me/kstack/pull/7", lines)
+        branches = self.remote_branches()
+        self.assertEqual(len(branches), 2)
+        branch = next(b for b in branches if b.startswith("kstack-sync/"))
+        self.assertEqual(git(self.root, "rev-parse", "HEAD"), git(self.origin, "rev-parse", "master"))
+        files = git(self.origin, "diff", "--name-only", "master", branch).splitlines()
+        self.assertIn("skills/gamma/SKILL.md", files)
+        self.assertIn("CATALOG.md", files)
+        create = next(c for c in self.calls if c[:3] == ["gh", "pr", "create"])
+        self.assertEqual(create[create.index("--head") + 1], branch)
+        self.assertEqual(create[create.index("--base") + 1], "master")
+        install = [c for c in self.calls if c[0] == "npx"]
+        self.assertEqual(
+            install,
+            [
+                ["npx", "-y", "skills@latest", "add", "example/skills", "--skill", name, "-g", "-y"]
+                for name in ("delta", "gamma")
+            ],
+        )
+        overrides = json.loads(self.settings.read_text())["skillOverrides"]
+        self.assertEqual(overrides["gamma"], "user-invocable-only")
+        self.assertNotIn("steady", overrides)
+        self.assertEqual(git(self.root, "status", "--porcelain"), "")
+
+    def test_open_sync_pr_gets_a_new_commit_and_comment(self):
+        self.advance_upstream()
+        self.sync()
+        branch = next(b for b in self.remote_branches() if b.startswith("kstack-sync/"))
+        first_tip = git(self.origin, "rev-parse", branch)
+        self.open_prs = [{"number": 7, "headRefName": branch, "url": "https://github.com/me/kstack/pull/7"}]
+        self.calls.clear()
+        write(self.upstream / "skills" / "steady" / "SKILL.md", skill_md("steady", "Changed."))
+        commit_all(self.upstream, "third")
+        lines = self.sync()
+        self.assertIn("Pull request: https://github.com/me/kstack/pull/7", lines)
+        self.assertEqual(len(self.remote_branches()), 2)
+        self.assertEqual(git(self.origin, "rev-parse", f"{branch}~1"), first_tip)
+        self.assertTrue(any(c[:3] == ["gh", "pr", "comment"] for c in self.calls))
+        self.assertFalse(any(c[:3] == ["gh", "pr", "create"] for c in self.calls))
+
+    def test_dry_run_writes_pushes_and_installs_nothing(self):
+        self.advance_upstream()
+        settings = self.settings.read_text()
+        lines = self.sync(dry_run=True)
+        self.assertIn("Example: 1 updated, 2 new, 1 held for manual refresh (adapted)", lines)
+        self.assertIn("Would install 2 new skills: delta, gamma", lines)
+        self.assertEqual(self.settings.read_text(), settings)
+        self.assertEqual(self.remote_branches(), ["master"])
+        self.assertEqual(git(self.root, "status", "--porcelain"), "")
+        self.assertFalse(any(c[0] == "npx" or c[:3] == ["gh", "pr", "create"] for c in self.calls))
+
+    def test_publish_refuses_the_default_branch(self):
+        with self.assertRaises(SystemExit):
+            kstack_sync.publish(self.root, "me/kstack", "master", "master", None, "body", self.fake)
+
+
+if __name__ == "__main__":
+    unittest.main()
