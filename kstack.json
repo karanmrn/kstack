@@ -1500,5 +1500,28 @@
       "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
       "license": "MIT"
     }
+  ],
+  "agent_invocable": [
+    "ahoy",
+    "chrome-devtools-axi",
+    "code-review",
+    "codebase-design",
+    "council",
+    "diagnosing-bugs",
+    "domain-modeling",
+    "gh-axi",
+    "gnhf",
+    "implement-spec",
+    "lavish",
+    "no-mistakes",
+    "quota-axi",
+    "stow",
+    "tasks-axi",
+    "tdd",
+    "technical-writing",
+    "to-spec",
+    "typesafe-ai",
+    "unslop",
+    "writing-for-agents"
   ]
 }

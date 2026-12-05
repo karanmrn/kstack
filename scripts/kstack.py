@@ -14,6 +14,10 @@ Commands:
            records it. A skill whose upstream licence does not allow
            redistribution is not copied. It is listed as link-only.
   render   Write CATALOG.md and the skill table in README.md.
+  sync     Daily: check every tracked upstream source for changed and new
+           skills, refresh skills/ and the docs, open or update one sync
+           pull request, install new skills, and write user-invocable-only
+           skillOverrides. See scripts/kstack_sync.py.
 """
 
 from __future__ import annotations
@@ -181,6 +185,33 @@ def upstream_note(skill: dict, commit: str, license_id: str, license_text: str, 
     )
 
 
+def vendor_skill(skills_dir: Path, skill: dict, repo: Path) -> bool:
+    """Copy one skill from the checked-out upstream repo into skills_dir.
+
+    Record the checkout's HEAD commit and licence on the skill entry. Return
+    False when the licence does not allow redistribution: the skill is then
+    link-only and has no folder.
+    """
+    found = license_file(repo)
+    license_text = found.read_text(encoding="utf-8") if found else ""
+    license_id = detect_license(license_text) if found else "none"
+    skill["commit"] = git("-C", str(repo), "rev-parse", "HEAD")
+    skill["license"] = license_id
+    target = skills_dir / skill["name"]
+    if target.exists():
+        shutil.rmtree(target)
+    if license_id not in REDISTRIBUTABLE:
+        return False
+    source_dir = repo / skill["path"]
+    if not (source_dir / "SKILL.md").is_file():
+        raise SystemExit(f"error: {skill['source']} has no SKILL.md under {skill['path']}")
+    shutil.copytree(source_dir, target, symlinks=False, ignore=ignore_entries)
+    quoted = quote_plain_scalars(target / "SKILL.md")
+    note = upstream_note(skill, skill["commit"], license_id, license_text, quoted)
+    (target / UPSTREAM_NOTE).write_text(note, encoding="utf-8")
+    return True
+
+
 def vendor(root: Path, upstream_root: Path) -> tuple[int, list[str], list[str]]:
     manifest = load_manifest(root)
     skills_dir = root / "skills"
@@ -192,25 +223,10 @@ def vendor(root: Path, upstream_root: Path) -> tuple[int, list[str], list[str]]:
         if skill["source"] == manifest["repository"]:
             continue
         repo = checkout(upstream_root, skill["source"], cache)
-        found = license_file(repo)
-        license_text = found.read_text(encoding="utf-8") if found else ""
-        license_id = detect_license(license_text) if found else "none"
-        skill["commit"] = git("-C", str(repo), "rev-parse", "HEAD")
-        skill["license"] = license_id
-        target = skills_dir / skill["name"]
-        if target.exists():
-            shutil.rmtree(target)
-        if license_id not in REDISTRIBUTABLE:
+        if vendor_skill(skills_dir, skill, repo):
+            copied += 1
+        else:
             link_only.append(skill["name"])
-            continue
-        source_dir = repo / skill["path"]
-        if not (source_dir / "SKILL.md").is_file():
-            raise SystemExit(f"error: {skill['source']} has no SKILL.md under {skill['path']}")
-        shutil.copytree(source_dir, target, symlinks=False, ignore=ignore_entries)
-        quoted = quote_plain_scalars(target / "SKILL.md")
-        note = upstream_note(skill, skill["commit"], license_id, license_text, quoted)
-        (target / UPSTREAM_NOTE).write_text(note, encoding="utf-8")
-        copied += 1
 
     shipped = {skill["name"] for skill in manifest["skills"] if skill["name"] not in link_only}
     removed: list[str] = []
@@ -371,8 +387,28 @@ def main(argv: list[str] | None = None) -> int:
         help="directory of upstream checkouts named owner__repo; missing ones are cloned",
     )
     commands.add_parser("render", help="write CATALOG.md and the README table")
+    sync_parser = commands.add_parser("sync", help="sync with upstream authors, open a PR, set skill overrides")
+    sync_parser.add_argument("--dry-run", action="store_true", help="report changes; write, push and install nothing")
+    sync_parser.add_argument(
+        "--no-pr", action="store_true", help="change the files under --root in place; do not commit or open a PR"
+    )
+    sync_parser.add_argument("--no-install", action="store_true", help="do not install new skills")
+    sync_parser.add_argument("--settings", type=Path, default=Path("~/.claude/settings.json"))
+    sync_parser.add_argument("--agents-home", type=Path, default=Path("~/.agents"))
     args = parser.parse_args(argv)
     root = args.root.resolve()
+
+    if args.command == "sync":
+        import kstack_sync
+
+        return kstack_sync.sync(
+            root,
+            dry_run=args.dry_run,
+            open_pr=not args.no_pr,
+            install=not args.no_install,
+            settings_path=args.settings,
+            agents_home=args.agents_home,
+        )
 
     if args.command == "select":
         names = select(root, args.lock.expanduser())

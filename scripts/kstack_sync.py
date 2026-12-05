@@ -1,0 +1,544 @@
+"""Daily sync of kstack with its upstream authors.
+
+`python3 scripts/kstack.py sync` runs these steps:
+
+1. Check each upstream source that kstack.json tracks for changes since
+   the recorded commit. A skill changes when its folder tree at the
+   upstream HEAD differs from its folder tree at its recorded commit. A
+   skill is new when its folder is under a folder that already holds a
+   tracked skill of that source, is not in kstack.json, and did not exist
+   at the source's baseline commit. Sync never adds a source.
+2. Copy changed and new core skills into skills/, move the pins of
+   changed and new optional skills, and render CATALOG.md and README.md.
+   A core skill whose UPSTREAM.md records kstack adaptations is held: sync
+   does not overwrite it and reports it for a manual refresh.
+3. Commit the result on a fresh branch and open one pull request, or add
+   a commit to the open sync pull request. Sync never pushes to the
+   default branch.
+4. Install each new skill globally with `npx skills add`, when the user
+   already has a skill from that source installed.
+5. Write "user-invocable-only" skillOverrides into ~/.claude/settings.json
+   for each installed kstack skill, except the skills in the
+   `agent_invocable` list of kstack.json.
+6. Print one summary line for each author.
+"""
+
+from __future__ import annotations
+
+import datetime
+import fnmatch
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+from collections import Counter
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable
+
+import kstack
+
+OVERRIDE = "user-invocable-only"
+EXEMPT_KEY = "agent_invocable"
+BRANCH_PREFIX = "kstack-sync/"
+GENERATED_CHANGE_LINES = ("kstack adds only this file.", "kstack adds this file. kstack also puts the ")
+
+Runner = Callable[[list[str], Path | None], str]
+
+
+def run(command: list[str], cwd: Path | None = None) -> str:
+    result = subprocess.run(command, cwd=cwd, capture_output=True, text=True, check=True)
+    return result.stdout.strip()
+
+
+def upstream_url(source: str) -> str:
+    return source if source.startswith("/") else f"https://github.com/{source}.git"
+
+
+def installed_name(name: str) -> str:
+    """Return the folder name that `npx skills` gives a skill name."""
+    return re.sub(r"[^a-z0-9._-]+", "-", name.lower()).strip("-.")
+
+
+# Sources ----------------------------------------------------------------------
+
+
+@dataclass
+class Source:
+    name: str
+    label: str
+    optional_family: str | None
+    entries: list[dict]
+
+    @property
+    def optional(self) -> bool:
+        return self.optional_family is not None
+
+
+@dataclass
+class SourceResult:
+    source: Source
+    head: str | None = None
+    updated: list[dict] = field(default_factory=list)
+    new: list[dict] = field(default_factory=list)
+    held: list[str] = field(default_factory=list)
+    gone: list[str] = field(default_factory=list)
+    skipped: list[str] = field(default_factory=list)
+    error: str | None = None
+    repo: Path | None = None
+
+    @property
+    def changed(self) -> bool:
+        return bool(self.updated or self.new)
+
+
+def collect_sources(manifest: dict) -> tuple[list[Source], list[str]]:
+    """Group tracked skills by upstream source.
+
+    Return the sources and the family source patterns that track no skill.
+    """
+    sources: dict[tuple[str, str | None], Source] = {}
+    for skill in manifest["skills"]:
+        if skill["source"] == manifest["repository"]:
+            continue
+        family = kstack.family_for(manifest, skill["source"])
+        if family is None:
+            raise SystemExit(f"error: {skill['name']} has a source outside every family")
+        key = (skill["source"], None)
+        sources.setdefault(key, Source(skill["source"], family["name"], None, [])).entries.append(skill)
+    for skill in manifest.get("optional", []):
+        key = (skill["source"], skill["family"])
+        label = skill["source"].split("/")[0]
+        sources.setdefault(key, Source(skill["source"], label, skill["family"], [])).entries.append(skill)
+    tracked = {source for source, _ in sources}
+    untracked = [
+        pattern
+        for family in manifest["families"]
+        for pattern in family["sources"]
+        if pattern != manifest["repository"] and not any(fnmatch.fnmatchcase(s, pattern) for s in tracked)
+    ]
+    return list(sources.values()), untracked
+
+
+# Change detection -------------------------------------------------------------
+
+
+def fetch_source(target: Path, url: str, head: str, commits: set[str]) -> set[str]:
+    """Fetch HEAD and each recorded commit with depth 1. Return the commits that failed."""
+    if not (target / ".git").is_dir():
+        target.mkdir(parents=True, exist_ok=True)
+        kstack.git("-C", str(target), "init", "-q")
+        kstack.git("-C", str(target), "remote", "add", "origin", url)
+    kstack.git("-C", str(target), "fetch", "-q", "--depth", "1", "origin", head)
+    kstack.git("-C", str(target), "checkout", "-q", "--detach", head)
+    failed: set[str] = set()
+    for commit in sorted(commits - {head}):
+        try:
+            kstack.git("-C", str(target), "fetch", "-q", "--depth", "1", "origin", commit)
+        except subprocess.CalledProcessError:
+            failed.add(commit)
+    return failed
+
+
+def tree_id(repo: Path, commit: str, path: str) -> str | None:
+    result = subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "--verify", "-q", f"{commit}:{path}"],
+        capture_output=True,
+        text=True,
+    )
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def is_adapted(root: Path, name: str) -> bool:
+    """Return True when UPSTREAM.md records a kstack change to the upstream copy."""
+    note = root / "skills" / name / kstack.UPSTREAM_NOTE
+    if not note.is_file():
+        return False
+    lines = note.read_text(encoding="utf-8").splitlines()
+    generated = (
+        len(lines) > 4
+        and lines[3].startswith(GENERATED_CHANGE_LINES)
+        and lines[4] == "Report problems with the skill upstream."
+    )
+    return not generated
+
+
+def check_source(
+    root: Path,
+    manifest: dict,
+    source: Source,
+    workspace: Path,
+    url_for: Callable[[str], str] = upstream_url,
+) -> SourceResult:
+    result = SourceResult(source)
+    url = url_for(source.name)
+    try:
+        line = kstack.git("ls-remote", url, "HEAD")
+        result.head = line.split()[0] if line else None
+    except subprocess.CalledProcessError as error:
+        result.error = f"cannot read HEAD: {error.stderr.strip() or error}"
+        return result
+    if not result.head:
+        result.error = "upstream has no HEAD"
+        return result
+    commits = {entry["commit"] for entry in source.entries if entry.get("commit")}
+    if commits == {result.head}:
+        return result
+
+    repo = workspace / source.name.replace("/", "__")
+    try:
+        failed = fetch_source(repo, url, result.head, commits)
+    except subprocess.CalledProcessError as error:
+        result.error = f"cannot fetch: {error.stderr.strip() or error}"
+        return result
+    result.repo = repo
+
+    for entry in source.entries:
+        new_tree = tree_id(repo, result.head, entry["path"])
+        if new_tree is None:
+            result.gone.append(entry["name"])
+            continue
+        old_commit = entry.get("commit")
+        old_tree = tree_id(repo, old_commit, entry["path"]) if old_commit and old_commit not in failed else None
+        if new_tree == old_tree:
+            continue
+        if not source.optional and is_adapted(root, entry["name"]):
+            result.held.append(entry["name"])
+        else:
+            result.updated.append(entry)
+
+    baseline = Counter(entry.get("commit") for entry in source.entries).most_common(1)[0][0]
+    if not baseline or baseline in failed:
+        result.skipped.append("new-skill check (baseline commit not fetchable)")
+        return result
+    taken = {skill["name"] for skill in manifest["skills"] + manifest.get("optional", [])}
+    tracked_paths = {entry["path"] for entry in source.entries}
+    for parent in sorted({str(Path(entry["path"]).parent) for entry in source.entries}):
+        folder = repo / parent
+        if not folder.is_dir():
+            continue
+        for candidate in sorted(folder.iterdir()):
+            path = f"{parent}/{candidate.name}" if parent != "." else candidate.name
+            if (
+                candidate.name.startswith(".")
+                or not (candidate / "SKILL.md").is_file()
+                or path in tracked_paths
+                or tree_id(repo, baseline, path) is not None
+            ):
+                continue
+            if candidate.name in taken:
+                result.skipped.append(f"{candidate.name} (name already in kstack)")
+                continue
+            taken.add(candidate.name)
+            entry = {"name": candidate.name}
+            if source.optional:
+                entry["family"] = source.optional_family
+            entry.update({"source": source.name, "path": path})
+            result.new.append(entry)
+    return result
+
+
+# Apply ------------------------------------------------------------------------
+
+
+def apply_results(root: Path, manifest: dict, results: list[SourceResult]) -> None:
+    skills_dir = root / "skills"
+    for result in results:
+        if not result.changed or result.repo is None:
+            continue
+        if result.source.optional:
+            found = kstack.license_file(result.repo)
+            license_id = kstack.detect_license(found.read_text(encoding="utf-8")) if found else "none"
+            for entry in result.updated:
+                entry["commit"] = result.head
+                entry["license"] = license_id
+            accepted = []
+            for entry in result.new:
+                if license_id not in kstack.REDISTRIBUTABLE:
+                    result.skipped.append(f"{entry['name']} (licence {license_id} does not allow redistribution)")
+                    continue
+                entry.update({"commit": result.head, "license": license_id})
+                accepted.append(entry)
+            result.new = accepted
+            optional = manifest["optional"]
+            for entry in accepted:
+                last = max(i for i, skill in enumerate(optional) if skill["source"] == entry["source"])
+                optional.insert(last + 1, entry)
+        else:
+            for entry in result.updated:
+                kstack.vendor_skill(skills_dir, entry, result.repo)
+            for entry in result.new:
+                kstack.vendor_skill(skills_dir, entry, result.repo)
+                manifest["skills"].append(entry)
+    kstack.save_manifest(root, manifest)
+    kstack.render(root)
+
+
+# Summary ----------------------------------------------------------------------
+
+
+def summary_lines(results: list[SourceResult], untracked: list[str]) -> list[str]:
+    labels: dict[str, list[SourceResult]] = {}
+    for result in results:
+        labels.setdefault(result.source.label, []).append(result)
+    lines = []
+    for label, group in labels.items():
+        counts = [
+            (sum(len(r.updated) for r in group), "updated"),
+            (sum(len(r.new) for r in group), "new"),
+            (sum(len(r.held) for r in group), "held for manual refresh"),
+            (sum(1 for r in group if r.error), "sources failed"),
+        ]
+        parts = [f"{count} {word}" for count, word in counts if count]
+        lines.append(f"{label}: {', '.join(parts) or 'unchanged'}")
+    if untracked:
+        lines.append(f"Not tracked (no recorded skills): {', '.join(untracked)}")
+    return lines
+
+
+def pr_body(results: list[SourceResult], untracked: list[str]) -> str:
+    lines = ["Daily upstream sync from `python3 scripts/kstack.py sync`.", "", "## Summary", ""]
+    lines += [f"- {line}" for line in summary_lines(results, untracked)]
+    details = []
+    for result in results:
+        if not (result.changed or result.held or result.error or result.skipped):
+            continue
+        details.append(f"### {result.source.label}: `{result.source.name}` at `{(result.head or '?')[:7]}`")
+        details.append("")
+        for title, names in (
+            ("Updated", [e["name"] for e in result.updated]),
+            ("New", [e["name"] for e in result.new]),
+            ("Held for manual refresh (kstack adaptations in UPSTREAM.md)", result.held),
+            ("Skipped", result.skipped),
+        ):
+            if names:
+                details.append(f"- {title}: " + ", ".join(f"`{name}`" for name in names))
+        if result.error:
+            details.append(f"- Error: {result.error}")
+        details.append("")
+    if details:
+        lines += ["", "## Changes", ""] + details
+    return "\n".join(lines).rstrip() + "\n"
+
+
+# Install and overrides ----------------------------------------------------------
+
+
+def install_new(results: list[SourceResult], agents_home: Path, runner: Runner, dry_run: bool) -> list[str]:
+    """Install new skills from sources that the user already installs from."""
+    lock_path = agents_home / ".skill-lock.json"
+    lock = json.loads(lock_path.read_text(encoding="utf-8")).get("skills", {}) if lock_path.is_file() else {}
+    used_sources = {item.get("source") for item in lock.values()}
+    installed: list[str] = []
+    for result in results:
+        if result.source.name not in used_sources or result.repo is None:
+            continue
+        for entry in result.new:
+            skill_file = result.repo / entry["path"] / "SKILL.md"
+            text = skill_file.read_text(encoding="utf-8", errors="replace") if skill_file.is_file() else ""
+            name = kstack.frontmatter_value(text, "name") or entry["name"]
+            if (agents_home / "skills" / installed_name(name)).exists():
+                continue
+            if not dry_run:
+                command = ["npx", "-y", "skills@latest", "add", entry["source"], "--skill", name, "-g", "-y"]
+                try:
+                    runner(command, None)
+                except subprocess.CalledProcessError as error:
+                    result.skipped.append(f"{entry['name']} (install failed: {(error.stderr or '').strip()[:200]})")
+                    continue
+            installed.append(entry["name"])
+    return installed
+
+
+def installed_kstack_skills(manifest: dict, agents_home: Path) -> dict[str, str]:
+    """Map each installed kstack skill's folder name to its kstack name."""
+    skills_dir = agents_home / "skills"
+    entries = manifest["skills"] + manifest.get("optional", [])
+    found = {entry["name"]: entry["name"] for entry in entries if (skills_dir / entry["name"]).is_dir()}
+    by_path = {(entry["source"], entry["path"]): entry["name"] for entry in entries}
+    lock_path = agents_home / ".skill-lock.json"
+    lock = json.loads(lock_path.read_text(encoding="utf-8")).get("skills", {}) if lock_path.is_file() else {}
+    for key, item in lock.items():
+        name = by_path.get((item.get("source"), str(Path(item.get("skillPath", "")).parent)))
+        folder = installed_name(key)
+        if name and (skills_dir / folder).is_dir():
+            found[folder] = name
+    return found
+
+
+def apply_overrides(
+    settings_path: Path, installed: dict[str, str], exempt: set[str], dry_run: bool = False
+) -> tuple[list[str], list[str]]:
+    """Merge "user-invocable-only" overrides for kstack skills into a settings file.
+
+    Add the override for each installed kstack skill that has no override
+    and is not exempt. Remove the override from exempt kstack skills.
+    Keep every other key and value. Return the added and removed names.
+    """
+    path = settings_path.resolve()
+    data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    if not isinstance(data, dict):
+        raise SystemExit(f"error: {path} does not hold a JSON object")
+    overrides = data.setdefault("skillOverrides", {})
+    if not isinstance(overrides, dict):
+        raise SystemExit(f"error: skillOverrides in {path} is not a JSON object")
+    added, removed = [], []
+    for folder, name in sorted(installed.items()):
+        is_exempt = folder in exempt or name in exempt
+        if is_exempt and overrides.get(folder) == OVERRIDE:
+            del overrides[folder]
+            removed.append(folder)
+        elif not is_exempt and folder not in overrides:
+            overrides[folder] = OVERRIDE
+            added.append(folder)
+    if (added or removed) and not dry_run:
+        text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+        json.loads(text)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        handle, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+        try:
+            with os.fdopen(handle, "w", encoding="utf-8") as stream:
+                stream.write(text)
+                stream.flush()
+                os.fsync(stream.fileno())
+            json.loads(Path(temp_name).read_text(encoding="utf-8"))
+            if path.exists():
+                shutil.copymode(path, temp_name)
+            os.replace(temp_name, path)
+        except BaseException:
+            Path(temp_name).unlink(missing_ok=True)
+            raise
+    return added, removed
+
+
+# Publish ----------------------------------------------------------------------
+
+
+def open_sync_pr(repository: str, runner: Runner) -> dict | None:
+    output = runner(
+        ["gh", "pr", "list", "--repo", repository, "--state", "open", "--limit", "100",
+         "--json", "number,headRefName,url"],
+        None,
+    )
+    for pr in json.loads(output or "[]"):
+        if pr["headRefName"].startswith(BRANCH_PREFIX):
+            return pr
+    return None
+
+
+def prepare_clone(root: Path, repository: str, workspace: Path, runner: Runner) -> tuple[Path, str, str, dict | None]:
+    """Clone the repository and check out the branch that this sync commits on."""
+    try:
+        url = kstack.git("-C", str(root), "remote", "get-url", "origin")
+    except subprocess.CalledProcessError:
+        url = f"https://github.com/{repository}.git"
+    clone = workspace / "kstack"
+    kstack.git("clone", "-q", url, str(clone))
+    base = kstack.git("-C", str(clone), "symbolic-ref", "--short", "refs/remotes/origin/HEAD").split("/", 1)[1]
+    pr = open_sync_pr(repository, runner)
+    if pr:
+        branch = pr["headRefName"]
+        kstack.git("-C", str(clone), "fetch", "-q", "origin", f"{branch}:refs/remotes/origin/{branch}")
+        kstack.git("-C", str(clone), "checkout", "-q", "-B", branch, f"origin/{branch}")
+    else:
+        stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d-%H%M")
+        branch = f"{BRANCH_PREFIX}{stamp}"
+        kstack.git("-C", str(clone), "checkout", "-q", "-b", branch, f"origin/{base}")
+    return clone, branch, base, pr
+
+
+def publish(
+    clone: Path, repository: str, branch: str, base: str, pr: dict | None, body: str, runner: Runner
+) -> str | None:
+    """Commit and push the sync branch, then open or update its pull request."""
+    if not branch.startswith(BRANCH_PREFIX) or branch == base:
+        raise SystemExit(f"error: refusing to push to {branch}")
+    kstack.git("-C", str(clone), "add", "-A")
+    if subprocess.run(["git", "-C", str(clone), "diff", "--cached", "--quiet"]).returncode == 0:
+        return None
+    today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    kstack.git("-C", str(clone), "commit", "-q", "-m", f"Sync upstream skills {today}")
+    kstack.git("-C", str(clone), "push", "-q", "origin", f"HEAD:refs/heads/{branch}")
+    body_file = clone.parent / "pr-body.md"
+    body_file.write_text(body, encoding="utf-8")
+    if pr:
+        runner(["gh", "pr", "comment", str(pr["number"]), "--repo", repository, "--body-file", str(body_file)], None)
+        return pr["url"]
+    return runner(
+        ["gh", "pr", "create", "--repo", repository, "--base", base, "--head", branch,
+         "--title", f"Sync upstream skills {today}", "--body-file", str(body_file)],
+        None,
+    ).splitlines()[-1]
+
+
+# Command ----------------------------------------------------------------------
+
+
+def sync(
+    root: Path,
+    *,
+    dry_run: bool = False,
+    open_pr: bool = True,
+    install: bool = True,
+    settings_path: Path = Path("~/.claude/settings.json"),
+    agents_home: Path = Path("~/.agents"),
+    runner: Runner = run,
+    url_for: Callable[[str], str] = upstream_url,
+    echo: Callable[[str], None] = print,
+) -> int:
+    settings_path = settings_path.expanduser()
+    agents_home = agents_home.expanduser()
+    with tempfile.TemporaryDirectory(prefix="kstack-sync-") as temp:
+        workspace = Path(temp)
+        repository = kstack.load_manifest(root)["repository"]
+        clone = branch = base = pr = None
+        if dry_run:
+            work = workspace / "kstack"
+            shutil.copytree(root, work, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        elif open_pr:
+            clone, branch, base, pr = prepare_clone(root, repository, workspace, runner)
+            work = clone
+        else:
+            work = root
+
+        manifest = kstack.load_manifest(work)
+        sources, untracked = collect_sources(manifest)
+        upstream = workspace / "upstream"
+        results = [check_source(work, manifest, source, upstream, url_for) for source in sources]
+        changed = any(result.changed for result in results)
+        if changed:
+            apply_results(work, manifest, results)
+
+        for line in summary_lines(results, untracked):
+            echo(line)
+        for result in results:
+            if result.error:
+                echo(f"error: {result.source.name}: {result.error}")
+
+        if changed and clone is not None:
+            url = publish(clone, repository, branch, base, pr, pr_body(results, untracked), runner)
+            echo(f"Pull request: {url}" if url else "Pull request: no file changed")
+        elif changed and dry_run:
+            echo("Dry run: would commit these changes and open or update the sync pull request.")
+            echo(pr_body(results, untracked).split("## Changes", 1)[-1].strip())
+        elif changed:
+            echo(f"Updated files in {work}.")
+
+        if install:
+            installed = install_new(results, agents_home, runner, dry_run)
+            verb = "Would install" if dry_run else "Installed"
+            echo(f"{verb} {len(installed)} new skills{': ' + ', '.join(installed) if installed else '.'}")
+
+        exempt = set(manifest.get(EXEMPT_KEY, []))
+        added, removed = apply_overrides(
+            settings_path, installed_kstack_skills(manifest, agents_home), exempt, dry_run
+        )
+        verb = "would add" if dry_run else "added"
+        echo(f"Overrides: {verb} {len(added)}, {'would remove' if dry_run else 'removed'} {len(removed)}.")
+        for name in added:
+            echo(f"  + {name}")
+        for name in removed:
+            echo(f"  - {name}")
+    return 1 if any(result.error for result in results) else 0

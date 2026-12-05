@@ -99,5 +99,35 @@ The following steps select and copy core skills, then generate documentation for
    python3 -m unittest discover -s tests
    ```
 
+## Daily sync
+
+One command keeps kstack in step with its upstream authors:
+
+```bash
+python3 scripts/kstack.py sync             # check, update, open a PR, install, set overrides
+python3 scripts/kstack.py sync --dry-run   # report only; change nothing
+```
+
+The command does these steps:
+
+1. It checks each upstream source that has a skill in `kstack.json`.
+   A skill is updated when its upstream folder at `HEAD` differs from its folder at the recorded commit.
+   A skill is new when it is in a folder that already holds a tracked skill of that source, and it was not there at the recorded commit.
+   Sync never adds a source or a family.
+2. It copies updated and new core skills into `skills/` and moves the pins of optional skills.
+   Then it writes `CATALOG.md` and the README skill table.
+   A core skill whose `UPSTREAM.md` records kstack adaptations is held. Sync reports it and does not overwrite it.
+3. It commits in a temporary clone and opens one pull request from a `kstack-sync/` branch.
+   If a sync pull request is open, it adds a commit and a comment to that pull request.
+   It does nothing when no file changes. It never pushes to the default branch.
+4. It installs each new skill with `npx skills add <source> --skill <name> -g -y`, if you already have a skill from that source.
+5. It writes `"user-invocable-only"` into `skillOverrides` in `~/.claude/settings.json` for each installed kstack skill.
+   The `agent_invocable` list in `kstack.json` names the skills that agents must load themselves. Sync removes the override from those skills.
+   Sync does not change other keys, other skills or an override value that you set.
+6. It prints one line for each author, for example `Matt Pocock: 2 updated, 1 new`.
+
+Use `--no-pr` to change the files in place without a commit, and `--no-install` to skip installation.
+The command needs Python 3, Git, network access and an authenticated `gh` CLI.
+
 To add a skill of your own, create `skills/<name>/SKILL.md`, add an entry with `"source": "karanmrn/kstack"` to `kstack.json`, and run `render`.
 To accept a new core upstream family, add it to `families` in `kstack.json`, then run all four steps.
