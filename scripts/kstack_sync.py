@@ -2,12 +2,12 @@
 
 `python3 scripts/kstack.py sync` runs these steps:
 
-1. Check each upstream source that kstack.json tracks for changes since
-   the recorded commit. A skill changes when its folder tree at the
-   upstream HEAD differs from its folder tree at its recorded commit. A
-   skill is new when its folder is under a folder that already holds a
-   tracked skill of that source, is not in kstack.json, and did not exist
-   at the source's baseline commit. Sync never adds a source.
+1. Check each family source and optional source in kstack.json for
+   changes since the recorded commit. A skill changes when its folder tree
+   at the upstream HEAD differs from its folder tree at its recorded
+   commit. A skill is new when its folder holds a SKILL.md anywhere in the
+   source, is not inside another skill folder, is not in kstack.json, and
+   did not exist at the source's baseline commit. Sync never adds a source.
 2. Copy changed and new core skills into skills/, move the pins of
    changed and new optional skills, and render CATALOG.md and README.md.
    A core skill whose UPSTREAM.md records kstack adaptations is held: sync
@@ -97,7 +97,9 @@ class SourceResult:
 def collect_sources(manifest: dict) -> tuple[list[Source], list[str]]:
     """Group tracked skills by upstream source.
 
-    Return the sources and the family source patterns that track no skill.
+    A family source without a wildcard that tracks no skill is checked too,
+    with no entries. Return the sources and the wildcard family patterns
+    that match no tracked source, because sync cannot list those repositories.
     """
     sources: dict[tuple[str, str | None], Source] = {}
     for skill in manifest["skills"]:
@@ -113,12 +115,15 @@ def collect_sources(manifest: dict) -> tuple[list[Source], list[str]]:
         label = skill["source"].split("/")[0]
         sources.setdefault(key, Source(skill["source"], label, skill["family"], [])).entries.append(skill)
     tracked = {source for source, _ in sources}
-    untracked = [
-        pattern
-        for family in manifest["families"]
-        for pattern in family["sources"]
-        if pattern != manifest["repository"] and not any(fnmatch.fnmatchcase(s, pattern) for s in tracked)
-    ]
+    untracked = []
+    for family in manifest["families"]:
+        for pattern in family["sources"]:
+            if pattern == manifest["repository"] or any(fnmatch.fnmatchcase(s, pattern) for s in tracked):
+                continue
+            if any(char in pattern for char in "*?["):
+                untracked.append(pattern)
+            else:
+                sources[(pattern, None)] = Source(pattern, family["name"], None, [])
     return list(sources.values()), untracked
 
 
@@ -209,35 +214,44 @@ def check_source(
         else:
             result.updated.append(entry)
 
-    baseline = Counter(entry.get("commit") for entry in source.entries).most_common(1)[0][0]
-    if not baseline or baseline in failed:
-        result.skipped.append("new-skill check (baseline commit not fetchable)")
-        return result
+    baseline = None
+    if source.entries:
+        baseline = Counter(entry.get("commit") for entry in source.entries).most_common(1)[0][0]
+        if not baseline or baseline in failed:
+            result.skipped.append("new-skill check (baseline commit not fetchable)")
+            return result
     taken = {skill["name"] for skill in manifest["skills"] + manifest.get("optional", [])}
-    tracked_paths = {entry["path"] for entry in source.entries}
-    for parent in sorted({str(Path(entry["path"]).parent) for entry in source.entries}):
-        folder = repo / parent
-        if not folder.is_dir():
+    for path in new_skill_paths(repo, result.head, baseline, [entry["path"] for entry in source.entries]):
+        name = Path(path).name
+        if name in taken:
+            result.skipped.append(f"{name} (name already in kstack)")
             continue
-        for candidate in sorted(folder.iterdir()):
-            path = f"{parent}/{candidate.name}" if parent != "." else candidate.name
-            if (
-                candidate.name.startswith(".")
-                or not (candidate / "SKILL.md").is_file()
-                or path in tracked_paths
-                or tree_id(repo, baseline, path) is not None
-            ):
-                continue
-            if candidate.name in taken:
-                result.skipped.append(f"{candidate.name} (name already in kstack)")
-                continue
-            taken.add(candidate.name)
-            entry = {"name": candidate.name}
-            if source.optional:
-                entry["family"] = source.optional_family
-            entry.update({"source": source.name, "path": path})
-            result.new.append(entry)
+        taken.add(name)
+        entry = {"name": name}
+        if source.optional:
+            entry["family"] = source.optional_family
+        entry.update({"source": source.name, "path": path})
+        result.new.append(entry)
     return result
+
+
+def new_skill_paths(repo: Path, head: str, baseline: str | None, tracked: list[str]) -> list[str]:
+    """List skill folders anywhere in the repository that are new since baseline.
+
+    A skill folder holds a SKILL.md file. Skip the repository root, folders
+    inside another skill folder, and folders that existed at baseline. With no baseline, every untracked skill folder is new.
+    """
+    files = kstack.git("-C", str(repo), "ls-tree", "-r", "--name-only", head).splitlines()
+    folders = sorted({str(Path(f).parent) for f in files if Path(f).name == "SKILL.md"} - {"."})
+    found: list[str] = []
+    covered = list(tracked)
+    for path in folders:
+        if any(path == other or path.startswith(other + "/") for other in covered):
+            continue
+        covered.append(path)
+        if not baseline or tree_id(repo, baseline, path) is None:
+            found.append(path)
+    return found
 
 
 # Apply ------------------------------------------------------------------------
@@ -285,16 +299,17 @@ def summary_lines(results: list[SourceResult], untracked: list[str]) -> list[str
         labels.setdefault(result.source.label, []).append(result)
     lines = []
     for label, group in labels.items():
+        held = sorted(name for r in group for name in r.held)
         counts = [
             (sum(len(r.updated) for r in group), "updated"),
             (sum(len(r.new) for r in group), "new"),
-            (sum(len(r.held) for r in group), "held for manual refresh"),
+            (len(held), f"held for manual refresh ({', '.join(held)})"),
             (sum(1 for r in group if r.error), "sources failed"),
         ]
         parts = [f"{count} {word}" for count, word in counts if count]
         lines.append(f"{label}: {', '.join(parts) or 'unchanged'}")
     if untracked:
-        lines.append(f"Not tracked (no recorded skills): {', '.join(untracked)}")
+        lines.append(f"Not checked (wildcard matches no tracked source): {', '.join(untracked)}")
     return lines
 
 

@@ -208,6 +208,9 @@ class UpstreamFixture(unittest.TestCase):
         write(self.upstream / "skills" / "gamma" / "references" / "notes.md", "Notes.\n")
         write(self.upstream / "skills" / "README.md", "Not a skill.\n")
         write(self.upstream / "docs" / "delta" / "SKILL.md", skill_md("delta"))
+        write(self.upstream / "skills" / "gamma" / "examples" / "inner" / "SKILL.md", skill_md("inner"))
+        write(self.upstream / "skills" / "alpha" / "fixtures" / "nested" / "SKILL.md", skill_md("nested"))
+        write(self.upstream / "skills" / "excluded" / "sub" / "SKILL.md", skill_md("sub"))
         (self.upstream / "skills" / "beta" / "SKILL.md").unlink()
         return commit_all(self.upstream, "second")
 
@@ -233,16 +236,22 @@ class ChangeDetectionTest(UpstreamFixture):
         core, optional = self.check()
         self.assertEqual(core.head, second)
         self.assertEqual([e["name"] for e in core.updated], ["alpha"])
-        self.assertEqual(core.new, [{"name": "gamma", "source": "example/skills", "path": "skills/gamma"}])
+        self.assertEqual(
+            core.new,
+            [
+                {"name": "delta", "source": "example/skills", "path": "docs/delta"},
+                {"name": "gamma", "source": "example/skills", "path": "skills/gamma"},
+            ],
+        )
         self.assertEqual(core.held, ["adapted"])
         self.assertEqual(core.gone, ["beta"])
         self.assertFalse(optional.changed)
         self.assertEqual(
             kstack_sync.summary_lines([core, optional], ["other/repo"]),
             [
-                "Example: 1 updated, 1 new, 1 held for manual refresh",
+                "Example: 1 updated, 2 new, 1 held for manual refresh (adapted)",
                 "artist: unchanged",
-                "Not tracked (no recorded skills): other/repo",
+                "Not checked (wildcard matches no tracked source): other/repo",
             ],
         )
 
@@ -266,8 +275,10 @@ class ChangeDetectionTest(UpstreamFixture):
         self.assertTrue((self.root / "skills" / "beta" / "SKILL.md").is_file())
         self.assertEqual((self.root / "skills" / "steady" / "UPSTREAM.md").read_text(encoding="utf-8"), steady_note)
         self.assertEqual((self.root / "skills" / "adapted" / "SKILL.md").read_text(encoding="utf-8"), adapted_skill)
-        self.assertNotIn("delta", saved)
-        self.assertNotIn("excluded", saved)
+        self.assertEqual(saved["delta"]["path"], "docs/delta")
+        self.assertTrue((self.root / "skills" / "delta" / "SKILL.md").is_file())
+        for name in ("excluded", "sub", "inner", "nested"):
+            self.assertNotIn(name, saved)
         self.assertIn("[`gamma`](skills/gamma/)", (self.root / "CATALOG.md").read_text(encoding="utf-8"))
 
     def test_optional_sources_move_pins_and_gain_new_skills(self):
@@ -299,6 +310,25 @@ class ChangeDetectionTest(UpstreamFixture):
             },
         )
         self.assertFalse((self.root / "skills" / "polish").exists())
+
+    def test_family_source_without_tracked_skills_is_scanned(self):
+        fresh = Path(self.temp.name) / "upstream" / "fresh"
+        write(fresh / "LICENSE", MIT_TEXT)
+        write(fresh / "tools" / "brand-new" / "SKILL.md", skill_md("brand-new"))
+        write(fresh / "skills" / "alpha" / "SKILL.md", skill_md("alpha"))
+        git(fresh, "init", "-q")
+        commit_all(fresh, "first")
+        self.urls["example/fresh"] = str(fresh)
+        manifest = kstack.load_manifest(self.root)
+        manifest["families"][0]["sources"] = ["example/skills", "example/fresh", "wild/*"]
+        kstack.save_manifest(self.root, manifest)
+        sources, untracked = kstack_sync.collect_sources(kstack.load_manifest(self.root))
+        self.assertEqual(untracked, ["wild/*"])
+        source = next(s for s in sources if s.name == "example/fresh")
+        self.assertEqual((source.label, source.entries), ("Example", []))
+        result = kstack_sync.check_source(self.root, manifest, source, self.workspace, self.urls.get)
+        self.assertEqual(result.new, [{"name": "brand-new", "source": "example/fresh", "path": "tools/brand-new"}])
+        self.assertEqual(result.skipped, ["alpha (name already in kstack)"])
 
     def test_unfetchable_recorded_commit_counts_as_changed_and_stops_new_skill_check(self):
         self.advance_upstream()
@@ -386,7 +416,13 @@ class SyncCommandTest(UpstreamFixture):
         self.assertEqual(create[create.index("--head") + 1], branch)
         self.assertEqual(create[create.index("--base") + 1], "master")
         install = [c for c in self.calls if c[0] == "npx"]
-        self.assertEqual(install, [["npx", "-y", "skills@latest", "add", "example/skills", "--skill", "gamma", "-g", "-y"]])
+        self.assertEqual(
+            install,
+            [
+                ["npx", "-y", "skills@latest", "add", "example/skills", "--skill", name, "-g", "-y"]
+                for name in ("delta", "gamma")
+            ],
+        )
         overrides = json.loads(self.settings.read_text())["skillOverrides"]
         self.assertEqual(overrides["gamma"], "user-invocable-only")
         self.assertNotIn("steady", overrides)
@@ -412,8 +448,8 @@ class SyncCommandTest(UpstreamFixture):
         self.advance_upstream()
         settings = self.settings.read_text()
         lines = self.sync(dry_run=True)
-        self.assertIn("Example: 1 updated, 1 new, 1 held for manual refresh", lines)
-        self.assertIn("Would install 1 new skills: gamma", lines)
+        self.assertIn("Example: 1 updated, 2 new, 1 held for manual refresh (adapted)", lines)
+        self.assertIn("Would install 2 new skills: delta, gamma", lines)
         self.assertEqual(self.settings.read_text(), settings)
         self.assertEqual(self.remote_branches(), ["master"])
         self.assertEqual(git(self.root, "status", "--porcelain"), "")
