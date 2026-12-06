@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/council` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/council) at commit `11e37a7`.
+This folder is a copy of `skills/council` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/1a1d7b076a633d31a33b2f3b984b7f9a9351246d/skills/council) at commit `1a1d7b0`.
 kstack adds only this file.
 Report problems with the skill upstream.
 

@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/leaving-pr-comments` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/leaving-pr-comments) at commit `11e37a7`.
+This folder is a copy of `skills/leaving-pr-comments` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/1a1d7b076a633d31a33b2f3b984b7f9a9351246d/skills/leaving-pr-comments) at commit `1a1d7b0`.
 kstack adds only this file.
 Report problems with the skill upstream.
 

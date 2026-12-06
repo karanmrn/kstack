@@ -79,7 +79,7 @@
       "name": "ask-matt",
       "source": "mattpocock/skills",
       "path": "skills/engineering/ask-matt",
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "license": "MIT"
     },
     {
@@ -105,7 +105,7 @@
       "name": "babysit-pr",
       "source": "t3dotgg/tstack",
       "path": "skills/babysit-pr",
-      "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
+      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
       "license": "MIT"
     },
     {
@@ -133,7 +133,7 @@
       "name": "browser-testing-with-devtools",
       "source": "addyosmani/agent-skills",
       "path": "skills/browser-testing-with-devtools",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "license": "MIT"
     },
     {
@@ -182,14 +182,14 @@
       "name": "code-review",
       "source": "mattpocock/skills",
       "path": "skills/engineering/code-review",
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "license": "MIT"
     },
     {
       "name": "code-review-and-quality",
       "source": "addyosmani/agent-skills",
       "path": "skills/code-review-and-quality",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "license": "MIT"
     },
     {
@@ -224,7 +224,7 @@
       "name": "context-engineering",
       "source": "addyosmani/agent-skills",
       "path": "skills/context-engineering",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "license": "MIT"
     },
     {
@@ -238,7 +238,7 @@
       "name": "council",
       "source": "t3dotgg/tstack",
       "path": "skills/council",
-      "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
+      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
       "license": "MIT"
     },
     {
@@ -259,7 +259,7 @@
       "name": "debugging-and-error-recovery",
       "source": "addyosmani/agent-skills",
       "path": "skills/debugging-and-error-recovery",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "license": "MIT"
     },
     {
@@ -285,14 +285,14 @@
       "name": "documentation-and-adrs",
       "source": "addyosmani/agent-skills",
       "path": "skills/documentation-and-adrs",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "license": "MIT"
     },
     {
       "name": "domain-modeling",
       "source": "mattpocock/skills",
       "path": "skills/engineering/domain-modeling",
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "license": "MIT"
     },
     {
@@ -313,7 +313,7 @@
       "name": "file-pr",
       "source": "t3dotgg/tstack",
       "path": "skills/file-pr",
-      "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
+      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
       "license": "MIT"
     },
     {
@@ -332,7 +332,7 @@
       "name": "full-send",
       "source": "t3dotgg/tstack",
       "path": "skills/full-send",
-      "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
+      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
       "license": "MIT"
     },
     {
@@ -360,7 +360,7 @@
       "name": "git-workflow-and-versioning",
       "source": "addyosmani/agent-skills",
       "path": "skills/git-workflow-and-versioning",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "license": "MIT"
     },
     {
@@ -388,14 +388,14 @@
       "name": "grilling",
       "source": "mattpocock/skills",
       "path": "skills/productivity/grilling",
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "license": "MIT"
     },
     {
       "name": "handoff",
       "source": "mattpocock/skills",
       "path": "skills/productivity/handoff",
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "license": "MIT"
     },
     {
@@ -421,21 +421,21 @@
       "name": "implement",
       "source": "mattpocock/skills",
       "path": "skills/engineering/implement",
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "license": "MIT"
     },
     {
       "name": "implement-spec",
       "source": "mattpocock/skills",
       "path": "skills/engineering/implement-spec",
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "license": "MIT"
     },
     {
       "name": "improve-codebase-architecture",
       "source": "mattpocock/skills",
       "path": "skills/engineering/improve-codebase-architecture",
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "license": "MIT"
     },
     {
@@ -499,7 +499,7 @@
       "name": "leaving-pr-comments",
       "source": "t3dotgg/tstack",
       "path": "skills/leaving-pr-comments",
-      "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
+      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
       "license": "MIT"
     },
     {
@@ -564,6 +564,13 @@
       "license": "MIT"
     },
     {
+      "name": "no-prose",
+      "source": "backnotprop/pstack",
+      "path": "skills/no-prose",
+      "commit": "0ee0b4e6e8f38209605c4c01c94259304b45fd5d",
+      "license": "MIT"
+    },
+    {
       "name": "observability-and-instrumentation",
       "source": "addyosmani/agent-skills",
       "path": "skills/observability-and-instrumentation",
@@ -579,7 +586,7 @@
       "name": "performance-optimization",
       "source": "addyosmani/agent-skills",
       "path": "skills/performance-optimization",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "license": "MIT"
     },
     {
@@ -593,14 +600,14 @@
       "name": "poteto-help",
       "source": "backnotprop/pstack",
       "path": "skills/poteto-help",
-      "commit": "a9eca6cadf8a4f78eae1e8979bee5570e3ed89fd",
+      "commit": "0ee0b4e6e8f38209605c4c01c94259304b45fd5d",
       "license": "MIT"
     },
     {
       "name": "poteto-mode",
       "source": "backnotprop/pstack",
       "path": "skills/poteto-mode",
-      "commit": "a9eca6cadf8a4f78eae1e8979bee5570e3ed89fd",
+      "commit": "0ee0b4e6e8f38209605c4c01c94259304b45fd5d",
       "license": "MIT"
     },
     {
@@ -852,7 +859,7 @@
       "name": "retro",
       "source": "mattpocock/skills",
       "path": "skills/engineering/retro",
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "license": "MIT"
     },
     {
@@ -873,7 +880,7 @@
       "name": "setup-matt-pocock-skills",
       "source": "mattpocock/skills",
       "path": "skills/engineering/setup-matt-pocock-skills",
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "license": "MIT"
     },
     {
@@ -908,7 +915,7 @@
       "name": "shipping-and-launch",
       "source": "addyosmani/agent-skills",
       "path": "skills/shipping-and-launch",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "license": "MIT"
     },
     {
@@ -922,14 +929,14 @@
       "name": "sol-loop",
       "source": "t3dotgg/tstack",
       "path": "skills/sol-loop",
-      "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
+      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
       "license": "MIT"
     },
     {
       "name": "source-driven-development",
       "source": "addyosmani/agent-skills",
       "path": "skills/source-driven-development",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
       "license": "MIT"
     },
     {
@@ -1081,7 +1088,7 @@
       "name": "wayfinder",
       "source": "mattpocock/skills",
       "path": "skills/engineering/wayfinder",
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "license": "MIT"
     },
     {
@@ -1102,7 +1109,7 @@
       "name": "wizard",
       "source": "mattpocock/skills",
       "path": "skills/engineering/wizard",
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "license": "MIT"
     },
     {
@@ -1385,7 +1392,7 @@
       "family": "research",
       "source": "mvanhorn/last30days-skill",
       "path": "skills/last30days",
-      "commit": "28fc8d4f40f8a9b53278e562075b78fe333ee417",
+      "commit": "f9dadcaf1797cf5ed38f2c1eb50841f37c2d46c7",
       "license": "MIT"
     },
     {
@@ -1498,6 +1505,14 @@
       "source": "emilkowalski/skills",
       "path": "skills/write-swift",
       "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "license": "MIT"
+    },
+    {
+      "name": "fix-layout-shift",
+      "family": "design",
+      "source": "emilkowalski/skills",
+      "path": "skills/fix-layout-shift",
+      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
       "license": "MIT"
     }
   ],

@@ -1,7 +1,7 @@
 # Upstream
 
-This folder is a copy of `skills/poteto-help` from [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/a9eca6cadf8a4f78eae1e8979bee5570e3ed89fd/skills/poteto-help) at commit `a9eca6c`.
-kstack adds this file and removes the recommendation for `reframe`, which this curated pack does not ship.
+This folder is a copy of `skills/poteto-help` from [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/0ee0b4e6e8f38209605c4c01c94259304b45fd5d/skills/poteto-help) at commit `0ee0b4e`.
+kstack adds only this file.
 Report problems with the skill upstream.
 
 ## Licence: MIT
