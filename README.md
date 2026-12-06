@@ -77,6 +77,7 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`maintain-verification-skill`](skills/maintain-verification-skill/) | Periodic pass that keeps a project's verification skill and feature map honest: parallel source readers per feature, one live session... | pstack |
 | [`make-bot-ui`](skills/make-bot-ui/) | Use when building a custom UI (page, dashboard, buttons) that should wake a Grok Bot over a webhook, when the user must provide a... | pstack |
 | [`no-comments`](skills/no-comments/) | Spawn Comment Sicko, fix accepted findings, and offer encodings for claimed constraints. | pstack |
+| [`no-prose`](skills/no-prose/) | Audit unstructured agent-facing prose, replace enforceable rules with code, types, lints, and tests, and prune remaining text by blinded... | pstack |
 | [`poteto-help`](skills/poteto-help/) | Guides users through pstack setup, /poteto-mode, and picking the skill, playbook, or principle for a task. | pstack |
 | [`poteto-mode`](skills/poteto-mode/) | poteto's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. | pstack |
 | [`principle-attack-the-premise`](skills/principle-attack-the-premise/) | Apply when two or more fixes that share one premise have failed the same gate. | pstack |

@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/browser-testing-with-devtools` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/e997ac5b9a74eab332d5e9793bb38a38c8cfdd74/skills/browser-testing-with-devtools) at commit `e997ac5`.
+This folder is a copy of `skills/browser-testing-with-devtools` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/browser-testing-with-devtools) at commit `57d90c8`.
 kstack adds only this file.
 Report problems with the skill upstream.
 
