@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/in-progress/setup-ts-deep-modules` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/in-progress/setup-ts-deep-modules) at commit `fe3b143`.
+This folder is a copy of `skills/in-progress/setup-ts-deep-modules` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/9169c92c5e536f285f006f878095963b4afc675e/skills/in-progress/setup-ts-deep-modules) at commit `9169c92`.
 kstack adds only this file.
 Report problems with the skill upstream.
 

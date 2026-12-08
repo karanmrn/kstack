@@ -880,7 +880,7 @@
       "name": "setup-matt-pocock-skills",
       "source": "mattpocock/skills",
       "path": "skills/engineering/setup-matt-pocock-skills",
-      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "commit": "9169c92c5e536f285f006f878095963b4afc675e",
       "license": "MIT"
     },
     {
@@ -901,7 +901,7 @@
       "name": "setup-ts-deep-modules",
       "source": "mattpocock/skills",
       "path": "skills/in-progress/setup-ts-deep-modules",
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "9169c92c5e536f285f006f878095963b4afc675e",
       "license": "MIT"
     },
     {
@@ -1224,7 +1224,7 @@
       "family": "design",
       "source": "jakubkrehel/skills",
       "path": "skills/better-layout",
-      "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+      "commit": "102958398bc713f27ac352d84c0d3efce0544e95",
       "license": "MIT"
     },
     {
@@ -1392,7 +1392,7 @@
       "family": "research",
       "source": "mvanhorn/last30days-skill",
       "path": "skills/last30days",
-      "commit": "f9dadcaf1797cf5ed38f2c1eb50841f37c2d46c7",
+      "commit": "7b4eb89f74979945734c6c8601ef25f78e5ce476",
       "license": "MIT"
     },
     {
@@ -1513,6 +1513,22 @@
       "source": "emilkowalski/skills",
       "path": "skills/fix-layout-shift",
       "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "license": "MIT"
+    },
+    {
+      "name": "better-motion",
+      "family": "design",
+      "source": "jakubkrehel/skills",
+      "path": "skills/better-motion",
+      "commit": "102958398bc713f27ac352d84c0d3efce0544e95",
+      "license": "MIT"
+    },
+    {
+      "name": "upskill",
+      "family": "workflows",
+      "source": "jakubkrehel/skills",
+      "path": "skills/upskill",
+      "commit": "102958398bc713f27ac352d84c0d3efce0544e95",
       "license": "MIT"
     }
   ],
