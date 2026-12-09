@@ -178,14 +178,14 @@ These upstream skills are installed only when requested.
 | `animation-vocabulary` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/animation-vocabulary) | MIT |
 | `apple-design` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/apple-design) | MIT |
 | `ask-sonner` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/ask-sonner) | MIT |
-| `better-accessibility` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/better-accessibility) | MIT |
+| `better-accessibility` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/185cb53a3035d48212cb9b553770400c89e249f3/skills/better-accessibility) | MIT |
 | `better-colors` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/better-colors) | MIT |
 | `better-interface` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/better-interface) | MIT |
 | `better-layout` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/102958398bc713f27ac352d84c0d3efce0544e95/skills/better-layout) | MIT |
 | `better-typography` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/better-typography) | MIT |
 | `better-ui` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/better-ui) | MIT |
 | `better-writing` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/better-writing) | MIT |
-| `break` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/break) | MIT |
+| `break` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/185cb53a3035d48212cb9b553770400c89e249f3/skills/break) | MIT |
 | `break-ui` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/break-ui) | MIT |
 | `build-design` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/build-design) | MIT |
 | `build-iterated-agentic-loop` | workflows | [humanlayer/skills](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/build-iterated-agentic-loop/skills/build-iterated-agentic-loop) | MIT |
@@ -218,5 +218,8 @@ These upstream skills are installed only when requested.
 | `visual-pr` | workflows | [humanlayer/skills](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/visual-pr/skills/visual-pr) | MIT |
 | `write-swift` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/write-swift) | MIT |
 | `fix-layout-shift` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/skills/fix-layout-shift) | MIT |
+| `interrupt-ui` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/fba220cc17cf5699e925e6b7eac006c36eed0d00/skills/interrupt-ui) | MIT |
 | `better-motion` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/102958398bc713f27ac352d84c0d3efce0544e95/skills/better-motion) | MIT |
 | `upskill` | workflows | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/102958398bc713f27ac352d84c0d3efce0544e95/skills/upskill) | MIT |
+| `viewport-audit` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/185cb53a3035d48212cb9b553770400c89e249f3/skills/viewport-audit) | MIT |
+| `viewport-audit` | workflows | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/185cb53a3035d48212cb9b553770400c89e249f3/skills/viewport-audit) | MIT |

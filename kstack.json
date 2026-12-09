@@ -1200,7 +1200,7 @@
       "family": "design",
       "source": "jakubkrehel/skills",
       "path": "skills/better-accessibility",
-      "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+      "commit": "185cb53a3035d48212cb9b553770400c89e249f3",
       "license": "MIT"
     },
     {
@@ -1256,7 +1256,7 @@
       "family": "design",
       "source": "jakubkrehel/skills",
       "path": "skills/break",
-      "commit": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+      "commit": "185cb53a3035d48212cb9b553770400c89e249f3",
       "license": "MIT"
     },
     {
@@ -1516,6 +1516,14 @@
       "license": "MIT"
     },
     {
+      "name": "interrupt-ui",
+      "family": "design",
+      "source": "emilkowalski/skills",
+      "path": "skills/interrupt-ui",
+      "commit": "fba220cc17cf5699e925e6b7eac006c36eed0d00",
+      "license": "MIT"
+    },
+    {
       "name": "better-motion",
       "family": "design",
       "source": "jakubkrehel/skills",
@@ -1529,6 +1537,22 @@
       "source": "jakubkrehel/skills",
       "path": "skills/upskill",
       "commit": "102958398bc713f27ac352d84c0d3efce0544e95",
+      "license": "MIT"
+    },
+    {
+      "name": "viewport-audit",
+      "family": "design",
+      "source": "jakubkrehel/skills",
+      "path": "skills/viewport-audit",
+      "commit": "185cb53a3035d48212cb9b553770400c89e249f3",
+      "license": "MIT"
+    },
+    {
+      "name": "viewport-audit",
+      "family": "workflows",
+      "source": "jakubkrehel/skills",
+      "path": "skills/viewport-audit",
+      "commit": "185cb53a3035d48212cb9b553770400c89e249f3",
       "license": "MIT"
     }
   ],
