@@ -110,7 +110,7 @@ Each vendored folder has an `UPSTREAM.md` with its source commit and licence.
 | [`git-guardrails-claude-code`](skills/git-guardrails-claude-code/) | Matt Pocock | Set up Claude Code hooks to block dangerous git commands (push, reset --hard, clean, branch -D, etc.) before they execute. Use when user wants to prevent destructive git operations, add git safety hooks, or block git push/reset in Claude Code. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/misc/git-guardrails-claude-code) | MIT |
 | [`grill-me`](skills/grill-me/) | Matt Pocock | A relentless interview to sharpen a plan or design. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/productivity/grill-me) | MIT |
 | [`grill-with-docs`](skills/grill-with-docs/) | Matt Pocock | A relentless interview to sharpen a plan or design, which also creates docs (ADR's and glossary) as we go. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/engineering/grill-with-docs) | MIT |
-| [`grilling`](skills/grilling/) | Matt Pocock | Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/grilling) | MIT |
+| [`grilling`](skills/grilling/) | Matt Pocock | Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/1fffdf0c54d934d4cde43044cdf7477ec5284dfd/skills/productivity/grilling) | MIT |
 | [`handoff`](skills/handoff/) | Matt Pocock | Compact the current conversation into a handoff document for another agent to pick up. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/handoff) | MIT |
 | [`implement`](skills/implement/) | Matt Pocock | Implement a piece of work based on a spec or set of tickets. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/implement) | MIT |
 | [`implement-spec`](skills/implement-spec/) | Matt Pocock | Implement the result of /to-spec and /to-tickets in code. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/implement-spec) | MIT |
@@ -173,12 +173,12 @@ These upstream skills are installed only when requested.
 
 | Skill | Family | Source | Licence |
 |---|---|---|---|
-| `animate` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/animate) | MIT |
-| `animate-expo` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/animate-expo) | MIT |
-| `animation-performance` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/animation-performance) | MIT |
-| `animation-vocabulary` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/animation-vocabulary) | MIT |
-| `apple-design` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/apple-design) | MIT |
-| `ask-sonner` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/ask-sonner) | MIT |
+| `animate` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/animate) | MIT |
+| `animate-expo` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/animate-expo) | MIT |
+| `animation-performance` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/animation-performance) | MIT |
+| `animation-vocabulary` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/animation-vocabulary) | MIT |
+| `apple-design` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/apple-design) | MIT |
+| `ask-sonner` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/ask-sonner) | MIT |
 | `better-accessibility` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/185cb53a3035d48212cb9b553770400c89e249f3/skills/better-accessibility) | MIT |
 | `better-colors` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/better-colors) | MIT |
 | `better-interface` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/better-interface) | MIT |
@@ -187,29 +187,29 @@ These upstream skills are installed only when requested.
 | `better-ui` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/better-ui) | MIT |
 | `better-writing` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/better-writing) | MIT |
 | `break` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/185cb53a3035d48212cb9b553770400c89e249f3/skills/break) | MIT |
-| `break-ui` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/break-ui) | MIT |
+| `break-ui` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/break-ui) | MIT |
 | `build-design` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/build-design) | MIT |
 | `build-iterated-agentic-loop` | workflows | [humanlayer/skills](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/build-iterated-agentic-loop/skills/build-iterated-agentic-loop) | MIT |
-| `choreograph` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/choreograph) | MIT |
+| `choreograph` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/choreograph) | MIT |
 | `design-control-loop` | workflows | [humanlayer/skills](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/design-control-loop/skills/design-control-loop) | MIT |
 | `design-taste-frontend` | design | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill/tree/952435f63acece7d2fcb4b4d3c1786c1c43603e0/skills/taste-skill) | MIT |
-| `emil-design-eng` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/emil-design-eng) | MIT |
+| `emil-design-eng` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/emil-design-eng) | MIT |
 | `explain-interface` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/explain-interface) | MIT |
-| `find-animation-opportunities` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/find-animation-opportunities) | MIT |
+| `find-animation-opportunities` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/find-animation-opportunities) | MIT |
 | `gestures` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/gestures) | MIT |
 | `icon-set-audit` | design | [shadcn-labs/skills](https://github.com/shadcn-labs/skills/tree/5316082202ab6a7e0779b16b5c58b846c006a460/skills/icon-set-audit) | MIT |
 | `icon-set-extend` | design | [shadcn-labs/skills](https://github.com/shadcn-labs/skills/tree/5316082202ab6a7e0779b16b5c58b846c006a460/skills/icon-set-extend) | MIT |
 | `icon-set-generator` | design | [shadcn-labs/skills](https://github.com/shadcn-labs/skills/tree/5316082202ab6a7e0779b16b5c58b846c006a460/skills/icon-set-generator) | MIT |
-| `improve-animations` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/improve-animations) | MIT |
+| `improve-animations` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/improve-animations) | MIT |
 | `improve-claude-md` | workflows | [humanlayer/skills](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/improve-claude-md/skills/improve-claude-md) | MIT |
 | `interface-review` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/interface-review) | MIT |
-| `last30days` | research | [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill/tree/7b4eb89f74979945734c6c8601ef25f78e5ce476/skills/last30days) | MIT |
+| `last30days` | research | [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill/tree/25debda4f47f1ed9b5e8d65858a7fe7322492413/skills/last30days) | MIT |
 | `learn-taste` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/learn-taste) | MIT |
-| `mobile-native` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/mobile-native) | MIT |
+| `mobile-native` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/mobile-native) | MIT |
 | `narrow-react-prop-types` | workflows | [humanlayer/skills](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/narrow-react-prop-types/skills/narrow-react-prop-types) | MIT |
 | `pick-ui-library` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/pick-ui-library) | MIT |
 | `prototype` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/prototype) | MIT |
-| `remove-animations` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/remove-animations) | MIT |
+| `remove-animations` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/remove-animations) | MIT |
 | `review-animations` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/review-animations) | MIT |
 | `rpi` | workflows | [humanlayer/skills](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/rpi/skills/rpi) | MIT |
 | `show-me` | workflows | [humanlayer/skills](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/show-me/skills/show-me) | MIT |
@@ -217,9 +217,9 @@ These upstream skills are installed only when requested.
 | `typesafe-ai` | research | [typesafe-ai/skills](https://github.com/typesafe-ai/skills/tree/302eea662c54bca6730873fe245bec1d69ebc23d/skills/typesafe-ai) | MIT |
 | `variant` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/skills/variant) | MIT |
 | `visual-pr` | workflows | [humanlayer/skills](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/visual-pr/skills/visual-pr) | MIT |
-| `write-swift` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/write-swift) | MIT |
-| `fix-layout-shift` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/skills/fix-layout-shift) | MIT |
-| `interrupt-ui` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/fba220cc17cf5699e925e6b7eac006c36eed0d00/skills/interrupt-ui) | MIT |
+| `write-swift` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/write-swift) | MIT |
+| `fix-layout-shift` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/fix-layout-shift) | MIT |
+| `interrupt-ui` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/interrupt-ui) | MIT |
 | `better-motion` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/102958398bc713f27ac352d84c0d3efce0544e95/skills/better-motion) | MIT |
 | `upskill` | workflows | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/102958398bc713f27ac352d84c0d3efce0544e95/skills/upskill) | MIT |
 | `viewport-audit` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/185cb53a3035d48212cb9b553770400c89e249f3/skills/viewport-audit) | MIT |
