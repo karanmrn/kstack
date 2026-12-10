@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/productivity/grilling` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/productivity/grilling) at commit `f72828b`.
+This folder is a copy of `skills/productivity/grilling` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/1fffdf0c54d934d4cde43044cdf7477ec5284dfd/skills/productivity/grilling) at commit `1fffdf0`.
 kstack adds only this file.
 Report problems with the skill upstream.
 
