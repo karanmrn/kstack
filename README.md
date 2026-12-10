@@ -191,6 +191,7 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`hill-climb`](skills/hill-climb/) | Use when the user asks for hill climb or an iterative four-model review against a measurable target. | kstack |
 | [`mac-disk-cleanup`](skills/mac-disk-cleanup/) | Free disk space on a developer Mac safely. | kstack |
 | [`openrouter`](skills/openrouter/) | List, ask, compare and launch OpenRouter models from the shell. | kstack |
+| [`pr-proof-images`](skills/pr-proof-images/) | Use when a pull request changes something a person can see and needs before/after images in its body, or when an agent says it could not... | kstack |
 | [`supervise-agent-fleet`](skills/supervise-agent-fleet/) | Supervise several coding agents that work in parallel and ship through pull requests. | kstack |
 | [`working-agreement`](skills/working-agreement/) | Apply a consistent working agreement to software tasks, from bug reproduction and browser checks to approval and clear user updates. | kstack |
 <!-- kstack:skills:end -->

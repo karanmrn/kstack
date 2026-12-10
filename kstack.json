@@ -618,6 +618,11 @@
       "license": "MIT"
     },
     {
+      "name": "pr-proof-images",
+      "source": "karanmrn/kstack",
+      "path": "skills/pr-proof-images"
+    },
+    {
       "name": "principle-attack-the-premise",
       "source": "backnotprop/pstack",
       "path": "skills/principle-attack-the-premise",

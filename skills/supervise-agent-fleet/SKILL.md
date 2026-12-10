@@ -34,6 +34,7 @@ Track every open PR until it merges or closes. Check failures, conflicts, and re
 | `needs-decision` | Decide if the brief gives you the authority. If not, ask the human. Reply with the decision and record that it is resolved. |
 | `blocked` | Read the evidence. Fix the cause or give the missing access. Do not let the agent retry the same failure. |
 | No signal for a long time | Look at the agent's terminal. If it is stuck, send one direct steer. If that fails, stop it and dispatch again with a better brief. |
+| Stopped on a usage limit | Dispatch the task again on another authorised harness. Point the new agent at the same worktree and branch, so the work done so far is kept. |
 | `done` | Go to step 3. |
 
 ## 3. Review each PR
@@ -43,7 +44,7 @@ Read the PR from the forge, not from the agent's summary.
 1. Confirm the PR is not a draft and its branch holds the agent's latest commit.
 2. Read the full diff. Compare it with the brief: missing scope, extra scope, removed tests, weaker checks.
 3. Confirm CI is green. A red or flaky check is a finding, also when the PR did not cause it.
-4. Check the proof in the PR body: before and after evidence that a reviewer can repeat.
+4. Check the proof in the PR body: before and after evidence that a reviewer can repeat. A visible change needs images that load on the PR page. See [`pr-proof-images`](../pr-proof-images/SKILL.md).
 5. Send each finding back to the same agent as one concrete instruction. Review again after each push.
 
 A PR is ready when the diff matches the brief, CI is green and no review comment is open.
