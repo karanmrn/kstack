@@ -21,7 +21,11 @@ class GitGuardrailsTests(unittest.TestCase):
                         "sh -c 'git restore --source=HEAD file'",
                         "sh -c 'git reset --hard'", "sh -c 'git branch -D topic'",
                         "sh -c 'git checkout .'", "sh -c 'git restore .'",
-                        'git clean --force', 'git clean -fd -- -n'):
+                        'git clean --force', 'git clean -fd -- -n',
+                        'git -C "$(pwd)" clean -df', 'git -C "$(pwd)" restore --source=HEAD file',
+                        'git clean -f -e -n', 'git clean -f --exclude -n',
+                        'git -c clean.requireForce=false clean -d', 'git clean -i',
+                        'git clean -f --exclude=-n', 'git clean -fen'):
             with self.subTest(command=command):
                 self.assertEqual(self.run_hook(command), 2)
 
@@ -29,6 +33,8 @@ class GitGuardrailsTests(unittest.TestCase):
         for command in ('git -C /tmp status', 'git log --oneline', 'git restore --staged file',
                         'git branch -d merged', 'git clean -n', 'git clean --dry-run',
                         'git clean -nfd', 'git clean --force --dry-run',
-                        "sh -c 'git clean -nf'"):
+                        "sh -c 'git clean -nf'", "git commit -m 'fix git push'",
+                        "printf '%s\\n' 'git push'", "echo '$(git push)'",
+                        'git clean -e pattern -n', 'git clean -en -n'):
             with self.subTest(command=command):
                 self.assertEqual(self.run_hook(command), 0)
