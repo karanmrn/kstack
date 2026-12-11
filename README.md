@@ -5,6 +5,8 @@ Its core pack holds skills from five upstream families: [Addy Osmani's agent ski
 It also includes skills of its own, written from real fleet workflows.
 Each copied skill keeps an `UPSTREAM.md` with its source commit and licence. Star and follow the upstream repositories for the newest versions.
 
+[compact-adviser](https://github.com/kunchenguid/compact-adviser) is available as a complete plugin from its upstream repository.
+
 [`vision`](skills/vision/) comes from [Kun Chen's vision repository](https://github.com/kunchenguid/vision). It drafts and stress-tests a project vision with an interactive review board.
 [`vision-md-triage-verdict`](skills/vision-md-triage-verdict/) is a separate skill from [grok-ship](https://github.com/kunchenguid/grok-ship), not part of the vision package.
 
@@ -167,19 +169,13 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`14-day-stale-pr-close`](skills/14-day-stale-pr-close/) | Use to close contributor PRs that have been waiting on the author for stale-days with no author push, comment, or review. | Kun Chen |
 | [`ahoy`](skills/ahoy/) | Use when the captain explicitly says ahoy or /ahoy, or asks for a session recap of what happened since they last spoke, plus any visibly... | Kun Chen |
 | [`axi`](skills/axi/) | Agent eXperience Interface (AXI) - ergonomic standards for building CLI tools that agents use via shell execution. | Kun Chen |
-| [`cache-architecture`](skills/cache-architecture/) | Cache storage locations, permissions, context scoping, isolation rules, and lifecycle management in quota-axi. | Kun Chen |
 | [`chrome-devtools-axi`](skills/chrome-devtools-axi/) | Control a Chrome browser session through the chrome-devtools-axi CLI - navigate, snapshot, click, fill forms, run JavaScript, inspect... | Kun Chen |
-| [`compact-adviser`](skills/compact-adviser/) | Read or change compact-adviser settings for Codex - the mode (hint or off), the minimum context before a checkpoint is judged, the... | Kun Chen |
 | [`gh-axi`](skills/gh-axi/) | Operate GitHub through the gh-axi CLI - issues, pull requests, discussions, stacked PRs, workflow runs, workflows, releases,... | Kun Chen |
 | [`gnhf`](skills/gnhf/) | Use when the user asks to run GNHF, says they are going to sleep or leaving and wants an agent-managed coding run, asks to supervise,... | Kun Chen |
 | `kun` (link-only) | Summon Kun to solve your problems. | Kun Chen |
 | [`lavish`](skills/lavish/) | Turn complex or visual agent responses into rich, reviewable HTML artifacts (HTML files) the user can annotate and send feedback on,... | Kun Chen |
 | [`no-mistakes`](skills/no-mistakes/) | Validate your code changes through the no-mistakes pipeline - automated code review, tests, lint, docs, push, PR, and CI - before they... | Kun Chen |
-| [`provider-adapters`](skills/provider-adapters/) | Provider-specific auth sources, quota windows, endpoint shapes, error recovery, and quirks for the quota-axi providers with dedicated... | Kun Chen |
-| [`provider-onboarding`](skills/provider-onboarding/) | Rules, checklist, credential selection machinery, multi-source handover, delegated refresh contract, and test discipline for onboarding... | Kun Chen |
 | [`quota-axi`](skills/quota-axi/) | Report local Claude, Codex, Cursor, GitHub Copilot, Grok, Kimi, Z.AI, Alibaba, OpenCode Go, Antigravity, Command Code, MiniMax, MiMo,... | Kun Chen |
-| [`quota-interpretation`](skills/quota-interpretation/) | Rules and algorithms for quota interpretation, pace calculation, runway derivation, selection signals, and output tier rendering (TOON,... | Kun Chen |
-| [`release-ci`](skills/release-ci/) | Release automation, CI workflows, release-please configuration, contribution gate, and lockfile formatting in quota-axi. | Kun Chen |
 | [`stow`](skills/stow/) | Sweep the current conversation for durable knowledge - user preferences, project facts, operational gotchas, standing decisions, and... | Kun Chen |
 | [`tasks-axi`](skills/tasks-axi/) | Manage a task backlog through the tasks-axi CLI - add, list, show, start, and complete tasks; track blocked-by dependencies, structured... | Kun Chen |
 | [`vision`](skills/vision/) | Draft and stress-test a repository's vision - in an existing VISION.md, or otherwise as the Vision section of STRATEGY.md - then iterate... | Kun Chen |
