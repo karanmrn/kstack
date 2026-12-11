@@ -1,7 +1,7 @@
 # Upstream
 
 This folder is a copy of `skills/poteto-help` from [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/0ee0b4e6e8f38209605c4c01c94259304b45fd5d/skills/poteto-help) at commit `0ee0b4e`.
-kstack adds only this file.
+kstack links to the upstream pstack guides because they are not bundled.
 Report problems with the skill upstream.
 
 ## Licence: MIT
