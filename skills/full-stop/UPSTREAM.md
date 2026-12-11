@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/full-stop` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/full-stop) at commit `11e37a7`.
+This folder is a copy of `skills/full-stop` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/1b7c50ecfdd85154180fa0282a75a7f635ea451e/skills/full-stop) at commit `1b7c50e`.
 kstack adds only this file.
 Report problems with the skill upstream.
 
