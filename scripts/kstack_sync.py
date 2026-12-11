@@ -203,7 +203,7 @@ def check_source(
 
     for entry in source.entries:
         new_tree = tree_id(repo, result.head, entry["path"])
-        if new_tree is None:
+        if new_tree is None or tree_id(repo, result.head, f'{entry["path"]}/SKILL.md') is None:
             result.gone.append(entry["name"])
             continue
         old_commit = entry.get("commit")

@@ -250,7 +250,7 @@ class ChangeDetectionTest(UpstreamFixture):
         self.assertEqual(
             kstack_sync.summary_lines([core, optional], ["other/repo"]),
             [
-                "Example: 1 updated, 2 new, 1 held for manual refresh (adapted)",
+                "Example: 1 updated, 2 new, 1 held for manual refresh (adapted), 1 deleted upstream",
                 "artist: unchanged",
                 "Not checked (wildcard matches no tracked source): other/repo",
             ],
@@ -522,15 +522,18 @@ class SyncCommandTest(UpstreamFixture):
         self.assertFalse(self.pr_bodies)
 
     def test_deleted_core_and_optional_skills_are_reported_without_pr(self):
-        for repo, name in ((self.upstream, "beta"), (self.design, "animate")):
+        for repo, name in ((self.upstream, "beta"), (self.upstream, "adapted"), (self.design, "animate")):
+            write(repo / "skills" / name / "notes.txt", "Remaining file.\n")
             (repo / "skills" / name / "SKILL.md").unlink()
             commit_all(repo, f"Remove {name}")
         output = "\n".join(self.sync(install=False))
         flags, rest = output.split("## Summary", 1)
-        for name in ("beta", "animate"):
+        deleted_lines = [line for line in rest.splitlines() if "Deleted upstream:" in line]
+        for name in ("beta", "adapted", "animate"):
             self.assertIn(f"`{name}`: deleted upstream", flags)
-            self.assertIn(f"Deleted upstream: `{name}`", rest)
+            self.assertTrue(any(f"`{name}`" in line for line in deleted_lines))
             self.assertIn(f"Remove {name}", rest)
+        self.assertIn("2 deleted upstream", rest)
         self.assertIn("1 deleted upstream", rest)
         self.assertFalse(self.pr_bodies)
 
@@ -562,7 +565,7 @@ class SyncCommandTest(UpstreamFixture):
         self.advance_upstream()
         settings = self.settings.read_text()
         lines = self.sync(dry_run=True)
-        self.assertIn("Example: 1 updated, 2 new, 1 held for manual refresh (adapted)", lines)
+        self.assertIn("Example: 1 updated, 2 new, 1 held for manual refresh (adapted), 1 deleted upstream", lines)
         self.assertIn("Would install 2 new skills: delta, gamma", lines)
         self.assertEqual(self.settings.read_text(), settings)
         self.assertEqual(self.remote_branches(), ["master"])
