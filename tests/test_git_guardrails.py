@@ -1,6 +1,8 @@
 import json
+import os
 from pathlib import Path
 import subprocess
+import tempfile
 import unittest
 
 HOOK = Path(__file__).resolve().parents[1] / 'skills/git-guardrails-claude-code/scripts/block-dangerous-git.sh'
@@ -38,3 +40,16 @@ class GitGuardrailsTests(unittest.TestCase):
                         'git clean -e pattern -n', 'git clean -en -n'):
             with self.subTest(command=command):
                 self.assertEqual(self.run_hook(command), 0)
+
+    def test_large_command_is_parsed(self):
+        self.assertEqual(self.run_hook(' ' * 3000000 + 'git push'), 2)
+        self.assertEqual(self.run_hook(' ' * 3000000 + 'git status'), 0)
+
+    def test_python_startup_failure_blocks(self):
+        with tempfile.TemporaryDirectory(dir=HOOK.parents[3]) as directory:
+            python = Path(directory) / 'python3'
+            python.write_text('#!/bin/sh\nexit 127\n')
+            python.chmod(0o755)
+            result = subprocess.run(['/bin/bash', str(HOOK)], input='{}', text=True,
+                                    capture_output=True, env={**os.environ, 'PATH': directory})
+            self.assertEqual(result.returncode, 2)

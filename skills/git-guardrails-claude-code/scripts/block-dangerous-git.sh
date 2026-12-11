@@ -1,13 +1,12 @@
 #!/bin/bash
-INPUT=$(cat)
-HOOK_INPUT="$INPUT" python3 - <<'PY'
+if python3 /dev/fd/3 3<<'PY'
 import json
 import os
 import shlex
 import sys
 
 try:
-    command = json.loads(os.environ['HOOK_INPUT'])['tool_input']['command']
+    command = json.load(sys.stdin)['tool_input']['command']
 except (KeyError, TypeError, ValueError):
     print('BLOCKED: unable to parse command', file=sys.stderr)
     sys.exit(2)
@@ -123,3 +122,8 @@ while pending:
             print('BLOCKED: dangerous git command requires explicit authority.', file=sys.stderr)
             sys.exit(2)
 PY
+then
+    exit 0
+else
+    exit 2
+fi
