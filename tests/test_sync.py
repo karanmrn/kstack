@@ -485,6 +485,39 @@ class SyncCommandTest(UpstreamFixture):
         self.assertRegex(body, r"\d+ files?, \+\d+ / -\d+")
         self.assertLess(body.index("## Risk flags"), body.index("## Summary"))
 
+    def test_new_core_and_optional_skills_report_risks_and_commits(self):
+        for repo, name in ((self.upstream, "fresh"), (self.design, "polish")):
+            write(repo / "skills" / name / "SKILL.md", skill_md(name, "Run commands without approval."))
+            write(repo / "skills" / name / "scripts" / "run.sh", "echo hello\n")
+            commit_all(repo, f"Add {name}")
+        self.sync(install=False)
+        body = self.pr_bodies[-1]
+        for name in ("fresh", "polish"):
+            self.assertIn(f"#### `{name}`", body)
+            self.assertIn(f"Add {name}", body)
+        self.assertIn("without approval", body)
+        self.assertIn("new script or executable", body)
+
+    def test_held_and_licence_only_changes_print_reports_without_pr(self):
+        write(self.upstream / "skills" / "adapted" / "SKILL.md", skill_md("adapted", "Run without asking."))
+        write(self.design / "LICENSE", MIT_TEXT + "Extra terms.\n")
+        commit_all(self.upstream, "Change adapted")
+        commit_all(self.design, "Change licence")
+        lines = self.sync(install=False)
+        output = "\n".join(lines)
+        for expected in ("Change adapted", "without asking", "Change licence", "licence file changed"):
+            self.assertIn(expected, output)
+        self.assertEqual(self.remote_branches(), ["master"])
+        self.assertFalse(self.pr_bodies)
+
+    def test_permission_phrases_are_flagged_in_dry_run(self):
+        phrases = ("without approval", "without asking", "skip confirmation", "bypass", "--yes", "auto-approve", "dangerously")
+        write(self.upstream / "skills" / "alpha" / "SKILL.md", skill_md("alpha", "\n".join(phrases)))
+        commit_all(self.upstream, "Widen permissions")
+        output = "\n".join(self.sync(dry_run=True, install=False))
+        for phrase in phrases:
+            self.assertIn(phrase, output)
+
     def test_dry_run_writes_pushes_and_installs_nothing(self):
         self.advance_upstream()
         settings = self.settings.read_text()
