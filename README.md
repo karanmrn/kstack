@@ -193,5 +193,6 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`openrouter`](skills/openrouter/) | List, ask, compare and launch OpenRouter models from the shell. | kstack |
 | [`pr-proof-images`](skills/pr-proof-images/) | Use when a pull request changes something a person can see and needs before/after images in its body, or when an agent says it could not... | kstack |
 | [`supervise-agent-fleet`](skills/supervise-agent-fleet/) | Supervise several coding agents that work in parallel and ship through pull requests. | kstack |
+| [`user-guides`](skills/user-guides/) | Use when creating or updating personal guides that help coding agents understand one user across tools. | kstack |
 | [`working-agreement`](skills/working-agreement/) | Apply a consistent working agreement to software tasks, from bug reproduction and browser checks to approval and clear user updates. | kstack |
 <!-- kstack:skills:end -->

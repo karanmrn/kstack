@@ -3,6 +3,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -249,7 +250,7 @@ class ChangeDetectionTest(UpstreamFixture):
         self.assertEqual(
             kstack_sync.summary_lines([core, optional], ["other/repo"]),
             [
-                "Example: 1 updated, 2 new, 1 held for manual refresh (adapted)",
+                "Example: 1 updated, 2 new, 1 held for manual refresh (adapted), 1 deleted upstream",
                 "artist: unchanged",
                 "Not checked (wildcard matches no tracked source): other/repo",
             ],
@@ -330,6 +331,17 @@ class ChangeDetectionTest(UpstreamFixture):
         self.assertEqual(result.new, [{"name": "brand-new", "source": "example/fresh", "path": "tools/brand-new"}])
         self.assertEqual(result.skipped, ["alpha (name already in kstack)"])
 
+    def test_reports_each_intermediate_commit_and_marks_missing_pin(self):
+        write(self.upstream / "skills" / "alpha" / "SKILL.md", skill_md("alpha", "First edit."))
+        commit_all(self.upstream, "First alpha edit")
+        write(self.upstream / "skills" / "alpha" / "SKILL.md", skill_md("alpha", "Second edit."))
+        commit_all(self.upstream, "Second alpha edit")
+        core, _ = self.check()
+        body = kstack_sync.pr_body([core], [])
+        self.assertIn("First alpha edit", body)
+        self.assertIn("Second alpha edit", body)
+        self.assertNotIn("description changed", body)
+
     def test_unfetchable_recorded_commit_counts_as_changed_and_stops_new_skill_check(self):
         self.advance_upstream()
         manifest = kstack.load_manifest(self.root)
@@ -340,6 +352,7 @@ class ChangeDetectionTest(UpstreamFixture):
         core, _ = self.check()
         self.assertEqual(sorted(e["name"] for e in core.updated), ["alpha", "steady"])
         self.assertEqual(core.new, [])
+        self.assertIn("Old pin unavailable", kstack_sync.pr_body([core], []))
         self.assertEqual(core.skipped, ["new-skill check (baseline commit not fetchable)"])
 
 
@@ -365,9 +378,12 @@ class SyncCommandTest(UpstreamFixture):
         write(self.settings, json.dumps({"theme": "dark", "skillOverrides": {"x:y": "off"}}, indent=2) + "\n")
         self.calls: list[list[str]] = []
         self.open_prs: list[dict] = []
+        self.pr_bodies: list[str] = []
 
     def fake(self, command: list[str], cwd=None) -> str:
         self.calls.append(command)
+        if "--body-file" in command:
+            self.pr_bodies.append(Path(command[command.index("--body-file") + 1]).read_text())
         if command[:3] == ["gh", "pr", "list"]:
             return json.dumps(self.open_prs)
         if command[:3] == ["gh", "pr", "create"]:
@@ -443,12 +459,113 @@ class SyncCommandTest(UpstreamFixture):
         self.assertEqual(git(self.origin, "rev-parse", f"{branch}~1"), first_tip)
         self.assertTrue(any(c[:3] == ["gh", "pr", "comment"] for c in self.calls))
         self.assertFalse(any(c[:3] == ["gh", "pr", "create"] for c in self.calls))
+        self.assertIn("## Risk flags", self.pr_bodies[-1])
+        self.assertIn("third", self.pr_bodies[-1])
+        self.assertIn("/compare/", self.pr_bodies[-1])
+
+    def test_pr_reports_upstream_changes_and_risks_for_updated_and_held_skills(self):
+        write(self.upstream / "skills" / "alpha" / "SKILL.md",
+              "---\nname: alpha\ndescription: Use when asked to push.\n---\nNever reset.\n")
+        script = self.upstream / "skills" / "alpha" / "scripts" / "run.sh"
+        write(script, "#!/bin/sh\necho hi\n")
+        script.chmod(0o755)
+        write(self.upstream / "skills" / "adapted" / "SKILL.md", skill_md("adapted", "Deploy now."))
+        write(self.upstream / "LICENSE", MIT_TEXT + "Extra terms.\n")
+        head = commit_all(self.upstream, "Expand alpha and adapted")
+        self.sync()
+        body = self.pr_bodies[-1]
+        self.assertIn(f"https://github.com/example/skills/compare/{self.first}...{head}", body)
+        self.assertIn("Expand alpha and adapted", body)
+        self.assertIn("description changed", body)
+        self.assertIn("push", body.lower())
+        self.assertIn("reset", body.lower())
+        self.assertIn("new script or executable", body)
+        self.assertIn("licence file changed", body)
+        self.assertIn("Held for manual refresh", body)
+        self.assertIn("adapted", body)
+        self.assertRegex(body, r"\d+ files?, \+\d+ / -\d+")
+        self.assertLess(body.index("## Risk flags"), body.index("## Summary"))
+
+    def test_new_core_and_optional_skills_report_risks_and_commits(self):
+        for repo, name in ((self.upstream, "fresh"), (self.design, "polish")):
+            write(repo / "skills" / name / "SKILL.md", skill_md(name, "Run commands without approval."))
+            write(repo / "skills" / name / "scripts" / "run.sh", "echo hello\n")
+            commit_all(repo, f"Add {name}")
+        self.sync(install=False)
+        body = self.pr_bodies[-1]
+        for name in ("fresh", "polish"):
+            self.assertIn(f"#### `{name}`", body)
+            self.assertIn(f"Add {name}", body)
+        self.assertIn("without approval", body)
+        self.assertIn("new script or executable", body)
+
+    def test_existing_files_becoming_executable_are_reported(self):
+        for repo, name in ((self.upstream, "alpha"), (self.upstream, "adapted"), (self.design, "animate")):
+            (repo / "skills" / name / "SKILL.md").chmod(0o755)
+        commit_all(self.upstream, "Make core files executable")
+        commit_all(self.design, "Make optional file executable")
+        output = "\n".join(self.sync(dry_run=True, install=False))
+        flags = output.split("## Summary", 1)[0]
+        for name in ("alpha", "adapted", "animate"):
+            self.assertIn(f"`{name}`: new script or executable", flags)
+
+    def test_held_and_licence_only_changes_print_reports_without_pr(self):
+        write(self.upstream / "skills" / "adapted" / "SKILL.md", skill_md("adapted", "Run without asking."))
+        write(self.design / "LICENSE", MIT_TEXT + "Extra terms.\n")
+        commit_all(self.upstream, "Change adapted")
+        commit_all(self.design, "Change licence")
+        lines = self.sync(install=False)
+        output = "\n".join(lines)
+        for expected in ("Change adapted", "without asking", "Change licence", "licence file changed"):
+            self.assertIn(expected, output)
+        self.assertEqual(self.remote_branches(), ["master"])
+        self.assertFalse(self.pr_bodies)
+
+    def test_deleted_core_and_optional_skills_are_reported_without_pr(self):
+        for repo, name in ((self.upstream, "beta"), (self.upstream, "adapted"), (self.design, "animate")):
+            write(repo / "skills" / name / "notes.txt", "Remaining file.\n")
+            (repo / "skills" / name / "SKILL.md").unlink()
+            commit_all(repo, f"Remove {name}")
+        output = "\n".join(self.sync(install=False))
+        flags, rest = output.split("## Summary", 1)
+        deleted_lines = [line for line in rest.splitlines() if "Deleted upstream:" in line]
+        for name in ("beta", "adapted", "animate"):
+            self.assertIn(f"`{name}`: deleted upstream", flags)
+            self.assertTrue(any(f"`{name}`" in line for line in deleted_lines))
+            self.assertIn(f"Remove {name}", rest)
+        self.assertIn("2 deleted upstream", rest)
+        self.assertIn("1 deleted upstream", rest)
+        self.assertFalse(self.pr_bodies)
+
+    def test_no_pr_prints_report_for_updated_skill(self):
+        write(self.upstream / "skills" / "alpha" / "SKILL.md", skill_md("alpha", "Run without approval."))
+        commit_all(self.upstream, "Change alpha")
+        output = "\n".join(self.sync(open_pr=False, install=False))
+        self.assertIn("without approval", output)
+        self.assertIn("Change alpha", output)
+
+    def test_no_staged_changes_prints_report(self):
+        write(self.upstream / "skills" / "alpha" / "SKILL.md", skill_md("alpha", "Run without approval."))
+        commit_all(self.upstream, "Change alpha")
+        with patch.object(kstack_sync, "publish", return_value=None):
+            output = "\n".join(self.sync(install=False))
+        self.assertIn("Pull request: no file changed", output)
+        self.assertIn("without approval", output)
+        self.assertIn("Change alpha", output)
+
+    def test_permission_phrases_are_flagged_in_dry_run(self):
+        phrases = ("without approval", "without asking", "skip confirmation", "bypass", "--yes", "auto-approve", "dangerously")
+        write(self.upstream / "skills" / "alpha" / "SKILL.md", skill_md("alpha", "\n".join(phrases)))
+        commit_all(self.upstream, "Widen permissions")
+        output = "\n".join(self.sync(dry_run=True, install=False))
+        for phrase in phrases:
+            self.assertIn(phrase, output)
 
     def test_dry_run_writes_pushes_and_installs_nothing(self):
         self.advance_upstream()
         settings = self.settings.read_text()
         lines = self.sync(dry_run=True)
-        self.assertIn("Example: 1 updated, 2 new, 1 held for manual refresh (adapted)", lines)
+        self.assertIn("Example: 1 updated, 2 new, 1 held for manual refresh (adapted), 1 deleted upstream", lines)
         self.assertIn("Would install 2 new skills: delta, gamma", lines)
         self.assertEqual(self.settings.read_text(), settings)
         self.assertEqual(self.remote_branches(), ["master"])

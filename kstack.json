@@ -79,7 +79,7 @@
       "name": "ask-matt",
       "source": "mattpocock/skills",
       "path": "skills/engineering/ask-matt",
-      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
       "license": "MIT"
     },
     {
@@ -339,7 +339,7 @@
       "name": "full-stop",
       "source": "t3dotgg/tstack",
       "path": "skills/full-stop",
-      "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
+      "commit": "1b7c50ecfdd85154180fa0282a75a7f635ea451e",
       "license": "MIT"
     },
     {
@@ -560,7 +560,7 @@
       "name": "no-mistakes",
       "source": "kunchenguid/no-mistakes",
       "path": "skills/no-mistakes",
-      "commit": "21e899784b6319ed095f184aa8e812c9bb7ee26c",
+      "commit": "5a0b4357625d4aad57e413ea0e4b0ce04ae89891",
       "license": "MIT"
     },
     {
@@ -1118,6 +1118,11 @@
       "license": "MIT"
     },
     {
+      "name": "user-guides",
+      "source": "karanmrn/kstack",
+      "path": "skills/user-guides"
+    },
+    {
       "name": "working-agreement",
       "source": "karanmrn/kstack",
       "path": "skills/working-agreement"
@@ -1157,7 +1162,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/animate",
-      "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "license": "MIT"
     },
     {
@@ -1165,7 +1170,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/animate-expo",
-      "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "license": "MIT"
     },
     {
@@ -1173,7 +1178,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/animation-performance",
-      "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "license": "MIT"
     },
     {
@@ -1269,7 +1274,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/break-ui",
-      "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "license": "MIT"
     },
     {
@@ -1317,7 +1322,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/emil-design-eng",
-      "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "license": "MIT"
     },
     {
@@ -1333,7 +1338,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/find-animation-opportunities",
-      "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "license": "MIT"
     },
     {
@@ -1373,7 +1378,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/improve-animations",
-      "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "license": "MIT"
     },
     {
@@ -1397,7 +1402,7 @@
       "family": "research",
       "source": "mvanhorn/last30days-skill",
       "path": "skills/last30days",
-      "commit": "25debda4f47f1ed9b5e8d65858a7fe7322492413",
+      "commit": "46bf714b8518c62d0b34a63a703e332022dc89e2",
       "license": "MIT"
     },
     {
@@ -1405,7 +1410,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/learn-taste",
-      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "license": "MIT"
     },
     {
@@ -1413,7 +1418,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/mobile-native",
-      "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "license": "MIT"
     },
     {
@@ -1429,7 +1434,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/pick-ui-library",
-      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "license": "MIT"
     },
     {
@@ -1437,7 +1442,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/prototype",
-      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "license": "MIT"
     },
     {
@@ -1445,7 +1450,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/remove-animations",
-      "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "license": "MIT"
     },
     {
@@ -1453,7 +1458,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/review-animations",
-      "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "license": "MIT"
     },
     {
@@ -1517,7 +1522,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/fix-layout-shift",
-      "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
       "license": "MIT"
     },
     {
