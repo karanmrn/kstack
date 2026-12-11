@@ -11,7 +11,7 @@ Sets up a PreToolUse hook that intercepts and blocks dangerous git commands befo
 
 - `git push` (all variants including `--force`)
 - `git reset --hard`
-- `git clean` (all variants)
+- `git clean` with force, unless dry-run is set
 - `git branch -D`
 - `git checkout .` / `git restore .` / `git restore --source`
 

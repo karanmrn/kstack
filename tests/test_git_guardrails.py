@@ -15,12 +15,20 @@ class GitGuardrailsTests(unittest.TestCase):
         for command in ('git -C /tmp push origin main', 'git clean -df',
                         'git restore --source=HEAD file', 'git -c a=b reset --hard',
                         'git branch -D topic', 'git checkout .', 'git restore .',
-                        'echo ok && git --git-dir=/tmp/repo push'):
+                        'echo ok && git --git-dir=/tmp/repo push',
+                        "bash -c 'git -C /tmp push origin main'",
+                        'echo "$(git push)"', "sh -c 'git clean -df'",
+                        "sh -c 'git restore --source=HEAD file'",
+                        "sh -c 'git reset --hard'", "sh -c 'git branch -D topic'",
+                        "sh -c 'git checkout .'", "sh -c 'git restore .'",
+                        'git clean --force', 'git clean -fd -- -n'):
             with self.subTest(command=command):
                 self.assertEqual(self.run_hook(command), 2)
 
     def test_allows_read_only_commands(self):
         for command in ('git -C /tmp status', 'git log --oneline', 'git restore --staged file',
-                        'git branch -d merged'):
+                        'git branch -d merged', 'git clean -n', 'git clean --dry-run',
+                        'git clean -nfd', 'git clean --force --dry-run',
+                        "sh -c 'git clean -nf'"):
             with self.subTest(command=command):
                 self.assertEqual(self.run_hook(command), 0)
