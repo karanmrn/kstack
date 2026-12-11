@@ -133,4 +133,5 @@ Use `--no-pr` to change the files in place without a commit, and `--no-install` 
 The command needs Python 3, Git, network access and an authenticated `gh` CLI.
 
 To add a skill of your own, create `skills/<name>/SKILL.md`, add an entry with `"source": "karanmrn/kstack"` to `kstack.json`, and run `render`.
+Set the skill's frontmatter `name` to its folder name.
 To accept a new core upstream family, add it to `families` in `kstack.json`, then run all four steps.
