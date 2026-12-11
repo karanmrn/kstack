@@ -37,6 +37,15 @@ UPSTREAM_NOTE = "UPSTREAM.md"
 TABLE_START = "<!-- kstack:skills:start -->"
 TABLE_END = "<!-- kstack:skills:end -->"
 REDISTRIBUTABLE = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC"}
+# These fragments and internal notes are not standalone core skills.
+EXCLUDED_SKILLS = {
+    "cache-architecture",
+    "compact-adviser",
+    "provider-adapters",
+    "provider-onboarding",
+    "quota-interpretation",
+    "release-ci",
+}
 
 
 # Manifest -------------------------------------------------------------------
@@ -76,6 +85,8 @@ def select(root: Path, lock_path: Path) -> list[str]:
             continue
         path = str(Path(skill_path).parent)
         name = Path(path).name
+        if name in EXCLUDED_SKILLS:
+            continue
         if name in names:
             raise SystemExit(f"error: two skills share the folder name {name!r}")
         names.add(name)
