@@ -1,7 +1,7 @@
 # Upstream
 
 This folder is a copy of `skills/misc/git-guardrails-claude-code` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/misc/git-guardrails-claude-code) at commit `fe3b143`.
-kstack adds only this file.
+kstack adapts the hook to parse git global options and block clean and restore from a source.
 Report problems with the skill upstream.
 
 ## Licence: MIT
