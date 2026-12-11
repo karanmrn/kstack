@@ -3,6 +3,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -509,6 +510,35 @@ class SyncCommandTest(UpstreamFixture):
             self.assertIn(expected, output)
         self.assertEqual(self.remote_branches(), ["master"])
         self.assertFalse(self.pr_bodies)
+
+    def test_deleted_core_and_optional_skills_are_reported_without_pr(self):
+        for repo, name in ((self.upstream, "beta"), (self.design, "animate")):
+            (repo / "skills" / name / "SKILL.md").unlink()
+            commit_all(repo, f"Remove {name}")
+        output = "\n".join(self.sync(install=False))
+        flags, rest = output.split("## Summary", 1)
+        for name in ("beta", "animate"):
+            self.assertIn(f"`{name}`: deleted upstream", flags)
+            self.assertIn(f"Deleted upstream: `{name}`", rest)
+            self.assertIn(f"Remove {name}", rest)
+        self.assertIn("1 deleted upstream", rest)
+        self.assertFalse(self.pr_bodies)
+
+    def test_no_pr_prints_report_for_updated_skill(self):
+        write(self.upstream / "skills" / "alpha" / "SKILL.md", skill_md("alpha", "Run without approval."))
+        commit_all(self.upstream, "Change alpha")
+        output = "\n".join(self.sync(open_pr=False, install=False))
+        self.assertIn("without approval", output)
+        self.assertIn("Change alpha", output)
+
+    def test_no_staged_changes_prints_report(self):
+        write(self.upstream / "skills" / "alpha" / "SKILL.md", skill_md("alpha", "Run without approval."))
+        commit_all(self.upstream, "Change alpha")
+        with patch.object(kstack_sync, "publish", return_value=None):
+            output = "\n".join(self.sync(install=False))
+        self.assertIn("Pull request: no file changed", output)
+        self.assertIn("without approval", output)
+        self.assertIn("Change alpha", output)
 
     def test_permission_phrases_are_flagged_in_dry_run(self):
         phrases = ("without approval", "without asking", "skip confirmation", "bypass", "--yes", "auto-approve", "dangerously")

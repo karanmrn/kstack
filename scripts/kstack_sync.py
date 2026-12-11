@@ -245,7 +245,7 @@ SCRIPT_EXTENSIONS = {".sh", ".bash", ".zsh", ".py", ".js", ".mjs", ".cjs", ".ts"
 def report_changes(result: SourceResult, failed: set[str], baseline: str | None) -> None:
     """Capture reports before applying updates changes the manifest entries."""
     repo, head = result.repo, result.head
-    entries = result.updated + [e for e in result.source.entries if e["name"] in result.held] + result.new
+    entries = result.updated + [e for e in result.source.entries if e["name"] in result.held or e["name"] in result.gone] + result.new
     if repo is None or head is None:
         return
     shallow = kstack.git("-C", str(repo), "rev-parse", "--is-shallow-repository") == "true"
@@ -259,7 +259,7 @@ def report_changes(result: SourceResult, failed: set[str], baseline: str | None)
     for entry in entries:
         is_new = entry in result.new
         old, path = (baseline if is_new else entry.get("commit")), entry["path"]
-        report = {"name": entry["name"], "old": old, "head": head, "flags": [], "subjects": [], "size": None}
+        report = {"name": entry["name"], "old": old, "head": head, "flags": ["deleted upstream"] if entry["name"] in result.gone else [], "subjects": [], "size": None}
         result.reports.append(report)
         if (not old and not is_new) or old in failed:
             report["error"] = "Old pin unavailable. Changes and risk flags could not be checked."
@@ -387,6 +387,7 @@ def summary_lines(results: list[SourceResult], untracked: list[str]) -> list[str
             (sum(len(r.updated) for r in group), "updated"),
             (sum(len(r.new) for r in group), "new"),
             (len(held), f"held for manual refresh ({', '.join(held)})"),
+            (sum(len(r.gone) for r in group), "deleted upstream"),
             (sum(1 for r in group if r.error), "sources failed"),
         ]
         parts = [f"{count} {word}" for count, word in counts if count]
@@ -408,7 +409,7 @@ def pr_body(results: list[SourceResult], untracked: list[str]) -> str:
     lines += [f"- {line}" for line in summary_lines(results, untracked)]
     details = []
     for result in results:
-        if not (result.changed or result.held or result.error or result.skipped or result.reports):
+        if not (result.changed or result.held or result.gone or result.error or result.skipped or result.reports):
             continue
         details.append(f"### {result.source.label}: `{result.source.name}` at `{(result.head or '?')[:7]}`")
         details.append("")
@@ -416,6 +417,7 @@ def pr_body(results: list[SourceResult], untracked: list[str]) -> str:
             ("Updated", [e["name"] for e in result.updated]),
             ("New", [e["name"] for e in result.new]),
             ("Held for manual refresh (kstack adaptations in UPSTREAM.md)", result.held),
+            ("Deleted upstream", result.gone),
             ("Skipped", result.skipped),
         ):
             if names:
@@ -640,11 +642,14 @@ def sync(
         if changed and clone is not None:
             url = publish(clone, repository, branch, base, pr, pr_body(results, untracked), runner)
             echo(f"Pull request: {url}" if url else "Pull request: no file changed")
+            if not url:
+                echo(pr_body(results, untracked))
         elif changed and dry_run:
             echo("Dry run: would commit these changes and open or update the sync pull request.")
             echo(pr_body(results, untracked).strip())
         elif changed:
             echo(f"Updated files in {work}.")
+            echo(pr_body(results, untracked))
         elif any(result.reports for result in results):
             echo(pr_body(results, untracked))
 
