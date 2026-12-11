@@ -1,5 +1,5 @@
 ---
-name: VISION.md triage verdict
+name: vision-md-triage-verdict
 description: "Use before final triage when VISION.md or STRATEGY.md contains the repository vision. Read the vision document in full. Per-rule aligns / does not align / cannot tell, with evidence. Claims are not enough. Cannot-tell / inconclusive / undecided is no verdict and blocks auto-merge. Write a contract-class verdict next to the per-rule list: restore | new-default | opt-in | cannot-tell. new-default and cannot-tell block auto-merge."
 ---
 

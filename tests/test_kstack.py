@@ -202,6 +202,12 @@ class RepositoryTest(unittest.TestCase):
         present = {entry.name for entry in (REPO_ROOT / "skills").iterdir()}
         self.assertEqual(present, listed)
 
+    def test_skill_frontmatter_name_matches_folder(self):
+        for folder in sorted((REPO_ROOT / "skills").iterdir()):
+            with self.subTest(skill=folder.name):
+                text = (folder / "SKILL.md").read_text(encoding="utf-8")
+                self.assertEqual(kstack.frontmatter_value(text, "name"), folder.name)
+
     def test_generated_files_are_current(self):
         with tempfile.TemporaryDirectory() as temp:
             copy = Path(temp)

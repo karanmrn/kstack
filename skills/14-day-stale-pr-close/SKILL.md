@@ -1,5 +1,5 @@
 ---
-name: 14-day stale PR close
+name: 14-day-stale-pr-close
 description: Use to close contributor PRs that have been waiting on the author for stale-days with no author push, comment, or review. Parameterized owner, disclosure line, and stale days. Firstmate-mark and bot comments do not reset the clock.
 ---
 
