@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/engineering/ask-matt` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/ask-matt) at commit `f72828b`.
+This folder is a copy of `skills/engineering/ask-matt` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/26fa27ad68141638ee4bc87a99b37dbca79a13da/skills/engineering/ask-matt) at commit `26fa27a`.
 kstack adds only this file.
 Report problems with the skill upstream.
 
