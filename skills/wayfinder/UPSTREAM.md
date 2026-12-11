@@ -1,7 +1,7 @@
 # Upstream
 
 This folder is a copy of `skills/engineering/wayfinder` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/wayfinder) at commit `f72828b`.
-kstack adds only this file.
+kstack routes prototype tickets to the bundled prototype playbook.
 Report problems with the skill upstream.
 
 ## Licence: MIT
