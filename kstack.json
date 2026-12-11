@@ -137,13 +137,6 @@
       "license": "MIT"
     },
     {
-      "name": "cache-architecture",
-      "source": "kunchenguid/quota-axi",
-      "path": "skills/cache-architecture",
-      "commit": "b0640f79e26c44d7ddb84c094085665c70ff5cef",
-      "license": "MIT"
-    },
-    {
       "name": "catch-up",
       "source": "t3dotgg/tstack",
       "path": "skills/catch-up",
@@ -204,13 +197,6 @@
       "source": "mattpocock/skills",
       "path": "skills/engineering/codebase-design",
       "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
-      "license": "MIT"
-    },
-    {
-      "name": "compact-adviser",
-      "source": "kunchenguid/compact-adviser",
-      "path": "packages/codex-plugin/skills/compact-adviser",
-      "commit": "26bbe42e8459535aae2cd6af0c6c384f97e3d93f",
       "license": "MIT"
     },
     {
@@ -791,30 +777,9 @@
       "license": "MIT"
     },
     {
-      "name": "provider-adapters",
-      "source": "kunchenguid/quota-axi",
-      "path": "skills/provider-adapters",
-      "commit": "b0640f79e26c44d7ddb84c094085665c70ff5cef",
-      "license": "MIT"
-    },
-    {
-      "name": "provider-onboarding",
-      "source": "kunchenguid/quota-axi",
-      "path": "skills/provider-onboarding",
-      "commit": "b0640f79e26c44d7ddb84c094085665c70ff5cef",
-      "license": "MIT"
-    },
-    {
       "name": "quota-axi",
       "source": "kunchenguid/quota-axi",
       "path": "skills/quota-axi",
-      "commit": "b0640f79e26c44d7ddb84c094085665c70ff5cef",
-      "license": "MIT"
-    },
-    {
-      "name": "quota-interpretation",
-      "source": "kunchenguid/quota-axi",
-      "path": "skills/quota-interpretation",
       "commit": "b0640f79e26c44d7ddb84c094085665c70ff5cef",
       "license": "MIT"
     },
@@ -837,13 +802,6 @@
       "source": "backnotprop/pstack",
       "path": "skills/reframe",
       "commit": "0bd986baf1396abce4fdfbf9b9fad072c9ef1c5c",
-      "license": "MIT"
-    },
-    {
-      "name": "release-ci",
-      "source": "kunchenguid/quota-axi",
-      "path": "skills/release-ci",
-      "commit": "b0640f79e26c44d7ddb84c094085665c70ff5cef",
       "license": "MIT"
     },
     {

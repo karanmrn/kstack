@@ -85,6 +85,20 @@ class KstackTest(unittest.TestCase):
                 }
             )
 
+    def test_select_does_not_restore_retired_skills(self):
+        retired = (
+            "cache-architecture", "compact-adviser", "provider-adapters",
+            "provider-onboarding", "quota-interpretation", "release-ci",
+        )
+        lock = {
+            name: {"source": "example/skills", "skillPath": f"skills/{name}/SKILL.md"}
+            for name in retired
+        }
+        lock["quota-axi"] = {"source": "example/skills", "skillPath": "skills/quota-axi/SKILL.md"}
+
+        self.assertEqual(self.select_from(lock), ["own", "quota-axi"])
+        self.assertEqual({skill["name"] for skill in self.manifest()["skills"]}, {"own", "quota-axi"})
+
     def test_vendor_copies_licensed_skills_links_unlicensed_and_prunes(self):
         make_repo(
             self.upstream / "example__skills",
