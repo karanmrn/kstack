@@ -88,6 +88,7 @@ class SourceResult:
     skipped: list[str] = field(default_factory=list)
     error: str | None = None
     repo: Path | None = None
+    reports: list[dict] = field(default_factory=list)
 
     @property
     def changed(self) -> bool:
@@ -214,6 +215,8 @@ def check_source(
         else:
             result.updated.append(entry)
 
+    report_changes(result, failed)
+
     baseline = None
     if source.entries:
         baseline = Counter(entry.get("commit") for entry in source.entries).most_common(1)[0][0]
@@ -233,6 +236,73 @@ def check_source(
         entry.update({"source": source.name, "path": path})
         result.new.append(entry)
     return result
+
+
+RISK_WORDS = re.compile(r"\b(push|force|merge|rebase|reset|delete|close|deploy|migration)\w*\b", re.IGNORECASE)
+SCRIPT_EXTENSIONS = {".sh", ".bash", ".zsh", ".py", ".js", ".mjs", ".cjs", ".ts", ".rb", ".pl", ".ps1"}
+
+
+def report_changes(result: SourceResult, failed: set[str]) -> None:
+    """Capture reports before applying updates changes the manifest entries."""
+    repo, head = result.repo, result.head
+    entries = result.updated + [e for e in result.source.entries if e["name"] in result.held]
+    if not entries or repo is None or head is None:
+        return
+    shallow = kstack.git("-C", str(repo), "rev-parse", "--is-shallow-repository") == "true"
+    history_error = None
+    if shallow:
+        try:
+            kstack.git("-C", str(repo), "fetch", "-q", "--unshallow", "origin")
+        except subprocess.CalledProcessError:
+            history_error = "Upstream history unavailable. Commit subjects may be incomplete."
+
+    for entry in entries:
+        old, path = entry.get("commit"), entry["path"]
+        report = {"name": entry["name"], "old": old, "head": head, "flags": [], "subjects": [], "size": None}
+        result.reports.append(report)
+        if not old or old in failed:
+            report["error"] = "Old pin unavailable. Changes and risk flags could not be checked."
+            continue
+        try:
+            git = lambda *args: kstack.git("-C", str(repo), *args)
+            # A non-ancestor pin cannot produce a complete old-to-new commit list.
+            ancestor = subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", old, head]).returncode == 0
+            report["error"] = history_error or (None if ancestor else "Old pin is not an ancestor of HEAD. Commit subjects may be incomplete.")
+            report["subjects"] = git("log", "--format=%s", f"{old}..{head}", "--", path).splitlines()
+            numstat = git("diff", "--no-renames", "--numstat", old, head, "--", path).splitlines()
+            added = removed = 0
+            binary = False
+            for line in numstat:
+                plus, minus, _ = line.split("\t", 2)
+                if plus == "-" or minus == "-":
+                    binary = True
+                else:
+                    added += int(plus)
+                    removed += int(minus)
+            report["size"] = f"{len(numstat)} files, +{added} / -{removed}" + (" (binary files excluded from line counts)" if binary else "")
+            def description(revision):
+                content = subprocess.run(["git", "-C", str(repo), "show", f"{revision}:{path}/SKILL.md"], capture_output=True, text=True)
+                return kstack.frontmatter_value(content.stdout, "description") if content.returncode == 0 else None
+            if description(old) != description(head):
+                report["flags"].append("description changed")
+            patch = git("diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--unified=0", old, head, "--", path)
+            words = set()
+            for line in patch.splitlines():
+                if line.startswith(("+", "-")) and not line.startswith(("+++", "---")):
+                    words.update(match.group(1).lower() for match in RISK_WORDS.finditer(line[1:]))
+            if words:
+                report["flags"].append("changed lines mention: " + ", ".join(sorted(words)))
+            added_paths = git("diff", "--no-renames", "--diff-filter=A", "--name-only", old, head, "--", path).splitlines()
+            for added_path in added_paths:
+                mode = git("ls-tree", head, "--", added_path).split(maxsplit=1)[0]
+                if Path(added_path).suffix.lower() in SCRIPT_EXTENSIONS or "scripts" in Path(added_path).parts or mode == "100755":
+                    report["flags"].append("new script or executable")
+                    break
+            changed_paths = git("diff", "--no-renames", "--name-only", old, head).splitlines()
+            if any(re.match(r"^(licen[cs]e|copying)(?:[._-].*)?$", Path(p).name, re.IGNORECASE) for p in changed_paths):
+                report["flags"].append("licence file changed")
+        except (subprocess.CalledProcessError, ValueError, IndexError):
+            report["error"] = "Upstream changes could not be fully checked."
 
 
 def new_skill_paths(repo: Path, head: str, baseline: str | None, tracked: list[str]) -> list[str]:
@@ -314,7 +384,14 @@ def summary_lines(results: list[SourceResult], untracked: list[str]) -> list[str
 
 
 def pr_body(results: list[SourceResult], untracked: list[str]) -> str:
-    lines = ["Daily upstream sync from `python3 scripts/kstack.py sync`.", "", "## Summary", ""]
+    lines = ["Daily upstream sync from `python3 scripts/kstack.py sync`.", "", "## Risk flags", ""]
+    flagged = [(r.source.name, report) for r in results for report in r.reports if report["flags"] or report.get("error")]
+    for source, report in flagged:
+        flags = report["flags"] + ([report["error"]] if report.get("error") else [])
+        lines.append(f"- `{source}` / `{report['name']}`: " + "; ".join(flags))
+    if not flagged:
+        lines.append("- No risk flags detected.")
+    lines += ["", "## Summary", ""]
     lines += [f"- {line}" for line in summary_lines(results, untracked)]
     details = []
     for result in results:
@@ -330,6 +407,18 @@ def pr_body(results: list[SourceResult], untracked: list[str]) -> str:
         ):
             if names:
                 details.append(f"- {title}: " + ", ".join(f"`{name}`" for name in names))
+        for report in result.reports:
+            old, head = report["old"], report["head"]
+            url = f"https://github.com/{result.source.name}/compare/{old}...{head}"
+            details.append(f"\n#### `{report['name']}`")
+            details.append(f"- Range: [`{old}` to `{head}`]({url})")
+            details.append(f"- Diff: {report['size'] or 'unavailable'}")
+            details.append("- Upstream commits touching this folder:")
+            details.extend(f"  - {subject}" for subject in report["subjects"])
+            if not report["subjects"]:
+                details.append("  - None available.")
+            if report.get("error"):
+                details.append(f"- {report['error']}")
         if result.error:
             details.append(f"- Error: {result.error}")
         details.append("")

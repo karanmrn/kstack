@@ -330,6 +330,17 @@ class ChangeDetectionTest(UpstreamFixture):
         self.assertEqual(result.new, [{"name": "brand-new", "source": "example/fresh", "path": "tools/brand-new"}])
         self.assertEqual(result.skipped, ["alpha (name already in kstack)"])
 
+    def test_reports_each_intermediate_commit_and_marks_missing_pin(self):
+        write(self.upstream / "skills" / "alpha" / "SKILL.md", skill_md("alpha", "First edit."))
+        commit_all(self.upstream, "First alpha edit")
+        write(self.upstream / "skills" / "alpha" / "SKILL.md", skill_md("alpha", "Second edit."))
+        commit_all(self.upstream, "Second alpha edit")
+        core, _ = self.check()
+        body = kstack_sync.pr_body([core], [])
+        self.assertIn("First alpha edit", body)
+        self.assertIn("Second alpha edit", body)
+        self.assertNotIn("description changed", body)
+
     def test_unfetchable_recorded_commit_counts_as_changed_and_stops_new_skill_check(self):
         self.advance_upstream()
         manifest = kstack.load_manifest(self.root)
@@ -340,6 +351,7 @@ class ChangeDetectionTest(UpstreamFixture):
         core, _ = self.check()
         self.assertEqual(sorted(e["name"] for e in core.updated), ["alpha", "steady"])
         self.assertEqual(core.new, [])
+        self.assertIn("Old pin unavailable", kstack_sync.pr_body([core], []))
         self.assertEqual(core.skipped, ["new-skill check (baseline commit not fetchable)"])
 
 
@@ -365,9 +377,12 @@ class SyncCommandTest(UpstreamFixture):
         write(self.settings, json.dumps({"theme": "dark", "skillOverrides": {"x:y": "off"}}, indent=2) + "\n")
         self.calls: list[list[str]] = []
         self.open_prs: list[dict] = []
+        self.pr_bodies: list[str] = []
 
     def fake(self, command: list[str], cwd=None) -> str:
         self.calls.append(command)
+        if "--body-file" in command:
+            self.pr_bodies.append(Path(command[command.index("--body-file") + 1]).read_text())
         if command[:3] == ["gh", "pr", "list"]:
             return json.dumps(self.open_prs)
         if command[:3] == ["gh", "pr", "create"]:
@@ -443,6 +458,32 @@ class SyncCommandTest(UpstreamFixture):
         self.assertEqual(git(self.origin, "rev-parse", f"{branch}~1"), first_tip)
         self.assertTrue(any(c[:3] == ["gh", "pr", "comment"] for c in self.calls))
         self.assertFalse(any(c[:3] == ["gh", "pr", "create"] for c in self.calls))
+        self.assertIn("## Risk flags", self.pr_bodies[-1])
+        self.assertIn("third", self.pr_bodies[-1])
+        self.assertIn("/compare/", self.pr_bodies[-1])
+
+    def test_pr_reports_upstream_changes_and_risks_for_updated_and_held_skills(self):
+        write(self.upstream / "skills" / "alpha" / "SKILL.md",
+              "---\nname: alpha\ndescription: Use when asked to push.\n---\nNever reset.\n")
+        script = self.upstream / "skills" / "alpha" / "scripts" / "run.sh"
+        write(script, "#!/bin/sh\necho hi\n")
+        script.chmod(0o755)
+        write(self.upstream / "skills" / "adapted" / "SKILL.md", skill_md("adapted", "Deploy now."))
+        write(self.upstream / "LICENSE", MIT_TEXT + "Extra terms.\n")
+        head = commit_all(self.upstream, "Expand alpha and adapted")
+        self.sync()
+        body = self.pr_bodies[-1]
+        self.assertIn(f"https://github.com/example/skills/compare/{self.first}...{head}", body)
+        self.assertIn("Expand alpha and adapted", body)
+        self.assertIn("description changed", body)
+        self.assertIn("push", body.lower())
+        self.assertIn("reset", body.lower())
+        self.assertIn("new script or executable", body)
+        self.assertIn("licence file changed", body)
+        self.assertIn("Held for manual refresh", body)
+        self.assertIn("adapted", body)
+        self.assertRegex(body, r"\d+ files?, \+\d+ / -\d+")
+        self.assertLess(body.index("## Risk flags"), body.index("## Summary"))
 
     def test_dry_run_writes_pushes_and_installs_nothing(self):
         self.advance_upstream()

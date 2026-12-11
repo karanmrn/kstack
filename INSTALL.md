@@ -121,6 +121,10 @@ The command does these steps:
    The summary names each held skill whose upstream changed, so that you can refresh it manually.
 3. It commits in a temporary clone and opens one pull request from a `kstack-sync/` branch.
    If a sync pull request is open, it adds a commit and a comment to that pull request.
+   The pull request body or comment lists risk flags first. It flags trigger description changes,
+   changed lines mentioning sensitive actions, new scripts or executables, and licence changes.
+   For each updated or held skill, it shows the upstream compare link, commit subjects and diff size.
+   A warning identifies any upstream history or comparison that could not be checked.
    It does nothing when no file changes. It never pushes to the default branch.
 4. It installs each new skill with `npx skills add <source> --skill <name> -g -y`, if you already have a skill from that source.
 5. It writes `"user-invocable-only"` into `skillOverrides` in `~/.claude/settings.json` for each installed kstack skill.
