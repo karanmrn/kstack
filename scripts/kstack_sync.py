@@ -301,6 +301,11 @@ def report_changes(result: SourceResult, failed: set[str], baseline: str | None)
                 if Path(added_path).suffix.lower() in SCRIPT_EXTENSIONS or "scripts" in Path(added_path).parts or mode == "100755":
                     report["flags"].append("new script or executable")
                     break
+            if "new script or executable" not in report["flags"]:
+                raw = git("diff", "--raw", "-z", "--no-renames", old, head, "--", path).split("\0")
+                if any(fields[0] != ":100755" and fields[1] == "100755"
+                       for record in raw[::2] if (fields := record.split()) and len(fields) >= 2):
+                    report["flags"].append("new script or executable")
             changed_paths = git("diff", "--no-renames", "--name-only", old, head).splitlines()
             if any(re.match(r"^(licen[cs]e|copying)(?:[._-].*)?$", Path(p).name, re.IGNORECASE) for p in changed_paths):
                 report["flags"].append("licence file changed")

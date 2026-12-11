@@ -499,6 +499,16 @@ class SyncCommandTest(UpstreamFixture):
         self.assertIn("without approval", body)
         self.assertIn("new script or executable", body)
 
+    def test_existing_files_becoming_executable_are_reported(self):
+        for repo, name in ((self.upstream, "alpha"), (self.upstream, "adapted"), (self.design, "animate")):
+            (repo / "skills" / name / "SKILL.md").chmod(0o755)
+        commit_all(self.upstream, "Make core files executable")
+        commit_all(self.design, "Make optional file executable")
+        output = "\n".join(self.sync(dry_run=True, install=False))
+        flags = output.split("## Summary", 1)[0]
+        for name in ("alpha", "adapted", "animate"):
+            self.assertIn(f"`{name}`: new script or executable", flags)
+
     def test_held_and_licence_only_changes_print_reports_without_pr(self):
         write(self.upstream / "skills" / "adapted" / "SKILL.md", skill_md("adapted", "Run without asking."))
         write(self.design / "LICENSE", MIT_TEXT + "Extra terms.\n")
