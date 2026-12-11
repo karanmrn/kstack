@@ -1118,6 +1118,11 @@
       "license": "MIT"
     },
     {
+      "name": "user-guides",
+      "source": "karanmrn/kstack",
+      "path": "skills/user-guides"
+    },
+    {
       "name": "working-agreement",
       "source": "karanmrn/kstack",
       "path": "skills/working-agreement"
