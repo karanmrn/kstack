@@ -1,7 +1,7 @@
 # Upstream
 
 This folder is a copy of `skills/14-day-stale-pr-close` from [kunchenguid/grok-ship](https://github.com/kunchenguid/grok-ship/tree/87ef9325de1e943c98a7726fc1f6f95b608644e6/skills/14-day-stale-pr-close) at commit `87ef932`.
-kstack adds only this file.
+kstack changes the frontmatter name to match the installed folder.
 Report problems with the skill upstream.
 
 ## Licence: MIT

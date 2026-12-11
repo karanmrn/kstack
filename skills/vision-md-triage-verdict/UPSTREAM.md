@@ -3,6 +3,7 @@
 This folder is a copy of `skills/vision-md-triage-verdict` from [kunchenguid/grok-ship](https://github.com/kunchenguid/grok-ship/tree/87ef9325de1e943c98a7726fc1f6f95b608644e6/skills/vision-md-triage-verdict) at commit `87ef932`.
 kstack adds this file and quotes the `description` frontmatter value because the upstream value is not valid YAML.
 kstack also updates discovery and triage instructions to follow the `vision` skill's document selection, section boundaries, and saved heading levels in `STRATEGY.md`.
+kstack changes the frontmatter name to match the installed folder.
 Report problems with the skill upstream.
 
 ## Licence: MIT

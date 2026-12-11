@@ -1,5 +1,5 @@
 ---
-name: Ahoy
+name: ahoy
 description: Use when the captain explicitly says ahoy or /ahoy, or asks for a session recap of what happened since they last spoke, plus any visibly unanswered decisions. A standalone captain message whose main ask is "ahoy" is an invocation. History-only. Do not gather live fleet state.
 ---
 
