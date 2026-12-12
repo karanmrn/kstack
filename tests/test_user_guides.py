@@ -97,6 +97,20 @@ class SessionTrace(unittest.TestCase):
         self.assertNotIn("human next", trace)
         self.assertIn("separate branch from L1", trace)
 
+    def test_claude_sibling_prompts_and_replies_keep_parent(self):
+        def row(key, role, parent):
+            return dict(type=role, uuid=key, parentUuid=parent, turnOrigin="human",
+                        message=dict(content=key, stop_reason="end_turn"))
+
+        rows = [row("a", "user", None), row("b", "assistant", "a"),
+                row("c", "user", "b"), row("d", "user", "b"),
+                row("e", "assistant", "c")]
+        result = self.trace("claude", rows)
+        self.assertIn("L3 human next / prompt", result)
+        self.assertIn("L4 human prompt (separate branch from L2)", result)
+        self.assertIn("L5 separate branch from L3", result)
+        self.assertNotIn("L4 human next", result)
+
     def test_claude_turn_sources(self):
         def prompt(**fields):
             return dict(type="user", message=dict(content="Check"), **fields)
@@ -166,6 +180,27 @@ class SessionTrace(unittest.TestCase):
                      "L6 unknown", "L7 reply Found", "L8 automated", "L11 human next", "L12 unknown"):
             self.assertIn(text, result)
         self.assertNotIn("secret", result)
+
+    def test_codex_rollback_preserves_unknown_follow_up(self):
+        def start(turn):
+            return dict(type="event_msg", payload=dict(type="task_started", turn_id=turn))
+
+        def user(turn, origin="user"):
+            meta = dict(turn_id=turn, content_item_kinds=["user.text"],
+                        content_item_metadata=[dict(provenance=dict(type=origin))])
+            return dict(type="response_item", payload=dict(type="message", role="user", content="Check",
+                        internal_chat_message_metadata_passthrough=meta))
+
+        rows = [start("a"), user("a"), start("stale"),
+                dict(type="event_msg", payload=dict(type="thread_rolled_back", num_turns=1)),
+                user("stale"), start("b"), user("b", "harness"), user("b"),
+                start("c"), user("c")]
+        for args in ((), ("--start", "5")):
+            result = self.trace("codex", rows, *args)
+            self.assertIn("L5 unknown", result)
+            self.assertIn("L7 automated", result)
+            self.assertIn("L8 human prompt (follow-up unknown)", result)
+            self.assertIn("L10 human next / prompt", result)
 
     def test_range_preserves_context_and_action_details(self):
         def item(kind, **fields):

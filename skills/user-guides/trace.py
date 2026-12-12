@@ -259,6 +259,7 @@ def trace(stream, tool, start, end, full_line=None, worker=False):
     calls = {}
     active_turn = None
     codex_prompt = False
+    codex_rollback = False
     for line, raw in enumerate(stream, 1):
         if end and line > end:
             break
@@ -283,6 +284,7 @@ def trace(stream, tool, start, end, full_line=None, worker=False):
                 source = message.get("source")
                 active_turn = None
                 codex_prompt = False
+                codex_rollback = False
                 continue
             if kind == "event_msg":
                 if message.get("type") == "task_started":
@@ -291,6 +293,9 @@ def trace(stream, tool, start, end, full_line=None, worker=False):
                     active_turn = None if spawned else message.get("turn_id")
                 elif message.get("type") in ("task_complete", "turn_aborted"):
                     active_turn = None
+                elif message.get("type") == "thread_rolled_back":
+                    active_turn = None
+                    codex_rollback = True
                 continue
             if kind != "response_item":
                 continue
@@ -302,9 +307,12 @@ def trace(stream, tool, start, end, full_line=None, worker=False):
             blocks = [message]
             if role == "user":
                 speaker = codex_speaker(meta, active_turn, source)
-                follows = codex_prompt
+                follows = codex_prompt and not codex_rollback
                 if speaker == "human":
                     codex_prompt = True
+                    if codex_rollback:
+                        relation = "follow-up unknown"
+                        codex_rollback = False
                 if speaker != "automated":
                     active_turn = None
         else:

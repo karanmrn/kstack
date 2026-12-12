@@ -46,7 +46,7 @@ For the next bug fix, try "Report what ran and what blocked verification." Today
 Use an approved export. Report unavailable sources as unverified. For prompt-only history, leave actions, replies and outcomes unknown.
 
 - In Claude Code JSONL, inspect `message.content`. Match `tool_use.id` to `tool_result.tool_use_id` in user records. Follow `parentUuid`. Check `turnOrigin`, `promptSource` and `origin`.
-- In Codex JSONL, inspect `response_item` payloads. Pair calls and outputs by `call_id`. Use `phase` to distinguish commentary and final answers. Check `session_meta.source`. Exclude replayed history and injected context. A `user.text` label alone cannot establish authorship.
+- In Codex JSONL, inspect `response_item` payloads. Pair calls and outputs by `call_id`. Use `phase` to distinguish commentary and final answers. Check `session_meta.source`. Exclude replayed history and injected context. A `user.text` label alone cannot establish authorship. File order establishes ordinary follow-ups, but the first human follow-up after a rollback is unknown.
 
 ## Create or update guides
 
