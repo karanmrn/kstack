@@ -396,3 +396,27 @@ class SessionTrace(unittest.TestCase):
                     self.assertNotIn(secret, output)
                 for evidence in ("echo first", "echo second", "echo third", "echo fourth", "echo fifth", "apt -update && echo visible"):
                     self.assertEqual(output.count(evidence), 4)
+
+    def test_shell_credential_boundaries_in_trace(self):
+        cases = [
+            ("curl -u alice:part1,part2 example.test", "part2", "example.test"),
+            ("curl -ubob:first,second example.test", "second", "example.test"),
+            ("password=first,second echo visible", "second", "echo visible"),
+            ("curl --user 'alice:first\nsecond' example.test", "second", "example.test"),
+            ("token=first\\\nsecond echo visible", "second", "echo visible"),
+            ("token=hidden|echo visible", "hidden", "|echo visible"),
+            ("token=hidden>output", "hidden", ">output"),
+            ("token=hidden;echo visible", "hidden", ";echo visible"),
+            ('{"password":"first,second","note":"visible"}', "second", '"note":"visible"'),
+        ]
+        for tool in ("codex", "claude"):
+            for value, secret, visible in cases:
+                with self.subTest(tool=tool, value=value):
+                    if tool == "codex":
+                        records = [dict(type="response_item", payload=dict(type="message", role="assistant",
+                            phase="final_answer", content=[dict(type="output_text", text=value)]))]
+                    else:
+                        records = [dict(type="assistant", message=dict(stop_reason="end_turn", content=value))]
+                    output = self.trace(tool, records)
+                    self.assertNotIn(secret, output)
+                    self.assertIn(visible, output)

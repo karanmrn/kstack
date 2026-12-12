@@ -28,8 +28,6 @@ def shell_word_end(text, start):
     quote = None
     while pos < len(text):
         char = text[pos]
-        if char in "\r\n":
-            break
         if char == "\\":
             pos = min(pos + 2, len(text))
             continue
@@ -38,7 +36,7 @@ def shell_word_end(text, start):
                 quote = None
         elif char in "\"'":
             quote = char
-        elif char.isspace() or char in ",;&":
+        elif char.isspace() or char in ";&|<>()":
             break
         pos += 1
     return pos
@@ -54,6 +52,12 @@ def redact_words(text, pattern, attached=False):
         if attached is None and re.fullmatch(r"(?i)(?:set-)?cookie[ \t]*:[ \t]*", match.group()):
             continue
         end = shell_word_end(text, start)
+        if attached is None and match.start() > 0 and text[match.start() - 1] == '"' and re.search(r'"\s*:\s*$', match.group()):
+            try:
+                _, length = json.JSONDecoder().raw_decode(text[start:])
+                end = start + length
+            except ValueError:
+                pass
         if end == start:
             continue
         if attached is None and text[start:end].lower() in ("basic", "bearer"):
