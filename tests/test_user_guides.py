@@ -257,3 +257,29 @@ class SessionTrace(unittest.TestCase):
                 self.assertIn("view=full", output)
                 for secret in ("alice", "inventedpass", "inventedsignature"):
                     self.assertNotIn(secret, output)
+
+    def test_cookie_headers_are_redacted_in_all_trace_output(self):
+        headers = ('Cookie: session=firstcookie; csrf="second cookie"\n'
+                   "Set-Cookie: session=thirdcookie; csrf='fourth cookie'\n"
+                   "following evidence")
+        for tool in ("codex", "claude"):
+            with self.subTest(tool=tool):
+                if tool == "codex":
+                    records = [
+                        dict(type="response_item", payload=dict(type="message", role="user", content=[dict(type="input_text", text=headers)])),
+                        dict(type="response_item", payload=dict(type="message", role="assistant", phase="final_answer", content=[dict(type="output_text", text=headers)])),
+                        dict(type="response_item", payload=dict(type="function_call", call_id="a", name="exec", arguments=json.dumps(dict(cmd=headers)))),
+                        dict(type="response_item", payload=dict(type="function_call_output", call_id="a", output=headers)),
+                    ]
+                else:
+                    records = [
+                        dict(type="user", turnOrigin="human", message=dict(content=headers)),
+                        dict(type="assistant", message=dict(stop_reason="end_turn", content=headers)),
+                        dict(type="assistant", message=dict(content=[dict(type="tool_use", id="a", name="exec", input=dict(cmd=headers))])),
+                        dict(type="user", message=dict(content=[dict(type="tool_result", tool_use_id="a", content=headers)])),
+                    ]
+                for args in ((), ("--full-line", "4")):
+                    output = self.trace(tool, records, *args)
+                    self.assertEqual(output.count("following evidence"), 4)
+                    for secret in ("firstcookie", "second cookie", "thirdcookie", "fourth cookie"):
+                        self.assertNotIn(secret, output)
