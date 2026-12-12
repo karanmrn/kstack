@@ -148,6 +148,7 @@ def stream_chat(key: str, model: str, prompt: str, max_tokens: int | None, on_te
 def read_stream(response, on_text) -> dict:
     usage = {}
     has_text = False
+    has_finish_reason = False
     for raw in response:
         line = raw.decode("utf-8").strip()
         if not line or line.startswith((":", "event:", "id:", "retry:")):
@@ -158,6 +159,8 @@ def read_stream(response, on_text) -> dict:
         if data == "[DONE]":
             if not has_text:
                 raise CliError("incomplete reply: no text")
+            if not has_finish_reason:
+                raise CliError("incomplete reply: missing finish reason")
             return usage
 
         chunk = json.loads(data)
@@ -184,6 +187,8 @@ def read_stream(response, on_text) -> dict:
                 raise ValueError
             if reason in ("length", "error", "content_filter"):
                 raise CliError(f"incomplete reply: {choice['finish_reason']}")
+            if reason is not None:
+                has_finish_reason = True
             text = choice["delta"].get("content")
             if text is not None:
                 if not isinstance(text, str):
@@ -340,7 +345,10 @@ def cmd_compare(args) -> int:
 
     def body(model: str) -> str:
         result = results[model]
-        return f"ERROR: {result['error']}" if result["error"] else "".join(result["text"]).strip()
+        text = "".join(result["text"]).strip()
+        if result["error"]:
+            return f"{text}\nERROR: {result['error']}" if text else f"ERROR: {result['error']}"
+        return text
 
     width = args.width or shutil.get_terminal_size((160, 24)).columns
     column = max(20, (width - 3) // 2)
