@@ -103,7 +103,7 @@ class SessionTrace(unittest.TestCase):
             item("function_call", call_id="new", name="exec_command", arguments=json.dumps({"cmd": "echo hello", "password": "secret"})),
         ], "--start", "3")
         self.assertIn("L3 result for L1 exec_command done", result)
-        self.assertIn("L4 action exec_command echo hello", result)
+        self.assertIn("L4 action exec_command command: echo", result)
         self.assertNotIn("hidden", result)
         self.assertNotIn("secret", result)
 
@@ -112,8 +112,27 @@ class SessionTrace(unittest.TestCase):
             dict(type="assistant", message=dict(content=[dict(type="tool_use", id="a", name="Bash",
                 input=dict(command="echo hello", description="Run check", password="secret"))])),
         ])
-        self.assertIn("L1 action Bash echo hello | Run check", result)
+        self.assertIn("L1 action Bash command: echo", result)
         self.assertNotIn("secret", result)
+
+    def test_action_details_omit_credentials_in_both_formats(self):
+        inputs = dict(command="curl -u alice:privatevalue example.test",
+                      cmd="echo anotherprivatevalue", file_path="/privatevalue",
+                      path="/anotherprivatevalue", description="privatevalue")
+        for tool in ("codex", "claude"):
+            with self.subTest(tool=tool):
+                if tool == "codex":
+                    record = dict(type="response_item", payload=dict(type="function_call",
+                        call_id="a", name="exec_command", arguments=json.dumps(inputs)))
+                else:
+                    record = dict(type="assistant", message=dict(content=[dict(type="tool_use",
+                        id="a", name="Bash", input=inputs)]))
+                result = self.trace(tool, [record])
+                self.assertIn("command: curl", result)
+                self.assertIn("command: echo", result)
+                self.assertIn("path provided", result)
+                self.assertNotIn("privatevalue", result)
+                self.assertNotIn("alice", result)
 
     def test_range_and_redaction(self):
         result = self.trace("claude", [

@@ -159,8 +159,13 @@ def trace(stream, tool, start, end):
                     except (ValueError, RecursionError):
                         inputs = {}
                 inputs = obj(inputs)
-                details = [excerpt(inputs[key]) for key in ("command", "cmd", "file_path", "path", "description")
-                           if isinstance(inputs.get(key), str) and inputs[key]]
+                details = []
+                for key in ("command", "cmd"):
+                    if isinstance(inputs.get(key), str) and inputs[key]:
+                        match = re.match(r"\s*(cat|curl|echo|git|ls|python|python3|rg)\b", inputs[key])
+                        details.append("command: " + match.group(1) if match else "command provided")
+                if any(isinstance(inputs.get(key), str) and inputs[key] for key in ("file_path", "path")):
+                    details.append("path provided")
                 detail = " " + " | ".join(details) if details else ""
                 if show:
                     print(f"L{line} action {name}{detail}")
