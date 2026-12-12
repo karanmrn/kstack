@@ -220,9 +220,14 @@ def per_million(value) -> str:
 
 
 def is_free(pricing: dict) -> bool:
-    return {"prompt", "completion", "request"} <= pricing.keys() and all(
-        price(value) == 0 for value in pricing.values()
-    )
+    return {"prompt", "completion"} <= pricing.keys() and all(price(value) == 0 for value in pricing.values())
+
+
+def request_fee(pricing: dict) -> str:
+    if "request" not in pricing:
+        return "-"
+    fee = price(pricing["request"])
+    return str(fee) if fee is not None else "var"
 
 
 def model_rows(models: list[dict], term: str | None) -> list[list[str]]:
@@ -232,14 +237,13 @@ def model_rows(models: list[dict], term: str | None) -> list[list[str]]:
         if needle and needle not in model.get("id", "").casefold() and needle not in model.get("name", "").casefold():
             continue
         pricing = model.get("pricing") or {}
-        fee = price(pricing.get("request"))
         rows.append(
             [
                 model.get("id", "?"),
                 f"{model.get('context_length') or 0:,}",
                 per_million(pricing.get("prompt")),
                 per_million(pricing.get("completion")),
-                str(fee) if fee is not None else "var",
+                request_fee(pricing),
                 "free" if is_free(pricing) else "",
             ]
         )
@@ -297,7 +301,8 @@ def cmd_list(args) -> int:
     if not rows:
         raise CliError(f"no model matches {args.filter!r}")
     print(table(["id", "context", "$/M in", "$/M out", "$/request", "free"], rows))
-    print(f"{len(rows)} models. USD per million tokens and per request. var = variable or unknown.", file=sys.stderr)
+    print(f"{len(rows)} models. USD per million tokens and per request. "
+          "- = not listed. var = variable or unknown.", file=sys.stderr)
     return 0
 
 

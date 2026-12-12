@@ -16,7 +16,7 @@ Keep the key out of commands, output, logs and commits. Refer to it only as `$OP
 
 ## Check the price
 
-1. Run `"$router" list "$filter"`. Check token rates, request fees and any other applicable charges. A `:free` suffix does not prove a zero price.
+1. Run `"$router" list "$filter"`. Check token rates, request fees and other charges. A dash (`-`) means no request fee was listed. The free marker requires both token rates and every other listed price to be zero. A `:free` suffix alone proves nothing.
 2. Show a short selection with prices. For a named task, recommend two or three models and explain each choice. Stop after the quote for a price enquiry.
 3. Before `ask` or `compare`, confirm permission to send the prompt and spend credit. A comparison sends two requests. Set a positive token limit per reply. It does not cap input charges or fixed fees.
 

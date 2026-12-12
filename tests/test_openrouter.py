@@ -127,16 +127,34 @@ class OpenRouterCliTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         lines = result.stdout.splitlines()
         self.assertEqual(lines[0].split(), ["id", "context", "$/M", "in", "$/M", "out", "$/request", "free"])
-        self.assertEqual(lines[1].split(), ["acme/big", "200,000", "3.00", "15.00", "var"])
+        self.assertEqual(lines[1].split(), ["acme/big", "200,000", "3.00", "15.00", "-"])
         self.assertEqual(lines[2].split(), ["acme/tiny:free", "32,768", "0", "0", "0", "free"])
-        self.assertEqual(lines[3].split(), ["openrouter/auto", "2,000,000", "var", "var", "var"])
+        self.assertEqual(lines[3].split(), ["openrouter/auto", "2,000,000", "var", "var", "-"])
         self.assertIn("3 models.", result.stderr)
+
+    def test_unlisted_request_fee_requires_both_zero_token_prices_for_free(self):
+        FakeOpenRouter.models = [
+            {"id": "demo/both", "pricing": {"prompt": "0", "completion": "0"}},
+            {"id": "demo/no-input:free", "pricing": {"completion": "0"}},
+            {"id": "demo/no-output:free", "pricing": {"prompt": "0"}},
+        ]
+        result = self.run_cli("list", key=None)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = [line.split() for line in result.stdout.splitlines()[1:]]
+        self.assertEqual(rows, [
+            ["demo/both", "0", "0", "0", "-", "free"],
+            ["demo/no-input:free", "0", "var", "0", "-"],
+            ["demo/no-output:free", "0", "0", "var", "-"],
+        ])
 
     def test_request_fees_and_unknown_or_variable_prices_are_never_free(self):
         for charges, fee in [
             ({"request": "0.02"}, "0.02"),
             ({"request": "0.000001"}, "0.000001"),
-            ({}, "var"),
+            ({"request": None}, "var"),
+            ({"request": "unknown"}, "var"),
+            ({"image": "unknown"}, "-"),
+            ({"image": "0.01"}, "-"),
             ({"request": "-1"}, "var"),
             ({"request": "0", "image": "0.01"}, "0"),
             ({"request": "0", "prompt": None}, "0"),
