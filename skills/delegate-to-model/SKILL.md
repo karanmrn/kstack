@@ -26,7 +26,7 @@ base=$(git -C "$repo" rev-parse HEAD)
 git -C "$repo" status --short --ignored --untracked-files=all > "$before"
 ```
 
-Write the goal, scope, relevant files and prior findings to `$handoff`. Specify permissions, acceptance checks and the report format. Exclude secrets and private data. Forbid commits, pushes and new dependencies unless authorised.
+Write the goal, scope, relevant files and prior findings to `$handoff` immediately before dispatch. Do not edit it after the worker starts. Specify permissions, acceptance checks and the report format. Exclude secrets and private data. Forbid commits, pushes and new dependencies unless authorised.
 
 ## 3. Run one worker
 
@@ -73,7 +73,7 @@ OpenCode starts a coding agent. Check its tools, workspace and permissions befor
 ## 4. Check the result
 
 1. Wait for the worker to exit. Check its exit status and read the full result.
-2. Compare the checkout with the starting state. Read every new file, including untracked files. Report new ignored files by path. Do not print contents that may contain secrets.
+2. Compare the checkout with the starting state. Read each changed source file. Report changed ignored files by path. Do not print contents that may contain secrets.
 
    ```bash
    git -C "$repo" status --short --ignored --untracked-files=all > "$after"
@@ -81,6 +81,7 @@ OpenCode starts a coding agent. Check its tools, workspace and permissions befor
    git -C "$repo" diff "$base" HEAD
    git -C "$repo" diff --cached
    git -C "$repo" diff
+   find "$repo" -type f -newer "$handoff" -not -path "*/.git/*"
    ```
 
 3. Check scope, test changes, claims and file references. Run the acceptance checks, tests and lint yourself.
