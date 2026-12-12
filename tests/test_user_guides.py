@@ -92,6 +92,29 @@ class SessionTrace(unittest.TestCase):
             self.assertIn(text, result)
         self.assertNotIn("secret", result)
 
+    def test_range_preserves_context_and_action_details(self):
+        def item(kind, **fields):
+            return dict(type="response_item", payload=dict(type=kind, **fields))
+
+        result = self.trace("codex", [
+            item("function_call", call_id="old", name="exec_command", arguments=json.dumps({"cmd": "old command"})),
+            item("function_call", call_id="pending", name="hidden", arguments="{}"),
+            item("function_call_output", call_id="old", output="done"),
+            item("function_call", call_id="new", name="exec_command", arguments=json.dumps({"cmd": "echo hello", "password": "secret"})),
+        ], "--start", "3")
+        self.assertIn("L3 result for L1 exec_command done", result)
+        self.assertIn("L4 action exec_command echo hello", result)
+        self.assertNotIn("hidden", result)
+        self.assertNotIn("secret", result)
+
+    def test_claude_action_details(self):
+        result = self.trace("claude", [
+            dict(type="assistant", message=dict(content=[dict(type="tool_use", id="a", name="Bash",
+                input=dict(command="echo hello", description="Run check", password="secret"))])),
+        ])
+        self.assertIn("L1 action Bash echo hello | Run check", result)
+        self.assertNotIn("secret", result)
+
     def test_range_and_redaction(self):
         result = self.trace("claude", [
             dict(type="user", message=dict(content=text), turnOrigin="human")
@@ -100,5 +123,5 @@ class SessionTrace(unittest.TestCase):
         ], "--start", "2", "--end", "3")
         self.assertNotIn("secret", result)
         self.assertNotIn("outside", result)
-        self.assertIn("L2 human prompt", result)
+        self.assertIn("L2 human next", result)
         self.assertIn("L3 human next", result)

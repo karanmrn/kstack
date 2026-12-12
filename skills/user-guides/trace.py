@@ -125,8 +125,6 @@ def trace(stream, tool, start, end):
             blocks = [b for b in content if isinstance(b, dict)] if isinstance(content, list) else []
             if role == "user":
                 speaker = claude_speaker(row, blocks)
-        if not show:
-            continue
         if role == "user":
             label = speaker
             if speaker == "human":
@@ -138,11 +136,12 @@ def trace(stream, tool, start, end):
                         label += " at " + datetime.fromisoformat(timestamp.replace("Z", "+00:00")).isoformat()
                     except ValueError:
                         pass
-            text = "" if speaker == "automated" else excerpt(message.get("content"))
-            print(f"L{line} {label} {text}".rstrip())
+            if show:
+                text = "" if speaker == "automated" else excerpt(message.get("content"))
+                print(f"L{line} {label} {text}".rstrip())
         elif role == "assistant":
             text = excerpt(message.get("content"))
-            if text != "[no text]":
+            if show and text != "[no text]":
                 label = {"end_turn": "reply", "final_answer": "reply",
                          "commentary": "progress", "tool_use": "progress"}.get(str(phase), "assistant")
                 print(f"L{line} {label} {text}")
@@ -152,17 +151,28 @@ def trace(stream, tool, start, end):
                 call_id = block.get("call_id") or block.get("id")
                 name = excerpt(block.get("name"))
                 if isinstance(call_id, str) and call_id:
-                    calls[call_id] = f"L{line} {name}"
-                description = obj(block.get("input")).get("description")
-                detail = " " + excerpt(description) if description else ""
-                print(f"L{line} action {name}{detail}")
+                    calls[call_id] = (f"L{line} {name}", show)
+                inputs = block.get("input", block.get("arguments"))
+                if isinstance(inputs, str):
+                    try:
+                        inputs = json.loads(inputs)
+                    except (ValueError, RecursionError):
+                        inputs = {}
+                inputs = obj(inputs)
+                details = [excerpt(inputs[key]) for key in ("command", "cmd", "file_path", "path", "description")
+                           if isinstance(inputs.get(key), str) and inputs[key]]
+                detail = " " + " | ".join(details) if details else ""
+                if show:
+                    print(f"L{line} action {name}{detail}")
             elif event in ("function_call_output", "custom_tool_call_output", "tool_result"):
                 call_id = block.get("call_id") or block.get("tool_use_id")
-                action = calls.pop(call_id, "unknown action") if isinstance(call_id, str) else "unknown action"
+                action = calls.pop(call_id, ("unknown action", False))[0] if isinstance(call_id, str) else "unknown action"
                 status = "error" if block.get("is_error") else "result"
-                print(f"L{line} {status} for {action} {excerpt(block.get('output', block.get('content')))}")
-    for action in calls.values():
-        print(f"{action} result unknown in range")
+                if show:
+                    print(f"L{line} {status} for {action} {excerpt(block.get('output', block.get('content')))}")
+    for action, visible in calls.values():
+        if visible:
+            print(f"{action} result unknown in range")
 
 
 def main():
