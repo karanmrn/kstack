@@ -23,9 +23,8 @@ ASSIGNMENT = re.compile(
 )
 
 
-def shell_word_end(text, start, word_start=None):
-    pos = start if word_start is None else word_start
-    quote = None
+def shell_word_end(text, start, quote=None):
+    pos = start
     while pos < len(text):
         char = text[pos]
         if char == "\\" and quote != "'":
@@ -43,6 +42,23 @@ def shell_word_end(text, start, word_start=None):
 
 
 def redact_words(text, pattern, attached=False):
+    quotes = []
+    quote = None
+    escaped = False
+    for pos, char in enumerate(text):
+        quotes.append(quote)
+        if escaped:
+            escaped = False
+        elif char == "\\" and quote != "'":
+            escaped = True
+        elif quote:
+            if char == quote:
+                quote = None
+        elif char in "\"'" and not (char == "'" and pos > 0 and pos + 1 < len(text)
+                                     and text[pos - 1].isalnum() and text[pos + 1].isalnum()
+                                     and not re.search(r"(?i)(?<![\w-])-u$", text[:pos])):
+            quote = char
+    quotes.append(quote)
     pieces = []
     cursor = 0
     for match in pattern.finditer(text):
@@ -51,10 +67,7 @@ def redact_words(text, pattern, attached=False):
         start = match.end()
         if attached is None and re.fullmatch(r"(?i)(?:set-)?cookie[ \t]*:[ \t]*", match.group()):
             continue
-        word_start = match.start()
-        while word_start > 0 and not text[word_start - 1].isspace() and text[word_start - 1] not in ";&|<>()":
-            word_start -= 1
-        end = shell_word_end(text, start, word_start)
+        end = shell_word_end(text, start, quotes[start])
         if attached is None and match.start() > 0 and text[match.start() - 1] == '"' and re.search(r'"\s*:\s*$', match.group()):
             try:
                 _, length = json.JSONDecoder().raw_decode(text[start:])
