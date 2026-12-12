@@ -54,8 +54,8 @@ def redact_words(text, pattern, attached=False):
         elif quote:
             if char == quote:
                 quote = None
-        elif char in "\"'" and not (char == "'" and pos > 0 and pos + 1 < len(text)
-                                     and text[pos - 1].isalnum() and text[pos + 1].isalnum()
+        elif char in "\"'" and not (char == "'" and pos > 0
+                                     and text[pos - 1].isalnum()
                                      and not re.search(r"(?i)(?<![\w-])-u$", text[:pos])):
             quote = char
     quotes.append(quote)
@@ -68,6 +68,8 @@ def redact_words(text, pattern, attached=False):
         if attached is None and re.fullmatch(r"(?i)(?:set-)?cookie[ \t]*:[ \t]*", match.group()):
             continue
         end = shell_word_end(text, start, quotes[start])
+        if text[start:start + 1] in ("'", '"') and quotes[start] != text[start]:
+            end = max(end, shell_word_end(text, start))
         if attached is None and match.start() > 0 and text[match.start() - 1] == '"' and re.search(r'"\s*:\s*$', match.group()):
             try:
                 _, length = json.JSONDecoder().raw_decode(text[start:])

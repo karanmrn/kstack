@@ -399,6 +399,10 @@ class SessionTrace(unittest.TestCase):
 
     def test_shell_credential_boundaries_in_trace(self):
         cases = [
+            ("users' request\npassword='first second' echo visible", 'second', 'echo visible'),
+            ("users' request\ncurl -u 'alice:first second' example.test", 'second', 'example.test'),
+            ("users' request\ncurl -u'alice:first second' example.test", 'second', 'example.test'),
+            ("users' request\npassword='first\nsecond' echo visible", 'second', 'echo visible'),
             ('echo "prefix password=first second"; echo visible', 'second', '; echo visible'),
             ("echo 'multiple prefix token=first second'; echo visible", 'second', '; echo visible'),
             (r'echo "prefix\ word password=first second" adjacent', 'second', 'adjacent'),
