@@ -15,7 +15,7 @@ SENSITIVE = re.compile(
     r"-----BEGIN [^-\n]*PRIVATE KEY-----[\s\S]*?(?:-----END [^-\n]*PRIVATE KEY-----|\Z)|\bBearer\s+\S+|"
     r"\b(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA)[\w-]{8,}|"
     r"\beyJ[\w-]+\.[\w-]+\.[\w-]+|\b[\w.+-]{1,128}@[\w.-]+|"
-    r"""\b[\w-]{0,64}(?:secret[_-]?access[_-]?key|access[_-]?key|secret|token|password|passwd|api[_-]?key|authorization|cookie)["']?(?:[ \t]*[:=][ \t]*|[ \t]+)(?:(?:Basic|Bearer)[ \t]+[^\s,;"']+|"[^"\n]*"|'[^'\n]*'|[^\s,;&"']+)""",
+    r"""\b[\w-]{0,64}(?:secret[_-]?access[_-]?key|access[_-]?key|secret|token|password|passwd|api[_-]?key|authorization|cookie)["']?(?:[ \t]*[:=][ \t]*|[ \t]+)(?:(?:Basic|Bearer)[ \t]+[^\s,;"']+|"(?:\\[^\r\n]|[^"\\\r\n])*(?:"|\\?(?=\r?\n|$))|'(?:\\[^\r\n]|[^'\\\r\n])*(?:'|\\?(?=\r?\n|$))|[^\s,;&"']+)""",
     re.IGNORECASE,
 )
 
@@ -40,12 +40,13 @@ def excerpt(value, limit=None):
         )
     value = re.sub(r"(?:https?|ssh)://[^\s<>\"']+", clean_url, value, flags=re.I)
     value = re.sub(
-        r'''(?i)(["'])((?:set-)?cookie[ \t]*:)[^\r\n]*?\1|\b((?:set-)?cookie[ \t]*:)[^\r\n]*''',
+        r'''(?i)(["'])((?:set-)?cookie[ \t]*:)(?:\\[^\r\n]|(?!\1)[^\\\r\n])*(?:\1|\\?(?=\r?\n|$))|\b((?:set-)?cookie[ \t]*:)[^\r\n]*''',
         lambda match: (f"{match[1]}{match[2]} [redacted]{match[1]}"
                        if match[1] else f"{match[3]} [redacted]"), value,
     )
-    value = re.sub(r'''(?i)(?<![\w-])(-u(?:[ \t]+|=)|--user(?:[ \t]+|=))(?:"[^"\n]*"|'[^'\n]*'|[^\s]+)''', r"\1[redacted]", value)
-    value = re.sub(r'''(?i)(?<![\w-])(-u)(?:"[^"\n]*:[^"\n]*"|'[^'\n]*:[^'\n]*'|[^\s:]+:[^\s]+)''', r"\1[redacted]", value)
+    quoted = r'''(?:"(?:\\[^\r\n]|[^"\\\r\n])*(?:"|\\?(?=\r?\n|$))|'(?:\\[^\r\n]|[^'\\\r\n])*(?:'|\\?(?=\r?\n|$)))'''
+    value = re.sub(r'''(?i)(?<![\w-])(-u(?:[ \t]+|=)|--user(?:[ \t]+|=))(?:''' + quoted + r'''|[^\s"']+)''', r"\1[redacted]", value)
+    value = re.sub(r'''(?i)(?<![\w-])(-u)(?:(?=["'](?:\\[^\r\n]|[^"'\\\r\n])*:)''' + quoted + r'''|[^\s:"']+:[^\s]+)''', r"\1[redacted]", value)
     text = SENSITIVE.sub("[redacted]", value)
     text = "".join(c for c in text if c.isprintable() or c in "\n\t")
     if limit and len(text) > limit:

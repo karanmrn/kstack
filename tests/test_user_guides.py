@@ -315,3 +315,32 @@ class SessionTrace(unittest.TestCase):
                         self.assertNotIn(secret, output)
                     self.assertEqual(output.count("https://example.test; echo done"), 4)
                     self.assertEqual(output.count("https://example.test/next; echo next"), 4)
+
+    def test_escaped_quoted_secrets_in_trace(self):
+        text = (r'curl -H "Cookie: theme=\"dark\"; session=cookiesecret" https://example.test; echo done' '\n'
+                r"curl -H 'Set-Cookie: theme=\'dark\'; session=othersession' https://example.test/next" '\n'
+                r'''password="first\"password" ACCESS_KEY='second\'key' echo visible''' '\n'
+                r'curl -u "user:third\"password" https://example.test/auth' '\n'
+                r'Cookie: session=unfinishedsecret" and more' '\n'
+                'after evidence')
+        for tool in ("codex", "claude"):
+            with self.subTest(tool=tool):
+                if tool == "codex":
+                    records = [
+                        dict(type="response_item", payload=dict(type="message", role="user", content=[dict(type="input_text", text=text)])),
+                        dict(type="response_item", payload=dict(type="message", role="assistant", phase="final_answer", content=[dict(type="output_text", text=text)])),
+                        dict(type="response_item", payload=dict(type="function_call", call_id="a", name="exec", arguments=json.dumps(dict(cmd=text)))),
+                        dict(type="response_item", payload=dict(type="function_call_output", call_id="a", output=text)),
+                    ]
+                else:
+                    records = [
+                        dict(type="user", turnOrigin="human", message=dict(content=text)),
+                        dict(type="assistant", message=dict(stop_reason="end_turn", content=text)),
+                        dict(type="assistant", message=dict(content=[dict(type="tool_use", id="a", name="exec", input=dict(cmd=text))])),
+                        dict(type="user", message=dict(content=[dict(type="tool_result", tool_use_id="a", content=text)])),
+                    ]
+                output = self.trace(tool, records, "--full-line", "4")
+                for secret in ("cookiesecret", "othersession", "first", "second", "third", "unfinishedsecret"):
+                    self.assertNotIn(secret, output)
+                for evidence in ("https://example.test; echo done", "https://example.test/next", "echo visible", "https://example.test/auth", "after evidence"):
+                    self.assertEqual(output.count(evidence), 4)
