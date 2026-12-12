@@ -843,7 +843,7 @@
       "name": "setup-matt-pocock-skills",
       "source": "mattpocock/skills",
       "path": "skills/engineering/setup-matt-pocock-skills",
-      "commit": "9169c92c5e536f285f006f878095963b4afc675e",
+      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
       "license": "MIT"
     },
     {
@@ -1020,6 +1020,11 @@
       "license": "MIT"
     },
     {
+      "name": "user-guides",
+      "source": "karanmrn/kstack",
+      "path": "skills/user-guides"
+    },
+    {
       "name": "using-agent-skills",
       "source": "addyosmani/agent-skills",
       "path": "skills/using-agent-skills",
@@ -1074,11 +1079,6 @@
       "path": "skills/engineering/wizard",
       "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "license": "MIT"
-    },
-    {
-      "name": "user-guides",
-      "source": "karanmrn/kstack",
-      "path": "skills/user-guides"
     },
     {
       "name": "working-agreement",
@@ -1360,7 +1360,7 @@
       "family": "research",
       "source": "mvanhorn/last30days-skill",
       "path": "skills/last30days",
-      "commit": "46bf714b8518c62d0b34a63a703e332022dc89e2",
+      "commit": "3c8e96b510eff2d42de2b87468ea3210670a10b9",
       "license": "MIT"
     },
     {
