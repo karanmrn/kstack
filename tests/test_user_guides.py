@@ -152,7 +152,7 @@ class SessionTrace(unittest.TestCase):
     def test_range_and_redaction(self):
         result = self.trace("claude", [
             dict(type="user", message=dict(content=text), turnOrigin="human")
-            for text in ["outside", 'token: "secret value" https://example.test/?q=secret',
+            for text in ["outside", 'token: "secret value" https://example.test/?token=secret',
                          "sk-secretsecretsecretsecretsecret", "outside"]
         ], "--start", "2", "--end", "3")
         self.assertNotIn("secret", result)
@@ -223,3 +223,37 @@ class SessionTrace(unittest.TestCase):
         listing = self.run_cli("list", "claude", "--project", "demo")
         self.assertIn("project=demo started=2025-01-01", listing)
         self.assertNotIn("not listing metadata", listing)
+
+    def test_private_reasoning_is_never_shown(self):
+        for tool in ("codex", "claude"):
+            with self.subTest(tool=tool):
+                if tool == "codex":
+                    records = [dict(type="response_item", payload=dict(type="message", role="assistant",
+                        phase="analysis", content=[dict(type="output_text", text="private thought") ])),
+                        dict(type="response_item", payload=dict(type="message", role="assistant",
+                        phase="final_answer", content=[dict(type="output_text", text="public answer")]))]
+                else:
+                    records = [dict(type="assistant", message=dict(phase="analysis", content="private thought")),
+                        dict(type="assistant", message=dict(stop_reason="end_turn", content=[
+                            dict(type="thinking", thinking="private block"), dict(type="text", text="public answer")]))]
+                output = self.trace(tool, records, "--full-line", "1")
+                self.assertNotIn("private thought", output)
+                self.assertNotIn("private block", output)
+                self.assertIn("public answer", output)
+
+    def test_public_links_and_url_credentials(self):
+        text = ("Read https://example.test/docs?q=guide and "
+                "https://alice:inventedpass@example.test/file?X-Amz-Signature=inventedsignature&view=full")
+        for tool in ("codex", "claude"):
+            with self.subTest(tool=tool):
+                if tool == "codex":
+                    records = [dict(type="response_item", payload=dict(type="message", role="assistant",
+                        phase="final_answer", content=[dict(type="output_text", text=text)]))]
+                else:
+                    records = [dict(type="assistant", message=dict(stop_reason="end_turn", content=text))]
+                output = self.trace(tool, records)
+                self.assertIn("https://example.test/docs?q=guide", output)
+                self.assertIn("example.test/file?", output)
+                self.assertIn("view=full", output)
+                for secret in ("alice", "inventedpass", "inventedsignature"):
+                    self.assertNotIn(secret, output)

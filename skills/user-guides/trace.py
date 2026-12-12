@@ -12,10 +12,10 @@ SOURCES = {
     "codex": (".codex/sessions", "*/*/*/rollout-*.jsonl"),
 }
 SENSITIVE = re.compile(
-    r"-----BEGIN [^-\n]*PRIVATE KEY-----[\s\S]*?(?:-----END [^-\n]*PRIVATE KEY-----|\Z)|(?:https?|ssh)://\S+|\bBearer\s+\S+|"
+    r"-----BEGIN [^-\n]*PRIVATE KEY-----[\s\S]*?(?:-----END [^-\n]*PRIVATE KEY-----|\Z)|\bBearer\s+\S+|"
     r"\b(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA)[\w-]{8,}|"
     r"\beyJ[\w-]+\.[\w-]+\.[\w-]+|\b[\w.+-]{1,128}@[\w.-]+|"
-    r"""\b[\w-]{0,64}(?:secret|token|password|passwd|api[_-]?key|authorization|cookie)["']?(?:[ \t]*[:=][ \t]*|[ \t]+)(?:(?:Basic|Bearer)[ \t]+[^\s,;"']+|"[^"\n]*"|'[^'\n]*'|[^\s,;]+)""",
+    r"""\b[\w-]{0,64}(?:secret|token|password|passwd|api[_-]?key|authorization|cookie)["']?(?:[ \t]*[:=][ \t]*|[ \t]+)(?:(?:Basic|Bearer)[ \t]+[^\s,;"']+|"[^"\n]*"|'[^'\n]*'|[^\s,;&]+)""",
     re.IGNORECASE,
 )
 
@@ -31,6 +31,14 @@ def excerpt(value, limit=None):
                          and isinstance(b.get("text"), str))
     if not isinstance(value, str) or not value:
         return "[no text]"
+    def clean_url(match):
+        url = match.group()
+        url = re.sub(r"(?<=//)[^/@\s]+@", "[redacted]@", url)
+        return re.sub(
+            r"(?i)([?&](?:[^=&\s]*?(?:secret|token|password|passwd|api[_-]?key|signature|credential|auth|key[_-]?id)|sig|key|code)\s*=)[^&#\s]*",
+            r"\1[redacted]", url,
+        )
+    value = re.sub(r"(?:https?|ssh)://[^\s<>\"']+", clean_url, value, flags=re.I)
     value = re.sub(r'''(?i)(?<![\w-])(-u(?:[ \t]+|=)|--user(?:[ \t]+|=))(?:"[^"\n]*"|'[^'\n]*'|[^\s]+)''', r"\1[redacted]", value)
     value = re.sub(r'''(?i)(?<![\w-])(-u)(?:"[^"\n]*:[^"\n]*"|'[^'\n]*:[^'\n]*'|[^\s:]+:[^\s]+)''', r"\1[redacted]", value)
     text = SENSITIVE.sub("[redacted]", value)
@@ -169,6 +177,9 @@ def trace(stream, tool, start, end, full_line=None):
             blocks = [b for b in content if isinstance(b, dict)] if isinstance(content, list) else []
             if role == "user":
                 speaker = claude_speaker(row, blocks)
+        if role == "assistant" and (str(phase).lower() in ("analysis", "reasoning", "thinking")
+                                    or str(message.get("phase", "")).lower() in ("analysis", "reasoning", "thinking")):
+            continue
         if role == "user":
             label = speaker
             if speaker == "human":
