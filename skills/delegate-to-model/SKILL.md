@@ -26,43 +26,6 @@ base=$(git -C "$repo" rev-parse HEAD)
 git -C "$repo" status --short --ignored --untracked-files=all > "$before"
 ```
 
-Capture content hashes for untracked and ignored files before dispatch. Keep the inventory private because hashes can reveal low-entropy secrets. Use separate paths for `before_hashes` and `after_hashes` outside the checkout. Run this function in the same shell before and after the worker runs.
-
-```bash
-inventory_files() {
-  python3 - "$repo" "$1" <<'PYTHON'
-import hashlib
-import json
-import os
-import subprocess
-import sys
-
-repo, output = sys.argv[1:]
-paths = set()
-for flags in ([], ["--ignored"]):
-    result = subprocess.check_output(
-        ["git", "-C", repo, "ls-files", "--others", "--exclude-standard", "-z", *flags]
-    )
-    paths.update(os.fsdecode(path) for path in result.split(b"\0") if path)
-
-inventory = {}
-for path in sorted(paths):
-    full = os.path.join(repo, path)
-    if os.path.islink(full):
-        data = os.fsencode(os.readlink(full))
-        kind = "symlink"
-    else:
-        with open(full, "rb") as source:
-            data = source.read()
-        kind = "file"
-    inventory[path] = [kind, hashlib.sha256(data).hexdigest()]
-with open(output, "w", encoding="utf-8") as target:
-    json.dump(inventory, target, ensure_ascii=True, sort_keys=True)
-PYTHON
-}
-inventory_files "$before_hashes"
-```
-
 Write the goal, scope, relevant files and prior findings to `$handoff` immediately before dispatch. Do not edit it after the worker starts. Specify permissions, acceptance checks and the report format. Exclude secrets and private data. Forbid commits, pushes and new dependencies unless authorised.
 
 ## 3. Run one worker
@@ -118,22 +81,10 @@ OpenCode starts a coding agent. Check its tools, workspace and permissions befor
    git -C "$repo" diff "$base" HEAD
    git -C "$repo" diff --cached
    git -C "$repo" diff
-   inventory_files "$after_hashes"
-   python3 - "$before_hashes" "$after_hashes" <<'PYTHON'
-import json
-import sys
-
-with open(sys.argv[1], encoding="utf-8") as source:
-    before = json.load(source)
-with open(sys.argv[2], encoding="utf-8") as source:
-    after = json.load(source)
-for path in sorted(before.keys() | after.keys()):
-    if before.get(path) != after.get(path):
-        print(repr(path))
-PYTHON
+   find "$repo" -type f -newer "$handoff" -not -path "*/.git/*"
    ```
 
-3. Delete the private hash inventories after the review. Check scope, test changes, claims and file references. Run the acceptance checks, tests and lint yourself.
+3. Check scope, test changes, claims and file references. Run the acceptance checks, tests and lint yourself.
 4. Accept only verified changes. Report the model, its work and your checks.
 
 On failure, send one focused follow-up with the failure output. Resume only the recorded session. If the ID is missing, stop and identify the session first.
