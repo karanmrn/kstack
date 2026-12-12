@@ -35,13 +35,13 @@ Removing a linked worktree leaves its branches and stashes in the main repositor
 |---|---|---|
 | Uncommitted changes | `git --no-optional-locks status --porcelain --untracked-files=all --ignored` | any line is not rebuildable output. An ignored `.env` or database file counts. |
 | Stashes | `git stash list` | loose clone: any entry. Linked worktree: an entry for this branch. |
-| Commits not on the remote, loose clone | `git log --oneline --ignore-missing --branches --tags HEAD --not $(git ls-remote --heads --tags origin \| cut -f1)` | the list is not empty |
-| Tags not on the remote, loose clone | `git show-ref --tags \| grep -vxFf <(git ls-remote --tags origin \| tr '\t' ' ')` | the list is not empty |
+| Commits not on the remote, loose clone | `git log --oneline --ignore-missing --branches --tags HEAD --not $(printf '%s\n' "$remote_refs" \| cut -f1)` | the list is not empty |
+| Tags not on the remote, loose clone | `printf '%s\n' "$local_tags" \| grep -vxFf <(printf '%s\n' "$remote_refs" \| tr '\t' ' ')` | the list is not empty. Skip this command when `local_tags` is empty. |
 | Commits not on the remote, linked worktree | the same command without `--branches --tags` | the list is not empty |
 | Squash-merged | `gh pr list --state merged --head <branch>` | no merged PR includes the listed commits |
 | Open PR | `gh pr list --state open --head <branch>` | an open PR exists: keep the worktree |
 
-`git ls-remote` asks the remote for its branches now and changes nothing. Do not use `origin/<branch>` or `@{upstream}` as proof of a push: they are cached, and the remote branch can be gone. If `ls-remote` fails, the remote state is unknown: the row is **ask**.
+Before the remote checks, run `remote_refs=$(git ls-remote --heads --tags origin)` and `local_tags=$(git for-each-ref --format='%(objectname) %(refname)' refs/tags)`. If either command fails, classify the row as **ask**. For the tag comparison, grep exit 1 means an empty list and passes. Any other nonzero exit is a failed check. `git ls-remote` asks the remote for its refs now and changes nothing. Do not use `origin/<branch>` or `@{upstream}` as proof of a push: they are cached, and the remote branch can be gone.
 
 A squash merge or rebase merge changes commit hashes, so the list can show commits that are already landed. If a merged PR exists for the branch, compare its final diff (`gh pr diff <number>`) with the branch (`git diff origin/<default>...<branch>`) before you call the work landed.
 
@@ -55,7 +55,7 @@ An audit ends here. Report the rows and what you want to remove.
 
 ## 3. Back up and delete, after approval
 
-1. If a commit exists nowhere else, ask to push its branch: `git push origin <branch>`. If you cannot push, make a bundle: `git bundle create <backup-dir>/<branch>.bundle origin/<default>..<branch>`.
+1. If a commit exists nowhere else, ask to push its branch: `git push origin <branch>`. If you cannot push, make a bundle: `git bundle create <backup-dir>/<branch>.bundle <branch>`. Run `git bundle verify <backup-dir>/<branch>.bundle` and confirm that it records a complete history before removal.
 2. Remove only the approved rows. For a linked worktree, use `git -C <repo> worktree remove <path>`. If a tool manages the pool, leave removal and pruning to that tool. Move a loose clone to the Trash. Never use `--force` on a worktree that has unlanded work.
 3. Record what you removed, the space it freed and every backup path.
 
