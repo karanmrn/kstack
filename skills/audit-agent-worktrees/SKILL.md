@@ -36,6 +36,7 @@ Removing a linked worktree leaves its branches and stashes in the main repositor
 | Uncommitted changes | `git --no-optional-locks status --porcelain --untracked-files=all --ignored` | any line is not rebuildable output. An ignored `.env` or database file counts. |
 | Stashes | `git stash list` | loose clone: any entry. Linked worktree: an entry for this branch. |
 | Commits not on the remote, loose clone | `git log --oneline --ignore-missing --branches --tags HEAD --not $(git ls-remote --heads --tags origin \| cut -f1)` | the list is not empty |
+| Tags not on the remote, loose clone | `git show-ref --tags \| grep -vxFf <(git ls-remote --tags origin \| tr '\t' ' ')` | the list is not empty |
 | Commits not on the remote, linked worktree | the same command without `--branches --tags` | the list is not empty |
 | Squash-merged | `gh pr list --state merged --head <branch>` | no merged PR includes the listed commits |
 | Open PR | `gh pr list --state open --head <branch>` | an open PR exists: keep the worktree |
@@ -48,7 +49,7 @@ Sort each row. The first match wins:
 
 1. **Keep**: an open PR, a live process, a locked worktree or recent activity.
 2. **Ask**: any unlanded work, any check that failed or gave no clear answer, or a pool slot that its tool does not confirm as free. Show the human the branch, the commits and the diff summary.
-3. **Safe to delete**: every check passed, and every commit is on the remote or in a merged PR.
+3. **Safe to delete**: every check passed, every commit is on the remote or in a merged PR, and every tag is on the remote.
 
 An audit ends here. Report the rows and what you want to remove.
 
