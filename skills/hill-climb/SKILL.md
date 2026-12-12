@@ -34,7 +34,7 @@ Launch exactly these four independent reviewers in parallel at high effort on th
 | Reviewer | Harness | Model |
 | --- | --- | --- |
 | GPT Sol 6.2 | Codex | `gpt-6.2-sol` |
-| GPT Astra 6.2 | Codex | `gpt-6.2-astra` |
+| GPT Astra 6.3 | Codex | `gpt-6.3-astra` |
 | Claude Fable 5.2 | Claude Code | `claude-fable-5-2` |
 | Claude Opus 5.5 | Claude Code | `claude-opus-5-5` |
 
@@ -52,7 +52,7 @@ The Codex sandbox restricts filesystem writes.
 
 ```bash
 codex exec -m gpt-6.2-sol -c 'model_reasoning_effort="high"' -s read-only "$PROMPT" > "$REVIEW_OUTPUT_DIR/sol.out" & sol_pid=$!
-codex exec -m gpt-6.2-astra -c 'model_reasoning_effort="high"' -s read-only "$PROMPT" > "$REVIEW_OUTPUT_DIR/astra.out" & astra_pid=$!
+codex exec -m gpt-6.3-astra -c 'model_reasoning_effort="high"' -s read-only "$PROMPT" > "$REVIEW_OUTPUT_DIR/astra.out" & astra_pid=$!
 claude -p --model claude-fable-5-2 --effort high --tools 'Read,Grep,Glob' -- "$PROMPT" > "$REVIEW_OUTPUT_DIR/fable.out" & fable_pid=$!
 claude -p --model claude-opus-5-5 --effort high --tools 'Read,Grep,Glob' -- "$PROMPT" > "$REVIEW_OUTPUT_DIR/opus.out" & opus_pid=$!
 for pid in "$sol_pid" "$astra_pid" "$fable_pid" "$opus_pid"; do
@@ -107,7 +107,7 @@ Include each round's new finding counts by severity alongside the scores.
 | Delegate | Round 1 | Round 2 |
 | --- | --- | --- |
 | GPT Sol 6.2 | score/10 | score/10 |
-| GPT Astra 6.2 | score/10 | score/10 |
+| GPT Astra 6.3 | score/10 | score/10 |
 | Claude Fable 5.2 | score/10 | score/10 |
 | Claude Opus 5.5 | score/10 | score/10 |
 
