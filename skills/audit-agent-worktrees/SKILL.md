@@ -31,6 +31,8 @@ Run these checks inside the worktree or clone. Write the evidence into the row.
 
 Removing a linked worktree leaves its branches and stashes in the main repository. Removing a loose clone deletes every branch, tag and stash in it, so check all of them, not only the branch that is checked out. It also breaks any worktree linked to it, so each of those must be safe to delete first.
 
+The parent's checks do not look inside submodules. If `git submodule status` lists any, run the loose-clone checks in each one too.
+
 | Check | Command | Unlanded work if |
 |---|---|---|
 | Uncommitted changes | `git --no-optional-locks status --porcelain --untracked-files=all --ignored` | any line is not rebuildable output. An ignored `.env` or database file counts. |
