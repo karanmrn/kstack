@@ -367,3 +367,32 @@ class SessionTrace(unittest.TestCase):
                     self.assertNotIn(secret, output)
                 self.assertEqual(output.count("example.test"), 6)
                 self.assertIn("apt -update && echo visible", output)
+
+    def test_split_shell_words_hide_credentials_in_all_trace_fields(self):
+        text = ("curl -u 'alice':'privatevalue' example.test; echo first\n"
+                'curl -u"bob":\'other value\' example.test; echo second\n'
+                r"curl --user=carol:escaped\ value example.test; echo third" "\n"
+                r"password='joined'\ secret echo fourth" "\n"
+                'token="first"\'second\' echo fifth\n'
+                "apt -update && echo visible")
+        for tool in ("codex", "claude"):
+            with self.subTest(tool=tool):
+                if tool == "codex":
+                    records = [
+                        dict(type="response_item", payload=dict(type="message", role="user", content=[dict(type="input_text", text=text)])),
+                        dict(type="response_item", payload=dict(type="message", role="assistant", phase="final_answer", content=[dict(type="output_text", text=text)])),
+                        dict(type="response_item", payload=dict(type="function_call", call_id="a", name="exec", arguments=json.dumps(dict(cmd=text)))),
+                        dict(type="response_item", payload=dict(type="function_call_output", call_id="a", output=text)),
+                    ]
+                else:
+                    records = [
+                        dict(type="user", turnOrigin="human", message=dict(content=text)),
+                        dict(type="assistant", message=dict(stop_reason="end_turn", content=text)),
+                        dict(type="assistant", message=dict(content=[dict(type="tool_use", id="a", name="exec", input=dict(cmd=text))])),
+                        dict(type="user", message=dict(content=[dict(type="tool_result", tool_use_id="a", content=text)])),
+                    ]
+                output = self.trace(tool, records, "--full-line", "4")
+                for secret in ("alice", "privatevalue", "bob", "other value", "carol", "escaped", "joined", "secret"):
+                    self.assertNotIn(secret, output)
+                for evidence in ("echo first", "echo second", "echo third", "echo fourth", "echo fifth", "apt -update && echo visible"):
+                    self.assertEqual(output.count(evidence), 4)

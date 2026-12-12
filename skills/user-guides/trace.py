@@ -14,10 +14,61 @@ SOURCES = {
 SENSITIVE = re.compile(
     r"-----BEGIN [^-\n]*PRIVATE KEY-----[\s\S]*?(?:-----END [^-\n]*PRIVATE KEY-----|\Z)|\bBearer\s+\S+|"
     r"\b(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA)[\w-]{8,}|"
-    r"\beyJ[\w-]+\.[\w-]+\.[\w-]+|\b[\w.+-]{1,128}@[\w.-]+|"
-    r"""\b[\w-]{0,64}(?:secret[_-]?access[_-]?key|access[_-]?key|secret|token|password|passwd|api[_-]?key|authorization|cookie)["']?(?:[ \t]*[:=][ \t]*|[ \t]+)(?:(?:Basic|Bearer)[ \t]+[^\s,;"']+|"(?:\\[^\r\n]|[^"\\\r\n])*(?:"|\\?(?=\r?\n|$))|'(?:\\[^\r\n]|[^'\\\r\n])*(?:'|\\?(?=\r?\n|$))|[^\s,;&"']+)""",
+    r"\beyJ[\w-]+\.[\w-]+\.[\w-]+|\b[\w.+-]{1,128}@[\w.-]+",
     re.IGNORECASE,
 )
+ASSIGNMENT = re.compile(
+    r"""\b[\w-]{0,64}(?:secret[_-]?access[_-]?key|access[_-]?key|secret|token|password|passwd|api[_-]?key|authorization|cookie)["']?(?:[ \t]*[:=][ \t]*|[ \t]+)""",
+    re.IGNORECASE,
+)
+
+
+def shell_word_end(text, start):
+    pos = start
+    quote = None
+    while pos < len(text):
+        char = text[pos]
+        if char in "\r\n":
+            break
+        if char == "\\":
+            pos = min(pos + 2, len(text))
+            continue
+        if quote:
+            if char == quote:
+                quote = None
+        elif char in "\"'":
+            quote = char
+        elif char.isspace() or char in ",;&":
+            break
+        pos += 1
+    return pos
+
+
+def redact_words(text, pattern, attached=False):
+    pieces = []
+    cursor = 0
+    for match in pattern.finditer(text):
+        if match.start() < cursor:
+            continue
+        start = match.end()
+        if attached is None and re.fullmatch(r"(?i)(?:set-)?cookie[ \t]*:[ \t]*", match.group()):
+            continue
+        end = shell_word_end(text, start)
+        if end == start:
+            continue
+        if attached is None and text[start:end].lower() in ("basic", "bearer"):
+            next_start = end
+            while next_start < len(text) and text[next_start] in " \t":
+                next_start += 1
+            if next_start > end:
+                end = shell_word_end(text, next_start)
+        word = text[start:end]
+        if attached and ":" not in word:
+            continue
+        pieces.extend((text[cursor:match.start()], match.group() if attached is not None else "", "[redacted]"))
+        cursor = end
+    pieces.append(text[cursor:])
+    return "".join(pieces)
 
 
 def obj(value):
@@ -44,10 +95,9 @@ def excerpt(value, limit=None):
         lambda match: (f"{match[1]}{match[2]} [redacted]{match[1]}"
                        if match[1] else f"{match[3]} [redacted]"), value,
     )
-    quoted = r'''(?:"(?:\\[^\r\n]|[^"\\\r\n])*(?:"|\\?(?=\r?\n|$))|'(?:\\[^\r\n]|[^'\\\r\n])*(?:'|\\?(?=\r?\n|$)))'''
-    value = re.sub(r'''(?i)(?<![\w-])(-u(?:[ \t]+|=)|--user(?:[ \t]+|=))(?:''' + quoted + r'''|[^\s"']+)''', r"\1[redacted]", value)
-    value = re.sub(r'''(?i)(?<![\w-])(-u)(''' + quoted + r'''|[^\s"']+)''',
-                   lambda match: match[1] + ("[redacted]" if ":" in match[2] else match[2]), value)
+    value = redact_words(value, re.compile(r"(?i)(?<![\w-])(?:-u|--user)(?:[ \t]+|=)"))
+    value = redact_words(value, re.compile(r"(?i)(?<![\w-])-u(?=[^\s=])"), attached=True)
+    value = redact_words(value, ASSIGNMENT, attached=None)
     text = SENSITIVE.sub("[redacted]", value)
     text = "".join(c for c in text if c.isprintable() or c in "\n\t")
     if limit and len(text) > limit:
