@@ -130,7 +130,32 @@ class SessionTrace(unittest.TestCase):
                 result = self.trace(tool, [record])
                 self.assertIn("command: curl", result)
                 self.assertIn("command: echo", result)
-                self.assertIn("path provided", result)
+                self.assertIn("path: target 1", result)
+                self.assertIn("path: target 2", result)
+                self.assertNotIn("privatevalue", result)
+                self.assertNotIn("alice", result)
+
+    def test_action_operations_and_opaque_targets(self):
+        for tool in ("codex", "claude"):
+            with self.subTest(tool=tool):
+                inputs = [
+                    {"cmd": "git status -- privatevalue", "path": "/privatevalue/one"},
+                    {"command": "git push https://alice:privatevalue@example.test", "file_path": "/privatevalue/two"},
+                    {"cmd": "git status", "file_path": "/privatevalue/one"},
+                    {"command": "git privatevalue", "path": "/privatevalue/two"},
+                ]
+                if tool == "codex":
+                    records = [dict(type="response_item", payload=dict(type="function_call", call_id=str(i),
+                        name="exec_command", arguments=json.dumps(value))) for i, value in enumerate(inputs)]
+                else:
+                    records = [dict(type="assistant", message=dict(content=[dict(type="tool_use", id=str(i),
+                        name="Bash", input=value)])) for i, value in enumerate(inputs)]
+                result = self.trace(tool, records)
+                lines = [line for line in result.splitlines() if " action " in line]
+                self.assertIn("command: git status | path: target 1", lines[0])
+                self.assertIn("command: git push | path: target 2", lines[1])
+                self.assertIn("command: git status | path: target 1", lines[2])
+                self.assertIn("command: git | path: target 2", lines[3])
                 self.assertNotIn("privatevalue", result)
                 self.assertNotIn("alice", result)
 

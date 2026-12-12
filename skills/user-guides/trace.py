@@ -75,6 +75,7 @@ def codex_speaker(meta, active_turn):
 
 def trace(stream, tool, start, end):
     calls = {}
+    paths = {}
     active_turn = None
     seen_prompt = False
     for line, raw in enumerate(stream, 1):
@@ -163,9 +164,18 @@ def trace(stream, tool, start, end):
                 for key in ("command", "cmd"):
                     if isinstance(inputs.get(key), str) and inputs[key]:
                         match = re.match(r"\s*(cat|curl|echo|git|ls|python|python3|rg)\b", inputs[key])
-                        details.append("command: " + match.group(1) if match else "command provided")
-                if any(isinstance(inputs.get(key), str) and inputs[key] for key in ("file_path", "path")):
-                    details.append("path provided")
+                        command = match.group(1) if match else None
+                        if command == "git":
+                            operation = re.match(r"\s*git\s+(status|push|diff|log|show|fetch|pull|commit|add)\b", inputs[key])
+                            if operation:
+                                command += " " + operation.group(1)
+                        details.append("command: " + command if command else "command provided")
+                for key in ("file_path", "path"):
+                    path = inputs.get(key)
+                    if isinstance(path, str) and path:
+                        if path not in paths:
+                            paths[path] = len(paths) + 1
+                        details.append(f"path: target {paths[path]}")
                 detail = " " + " | ".join(details) if details else ""
                 if show:
                     print(f"L{line} action {name}{detail}")
