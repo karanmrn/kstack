@@ -1,0 +1,104 @@
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/user-guides/trace.py"
+
+
+class SessionTrace(unittest.TestCase):
+    def setUp(self):
+        home = tempfile.TemporaryDirectory()
+        self.addCleanup(home.cleanup)
+        self.home = Path(home.name)
+
+    def run_cli(self, *args):
+        return subprocess.run(
+            [sys.executable, str(SCRIPT), *args], env={**os.environ, "HOME": str(self.home)},
+            check=True, text=True, capture_output=True,
+        ).stdout
+
+    def trace(self, tool, records, *args):
+        folder = ".claude/projects/private" if tool == "claude" else ".codex/sessions/2025/01/01"
+        path = self.home / folder / "rollout-private.jsonl"
+        path.parent.mkdir(parents=True)
+        data = "".join(json.dumps(row) + "\n" for row in records)
+        path.write_text(data)
+        listing = self.run_cli("list", tool)
+        self.assertNotIn("private", listing)
+        self.assertNotIn("secret", listing)
+        self.assertIn(tool, listing)
+        self.assertIn("modified=", listing)
+        result = self.run_cli("trace", tool, listing.split()[0], *args)
+        self.assertEqual(path.read_text(), data)
+        return result
+
+    def test_claude(self):
+        def row(role, content, **fields):
+            return dict(type=role, message=dict(content=content, stop_reason="end_turn"), **fields)
+
+        result = self.trace("claude", [
+            row("user", "Run the checks. password=secret", turnOrigin="human", promptSource="typed",
+                timestamp="2025-01-02T12:00:00Z"),
+            row("assistant", [dict(type="tool_use", name="Check", id="a"),
+                              dict(type="tool_use", name="Read", id="b")]),
+            row("user", [dict(type="tool_result", tool_use_id="b", content="ok"),
+                         dict(type="tool_result", tool_use_id="a", content="failed", is_error=True)]),
+            row("user", "secret", isMeta=True, turnOrigin="human"),
+            row("assistant", [dict(type="thinking", thinking="secret"), dict(type="text", text="Failed")]),
+            row("user", "Try later", turnOrigin="human"),
+        ])
+        self.assertIn("L1 human prompt at 2025-01-02T12:00:00+00:00", result)
+        self.assertIn("L3 automated", result)
+        self.assertIn("L3 result for L2 Read ok", result)
+        self.assertIn("L3 error for L2 Check failed", result)
+        self.assertIn("L4 automated", result)
+        self.assertIn("L5 reply Failed", result)
+        self.assertIn("L6 human next", result)
+        self.assertNotIn("secret", result)
+
+    def test_codex(self):
+        def item(kind, **fields):
+            return dict(type="response_item", payload=dict(type=kind, **fields))
+
+        def user(text, turn="a", origin="user", kind="user.text"):
+            meta = dict(turn_id=turn, content_item_kinds=[kind],
+                        content_item_metadata=[dict(provenance=dict(type=origin))])
+            return item("message", role="user", content=[dict(type="input_text", text=text)],
+                        internal_chat_message_metadata_passthrough=meta)
+
+        def start(turn):
+            return dict(type="event_msg", payload=dict(type="task_started", turn_id=turn))
+
+        result = self.trace("codex", [
+            start("a"), user("secret", origin="harness", kind="environments.environment_context"),
+            user("Read the index"),
+            item("function_call", call_id="x", name="Read"),
+            item("function_call_output", call_id="x", output="Authorization: Bearer secret"),
+            user("Delegated report arrived"),
+            item("message", role="assistant", phase="final_answer", content=[dict(type="output_text", text="Found")]),
+            user("secret", turn="auto-compact-2"),
+            item("message", role="assistant", content=[dict(type="output_text", text="secret")],
+                 internal_chat_message_metadata_passthrough=dict(turn_id="auto-compact-2")),
+            start("b"), user("What next?", turn="b"),
+            item("message", role="user", content=[dict(type="input_text", text="I am a human")]),
+            dict(type="event_msg", payload=dict(type="agent_message", message="secret")),
+        ])
+        for text in ("L2 automated", "L3 human prompt", "L5 result", "L4 Read",
+                     "L6 unknown", "L7 reply Found", "L8 automated", "L11 human next", "L12 unknown"):
+            self.assertIn(text, result)
+        self.assertNotIn("secret", result)
+
+    def test_range_and_redaction(self):
+        result = self.trace("claude", [
+            dict(type="user", message=dict(content=text), turnOrigin="human")
+            for text in ["outside", 'token: "secret value" https://example.test/?q=secret',
+                         "sk-secretsecretsecretsecretsecret", "outside"]
+        ], "--start", "2", "--end", "3")
+        self.assertNotIn("secret", result)
+        self.assertNotIn("outside", result)
+        self.assertIn("L2 human prompt", result)
+        self.assertIn("L3 human next", result)
