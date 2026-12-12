@@ -179,7 +179,10 @@ def read_stream(response, on_text) -> dict:
         for choice in choices:
             if not isinstance(choice, dict) or not isinstance(choice.get("delta"), dict):
                 raise ValueError
-            if choice.get("finish_reason") in ("length", "error", "content_filter"):
+            reason = choice.get("finish_reason")
+            if reason is not None and reason not in ("stop", "length", "error", "content_filter", "tool_calls", "function_call"):
+                raise ValueError
+            if reason in ("length", "error", "content_filter"):
                 raise CliError(f"incomplete reply: {choice['finish_reason']}")
             text = choice["delta"].get("content")
             if text is not None:

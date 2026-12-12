@@ -19,11 +19,11 @@ Match the model and reasoning effort to the risk and difficulty. Check availabil
 
 ## 2. Write the handoff
 
-Use one authorised, isolated checkout for the selected writer. Set `repo` to its absolute path. Use absolute paths outside the checkout for the handoff, result, events and follow-up. Record the starting commit and status before dispatch.
+Use one authorised, isolated checkout for the selected writer. Set `repo` to its absolute path. Use absolute paths outside the checkout for the handoff, result, events, follow-up and inventories (`before` and `after`). Record the starting commit and status before dispatch.
 
 ```bash
 base=$(git -C "$repo" rev-parse HEAD)
-git -C "$repo" status --short --untracked-files=all
+git -C "$repo" status --short --ignored --untracked-files=all > "$before"
 ```
 
 Write the goal, scope, relevant files and prior findings to `$handoff`. Specify permissions, acceptance checks and the report format. Exclude secrets and private data. Forbid commits, pushes and new dependencies unless authorised.
@@ -46,7 +46,9 @@ For authorised edits, omit `--mode plan`. Record the chat ID for follow-up.
 
 ```bash
 cursor-agent --list-models
-cursor-agent -p --mode plan --workspace "$repo" --model "$model" \
+chat_id=$(cursor-agent create-chat)
+[ -n "$chat_id" ] || { echo "No Cursor chat ID" >&2; exit 1; }
+cursor-agent -p --resume "$chat_id" --mode plan --workspace "$repo" --model "$model" \
   --output-format text "$(cat "$handoff")" > "$result"
 ```
 
@@ -71,10 +73,11 @@ OpenCode starts a coding agent. Check its tools, workspace and permissions befor
 ## 4. Check the result
 
 1. Wait for the worker to exit. Check its exit status and read the full result.
-2. Compare the checkout with the starting state. Read every new file, including untracked files.
+2. Compare the checkout with the starting state. Read every new file, including untracked files. Report new ignored files by path. Do not print contents that may contain secrets.
 
    ```bash
-   git -C "$repo" status --short --untracked-files=all
+   git -C "$repo" status --short --ignored --untracked-files=all > "$after"
+   diff -u "$before" "$after"
    git -C "$repo" diff "$base" HEAD
    git -C "$repo" diff --cached
    git -C "$repo" diff
@@ -89,4 +92,4 @@ On failure, send one focused follow-up with the failure output. Resume only the 
 codex exec resume "$thread_id" - < "$followup"
 ```
 
-For Cursor, use `cursor-agent --resume "$chat_id"`. After two failed rounds, do the task yourself or choose another authorised worker.
+For Cursor, use `cursor-agent -p --resume "$chat_id" --workspace "$repo" "$(cat "$followup")"`. After two failed rounds, do the task yourself or choose another authorised worker.

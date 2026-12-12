@@ -201,6 +201,8 @@ class OpenRouterCliTest(unittest.TestCase):
             fragment + b"data: bad\n\n" + done,
             fragment + b'data: {"choices":[null]}\n\n' + done,
             fragment + b'data: {"choices":[{"delta":{},"finish_reason":"length"}]}\n\n' + done,
+            fragment + b'data: {"choices":[{"delta":{},"finish_reason":123}]}\n\n' + done,
+            fragment + b'data: {"choices":[{"delta":{},"finish_reason":{}}]}\n\n' + done,
             fragment + b'data: {"choices":[],"usage":"bad"}\n\n' + done,
             done,
             b'data: {"choices":[{"delta":{"content":" "}}]}\n\n' + done,
@@ -217,6 +219,18 @@ class OpenRouterCliTest(unittest.TestCase):
                     if command[0] == "compare":
                         self.assertIn("Hello from acme/big.", result.stdout)
                         self.assertIn("ERROR", result.stdout)
+
+    def test_valid_finish_reasons_succeed_in_both_commands(self):
+        for reason in (None, "stop"):
+            chunk = {"choices": [{"delta": {"content": "ok"}, "finish_reason": reason}]}
+            FakeOpenRouter.streams["demo/text"] = f"data: {json.dumps(chunk)}\n\ndata: [DONE]\n\n".encode()
+            for command in [("ask", "demo/text"), ("compare", "demo/text", "acme/big")]:
+                with self.subTest(reason=reason, command=command):
+                    result = self.run_cli(*command, "hi")
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("ok", result.stdout)
+                    if command[0] == "compare":
+                        self.assertIn("Hello from acme/big.", result.stdout)
 
     def test_complete_reply_without_usage_has_unknown_cost(self):
         FakeOpenRouter.streams["demo/text"] = b'data: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: [DONE]\n\n'
