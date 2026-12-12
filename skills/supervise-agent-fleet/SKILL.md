@@ -46,9 +46,9 @@ Repeat this review after every push or rebase.
 
 1. Read the PR on the forge. Record its full head SHA as `$reviewed`. Check that it matches the agent's latest commit.
 2. Compare the full diff with the brief. Check for missing or extra changes, removed tests and weaker checks.
-3. Require passing checks for that SHA. Record absent or stale checks as unknown and hold the PR. Report failures and flaky checks.
+3. Require passing forge checks for that SHA. Hold the PR if expected checks are missing, stale or failing. Report failures and flaky checks. If the repository has no forge checks by design, run its documented local test command on the exact reviewed SHA. Record the SHA and result. Require the local test to pass. An empty check list alone does not prove that no checks are expected.
 4. Check the body for repeatable before and after evidence. For visible changes, check that each expected image loads exactly once. Keep or return the PR to draft if proof fails. See [`pr-proof-images`](../pr-proof-images/SKILL.md).
-5. Return each finding to the agent as one concrete instruction. Require a matching diff, verified proof, passing checks and no unresolved comments before marking the PR ready.
+5. Return each finding to the agent as one concrete instruction. Require a matching diff, verified proof, passing checks or the passing local test above, and no unresolved comments before marking the PR ready.
 
 ## 4. Land a merge wave
 
