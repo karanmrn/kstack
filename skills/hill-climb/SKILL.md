@@ -44,25 +44,34 @@ Ask reviewers to flag uncertainty and avoid recommendations outside the agreed s
 Do not share other reviewers' findings until the round is complete.
 Do not edit the checkout until every reviewer has finished.
 
-From Claude Code, Codex, or a shell, start these commands concurrently from the target checkout.
-Set `PROMPT` to the complete review request.
-Set `REVIEW_OUTPUT_DIR` to the absolute path of an existing writable directory outside the checkout.
-The Claude commands restrict built-in tools to read-only inspection.
-The Codex sandbox restricts filesystem writes.
+Set `REVIEW_OUTPUT_DIR` to the absolute path of a fresh writable directory outside the checkout for each round.
+Save the complete request as `$REVIEW_OUTPUT_DIR/prompt.txt`.
+Run this block from the target checkout in Bash or zsh.
 
 ```bash
-codex exec -m gpt-6.2-sol -c 'model_reasoning_effort="high"' -s read-only "$PROMPT" > "$REVIEW_OUTPUT_DIR/sol.out" & sol_pid=$!
-codex exec -m gpt-6.3-astra -c 'model_reasoning_effort="high"' -s read-only "$PROMPT" > "$REVIEW_OUTPUT_DIR/astra.out" & astra_pid=$!
-claude -p --model claude-fable-5-2 --effort high --tools 'Read,Grep,Glob' -- "$PROMPT" > "$REVIEW_OUTPUT_DIR/fable.out" & fable_pid=$!
-claude -p --model claude-opus-5-5 --effort high --tools 'Read,Grep,Glob' -- "$PROMPT" > "$REVIEW_OUTPUT_DIR/opus.out" & opus_pid=$!
-for pid in "$sol_pid" "$astra_pid" "$fable_pid" "$opus_pid"; do
-  if wait "$pid"; then printf "%s: success\n" "$pid"; else printf "%s: failed\n" "$pid"; fi
-done
+(
+  dir=${REVIEW_OUTPUT_DIR:?}
+  review() {
+    name=$1
+    shift
+    "$@" < "$dir/prompt.txt" > "$dir/$name.out" 2> "$dir/$name.err"
+  }
+  review sol codex exec -m gpt-6.2-sol -c 'model_reasoning_effort="high"' -s read-only - & sol=$!
+  review astra codex exec -m gpt-6.3-astra -c 'model_reasoning_effort="high"' -s read-only - & astra=$!
+  review fable claude -p --model claude-fable-5-2 --effort high --tools 'Read,Grep,Glob' & fable=$!
+  review opus claude -p --model claude-opus-5-5 --effort high --tools 'Read,Grep,Glob' & opus=$!
+  failed=0
+  for job in "sol:$sol" "astra:$astra" "fable:$fable" "opus:$opus"; do
+    rc=0
+    wait "${job#*:}" || { rc=$?; failed=1; }
+    printf '%s %s\n' "${job%:*}" "$rc"
+  done
+  exit "$failed"
+)
 ```
 
-Capture each process exit status individually, along with its output, when running these commands.
-Check that each response came from the requested model when the harness exposes that evidence.
-If a model is unavailable, fails, or returns no usable review, report it and stop the round.
+Record each exit code. Check the output, errors and model identity when available.
+If a reviewer fails, exhausts its allowance or returns an unusable review, stop and report the incomplete round.
 Never substitute another model or invent a score.
 If a reviewer omits its score, record `no score` and treat the round as incomplete.
 
@@ -89,7 +98,8 @@ A run succeeds only when all these conditions hold:
 - All four scores in the latest completed round meet the target score.
 
 Define the target score before the first round, defaulting to 9/10 when the user gives none.
-If a plateau occurs, inspect the source again and try a different class of hypothesis before stopping.
+If progress stalls, check the source. If a proven bound rules out the target, explain it and stop.
+Otherwise try one different approach. Stop if it neither beats noise nor fixes a defect.
 Stop when the run succeeds, the maximum round count is reached, or only marginal ideas remain.
 Report an incomplete result and each unmet condition if the run stops before the success predicate is met.
 Do not expand scope merely to increase scores.
