@@ -261,8 +261,10 @@ class SessionTrace(unittest.TestCase):
     def test_cookie_headers_are_redacted_in_all_trace_output(self):
         headers = ('> Cookie: session=firstcookie; csrf="second cookie"\n'
                    "< Set-Cookie: session=thirdcookie; csrf='fourth cookie'\n"
+                   'INFO "request" > Cookie: session=seventhcookie; csrf=eighthcookie\n'
                    "following evidence\n"
-                   "curl -H 'Cookie: session=fifthcookie; csrf=sixthcookie' https://example.test; echo done")
+                   "curl -H 'Cookie: session=fifthcookie; csrf=sixthcookie' "
+                   '-H "Set-Cookie: session=ninthcookie; csrf=tenthcookie" https://example.test; echo done')
         for tool in ("codex", "claude"):
             with self.subTest(tool=tool):
                 if tool == "codex":
@@ -283,7 +285,7 @@ class SessionTrace(unittest.TestCase):
                     output = self.trace(tool, records, *args)
                     self.assertEqual(output.count("following evidence"), 4)
                     self.assertEqual(output.count("https://example.test; echo done"), 4)
-                    for secret in ("firstcookie", "second cookie", "thirdcookie", "fourth cookie", "fifthcookie", "sixthcookie"):
+                    for secret in ("firstcookie", "second cookie", "thirdcookie", "fourth cookie", "fifthcookie", "sixthcookie", "seventhcookie", "eighthcookie", "ninthcookie", "tenthcookie"):
                         self.assertNotIn(secret, output)
 
     def test_access_keys_and_quoted_cookie_commands(self):

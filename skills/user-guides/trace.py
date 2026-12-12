@@ -39,8 +39,11 @@ def excerpt(value, limit=None):
             r"\1[redacted]", url,
         )
     value = re.sub(r"(?:https?|ssh)://[^\s<>\"']+", clean_url, value, flags=re.I)
-    value = re.sub(r'''(?i)(["'])((?:set-)?cookie[ \t]*:)[^\r\n]*?\1''', r"\1\2 [redacted]\1", value)
-    value = re.sub(r'''(?im)^([^\r\n"']*?\b(?:set-)?cookie[ \t]*:)[^\r\n]*''', r"\1 [redacted]", value)
+    value = re.sub(
+        r'''(?i)(["'])((?:set-)?cookie[ \t]*:)[^\r\n]*?\1|\b((?:set-)?cookie[ \t]*:)[^\r\n]*''',
+        lambda match: (f"{match[1]}{match[2]} [redacted]{match[1]}"
+                       if match[1] else f"{match[3]} [redacted]"), value,
+    )
     value = re.sub(r'''(?i)(?<![\w-])(-u(?:[ \t]+|=)|--user(?:[ \t]+|=))(?:"[^"\n]*"|'[^'\n]*'|[^\s]+)''', r"\1[redacted]", value)
     value = re.sub(r'''(?i)(?<![\w-])(-u)(?:"[^"\n]*:[^"\n]*"|'[^'\n]*:[^'\n]*'|[^\s:]+:[^\s]+)''', r"\1[redacted]", value)
     text = SENSITIVE.sub("[redacted]", value)
