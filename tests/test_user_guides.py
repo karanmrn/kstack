@@ -40,7 +40,7 @@ class SessionTrace(unittest.TestCase):
         def row(role, content, **fields):
             return dict(type=role, message=dict(content=content, stop_reason="end_turn"), **fields)
 
-        result = self.trace("claude", [
+        rows = [
             row("user", "Run the checks. password=secret", turnOrigin="human", promptSource="typed",
                 timestamp="2025-01-02T12:00:00Z"),
             row("assistant", [dict(type="tool_use", name="Check", id="a"),
@@ -50,7 +50,10 @@ class SessionTrace(unittest.TestCase):
             row("user", "secret", isMeta=True, turnOrigin="human"),
             row("assistant", [dict(type="thinking", thinking="secret"), dict(type="text", text="Failed")]),
             row("user", "Try later", turnOrigin="human"),
-        ])
+        ]
+        for i, record in enumerate(rows):
+            record.update(uuid=str(i + 1), parentUuid=str(i) if i else None)
+        result = self.trace("claude", rows)
         self.assertIn("L1 human prompt at 2025-01-02T12:00:00+00:00", result)
         self.assertIn("L3 automated", result)
         self.assertIn("L3 result for L2 Read ok", result)
@@ -59,6 +62,92 @@ class SessionTrace(unittest.TestCase):
         self.assertIn("L5 reply Failed", result)
         self.assertIn("L6 human next", result)
         self.assertNotIn("secret", result)
+
+    def test_claude_follow_up_requires_the_same_branch(self):
+        def row(i, role, parent):
+            return dict(type=role, uuid=str(i), parentUuid=parent, turnOrigin="human",
+                        promptSource="typed", message=dict(content="Check", stop_reason="end_turn"))
+
+        rows = [row(1, "user", None), row(2, "assistant", "1"),
+                row(3, "user", "2"), row(4, "assistant", "3")]
+        for parent, expected in [("2", "separate branch from L2"), ("4", "human next / prompt"),
+                                 ("missing", "follow-up unknown"), ("5", "follow-up unknown")]:
+            with self.subTest(parent=parent):
+                trace = self.trace("claude", rows + [row(5, "user", parent)], "--start", "5")
+                self.assertIn(expected, trace)
+                if parent != "4":
+                    self.assertNotIn("human next", trace)
+
+        rows += [dict(type="system", uuid="5", parentUuid="4"), row(6, "user", "5"),
+                 row(7, "assistant", "3"), row(8, "user", "6")]
+        trace = self.trace("claude", rows)
+        self.assertIn("L6 human next", trace)
+        self.assertIn("separate branch from L3", trace)
+        self.assertIn("separate branch from L6", trace)
+        self.assertNotIn("L8 human next", trace)
+
+    def test_hidden_sibling_cannot_bridge_branches(self):
+        trace = self.trace("claude", [
+            dict(type="user", uuid="a", turnOrigin="human", message=dict(content="Check")),
+            dict(type="assistant", uuid="b", parentUuid="a", message=dict(content="Done", stop_reason="end_turn")),
+            dict(type="assistant", uuid="c", parentUuid="a", message=dict(phase="analysis", content="secret")),
+            dict(type="user", uuid="d", parentUuid="c", turnOrigin="human", message=dict(content="Check")),
+        ])
+        self.assertNotIn("secret", trace)
+        self.assertNotIn("human next", trace)
+        self.assertIn("separate branch from L1", trace)
+
+    def test_claude_sibling_prompts_and_replies_keep_parent(self):
+        def row(key, role, parent):
+            return dict(type=role, uuid=key, parentUuid=parent, turnOrigin="human",
+                        message=dict(content=key, stop_reason="end_turn"))
+
+        rows = [row("a", "user", None), row("b", "assistant", "a"),
+                row("c", "user", "b"), row("d", "user", "b"),
+                row("e", "assistant", "c")]
+        result = self.trace("claude", rows)
+        self.assertIn("L3 human next / prompt", result)
+        self.assertIn("L4 human prompt (separate branch from L2)", result)
+        self.assertIn("L5 separate branch from L3", result)
+        self.assertNotIn("L4 human next", result)
+
+    def test_claude_turn_sources(self):
+        def prompt(**fields):
+            return dict(type="user", message=dict(content="Check"), **fields)
+
+        rows = [prompt(turnOrigin="human", promptSource="typed"),
+                prompt(turnOrigin="human", promptSource="system"),
+                prompt(turnOrigin="human", origin=dict(type="task-notification")),
+                prompt(turnOrigin="human", origin="peer"),
+                prompt(turnOrigin="human", origin="unrecognised"),
+                prompt(promptSource="typed"), prompt(turnOrigin="human"),
+                prompt(turnOrigin="system"), prompt(turnOrigin="human", isCompactSummary=True)]
+        trace = self.trace("claude", rows)
+        self.assertIn("L1 human prompt", trace)
+        for line in (2, 3, 4, 8, 9):
+            self.assertIn(f"L{line} automated", trace)
+        for line in (5, 6):
+            self.assertIn(f"L{line} unknown", trace)
+        self.assertIn("L7 human prompt", trace)
+        self.assertIn("follow-up unknown", trace)
+        self.assertNotIn("human next", trace)
+        worker = self.trace("claude", rows, "--worker")
+        self.assertNotIn("human", worker)
+        self.assertIn("L1 unknown", worker)
+        self.assertIn("L2 automated", worker)
+
+    def test_codex_session_source(self):
+        meta = dict(turn_id="a", content_item_kinds=["user.text"],
+                    content_item_metadata=[dict(provenance=dict(type="user"))])
+        rows = [dict(type="event_msg", payload=dict(type="task_started", turn_id="a")),
+                dict(type="response_item", payload=dict(type="message", role="user",
+                     internal_chat_message_metadata_passthrough=meta, content="Check"))]
+        for source, expected in [("subagent", "automated"), ({"subagent": {}}, "automated"),
+                                 ("internal", "automated"), ("exec", "unknown"), ("cli", "human")]:
+            with self.subTest(source=source):
+                session = [dict(type="session_meta", payload=dict(source=source))] + rows
+                self.assertIn(f"L3 {expected}", self.trace("codex", session, "--start", "3"))
+        self.assertIn("L2 unknown", self.trace("codex", rows, "--worker"))
 
     def test_codex(self):
         def item(kind, **fields):
@@ -91,6 +180,27 @@ class SessionTrace(unittest.TestCase):
                      "L6 unknown", "L7 reply Found", "L8 automated", "L11 human next", "L12 unknown"):
             self.assertIn(text, result)
         self.assertNotIn("secret", result)
+
+    def test_codex_rollback_preserves_unknown_follow_up(self):
+        def start(turn):
+            return dict(type="event_msg", payload=dict(type="task_started", turn_id=turn))
+
+        def user(turn, origin="user"):
+            meta = dict(turn_id=turn, content_item_kinds=["user.text"],
+                        content_item_metadata=[dict(provenance=dict(type=origin))])
+            return dict(type="response_item", payload=dict(type="message", role="user", content="Check",
+                        internal_chat_message_metadata_passthrough=meta))
+
+        rows = [start("a"), user("a"), start("stale"),
+                dict(type="event_msg", payload=dict(type="thread_rolled_back", num_turns=1)),
+                user("stale"), start("b"), user("b", "harness"), user("b"),
+                start("c"), user("c")]
+        for args in ((), ("--start", "5")):
+            result = self.trace("codex", rows, *args)
+            self.assertIn("L5 unknown", result)
+            self.assertIn("L7 automated", result)
+            self.assertIn("L8 human prompt (follow-up unknown)", result)
+            self.assertIn("L10 human next / prompt", result)
 
     def test_range_preserves_context_and_action_details(self):
         def item(kind, **fields):
@@ -151,9 +261,10 @@ class SessionTrace(unittest.TestCase):
 
     def test_range_and_redaction(self):
         result = self.trace("claude", [
-            dict(type="user", message=dict(content=text), turnOrigin="human")
-            for text in ["outside", 'token: "secret value" https://example.test/?token=secret',
-                         "sk-secretsecretsecretsecretsecret", "outside"]
+            dict(type="user", message=dict(content=text), turnOrigin="human",
+                 uuid=str(i + 1), parentUuid=str(i) if i else None)
+            for i, text in enumerate(["outside", 'token: "secret value" https://example.test/?token=secret',
+                                      "sk-secretsecretsecretsecretsecret", "outside"])
         ], "--start", "2", "--end", "3")
         self.assertNotIn("secret", result)
         self.assertNotIn("outside", result)
