@@ -187,8 +187,8 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`hill-climb`](skills/hill-climb/) | Use when the user asks for hill climb or an iterative four-model review against a measurable target. | kstack |
 | [`mac-disk-cleanup`](skills/mac-disk-cleanup/) | Use when measuring or reclaiming space on a developer Mac. | kstack |
 | [`openrouter`](skills/openrouter/) | Use when the user names OpenRouter or asks to list, price, compare or launch models through its API. | kstack |
-| [`pr-proof-images`](skills/pr-proof-images/) | Use when a pull request changes something a person can see and needs before/after images in its body, or when an agent says it could not... | kstack |
-| [`supervise-agent-fleet`](skills/supervise-agent-fleet/) | Supervise several coding agents that work in parallel and ship through pull requests. | kstack |
+| [`pr-proof-images`](skills/pr-proof-images/) | Use when a visible change needs before and after images in the PR body or a GitHub image upload fails. | kstack |
+| [`supervise-agent-fleet`](skills/supervise-agent-fleet/) | Use when assigned to supervise multiple coding workers, review their pull requests or coordinate an approved merge wave. | kstack |
 | [`user-guides`](skills/user-guides/) | Use when reviewing a past agent session to improve prompts and replies, or creating personal guides across coding tools. | kstack |
 | [`working-agreement`](skills/working-agreement/) | Apply a consistent working agreement to software tasks, from bug reproduction and browser checks to approval and clear user updates. | kstack |
 <!-- kstack:skills:end -->

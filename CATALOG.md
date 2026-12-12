@@ -157,8 +157,8 @@ Each vendored folder has an `UPSTREAM.md` with its source commit and licence.
 | [`hill-climb`](skills/hill-climb/) | kstack | Use when the user asks for hill climb or an iterative four-model review against a measurable target. | kstack | kstack |
 | [`mac-disk-cleanup`](skills/mac-disk-cleanup/) | kstack | Use when measuring or reclaiming space on a developer Mac. Send agent checkout decisions to audit-agent-worktrees. | kstack | kstack |
 | [`openrouter`](skills/openrouter/) | kstack | Use when the user names OpenRouter or asks to list, price, compare or launch models through its API. | kstack | kstack |
-| [`pr-proof-images`](skills/pr-proof-images/) | kstack | Use when a pull request changes something a person can see and needs before/after images in its body, or when an agent says it could not upload images to a GitHub PR. | kstack | kstack |
-| [`supervise-agent-fleet`](skills/supervise-agent-fleet/) | kstack | Supervise several coding agents that work in parallel and ship through pull requests. Use when you dispatch tasks to agents, watch their progress, review their PRs, or land a batch of PRs as a merge wave. | kstack | kstack |
+| [`pr-proof-images`](skills/pr-proof-images/) | kstack | Use when a visible change needs before and after images in the PR body or a GitHub image upload fails. | kstack | kstack |
+| [`supervise-agent-fleet`](skills/supervise-agent-fleet/) | kstack | Use when assigned to supervise multiple coding workers, review their pull requests or coordinate an approved merge wave. | kstack | kstack |
 | [`user-guides`](skills/user-guides/) | kstack | Use when reviewing a past agent session to improve prompts and replies, or creating personal guides across coding tools. | kstack | kstack |
 | [`working-agreement`](skills/working-agreement/) | kstack | Apply a consistent working agreement to software tasks, from bug reproduction and browser checks to approval and clear user updates. | kstack | kstack |
 
