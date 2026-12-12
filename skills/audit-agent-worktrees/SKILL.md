@@ -35,13 +35,13 @@ Removing a linked worktree leaves its branches and stashes in the main repositor
 |---|---|---|
 | Uncommitted changes | `git --no-optional-locks status --porcelain --untracked-files=all --ignored` | any line is not rebuildable output. An ignored `.env` or database file counts. |
 | Stashes | `git stash list` | loose clone: any entry. Linked worktree: an entry for this branch. |
-| Commits not on the remote, loose clone | `git log --oneline --ignore-missing --branches --tags HEAD --not $(printf '%s\n' "$remote_refs" \| cut -f1)` | the list is not empty |
-| Tags not on the remote, loose clone | `printf '%s\n' "$local_tags" \| grep -vxFf <(printf '%s\n' "$remote_refs" \| tr '\t' ' ')` | the list is not empty. Skip this command when `local_tags` is empty. |
-| Commits not on the remote, linked worktree | the same command without `--branches --tags` | the list is not empty |
+| Commits not on the remote, loose clone | `remote_refs=$(git ls-remote --heads --tags origin) \|\| exit 2; git log --oneline --ignore-missing --branches --tags --remotes HEAD --not $(printf '%s\n' "$remote_refs" \| cut -f1)` | the list is not empty |
+| Tags not on the remote, loose clone | `remote_tags=$(git ls-remote --tags origin) \|\| exit 2; local_tags=$(git for-each-ref --format='%(objectname) %(refname)' refs/tags) \|\| exit 2; test -n "$local_tags" \|\| exit 0; printf '%s\n' "$local_tags" \| grep -vxFf <(printf '%s\n' "$remote_tags" \| tr '\t' ' ')` | the list is not empty |
+| Commits not on the remote, linked worktree | the same command without `--branches --tags --remotes` | the list is not empty |
 | Squash-merged | `gh pr list --state merged --head <branch>` | no merged PR includes the listed commits |
 | Open PR | `gh pr list --state open --head <branch>` | an open PR exists: keep the worktree |
 
-Before the remote checks, run `remote_refs=$(git ls-remote --heads --tags origin)` and `local_tags=$(git for-each-ref --format='%(objectname) %(refname)' refs/tags)`. If either command fails, classify the row as **ask**. For the tag comparison, grep exit 1 means an empty list and passes. Any other nonzero exit is a failed check. `git ls-remote` asks the remote for its refs now and changes nothing. Do not use `origin/<branch>` or `@{upstream}` as proof of a push: they are cached, and the remote branch can be gone.
+Run each remote check in its own shell. `git ls-remote` asks the remote for its refs now and changes nothing. If it fails, the command exits 2 and the row is **ask**. For the tag comparison, grep exit 1 means an empty list and passes. Any other nonzero exit is a failed check. Do not use `origin/<branch>` or `@{upstream}` as proof of a push: they are cached, and the remote branch can be gone.
 
 A squash merge or rebase merge changes commit hashes, so the list can show commits that are already landed. If a merged PR exists for the branch, compare its final diff (`gh pr diff <number>`) with the branch (`git diff origin/<default>...<branch>`) before you call the work landed.
 
