@@ -319,7 +319,7 @@ class SessionTrace(unittest.TestCase):
     def test_escaped_quoted_secrets_in_trace(self):
         text = (r'curl -H "Cookie: theme=\"dark\"; session=cookiesecret" https://example.test; echo done' '\n'
                 r"curl -H 'Set-Cookie: theme=\'dark\'; session=othersession' https://example.test/next" '\n'
-                r'''password="first\"password" ACCESS_KEY='second\'key' echo visible''' '\n'
+                r'''password="first\"password" ACCESS_KEY='second'\''key' echo visible''' '\n'
                 r'curl -u "user:third\"password" https://example.test/auth' '\n'
                 r'Cookie: session=unfinishedsecret" and more' '\n'
                 'after evidence')
@@ -404,6 +404,11 @@ class SessionTrace(unittest.TestCase):
             ("password=first,second echo visible", "second", "echo visible"),
             ("curl --user 'alice:first\nsecond' example.test", "second", "example.test"),
             ("token=first\\\nsecond echo visible", "second", "echo visible"),
+            ("password='invented\\' echo first\nnext line", "invented", "echo first\nnext line"),
+            ("curl -u 'alice:invented\\' example.test\nnext line", "invented", "example.test\nnext line"),
+            ("curl -u'alice:invented\\' example.test\nnext line", "invented", "example.test\nnext line"),
+            ('password="invented\\\"value" echo first\nnext line', "value", "echo first\nnext line"),
+            ("password='invented\\\nvalue' echo first\nnext line", "value", "echo first\nnext line"),
             ("token=hidden|echo visible", "hidden", "|echo visible"),
             ("token=hidden>output", "hidden", ">output"),
             ("token=hidden;echo visible", "hidden", ";echo visible"),

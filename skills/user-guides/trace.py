@@ -28,7 +28,7 @@ def shell_word_end(text, start):
     quote = None
     while pos < len(text):
         char = text[pos]
-        if char == "\\":
+        if char == "\\" and quote != "'":
             pos = min(pos + 2, len(text))
             continue
         if quote:
