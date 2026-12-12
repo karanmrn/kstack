@@ -1,6 +1,6 @@
 ---
 name: mac-disk-cleanup
-description: Free disk space on a developer Mac safely. Measure first, back up what cannot be rebuilt, then delete. Use when a Mac is low on disk space, or when you clean caches, build output, simulators, containers or old agent worktrees.
+description: Use when measuring or reclaiming space on a developer Mac. Send agent checkout decisions to audit-agent-worktrees.
 ---
 
 # Mac disk clean-up
@@ -22,32 +22,34 @@ Go down into the largest folders until each large item has a name and a size. Re
 | Class | Examples | Action |
 |---|---|---|
 | Rebuildable cache | `~/Library/Caches/*`, `~/.npm/_cacache`, `~/.cache/*`, `~/Library/Caches/Homebrew`, `~/.gradle/caches`, `~/.cargo/registry/cache` | Delete with the tool's own command when it has one. |
-| Build output | `node_modules`, `target`, `.next`, `dist`, `build`, `DerivedData` in projects that you do not use now | Delete. The project rebuilds them. |
-| Tool data | Docker images and volumes, Xcode simulators and device support, old SDKs, Ollama or other model weights | Use the tool's command. Volumes can hold real data: ask first. |
+| Build output | `node_modules`, `target`, `.next`, `dist`, `build`, `DerivedData` in projects that you do not use now | Delete when git ignores the folder and it holds only generated files. The name alone is not proof. |
+| Tool data | Docker images and volumes, Xcode simulators and device support, old SDKs, Ollama or other model weights | Keep until you prove that another copy exists or the human approves that exact item. See below. |
 | Agent work | Old git worktrees and clones | Use [`audit-agent-worktrees`](../audit-agent-worktrees/SKILL.md). Never delete them as plain folders. |
 | User data | Documents, Desktop, Downloads, Photos, Mail, app data, databases, `.env` files, keys | Never delete. Report the size and let the human decide. |
 
-Prefer the tool's own clean-up command. It knows what is safe:
+For a rebuildable cache, use the tool's own clean-up command:
 
 ```bash
 npm cache clean --force
 brew cleanup --prune=all
-docker system df              # look first
-docker image prune -a         # images can be pulled again
-xcrun simctl delete unavailable
 pnpm store prune
 uv cache clean
 go clean -cache
 ```
 
-Do not run `docker volume prune` or `docker system prune --volumes` without approval. Volumes can hold the only copy of a database.
+Never assume that tool data can be downloaded again. "Unused" and "unavailable" do not mean that another copy exists.
+
+- **Docker images:** list them with `docker system df -v`. An image that was built here can exist only on this Mac. Get its digest with `docker image inspect --format '{{json .RepoDigests}}' <image>`, then confirm that the registry still has it with `docker manifest inspect <repo>@<digest>`. If both succeed, remove that one image with `docker image rm <image>`. If not, keep it and ask.
+- **Docker volumes:** a volume can hold the only copy of a database. Ask for each one.
+- **Simulators:** a simulator can hold app data, even when Xcode lists it as unavailable. List them with `xcrun simctl list devices`, ask for each one, and delete only approved ones with `xcrun simctl delete <udid>`.
+
+Do not run `docker image prune -a`, `docker volume prune`, `docker system prune` or `xcrun simctl delete unavailable`. They remove every match without these checks.
 
 ## 3. Back up
 
-Before you delete anything that is not a rebuildable cache, make a copy or confirm that one exists. Examples: a git remote that holds every commit, a Time Machine snapshot, or an archive on another disk.
+Before you delete anything that is not a rebuildable cache, make a copy or confirm that one exists. Examples: a git remote that holds every commit, a Time Machine backup on another disk that includes the item, or an archive on another disk. A local snapshot is not a backup: it is on the same disk, and macOS deletes it when space is low.
 
 ```bash
-tmutil listlocalsnapshots /
 tar -czf <backup-dir>/<name>.tar.gz -C <parent> <folder>
 ```
 
