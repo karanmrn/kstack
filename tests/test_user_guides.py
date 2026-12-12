@@ -159,3 +159,28 @@ class SessionTrace(unittest.TestCase):
         self.assertNotIn("outside", result)
         self.assertIn("L2 human next", result)
         self.assertIn("L3 human next", result)
+
+    def test_redaction_preserves_evidence_and_plain_inputs(self):
+        for tool in ("codex", "claude"):
+            with self.subTest(tool=tool):
+                text = ('curl -ualice:privatevalue example.test\n'
+                        'curl --user="bob:other value" example.test\n'
+                        'password="hidden value"\nThe tests failed\n'
+                        '-----BEGIN PRIVATE KEY-----\nkeymaterial\n-----END PRIVATE KEY-----\n'
+                        'After the key')
+                patch = '*** Begin Patch\n+password=patchsecret\n+visible change\n*** End Patch'
+                if tool == "codex":
+                    records = [
+                        dict(type="response_item", payload=dict(type="message", role="assistant", phase="final_answer", content=[dict(type="output_text", text=text)])),
+                        dict(type="response_item", payload=dict(type="custom_tool_call", call_id="a", name="patch", input=patch)),
+                    ]
+                else:
+                    records = [
+                        dict(type="assistant", message=dict(content=text, stop_reason="end_turn")),
+                        dict(type="assistant", message=dict(content=[dict(type="tool_use", id="a", name="patch", input=patch)])),
+                    ]
+                result = self.trace(tool, records)
+                for visible in ("example.test", "The tests failed", "After the key", "+visible change", "*** End Patch"):
+                    self.assertIn(visible, result)
+                for hidden in ("alice", "privatevalue", "bob", "other value", "hidden value", "keymaterial", "patchsecret"):
+                    self.assertNotIn(hidden, result)

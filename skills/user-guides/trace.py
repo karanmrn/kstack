@@ -12,11 +12,11 @@ SOURCES = {
     "codex": (".codex/sessions", "*/*/*/rollout-*.jsonl"),
 }
 SENSITIVE = re.compile(
-    r"-----BEGIN [^-]*PRIVATE KEY-----.*|(?:https?|ssh)://\S+|\bBearer\s+\S+|"
+    r"-----BEGIN [^-\n]*PRIVATE KEY-----[\s\S]*?(?:-----END [^-\n]*PRIVATE KEY-----|\Z)|(?:https?|ssh)://\S+|\bBearer\s+\S+|"
     r"\b(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA)[\w-]{8,}|"
     r"\beyJ[\w-]+\.[\w-]+\.[\w-]+|\b[\w.+-]{1,128}@[\w.-]+|"
-    r"""\b[\w-]{0,64}(?:secret|token|password|passwd|api[_-]?key|authorization|cookie)["']?(?:\s*[:=]|\s+).*""",
-    re.IGNORECASE | re.DOTALL,
+    r"""\b[\w-]{0,64}(?:secret|token|password|passwd|api[_-]?key|authorization|cookie)["']?(?:[ \t]*[:=][ \t]*|[ \t]+)(?:Bearer[ \t]+[^\s,;]+|"[^"\n]*"|'[^'\n]*'|[^\s,;]+)""",
+    re.IGNORECASE,
 )
 
 
@@ -31,7 +31,7 @@ def excerpt(value, limit=None):
                          and isinstance(b.get("text"), str))
     if not isinstance(value, str) or not value:
         return "[no text]"
-    value = re.sub(r"(?i)(?:-u|--user)\s+\S+", "-u [redacted]", value)
+    value = re.sub(r'''(?i)(?<![\w-])(-u(?:[ \t]*|=)|--user(?:[ \t]+|=))(?:"[^"\n]*"|'[^'\n]*'|[^\s]+)''', r"\1[redacted]", value)
     text = SENSITIVE.sub("[redacted]", value)
     text = "".join(c for c in text if c.isprintable() or c in "\n\t")
     if limit and len(text) > limit:
@@ -179,13 +179,16 @@ def trace(stream, tool, start, end, full_line=None):
                 if isinstance(call_id, str) and call_id:
                     calls[call_id] = (f"L{line} {name}", show)
                 inputs = block.get("input", block.get("arguments"))
+                details = []
                 if isinstance(inputs, str):
                     try:
                         inputs = json.loads(inputs)
                     except (ValueError, RecursionError):
-                        inputs = {}
+                        details.append(f"input: {excerpt(inputs)}")
+                        inputs = None
+                if isinstance(inputs, str):
+                    details.append(f"input: {excerpt(inputs)}")
                 inputs = obj(inputs)
-                details = []
                 for key in ("command", "cmd", "file_path", "path", "description", "query", "pattern"):
                     if isinstance(inputs.get(key), str) and inputs[key]:
                         details.append(f"{key}: {excerpt(inputs[key])}")
