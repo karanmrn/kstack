@@ -399,6 +399,15 @@ class SessionTrace(unittest.TestCase):
 
     def test_shell_credential_boundaries_in_trace(self):
         cases = [
+            ('echo "password=first second"; echo visible', 'second', '; echo visible'),
+            ("echo 'token=first second'; echo visible", 'second', '; echo visible'),
+            ('echo password="first second"; echo visible', 'second', '; echo visible'),
+            ("echo token='first second'; echo visible", 'second', '; echo visible'),
+            ('curl "--user=alice:first second" example.test', 'second', 'example.test'),
+            ("curl '--user alice:first second' example.test", 'second', 'example.test'),
+            ('curl "-ualice:first second" example.test', 'second', 'example.test'),
+            ("curl '-u alice:first second' example.test", 'second', 'example.test'),
+            ("it's password=first echo visible", 'first', 'echo visible'),
             ("curl -u alice:part1,part2 example.test", "part2", "example.test"),
             ("curl -ubob:first,second example.test", "second", "example.test"),
             ("password=first,second echo visible", "second", "echo visible"),
