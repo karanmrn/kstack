@@ -30,7 +30,7 @@ Publish only when authorised. Open a draft for visible changes. Keep it in draft
    gh-axi pr edit "$number" --body-file "$body" --attach "$before" --attach "$after"
    ```
 
-4. Read the saved body after every edit, even on error. Some uploads can succeed. Keep their hosted links. Update the body file from that copy and retry only missing attachments.
+4. Read the saved body after every edit, even on error. Keep the prepared body, including its measurements and relative references. Merge unrelated remote edits and any hosted links into it without duplicating proof. Retry only attachments that still lack hosted links.
 
 ## 3. Browser fallback
 
@@ -38,7 +38,7 @@ Use a signed-in browser only if the CLI cannot attach the remaining files. Ask f
 
 1. Inspect the current comment editor and its upload control on the PR page. Never edit, clear or submit an existing draft. If the editor contains anything, use another empty editor or stop.
 2. Attach only the missing files. Wait for a GitHub attachment link per file. Copy only those links. Remove only the markup this upload created. Never submit the comment.
-3. Refresh the prepared body with any changes on GitHub. Replace the corresponding relative references with the hosted links. Run `gh-axi pr edit "$number" --body-file "$body"`. Read the saved body again.
+3. Merge unrelated GitHub changes into the prepared body. Replace the corresponding relative references with the hosted links without duplicating proof. Run `gh-axi pr edit "$number" --body-file "$body"`. Apply step 4 above after every edit, even on error.
 
 ## 4. Check the result
 
