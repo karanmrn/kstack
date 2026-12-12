@@ -1,15 +1,11 @@
 ---
 name: pr-proof-images
-description: Use when a pull request changes something a person can see and needs before/after images in its body, or when an agent says it could not upload images to a GitHub PR.
+description: Use when a visible change needs before and after images in the PR body or a GitHub image upload fails.
 ---
 
 # PR proof images
 
-A reviewer merges a visible change only when the PR body shows it. This skill captures the proof and puts the images on the GitHub PR. Images live on GitHub, never in the repository.
-
-GitHub has no API or `gh` command for PR images. The only path is the web page: attach the files to a comment box in a browser that is signed in to GitHub, and copy the links it makes. "Could not upload" is not an outcome. Do this path, or ask the human to sign the browser in.
-
-If the project has a verification skill (for example one made with `create-verification-skill`), use it to launch and drive the app. This skill covers the proof standard and the upload.
+Keep proof on GitHub and out of the repository. Use the project's verification skill to drive the app if available.
 
 ## 1. Capture
 
@@ -22,29 +18,30 @@ If the project has a verification skill (for example one made with `create-verif
 
 Use a browser the machine already has. Never download a browser only to take proof. With Playwright, `channel: "chrome"` drives installed Google Chrome.
 
-## 2. Upload
+## 2. Attach the proof
 
-Use any browser tool that can set a file input on a page, such as T3 Code `preview_act` with `action: "upload"`, Playwright `setInputFiles` on a signed-in persistent profile, or a browser extension agent.
+Publish only when authorised. Open a draft for visible changes. Keep it in draft until all proof images load.
 
-1. Open the PR page: `https://github.com/<owner>/<repo>/pull/<n>`.
-2. Check the sign-in. `document.querySelector('meta[name="user-login"]')?.content` must not be empty. If it is empty, ask the human to sign in once in that browser. Never ask for a password or token in chat.
-3. Set the files on `#fc-new_comment_field`, the file input of the new-comment box. Several files go in one call.
-4. Wait until `#new_comment_field` holds one `https://github.com/user-attachments/assets/...` link for each file. Wait for the value, not for a fixed time.
-5. Copy the value, then clear the box. Never post that comment.
-6. Put the links in the PR body with `gh pr edit <n> --body-file <file>`. Write alt text that says the state, width and theme.
-7. Reload the PR page. Check that each image has `complete === true` and `naturalWidth > 0`.
+1. Read the full body with `gh-axi pr view "$number" --full`. Preserve unrelated text and existing hosted images.
+2. Save the updated Markdown beside the proof files. In **Verification**, pair before and after images with their measurements. Use one relative reference per missing image. Describe the state, width and theme in the alt text, as in `![Before menu, 390px, dark](./before.png)`. List any missing states and why.
+3. Check `gh-axi pr edit --help` for `--attach`. If supported, pass one `--attach` per missing file. This example attaches a new pair.
 
-A video for motion goes up the same way.
+   ```sh
+   gh-axi pr edit "$number" --body-file "$body" --attach "$before" --attach "$after"
+   ```
 
-## 3. PR body
+4. Read the saved body after every edit, even on error. Some uploads can succeed. Keep their hosted links. Update the body file from that copy and retry only missing attachments.
 
-- Put the images in the Verification section, before and after side by side, with the measured numbers.
-- Say which states you could not capture, and why.
-- Keep the PR in draft until its images load on the PR page.
+## 3. Browser fallback
 
-## Rules
+Use a signed-in browser only if the CLI cannot attach the remaining files. Ask for sign-in only if necessary. Never request credentials in chat.
 
-- Never commit screenshots, proof sheets or recordings.
-- Never post the upload comment. It exists only to make the links.
-- A signed-out browser is a request to the human, not a reason to drop the images.
-- Stop only the server processes you started, by PID.
+1. Inspect the current comment editor and its upload control on the PR page. Never edit, clear or submit an existing draft. If the editor contains anything, use another empty editor or stop.
+2. Attach only the missing files. Wait for a GitHub attachment link per file. Copy only those links. Remove only the markup this upload created. Never submit the comment.
+3. Refresh the prepared body with any changes on GitHub. Replace the corresponding relative references with the hosted links. Run `gh-axi pr edit "$number" --body-file "$body"`. Read the saved body again.
+
+## 4. Check the result
+
+Reload the PR page. Check that the body preserves unrelated text and shows each intended image exactly once. Each must have `complete === true` and `naturalWidth > 0`. Keep the PR in draft if any check fails. For motion, also attach a recording and check playback.
+
+Never commit screenshots, proof sheets or recordings. Stop only the servers you started, by PID.
