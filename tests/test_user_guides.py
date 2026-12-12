@@ -184,3 +184,42 @@ class SessionTrace(unittest.TestCase):
                     self.assertIn(visible, result)
                 for hidden in ("alice", "privatevalue", "bob", "other value", "hidden value", "keymaterial", "patchsecret"):
                     self.assertNotIn(hidden, result)
+
+    def test_headers_and_structured_inputs(self):
+        for tool in ("codex", "claude"):
+            with self.subTest(tool=tool):
+                inputs = {
+                    "file_path": "/work/demo.txt",
+                    "content": "apt -update\nAuthorization: Basic c2VjcmV0\nnext line",
+                    "chars": "hello",
+                    "nested": [{"password": "inventedpassword", "note": "still visible"}],
+                }
+                if tool == "codex":
+                    records = [
+                        dict(type="response_item", payload=dict(type="function_call", name="write_stdin",
+                            call_id="a", arguments=json.dumps(inputs))),
+                        dict(type="response_item", payload=dict(type="function_call_output",
+                            call_id="a", output="Authorization: Bearer inventedbearer\nresult end")),
+                    ]
+                else:
+                    records = [
+                        dict(type="assistant", message=dict(content=[dict(type="tool_use",
+                            id="a", name="Write", input=inputs)])),
+                        dict(type="user", message=dict(content=[dict(type="tool_result",
+                            tool_use_id="a", content="Authorization: Bearer inventedbearer\nresult end")])),
+                    ]
+                output = self.trace(tool, records)
+                for visible in ("/work/demo.txt", "apt -update", "next line", "hello",
+                                "still visible", "result end"):
+                    self.assertIn(visible, output)
+                for hidden in ("c2VjcmV0", "inventedpassword", "inventedbearer"):
+                    self.assertNotIn(hidden, output)
+
+    def test_listing_collects_metadata_across_records(self):
+        self.trace("claude", [
+            dict(type="summary", timestamp="2025-01-01"),
+            dict(type="user", cwd="/work/demo", message=dict(content="not listing metadata")),
+        ])
+        listing = self.run_cli("list", "claude", "--project", "demo")
+        self.assertIn("project=demo started=2025-01-01", listing)
+        self.assertNotIn("not listing metadata", listing)

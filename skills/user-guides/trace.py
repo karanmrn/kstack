@@ -15,7 +15,7 @@ SENSITIVE = re.compile(
     r"-----BEGIN [^-\n]*PRIVATE KEY-----[\s\S]*?(?:-----END [^-\n]*PRIVATE KEY-----|\Z)|(?:https?|ssh)://\S+|\bBearer\s+\S+|"
     r"\b(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA)[\w-]{8,}|"
     r"\beyJ[\w-]+\.[\w-]+\.[\w-]+|\b[\w.+-]{1,128}@[\w.-]+|"
-    r"""\b[\w-]{0,64}(?:secret|token|password|passwd|api[_-]?key|authorization|cookie)["']?(?:[ \t]*[:=][ \t]*|[ \t]+)(?:Bearer[ \t]+[^\s,;]+|"[^"\n]*"|'[^'\n]*'|[^\s,;]+)""",
+    r"""\b[\w-]{0,64}(?:secret|token|password|passwd|api[_-]?key|authorization|cookie)["']?(?:[ \t]*[:=][ \t]*|[ \t]+)(?:(?:Basic|Bearer)[ \t]+[^\s,;"']+|"[^"\n]*"|'[^'\n]*'|[^\s,;]+)""",
     re.IGNORECASE,
 )
 
@@ -31,7 +31,8 @@ def excerpt(value, limit=None):
                          and isinstance(b.get("text"), str))
     if not isinstance(value, str) or not value:
         return "[no text]"
-    value = re.sub(r'''(?i)(?<![\w-])(-u(?:[ \t]*|=)|--user(?:[ \t]+|=))(?:"[^"\n]*"|'[^'\n]*'|[^\s]+)''', r"\1[redacted]", value)
+    value = re.sub(r'''(?i)(?<![\w-])(-u(?:[ \t]+|=)|--user(?:[ \t]+|=))(?:"[^"\n]*"|'[^'\n]*'|[^\s]+)''', r"\1[redacted]", value)
+    value = re.sub(r'''(?i)(?<![\w-])(-u)(?:"[^"\n]*:[^"\n]*"|'[^'\n]*:[^'\n]*'|[^\s:]+:[^\s]+)''', r"\1[redacted]", value)
     text = SENSITIVE.sub("[redacted]", value)
     text = "".join(c for c in text if c.isprintable() or c in "\n\t")
     if limit and len(text) > limit:
@@ -41,6 +42,7 @@ def excerpt(value, limit=None):
 
 
 def metadata(path, tool):
+    cwd = started = None
     with path.open(encoding="utf-8", errors="replace") as stream:
         for raw in stream:
             try:
@@ -53,13 +55,29 @@ def metadata(path, tool):
                 if row.get("type") != "session_meta":
                     continue
                 data = obj(row.get("payload"))
-                cwd, started = data.get("cwd"), data.get("timestamp")
             else:
-                cwd, started = row.get("cwd"), row.get("timestamp")
-            if cwd or started:
-                project = Path(cwd.rstrip("/\\")).name if isinstance(cwd, str) and cwd else "unknown"
-                return excerpt(project), excerpt(started) if isinstance(started, str) and started else "unknown"
-    return "unknown", "unknown"
+                data = row
+            if not cwd and isinstance(data.get("cwd"), str):
+                cwd = data["cwd"]
+            if not started and isinstance(data.get("timestamp"), str):
+                started = data["timestamp"]
+            if cwd and started:
+                break
+    project = Path(cwd.rstrip("/\\")).name if cwd else "unknown"
+    return excerpt(project), excerpt(started) if started else "unknown"
+
+
+def redact_input(value):
+    if isinstance(value, dict):
+        return {
+            key: "[redacted]" if re.search(
+                r"secret|token|password|passwd|api[_-]?key|authorization|cookie", str(key), re.I
+            ) else redact_input(item)
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [redact_input(item) for item in value]
+    return excerpt(value) if isinstance(value, str) and value else value
 
 
 def sessions(tool):
@@ -188,10 +206,12 @@ def trace(stream, tool, start, end, full_line=None):
                         inputs = None
                 if isinstance(inputs, str):
                     details.append(f"input: {excerpt(inputs)}")
-                inputs = obj(inputs)
-                for key in ("command", "cmd", "file_path", "path", "description", "query", "pattern"):
-                    if isinstance(inputs.get(key), str) and inputs[key]:
-                        details.append(f"{key}: {excerpt(inputs[key])}")
+                if isinstance(inputs, dict):
+                    for key, value in redact_input(inputs).items():
+                        formatted = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+                        details.append(f"{excerpt(str(key))}: {formatted}")
+                elif inputs is not None and not isinstance(inputs, str):
+                    details.append(f"input: {json.dumps(redact_input(inputs), ensure_ascii=False)}")
                 detail = " " + " | ".join(details) if details else ""
                 if show:
                     print(f"L{line} action {name}{detail}")
