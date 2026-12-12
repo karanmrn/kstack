@@ -24,7 +24,7 @@ class SessionTrace(unittest.TestCase):
     def trace(self, tool, records, *args):
         folder = ".claude/projects/private" if tool == "claude" else ".codex/sessions/2025/01/01"
         path = self.home / folder / "rollout-private.jsonl"
-        path.parent.mkdir(parents=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
         data = "".join(json.dumps(row) + "\n" for row in records)
         path.write_text(data)
         listing = self.run_cli("list", tool)
@@ -103,7 +103,7 @@ class SessionTrace(unittest.TestCase):
             item("function_call", call_id="new", name="exec_command", arguments=json.dumps({"cmd": "echo hello", "password": "secret"})),
         ], "--start", "3")
         self.assertIn("L3 result for L1 exec_command done", result)
-        self.assertIn("L4 action exec_command command: echo", result)
+        self.assertIn("L4 action exec_command cmd: echo", result)
         self.assertNotIn("hidden", result)
         self.assertNotIn("secret", result)
 
@@ -117,8 +117,7 @@ class SessionTrace(unittest.TestCase):
 
     def test_action_details_omit_credentials_in_both_formats(self):
         inputs = dict(command="curl -u alice:privatevalue example.test",
-                      cmd="echo anotherprivatevalue", file_path="/privatevalue",
-                      path="/anotherprivatevalue", description="privatevalue")
+                      cmd="echo hello", file_path="/project/one", path="/project/two")
         for tool in ("codex", "claude"):
             with self.subTest(tool=tool):
                 if tool == "codex":
@@ -128,36 +127,27 @@ class SessionTrace(unittest.TestCase):
                     record = dict(type="assistant", message=dict(content=[dict(type="tool_use",
                         id="a", name="Bash", input=inputs)]))
                 result = self.trace(tool, [record])
-                self.assertIn("command: curl", result)
-                self.assertIn("command: echo", result)
-                self.assertIn("path: target 1", result)
-                self.assertIn("path: target 2", result)
+                self.assertIn("curl -u [redacted] example.test", result)
+                self.assertIn("echo hello", result)
+                self.assertIn("/project/one", result)
                 self.assertNotIn("privatevalue", result)
                 self.assertNotIn("alice", result)
 
-    def test_action_operations_and_opaque_targets(self):
+    def test_listing_and_full_output(self):
         for tool in ("codex", "claude"):
             with self.subTest(tool=tool):
-                inputs = [
-                    {"cmd": "git status -- privatevalue", "path": "/privatevalue/one"},
-                    {"command": "git push https://alice:privatevalue@example.test", "file_path": "/privatevalue/two"},
-                    {"cmd": "git status", "file_path": "/privatevalue/one"},
-                    {"command": "git privatevalue", "path": "/privatevalue/two"},
-                ]
-                if tool == "codex":
-                    records = [dict(type="response_item", payload=dict(type="function_call", call_id=str(i),
-                        name="exec_command", arguments=json.dumps(value))) for i, value in enumerate(inputs)]
-                else:
-                    records = [dict(type="assistant", message=dict(content=[dict(type="tool_use", id=str(i),
-                        name="Bash", input=value)])) for i, value in enumerate(inputs)]
-                result = self.trace(tool, records)
-                lines = [line for line in result.splitlines() if " action " in line]
-                self.assertIn("command: git status | path: target 1", lines[0])
-                self.assertIn("command: git push | path: target 2", lines[1])
-                self.assertIn("command: git status | path: target 1", lines[2])
-                self.assertIn("command: git | path: target 2", lines[3])
-                self.assertNotIn("privatevalue", result)
-                self.assertNotIn("alice", result)
+                metadata = (dict(type="session_meta", payload=dict(cwd="/work/demo", timestamp="2025-01-01"))
+                            if tool == "codex" else dict(type="user", cwd="/work/demo", timestamp="2025-01-01", message=dict(content="hello"), turnOrigin="human"))
+                long = "start " + "x" * 700 + " end"
+                result = (dict(type="response_item", payload=dict(type="function_call_output", call_id="x", output=long))
+                          if tool == "codex" else dict(type="user", message=dict(content=[dict(type="tool_result", tool_use_id="x", content=long)])))
+                output = self.trace(tool, [metadata, result])
+                listing = self.run_cli("list", tool, "--project", "demo")
+                self.assertIn("project=demo started=2025-01-01", listing)
+                self.assertEqual(self.run_cli("list", tool, "--project", "other"), "")
+                self.assertIn("characters omitted", output)
+                self.assertIn(" end", output)
+                self.assertIn(long, self.run_cli("trace", tool, listing.split()[0], "--full-line", "2"))
 
     def test_range_and_redaction(self):
         result = self.trace("claude", [

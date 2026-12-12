@@ -24,16 +24,42 @@ def obj(value):
     return value if isinstance(value, dict) else {}
 
 
-def excerpt(value):
+def excerpt(value, limit=None):
     if isinstance(value, list):
         value = " ".join(b.get("text", "") for b in value
                          if isinstance(b, dict) and b.get("type") in {"text", "input_text", "output_text"}
                          and isinstance(b.get("text"), str))
     if not isinstance(value, str) or not value:
         return "[no text]"
-    text = " ".join(SENSITIVE.sub("[redacted]", value[:4096]).split())
-    text = "".join(c for c in text if c.isprintable())
-    return text[:240] + ("..." if len(text) > 240 or len(value) > 4096 else "")
+    value = re.sub(r"(?i)(?:-u|--user)\s+\S+", "-u [redacted]", value)
+    text = SENSITIVE.sub("[redacted]", value)
+    text = "".join(c for c in text if c.isprintable() or c in "\n\t")
+    if limit and len(text) > limit:
+        half = limit // 2
+        return text[:half] + f" ... [{len(text) - 2 * half} characters omitted] ... " + text[-half:]
+    return text
+
+
+def metadata(path, tool):
+    with path.open(encoding="utf-8", errors="replace") as stream:
+        for raw in stream:
+            try:
+                row = json.loads(raw)
+            except (ValueError, RecursionError):
+                continue
+            if not isinstance(row, dict):
+                continue
+            if tool == "codex":
+                if row.get("type") != "session_meta":
+                    continue
+                data = obj(row.get("payload"))
+                cwd, started = data.get("cwd"), data.get("timestamp")
+            else:
+                cwd, started = row.get("cwd"), row.get("timestamp")
+            if cwd or started:
+                project = Path(cwd.rstrip("/\\")).name if isinstance(cwd, str) and cwd else "unknown"
+                return excerpt(project), excerpt(started) if isinstance(started, str) and started else "unknown"
+    return "unknown", "unknown"
 
 
 def sessions(tool):
@@ -73,9 +99,8 @@ def codex_speaker(meta, active_turn):
     return "unknown"
 
 
-def trace(stream, tool, start, end):
+def trace(stream, tool, start, end, full_line=None):
     calls = {}
-    paths = {}
     active_turn = None
     seen_prompt = False
     for line, raw in enumerate(stream, 1):
@@ -161,21 +186,9 @@ def trace(stream, tool, start, end):
                         inputs = {}
                 inputs = obj(inputs)
                 details = []
-                for key in ("command", "cmd"):
+                for key in ("command", "cmd", "file_path", "path", "description", "query", "pattern"):
                     if isinstance(inputs.get(key), str) and inputs[key]:
-                        match = re.match(r"\s*(cat|curl|echo|git|ls|python|python3|rg)\b", inputs[key])
-                        command = match.group(1) if match else None
-                        if command == "git":
-                            operation = re.match(r"\s*git\s+(status|push|diff|log|show|fetch|pull|commit|add)\b", inputs[key])
-                            if operation:
-                                command += " " + operation.group(1)
-                        details.append("command: " + command if command else "command provided")
-                for key in ("file_path", "path"):
-                    path = inputs.get(key)
-                    if isinstance(path, str) and path:
-                        if path not in paths:
-                            paths[path] = len(paths) + 1
-                        details.append(f"path: target {paths[path]}")
+                        details.append(f"{key}: {excerpt(inputs[key])}")
                 detail = " " + " | ".join(details) if details else ""
                 if show:
                     print(f"L{line} action {name}{detail}")
@@ -184,7 +197,7 @@ def trace(stream, tool, start, end):
                 action = calls.pop(call_id, ("unknown action", False))[0] if isinstance(call_id, str) else "unknown action"
                 status = "error" if block.get("is_error") else "result"
                 if show:
-                    print(f"L{line} {status} for {action} {excerpt(block.get('output', block.get('content')))}")
+                    print(f"L{line} {status} for {action} {excerpt(block.get('output', block.get('content')), None if line == full_line else 480)}")
     for action, visible in calls.values():
         if visible:
             print(f"{action} result unknown in range")
@@ -196,24 +209,33 @@ def main():
     listing = commands.add_parser("list")
     listing.add_argument("tool", choices=SOURCES)
     listing.add_argument("--limit", type=int, default=10)
+    listing.add_argument("--project")
     review = commands.add_parser("trace")
     review.add_argument("tool", choices=SOURCES)
     review.add_argument("alias")
     review.add_argument("--start", type=int, default=1)
     review.add_argument("--end", type=int)
+    review.add_argument("--full-line", type=int)
     args = parser.parse_args()
     files = dict(sessions(args.tool))
     if args.command == "list":
         recent = sorted(files.items(), key=lambda item: item[1].stat().st_mtime, reverse=True)
-        for alias, path in recent[:args.limit]:
+        count = 0
+        for alias, path in recent:
+            project, started = metadata(path, args.tool)
+            if args.project is not None and project != args.project:
+                continue
+            if count >= args.limit:
+                break
+            count += 1
             info = path.stat()
             date = datetime.fromtimestamp(info.st_mtime).isoformat(timespec="seconds")
-            print(alias, args.tool, f"modified={date}", info.st_size, "bytes")
+            print(alias, args.tool, f"project={project}", f"started={started}", f"modified={date}", info.st_size, "bytes")
         return
     if args.alias not in files or args.start < 1 or (args.end is not None and args.end < args.start):
         parser.error("Choose a listed session and a valid line range.")
     with files[args.alias].open("rb") as stream:
-        trace(stream, args.tool, args.start, args.end)
+        trace(stream, args.tool, args.start, args.end, args.full_line)
 
 
 if __name__ == "__main__":
