@@ -32,6 +32,8 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from decimal import Decimal, InvalidOperation
+from http.client import HTTPException
 from pathlib import Path
 
 DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
@@ -101,7 +103,8 @@ def api_error(error: urllib.error.HTTPError) -> CliError:
     detail = ""
     try:
         body = json.loads(error.read().decode("utf-8", errors="replace"))
-        detail = body.get("error", {}).get("message", "") if isinstance(body, dict) else ""
+        if isinstance(body, dict) and isinstance(body.get("error"), dict):
+            detail = body["error"].get("message", "")
     except (ValueError, OSError):
         pass
     hints = {401: "the API key is not valid", 402: "the account has no credit left", 429: "rate limited, try later"}
@@ -131,56 +134,100 @@ def stream_chat(key: str, model: str, prompt: str, max_tokens: int | None, on_te
         "stream": True,
         "usage": {"include": True},
     }
-    if max_tokens:
+    if max_tokens is not None:
         payload["max_tokens"] = max_tokens
-    usage: dict = {}
-    with open_url(request("/chat/completions", payload, key)) as response:
-        for raw in response:
-            line = raw.decode("utf-8", errors="replace").strip()
-            if not line.startswith("data:"):
+    try:
+        with open_url(request("/chat/completions", payload, key)) as response:
+            return read_stream(response, on_text)
+    except (OSError, HTTPException):
+        raise CliError("incomplete reply: connection failed") from None
+    except (ValueError, RecursionError):
+        raise CliError("incomplete reply: malformed stream data") from None
+
+
+def read_stream(response, on_text) -> dict:
+    usage = {}
+    has_text = False
+    has_finish_reason = False
+    for raw in response:
+        line = raw.decode("utf-8").strip()
+        if not line or line.startswith((":", "event:", "id:", "retry:")):
+            continue
+        if not line.startswith("data:"):
+            raise ValueError
+        data = line[5:].strip()
+        if data == "[DONE]":
+            if not has_text:
+                raise CliError("incomplete reply: no text")
+            if not has_finish_reason:
+                raise CliError("incomplete reply: missing finish reason")
+            return usage
+
+        chunk = json.loads(data)
+        if not isinstance(chunk, dict):
+            raise ValueError
+        if "error" in chunk:
+            error = chunk["error"]
+            message = error.get("message") if isinstance(error, dict) else error
+            raise CliError(f"OpenRouter stream error: {message or 'unknown error'}")
+        if chunk.get("usage") is not None:
+            if not isinstance(chunk["usage"], dict):
+                raise ValueError
+            usage = chunk["usage"]
+            if "choices" not in chunk:
                 continue
-            data = line[5:].strip()
-            if data == "[DONE]":
-                break
-            try:
-                chunk = json.loads(data)
-            except ValueError:
-                continue
-            if "error" in chunk:
-                message = chunk["error"].get("message", "unknown error") if isinstance(chunk["error"], dict) else chunk["error"]
-                raise CliError(f"{model}: {message}")
-            for choice in chunk.get("choices") or []:
-                text = (choice.get("delta") or {}).get("content")
-                if text:
-                    on_text(text)
-            if chunk.get("usage"):
-                usage = chunk["usage"]
-    return usage
+        choices = chunk.get("choices")
+        if not isinstance(choices, list):
+            raise ValueError
+        for choice in choices:
+            if not isinstance(choice, dict) or not isinstance(choice.get("delta"), dict):
+                raise ValueError
+            reason = choice.get("finish_reason")
+            if reason is not None and reason not in ("stop", "length", "error", "content_filter", "tool_calls", "function_call"):
+                raise ValueError
+            if reason in ("length", "error", "content_filter"):
+                raise CliError(f"incomplete reply: {choice['finish_reason']}")
+            if reason is not None:
+                has_finish_reason = True
+            text = choice["delta"].get("content")
+            if text is not None:
+                if not isinstance(text, str):
+                    raise ValueError
+                has_text = has_text or bool(text.strip())
+                on_text(text)
+    raise CliError("incomplete reply: missing [DONE]")
 
 
 # Formatting -----------------------------------------------------------------
 
 
-def per_million(value) -> float | None:
+def price(value) -> Decimal | None:
     try:
-        price = float(value)
-    except (TypeError, ValueError):
+        amount = Decimal(str(value))
+    except InvalidOperation:
         return None
-    return None if price < 0 else price * 1_000_000
+    return amount if amount.is_finite() and amount >= 0 else None
 
 
-def money(value: float | None) -> str:
-    if value is None:
+def per_million(value) -> str:
+    amount = price(value)
+    if amount is None:
         return "var"
-    if value == 0:
-        return "0"
-    return f"{value:.2f}" if value >= 0.01 else f"{value:.4f}".rstrip("0")
+    rate = amount * 1_000_000
+    if rate < Decimal("0.01"):
+        return str(rate.normalize())
+    return f"{rate:.2f}"
 
 
-def is_free(model: dict) -> bool:
-    pricing = model.get("pricing") or {}
-    prompt, completion = per_million(pricing.get("prompt")), per_million(pricing.get("completion"))
-    return model.get("id", "").endswith(":free") or (prompt == 0 and completion == 0)
+def is_free(pricing: dict) -> bool:
+    return {"prompt", "completion"} <= pricing.keys() and all(price(value) == 0 for value in pricing.values())
+
+
+def request_fee(pricing: dict) -> str:
+    if "request" not in pricing:
+        return "-"
+    fee = price(pricing["request"])
+    return str(fee) if fee is not None else "var"
 
 
 def model_rows(models: list[dict], term: str | None) -> list[list[str]]:
@@ -194,9 +241,10 @@ def model_rows(models: list[dict], term: str | None) -> list[list[str]]:
             [
                 model.get("id", "?"),
                 f"{model.get('context_length') or 0:,}",
-                money(per_million(pricing.get("prompt"))),
-                money(per_million(pricing.get("completion"))),
-                "free" if is_free(model) else "",
+                per_million(pricing.get("prompt")),
+                per_million(pricing.get("completion")),
+                request_fee(pricing),
+                "free" if is_free(pricing) else "",
             ]
         )
     return rows
@@ -204,7 +252,7 @@ def model_rows(models: list[dict], term: str | None) -> list[list[str]]:
 
 def table(header: list[str], rows: list[list[str]]) -> str:
     widths = [max(len(row[i]) for row in [header, *rows]) for i in range(len(header))]
-    right = {1, 2, 3}
+    right = {1, 2, 3, 4}
 
     def line(row: list[str]) -> str:
         cells = [cell.rjust(widths[i]) if i in right else cell.ljust(widths[i]) for i, cell in enumerate(row)]
@@ -252,8 +300,9 @@ def cmd_list(args) -> int:
     rows = model_rows(fetch_models(), args.filter)
     if not rows:
         raise CliError(f"no model matches {args.filter!r}")
-    print(table(["id", "context", "$/M in", "$/M out", "free"], rows))
-    print(f"{len(rows)} models. Prices are USD per million tokens.", file=sys.stderr)
+    print(table(["id", "context", "$/M in", "$/M out", "$/request", "free"], rows))
+    print(f"{len(rows)} models. USD per million tokens and per request. "
+          "- = not listed. var = variable or unknown.", file=sys.stderr)
     return 0
 
 
@@ -277,6 +326,8 @@ def cmd_ask(args) -> int:
 
 
 def cmd_compare(args) -> int:
+    if args.model_a == args.model_b:
+        raise CliError("Choose two different model IDs.")
     key = api_key()
     prompt = read_prompt(args.prompt)
     models = [args.model_a, args.model_b]
@@ -299,7 +350,10 @@ def cmd_compare(args) -> int:
 
     def body(model: str) -> str:
         result = results[model]
-        return f"ERROR: {result['error']}" if result["error"] else "".join(result["text"]).strip()
+        text = "".join(result["text"]).strip()
+        if result["error"]:
+            return f"{text}\nERROR: {result['error']}" if text else f"ERROR: {result['error']}"
+        return text
 
     width = args.width or shutil.get_terminal_size((160, 24)).columns
     column = max(20, (width - 3) // 2)
@@ -307,7 +361,9 @@ def cmd_compare(args) -> int:
     print(f"{'-' * column}-+-{'-' * column}")
     print(side_by_side(body(models[0]), body(models[1]), width))
     for model in models:
-        if not results[model]["error"]:
+        if results[model]["error"]:
+            print(f"{model}: {results[model]['error']}", file=sys.stderr)
+        else:
             print(usage_line(model, results[model]["usage"], results[model]["seconds"]), file=sys.stderr)
     return 1 if any(results[model]["error"] for model in models) else 0
 
@@ -357,6 +413,13 @@ def cmd_launch(args) -> int:
 # CLI ------------------------------------------------------------------------
 
 
+def positive_limit(value: str) -> int:
+    limit = int(value)
+    if limit <= 0:
+        raise argparse.ArgumentTypeError("expected a positive integer")
+    return limit
+
+
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(
         prog="openrouter", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -370,14 +433,14 @@ def parser() -> argparse.ArgumentParser:
     ask_parser = commands.add_parser("ask", help="stream one reply (spends credit)")
     ask_parser.add_argument("model")
     ask_parser.add_argument("prompt", help='the prompt, or "-" to read standard input')
-    ask_parser.add_argument("--max-tokens", type=int, help="limit the reply length and the cost")
+    ask_parser.add_argument("--max-tokens", type=positive_limit, help="limit the reply to a positive number of tokens")
     ask_parser.set_defaults(run=cmd_ask)
 
     compare_parser = commands.add_parser("compare", help="one prompt, two models, side by side (spends credit)")
     compare_parser.add_argument("model_a")
     compare_parser.add_argument("model_b")
     compare_parser.add_argument("prompt", help='the prompt, or "-" to read standard input')
-    compare_parser.add_argument("--max-tokens", type=int, help="limit each reply length and the cost")
+    compare_parser.add_argument("--max-tokens", type=positive_limit, help="limit each reply to a positive number of tokens")
     compare_parser.add_argument("--width", type=int, help="total output width (default: terminal width)")
     compare_parser.set_defaults(run=cmd_compare)
 

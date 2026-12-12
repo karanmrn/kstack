@@ -30,7 +30,7 @@ MODELS = [
         "id": "acme/tiny:free",
         "name": "Acme: Tiny (free)",
         "context_length": 32768,
-        "pricing": {"prompt": "0", "completion": "0"},
+        "pricing": {"prompt": "0", "completion": "0", "request": "0"},
         "supported_parameters": ["max_tokens"],
     },
     {
@@ -44,6 +44,8 @@ MODELS = [
 
 class FakeOpenRouter(BaseHTTPRequestHandler):
     requests: list[dict] = []
+    streams: dict[str, bytes] = {}
+    models = MODELS
 
     def log_message(self, *_args):
         pass
@@ -58,7 +60,7 @@ class FakeOpenRouter(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/api/v1/models":
-            self.send_json(200, {"data": MODELS})
+            self.send_json(200, {"data": self.models})
         else:
             self.send_json(404, {"error": {"message": "not found"}})
 
@@ -74,10 +76,14 @@ class FakeOpenRouter(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.end_headers()
+        if body["model"] in self.streams:
+            self.wfile.write(self.streams[body["model"]])
+            return
         words = ["Hello", " from ", body["model"], "."]
         for word in words:
             chunk = {"choices": [{"delta": {"content": word}}]}
             self.wfile.write(f": OPENROUTER PROCESSING\n\ndata: {json.dumps(chunk)}\n\n".encode())
+        self.wfile.write(b'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\n')
         usage = {"prompt_tokens": 7, "completion_tokens": 4, "cost": 0.00012}
         self.wfile.write(f"data: {json.dumps({'choices': [], 'usage': usage})}\n\ndata: [DONE]\n\n".encode())
 
@@ -96,6 +102,8 @@ class OpenRouterCliTest(unittest.TestCase):
 
     def setUp(self):
         FakeOpenRouter.requests.clear()
+        FakeOpenRouter.streams.clear()
+        FakeOpenRouter.models = MODELS
         self.temp = tempfile.TemporaryDirectory()
 
     def tearDown(self):
@@ -118,11 +126,47 @@ class OpenRouterCliTest(unittest.TestCase):
         result = self.run_cli("list", key=None)
         self.assertEqual(result.returncode, 0, result.stderr)
         lines = result.stdout.splitlines()
-        self.assertEqual(lines[0].split(), ["id", "context", "$/M", "in", "$/M", "out", "free"])
-        self.assertEqual(lines[1].split(), ["acme/big", "200,000", "3.00", "15.00"])
-        self.assertEqual(lines[2].split(), ["acme/tiny:free", "32,768", "0", "0", "free"])
-        self.assertEqual(lines[3].split(), ["openrouter/auto", "2,000,000", "var", "var"])
+        self.assertEqual(lines[0].split(), ["id", "context", "$/M", "in", "$/M", "out", "$/request", "free"])
+        self.assertEqual(lines[1].split(), ["acme/big", "200,000", "3.00", "15.00", "-"])
+        self.assertEqual(lines[2].split(), ["acme/tiny:free", "32,768", "0", "0", "0", "free"])
+        self.assertEqual(lines[3].split(), ["openrouter/auto", "2,000,000", "var", "var", "-"])
         self.assertIn("3 models.", result.stderr)
+
+    def test_unlisted_request_fee_requires_both_zero_token_prices_for_free(self):
+        FakeOpenRouter.models = [
+            {"id": "demo/both", "pricing": {"prompt": "0", "completion": "0"}},
+            {"id": "demo/no-input:free", "pricing": {"completion": "0"}},
+            {"id": "demo/no-output:free", "pricing": {"prompt": "0"}},
+        ]
+        result = self.run_cli("list", key=None)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = [line.split() for line in result.stdout.splitlines()[1:]]
+        self.assertEqual(rows, [
+            ["demo/both", "0", "0", "0", "-", "free"],
+            ["demo/no-input:free", "0", "var", "0", "-"],
+            ["demo/no-output:free", "0", "0", "var", "-"],
+        ])
+
+    def test_request_fees_and_unknown_or_variable_prices_are_never_free(self):
+        for charges, fee in [
+            ({"request": "0.02"}, "0.02"),
+            ({"request": "0.000001"}, "0.000001"),
+            ({"request": None}, "var"),
+            ({"request": "unknown"}, "var"),
+            ({"image": "unknown"}, "-"),
+            ({"image": "0.01"}, "-"),
+            ({"request": "-1"}, "var"),
+            ({"request": "0", "image": "0.01"}, "0"),
+            ({"request": "0", "prompt": None}, "0"),
+            ({"request": "0", "completion": "-1"}, "0"),
+        ]:
+            with self.subTest(charges=charges):
+                pricing = {"prompt": "0", "completion": "0", **charges}
+                FakeOpenRouter.models = [{"id": "demo/kite:free", "pricing": pricing}]
+                result = self.run_cli("list", "kite")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                row = result.stdout.splitlines()[1].split()
+                self.assertEqual(row[4:], [fee])
 
     def test_list_filter_matches_id_or_name(self):
         result = self.run_cli("list", "AUTO ROUTER")
@@ -145,6 +189,90 @@ class OpenRouterCliTest(unittest.TestCase):
         result = self.run_cli("ask", "acme/big", "-", stdin="from a file\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(FakeOpenRouter.requests[0]["body"]["messages"][0]["content"], "from a file\n")
+
+    def test_limits_must_be_positive_before_sending_either_command(self):
+        for command in [("ask", "acme/big"), ("compare", "acme/big", "acme/tiny:free")]:
+            for limit in ("0", "-1", "1"):
+                with self.subTest(command=command, limit=limit):
+                    FakeOpenRouter.requests.clear()
+                    result = self.run_cli(*command, "hi", "--max-tokens", limit)
+                    if limit == "1":
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        limits = [r["body"]["max_tokens"] for r in FakeOpenRouter.requests]
+                        self.assertEqual(limits, [1] * (len(command) - 1))
+                    else:
+                        self.assertEqual(len(FakeOpenRouter.requests), 0)
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertIn("positive", result.stderr)
+
+    def test_compare_rejects_duplicate_ids_before_reading_the_key_or_sending(self):
+        for key in (None, SECRET):
+            result = self.run_cli("compare", "acme/big", "acme/big", "hi", key=key)
+            self.assertEqual(len(FakeOpenRouter.requests), 0)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Choose two different model IDs.", result.stderr)
+
+    def test_incomplete_streams_fail_in_both_commands_and_preserve_the_peer(self):
+        fragment = b'data: {"choices":[{"delta":{"content":"part"}}]}\n\n'
+        done = b"data: [DONE]\n\n"
+        for stream in [
+            fragment,
+            fragment + done,
+            fragment + b'data: {"choices":[{"delta":{},"finish_reason":null}]}\n\n' + done,
+            fragment + b'data: {"choices":[{"delta":{},"finish_reason":null}]}\n\n',
+            fragment + b"data: bad\n\n" + done,
+            fragment + b'data: {"choices":[null]}\n\n' + done,
+            fragment + b'data: {"choices":[{"delta":{},"finish_reason":"length"}]}\n\n' + done,
+            fragment + b'data: {"choices":[{"delta":{},"finish_reason":123}]}\n\n' + done,
+            fragment + b'data: {"choices":[{"delta":{},"finish_reason":{}}]}\n\n' + done,
+            fragment + b'data: {"choices":[],"usage":"bad"}\n\n' + done,
+            done,
+            b'data: {"choices":[{"delta":{"content":" "}}]}\n\n' + done,
+        ]:
+            FakeOpenRouter.streams["demo/bad"] = stream
+            for command in [("ask", "demo/bad"), ("compare", "demo/bad", "acme/big")]:
+                with self.subTest(stream=stream, command=command):
+                    FakeOpenRouter.requests.clear()
+                    result = self.run_cli(*command, "hi")
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIn("incomplete reply", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+                    self.assertEqual(len(FakeOpenRouter.requests), len(command) - 1)
+                    if stream.startswith(fragment):
+                        self.assertIn("part", result.stdout)
+                    if command[0] == "compare":
+                        self.assertIn("Hello from acme/big.", result.stdout)
+                        self.assertIn("ERROR", result.stdout)
+
+    def test_valid_finish_reasons_succeed_in_both_commands(self):
+        for reason in ("stop", "tool_calls", "function_call"):
+            chunk = {"choices": [{"delta": {"content": "ok"}, "finish_reason": reason}]}
+            intermediate = b'data: {"choices":[{"delta":{},"finish_reason":null}]}\n\n'
+            FakeOpenRouter.streams["demo/text"] = intermediate + f"data: {json.dumps(chunk)}\n\ndata: [DONE]\n\n".encode()
+            for command in [("ask", "demo/text"), ("compare", "demo/text", "acme/big")]:
+                with self.subTest(reason=reason, command=command):
+                    result = self.run_cli(*command, "hi")
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("ok", result.stdout)
+                    if command[0] == "compare":
+                        self.assertIn("Hello from acme/big.", result.stdout)
+
+    def test_complete_reply_without_usage_has_unknown_cost(self):
+        FakeOpenRouter.streams["demo/text"] = b'data: {"choices":[{"delta":{"content":"ok"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n'
+        result = self.run_cli("ask", "demo/text", "hi")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "ok\n")
+        self.assertIn("cost unknown", result.stderr)
+
+    def test_usage_only_event_with_zero_cost(self):
+        FakeOpenRouter.streams["demo/text"] = (
+            b'data: {"choices":[{"delta":{"content":"ok"}}]}\n\n'
+            b'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\n'
+            b'data: {"usage":{"cost":0}}\n\ndata: [DONE]\n\n'
+        )
+        result = self.run_cli("ask", "demo/text", "hi")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("cost $0,", result.stderr)
 
     def test_ask_reports_api_errors_in_one_line(self):
         result = self.run_cli("ask", "acme/broke", "hi")
