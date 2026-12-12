@@ -177,6 +177,39 @@ def sessions(tool):
         yield alias, path
 
 
+class ClaudeBranches:
+    """Map each UUID to its latest conversation line, through intervening metadata."""
+
+    def __init__(self):
+        self.turns = {}
+        self.previous = None
+
+    def observe(self, row, line, hidden):
+        key = row.get("uuid")
+        parent = row.get("parentUuid")
+        prior = self.turns.get(parent) if isinstance(parent, str) else None
+        turn = row.get("type") in ("user", "assistant") and not hidden
+        root = parent is None and ("parentUuid" in row or self.previous is None)
+        if isinstance(key, str) and key:
+            if key in self.turns or row.get("isSidechain"):
+                prior = self.turns[key] = None
+                root = False
+            elif turn:
+                self.turns[key] = line if root or prior is not None else None
+            else:
+                self.turns[key] = prior
+        if not turn or row.get("isSidechain"):
+            return False, ""
+        previous, self.previous = self.previous, line
+        if root:
+            return False, "separate branch" if previous is not None else ""
+        if prior is None:
+            return False, "follow-up unknown"
+        if prior != previous:
+            return False, f"separate branch from L{prior}"
+        return True, ""
+
+
 def claude_speaker(row, blocks):
     if any(row.get(k) for k in ("isMeta", "isCompactSummary", "isSidechain")):
         return "automated"
@@ -184,12 +217,22 @@ def claude_speaker(row, blocks):
         return "automated"
     if any(b.get("type") == "tool_result" for b in blocks):
         return "unknown"
-    if row.get("turnOrigin") == "human" and row.get("promptSource") in (None, "typed"):
+    origin = row.get("origin")
+    if isinstance(origin, dict):
+        origin = origin.get("type", "")
+    turn = row.get("turnOrigin")
+    source = row.get("promptSource")
+    if any(value in ("task-notification", "peer", "system", "automated", "subagent")
+           for value in (origin, turn, source)):
+        return "automated"
+    if turn == "human" and source in (None, "typed") and origin in (None, "human"):
         return "human"
     return "unknown"
 
 
-def codex_speaker(meta, active_turn):
+def codex_speaker(meta, active_turn, source):
+    if source in ("subagent", "internal") or "subagent" in obj(source) or "internal" in obj(source):
+        return "automated"
     kinds = meta.get("content_item_kinds") or []
     entries = meta.get("content_item_metadata")
     sources = [obj(obj(m).get("provenance")).get("type") for m in entries] if isinstance(entries, list) else []
@@ -199,15 +242,24 @@ def codex_speaker(meta, active_turn):
     if kinds == ["environments.environment_context"]:
         return "automated"
     # Later messages in the same turn can be delegated results with user provenance.
-    if isinstance(turn, str) and turn and turn == active_turn and kinds == ["user.text"] and sources == ["user"]:
+    if (source in (None, "cli", "vscode") and isinstance(turn, str) and turn
+            and turn == active_turn and kinds == ["user.text"] and sources == ["user"]):
         return "human"
     return "unknown"
 
 
-def trace(stream, tool, start, end, full_line=None):
+def private_phase(message):
+    return any(str(message.get(key)).lower() in ("analysis", "reasoning", "thinking")
+               for key in ("phase", "stop_reason"))
+
+
+def trace(stream, tool, start, end, full_line=None, worker=False):
+    branches = ClaudeBranches()
+    source = None
     calls = {}
     active_turn = None
-    seen_prompt = False
+    codex_prompt = False
+    codex_rollback = False
     for line, raw in enumerate(stream, 1):
         if end and line > end:
             break
@@ -223,10 +275,17 @@ def trace(stream, tool, start, end, full_line=None):
             continue
         kind = row.get("type")
         message = obj(row.get("message"))
+        relation = ""
         role = kind
         phase = message.get("stop_reason")
         if tool == "codex":
             message = obj(row.get("payload"))
+            if kind == "session_meta":
+                source = message.get("source")
+                active_turn = None
+                codex_prompt = False
+                codex_rollback = False
+                continue
             if kind == "event_msg":
                 if message.get("type") == "task_started":
                     attribution = obj(message.get("turn_attribution"))
@@ -234,36 +293,46 @@ def trace(stream, tool, start, end, full_line=None):
                     active_turn = None if spawned else message.get("turn_id")
                 elif message.get("type") in ("task_complete", "turn_aborted"):
                     active_turn = None
+                elif message.get("type") == "thread_rolled_back":
+                    active_turn = None
+                    codex_rollback = True
                 continue
             if kind != "response_item":
                 continue
             meta = obj(message.get("internal_chat_message_metadata_passthrough"))
             role = message.get("role")
             phase = message.get("phase")
-            if role == "assistant" and str(meta.get("turn_id")).startswith("auto-compact-"):
+            if role == "assistant" and (private_phase(message) or str(meta.get("turn_id")).startswith("auto-compact-")):
                 continue
             blocks = [message]
             if role == "user":
-                speaker = codex_speaker(meta, active_turn)
+                speaker = codex_speaker(meta, active_turn, source)
+                follows = codex_prompt and not codex_rollback
+                if speaker == "human":
+                    codex_prompt = True
+                    if codex_rollback:
+                        relation = "follow-up unknown"
+                        codex_rollback = False
                 if speaker != "automated":
                     active_turn = None
         else:
-            if row.get("isSidechain") and kind == "user" and show:
-                print(f"L{line} automated side branch")
-            if kind not in ("assistant", "user") or row.get("isSidechain"):
-                continue
             content = message.get("content")
             blocks = [b for b in content if isinstance(b, dict)] if isinstance(content, list) else []
+            thoughts_only = blocks and all(b.get("type") in ("thinking", "redacted_thinking") for b in blocks)
+            hidden = kind == "assistant" and (private_phase(message) or thoughts_only)
+            follows, relation = branches.observe(row, line, hidden)
+            if row.get("isSidechain") and kind == "user" and show:
+                print(f"L{line} automated side branch")
+            if hidden or kind not in ("assistant", "user") or row.get("isSidechain"):
+                continue
             if role == "user":
                 speaker = claude_speaker(row, blocks)
-        if role == "assistant" and (str(phase).lower() in ("analysis", "reasoning", "thinking")
-                                    or str(message.get("phase", "")).lower() in ("analysis", "reasoning", "thinking")):
-            continue
         if role == "user":
+            if worker and speaker == "human":
+                speaker = "unknown"
             label = speaker
             if speaker == "human":
-                label += " next / prompt" if seen_prompt else " prompt"
-                seen_prompt = True
+                label += " next / prompt" if follows else " prompt"
                 timestamp = row.get("timestamp")
                 if isinstance(timestamp, str):
                     try:
@@ -271,9 +340,13 @@ def trace(stream, tool, start, end, full_line=None):
                     except ValueError:
                         pass
             if show:
+                if relation:
+                    label += f" ({relation})"
                 text = "" if speaker == "automated" else excerpt(message.get("content"))
                 print(f"L{line} {label} {text}".rstrip())
         elif role == "assistant":
+            if show and relation:
+                print(f"L{line} {relation}")
             text = excerpt(message.get("content"))
             if show and text != "[no text]":
                 label = {"end_turn": "reply", "final_answer": "reply",
@@ -329,6 +402,8 @@ def main():
     review.add_argument("--start", type=int, default=1)
     review.add_argument("--end", type=int)
     review.add_argument("--full-line", type=int)
+    review.add_argument("--worker", action="store_true",
+                        help="Treat apparent human input in a shared worker window as unknown.")
     args = parser.parse_args()
     files = dict(sessions(args.tool))
     if args.command == "list":
@@ -348,7 +423,7 @@ def main():
     if args.alias not in files or args.start < 1 or (args.end is not None and args.end < args.start):
         parser.error("Choose a listed session and a valid line range.")
     with files[args.alias].open("rb") as stream:
-        trace(stream, args.tool, args.start, args.end, args.full_line)
+        trace(stream, args.tool, args.start, args.end, args.full_line, args.worker)
 
 
 if __name__ == "__main__":
