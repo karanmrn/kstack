@@ -19,7 +19,7 @@ Match the model and reasoning effort to the risk and difficulty. Check availabil
 
 ## 2. Write the handoff
 
-Use one authorised, isolated checkout for the selected writer. Set `repo` to its absolute path. Use absolute paths outside the checkout for the handoff, result, events, follow-up and inventories (`before` and `after`). Record the starting commit and status before dispatch.
+Use one authorised, isolated checkout for the selected writer. Set `repo` to its absolute path. Use absolute paths outside the checkout for the handoff, result, events, follow-up and starting status (`before`). Record the starting commit and status before dispatch.
 
 ```bash
 base=$(git -C "$repo" rev-parse HEAD)
@@ -76,12 +76,11 @@ OpenCode starts a coding agent. Check its tools, workspace and permissions befor
 2. Compare the checkout with the starting state. Read each changed source file. Report changed ignored files by path. Do not print contents that may contain secrets.
 
    ```bash
-   git -C "$repo" status --short --ignored --untracked-files=all > "$after"
-   diff -u "$before" "$after"
+   git -C "$repo" status --short --ignored --untracked-files=all | diff -u "$before" -
    git -C "$repo" diff "$base" HEAD
    git -C "$repo" diff --cached
    git -C "$repo" diff
-   find "$repo" -type f -newer "$handoff" -not -path "*/.git/*"
+   find "$repo" -type f \( -newer "$handoff" -o -cnewer "$handoff" \) -not -path "*/.git/*"
    ```
 
 3. Check scope, test changes, claims and file references. Run the acceptance checks, tests and lint yourself.
