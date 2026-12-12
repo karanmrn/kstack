@@ -75,7 +75,7 @@ class SessionTrace(unittest.TestCase):
             with self.subTest(parent=parent):
                 trace = self.trace("claude", rows + [row(5, "user", parent)], "--start", "5")
                 self.assertIn(expected, trace)
-                if parent != "4":
+                if parent not in ("2", "4"):
                     self.assertNotIn("human next", trace)
 
         rows += [dict(type="system", uuid="5", parentUuid="4"), row(6, "user", "5"),
@@ -107,9 +107,8 @@ class SessionTrace(unittest.TestCase):
                 row("e", "assistant", "c")]
         result = self.trace("claude", rows)
         self.assertIn("L3 human next / prompt", result)
-        self.assertIn("L4 human prompt (separate branch from L2)", result)
+        self.assertIn("L4 human next / prompt (separate branch from L2)", result)
         self.assertIn("L5 separate branch from L3", result)
-        self.assertNotIn("L4 human next", result)
 
     def test_claude_turn_sources(self):
         def prompt(**fields):
@@ -177,7 +176,7 @@ class SessionTrace(unittest.TestCase):
             dict(type="event_msg", payload=dict(type="agent_message", message="secret")),
         ])
         for text in ("L2 automated", "L3 human prompt", "L5 result", "L4 Read",
-                     "L6 unknown", "L7 reply Found", "L8 automated", "L11 human next", "L12 unknown"):
+                     "L6 unknown", "L7 reply Found", "L8 automated", "L11 human prompt (follow-up unknown)", "L12 unknown"):
             self.assertIn(text, result)
         self.assertNotIn("secret", result)
 
@@ -200,7 +199,7 @@ class SessionTrace(unittest.TestCase):
             self.assertIn("L5 unknown", result)
             self.assertIn("L7 automated", result)
             self.assertIn("L8 human prompt (follow-up unknown)", result)
-            self.assertIn("L10 human next / prompt", result)
+            self.assertIn("L10 human prompt (follow-up unknown)", result)
 
     def test_range_preserves_context_and_action_details(self):
         def item(kind, **fields):

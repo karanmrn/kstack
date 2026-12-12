@@ -183,6 +183,7 @@ class ClaudeBranches:
     def __init__(self):
         self.turns = {}
         self.previous = None
+        self.replies = set()
 
     def observe(self, row, line, hidden):
         key = row.get("uuid")
@@ -201,12 +202,14 @@ class ClaudeBranches:
         if not turn or row.get("isSidechain"):
             return False, ""
         previous, self.previous = self.previous, line
+        if row.get("type") == "assistant" and obj(row.get("message")).get("stop_reason") == "end_turn":
+            self.replies.add(line)
         if root:
             return False, "separate branch" if previous is not None else ""
         if prior is None:
             return False, "follow-up unknown"
         if prior != previous:
-            return False, f"separate branch from L{prior}"
+            return prior in self.replies, f"separate branch from L{prior}"
         return True, ""
 
 
@@ -259,7 +262,6 @@ def trace(stream, tool, start, end, full_line=None, worker=False):
     calls = {}
     active_turn = None
     codex_prompt = False
-    codex_rollback = False
     for line, raw in enumerate(stream, 1):
         if end and line > end:
             break
@@ -284,7 +286,6 @@ def trace(stream, tool, start, end, full_line=None, worker=False):
                 source = message.get("source")
                 active_turn = None
                 codex_prompt = False
-                codex_rollback = False
                 continue
             if kind == "event_msg":
                 if message.get("type") == "task_started":
@@ -295,7 +296,6 @@ def trace(stream, tool, start, end, full_line=None, worker=False):
                     active_turn = None
                 elif message.get("type") == "thread_rolled_back":
                     active_turn = None
-                    codex_rollback = True
                 continue
             if kind != "response_item":
                 continue
@@ -307,12 +307,11 @@ def trace(stream, tool, start, end, full_line=None, worker=False):
             blocks = [message]
             if role == "user":
                 speaker = codex_speaker(meta, active_turn, source)
-                follows = codex_prompt and not codex_rollback
+                follows = False
                 if speaker == "human":
-                    codex_prompt = True
-                    if codex_rollback:
+                    if codex_prompt:
                         relation = "follow-up unknown"
-                        codex_rollback = False
+                    codex_prompt = True
                 if speaker != "automated":
                     active_turn = None
         else:
