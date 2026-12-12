@@ -283,3 +283,31 @@ class SessionTrace(unittest.TestCase):
                     self.assertEqual(output.count("following evidence"), 4)
                     for secret in ("firstcookie", "second cookie", "thirdcookie", "fourth cookie"):
                         self.assertNotIn(secret, output)
+
+    def test_access_keys_and_quoted_cookie_commands(self):
+        text = ("AWS_SECRET_ACCESS_KEY=firstinvented ACCESS_KEY='second invented' "
+                'secret-access-key="third invented"\n'
+                "curl -H 'Cookie: session=fourthinvented; csrf=fifthinvented' https://example.test; echo done\n"
+                'curl -H "Set-Cookie: session=sixthinvented; Path=/" https://example.test/next; echo next')
+        for tool in ("codex", "claude"):
+            with self.subTest(tool=tool):
+                if tool == "codex":
+                    records = [
+                        dict(type="response_item", payload=dict(type="message", role="user", content=[dict(type="input_text", text=text)])),
+                        dict(type="response_item", payload=dict(type="message", role="assistant", phase="final_answer", content=[dict(type="output_text", text=text)])),
+                        dict(type="response_item", payload=dict(type="function_call", call_id="a", name="exec", arguments=json.dumps(dict(cmd=text, access_key="structuredinvented")))),
+                        dict(type="response_item", payload=dict(type="function_call_output", call_id="a", output=text)),
+                    ]
+                else:
+                    records = [
+                        dict(type="user", turnOrigin="human", message=dict(content=text)),
+                        dict(type="assistant", message=dict(stop_reason="end_turn", content=text)),
+                        dict(type="assistant", message=dict(content=[dict(type="tool_use", id="a", name="exec", input=dict(cmd=text, access_key="structuredinvented"))])),
+                        dict(type="user", message=dict(content=[dict(type="tool_result", tool_use_id="a", content=text)])),
+                    ]
+                for args in ((), ("--full-line", "4")):
+                    output = self.trace(tool, records, *args)
+                    for secret in ("firstinvented", "second invented", "third invented", "fourthinvented", "fifthinvented", "sixthinvented", "structuredinvented"):
+                        self.assertNotIn(secret, output)
+                    self.assertEqual(output.count("https://example.test; echo done"), 4)
+                    self.assertEqual(output.count("https://example.test/next; echo next"), 4)

@@ -15,7 +15,7 @@ SENSITIVE = re.compile(
     r"-----BEGIN [^-\n]*PRIVATE KEY-----[\s\S]*?(?:-----END [^-\n]*PRIVATE KEY-----|\Z)|\bBearer\s+\S+|"
     r"\b(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA)[\w-]{8,}|"
     r"\beyJ[\w-]+\.[\w-]+\.[\w-]+|\b[\w.+-]{1,128}@[\w.-]+|"
-    r"""\b[\w-]{0,64}(?:secret|token|password|passwd|api[_-]?key|authorization|cookie)["']?(?:[ \t]*[:=][ \t]*|[ \t]+)(?:(?:Basic|Bearer)[ \t]+[^\s,;"']+|"[^"\n]*"|'[^'\n]*'|[^\s,;&]+)""",
+    r"""\b[\w-]{0,64}(?:secret[_-]?access[_-]?key|access[_-]?key|secret|token|password|passwd|api[_-]?key|authorization|cookie)["']?(?:[ \t]*[:=][ \t]*|[ \t]+)(?:(?:Basic|Bearer)[ \t]+[^\s,;"']+|"[^"\n]*"|'[^'\n]*'|[^\s,;&"']+)""",
     re.IGNORECASE,
 )
 
@@ -39,7 +39,8 @@ def excerpt(value, limit=None):
             r"\1[redacted]", url,
         )
     value = re.sub(r"(?:https?|ssh)://[^\s<>\"']+", clean_url, value, flags=re.I)
-    value = re.sub(r"(?i)\b((?:set-)?cookie[ \t]*:)[^\r\n]*", r"\1 [redacted]", value)
+    value = re.sub(r'''(?i)(["'])((?:set-)?cookie[ \t]*:)[^\r\n]*?\1''', r"\1\2 [redacted]\1", value)
+    value = re.sub(r"(?im)^([ \t]*(?:set-)?cookie[ \t]*:)[^\r\n]*", r"\1 [redacted]", value)
     value = re.sub(r'''(?i)(?<![\w-])(-u(?:[ \t]+|=)|--user(?:[ \t]+|=))(?:"[^"\n]*"|'[^'\n]*'|[^\s]+)''', r"\1[redacted]", value)
     value = re.sub(r'''(?i)(?<![\w-])(-u)(?:"[^"\n]*:[^"\n]*"|'[^'\n]*:[^'\n]*'|[^\s:]+:[^\s]+)''', r"\1[redacted]", value)
     text = SENSITIVE.sub("[redacted]", value)
@@ -80,7 +81,7 @@ def redact_input(value):
     if isinstance(value, dict):
         return {
             key: "[redacted]" if re.search(
-                r"secret|token|password|passwd|api[_-]?key|authorization|cookie", str(key), re.I
+                r"secret|access[_-]?key|token|password|passwd|api[_-]?key|authorization|cookie", str(key), re.I
             ) else redact_input(item)
             for key, item in value.items()
         }
