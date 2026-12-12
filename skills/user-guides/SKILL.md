@@ -10,7 +10,7 @@ Review one exchange or create personal guides. The current request and project r
 ## Choose the source first
 
 1. Ask which tools, projects and dates the user wants to include. Respect any limits already given. Explain that the current agent will read the selected records and send them to its model provider. Offer a sanitised summary supplied by the user instead.
-2. For each approved tool, list recent sessions by alias, project folder, session start time, local modification time and size. Run these commands from the skill directory with Python 3.10 or newer. Use `--limit 20` for a longer list. Use `--project NAME` to filter by project folder. The list reads no message text. Use the prompt timestamp for the exchange date. File modification times can differ.
+2. For each approved tool, list recent sessions by alias, project folder, session start time, local modification time and size. Run these commands from the skill directory with Python 3.10 or newer. Use `--limit 20` for a longer list. Use `--project NAME` to filter by project folder. The list command opens the session files on this computer to find the project and start time. It prints no message text. Use the prompt timestamp for the exchange date. File modification times can differ.
 
    ```sh
    python3 trace.py list claude
