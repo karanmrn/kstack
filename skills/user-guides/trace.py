@@ -46,7 +46,8 @@ def excerpt(value, limit=None):
     )
     quoted = r'''(?:"(?:\\[^\r\n]|[^"\\\r\n])*(?:"|\\?(?=\r?\n|$))|'(?:\\[^\r\n]|[^'\\\r\n])*(?:'|\\?(?=\r?\n|$)))'''
     value = re.sub(r'''(?i)(?<![\w-])(-u(?:[ \t]+|=)|--user(?:[ \t]+|=))(?:''' + quoted + r'''|[^\s"']+)''', r"\1[redacted]", value)
-    value = re.sub(r'''(?i)(?<![\w-])(-u)(?:(?=["'](?:\\[^\r\n]|[^"'\\\r\n])*:)''' + quoted + r'''|[^\s:"']+:[^\s]+)''', r"\1[redacted]", value)
+    value = re.sub(r'''(?i)(?<![\w-])(-u)(''' + quoted + r'''|[^\s"']+)''',
+                   lambda match: match[1] + ("[redacted]" if ":" in match[2] else match[2]), value)
     text = SENSITIVE.sub("[redacted]", value)
     text = "".join(c for c in text if c.isprintable() or c in "\n\t")
     if limit and len(text) > limit:

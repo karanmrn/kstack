@@ -344,3 +344,26 @@ class SessionTrace(unittest.TestCase):
                     self.assertNotIn(secret, output)
                 for evidence in ("https://example.test; echo done", "https://example.test/next", "echo visible", "https://example.test/auth", "after evidence"):
                     self.assertEqual(output.count(evidence), 4)
+
+    def test_curl_credentials_with_opposite_quotes(self):
+        text = ('''curl -u"alice'o:privatevalue" example.test\n'''
+                '''curl -u'bob"b:other value' example.test\n'''
+                r'''curl -u"name\\part:backslashvalue" example.test''' '\n'
+                '''curl -u":emptyuserpass" example.test\n'''
+                '''curl -u "detached'o:detachedpass" example.test\n'''
+                '''curl --user 'detached"b:longpass' example.test\n'''
+                '''apt -update && echo visible''')
+        for tool in ("codex", "claude"):
+            with self.subTest(tool=tool):
+                if tool == "codex":
+                    records = [dict(type="response_item", payload=dict(type="function_call", call_id="a",
+                        name="exec", arguments=json.dumps(dict(cmd=text))))]
+                else:
+                    records = [dict(type="assistant", message=dict(content=[dict(type="tool_use", id="a",
+                        name="exec", input=dict(cmd=text))]))]
+                output = self.trace(tool, records, "--full-line", "1")
+                for secret in ("alice", "privatevalue", "bob", "other value", "name", "backslashvalue",
+                               "emptyuserpass", "detachedpass", "longpass"):
+                    self.assertNotIn(secret, output)
+                self.assertEqual(output.count("example.test"), 6)
+                self.assertIn("apt -update && echo visible", output)
