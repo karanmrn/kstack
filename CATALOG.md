@@ -159,7 +159,7 @@ Each vendored folder has an `UPSTREAM.md` with its source commit and licence.
 | [`openrouter`](skills/openrouter/) | kstack | List, ask, compare and launch OpenRouter models from the shell. Use when the user types /openrouter, asks which models exist or what they cost, wants one answer from a named non-Claude model, wants two models compared on one prompt, or wants to start a coding session on another model. | kstack | kstack |
 | [`pr-proof-images`](skills/pr-proof-images/) | kstack | Use when a pull request changes something a person can see and needs before/after images in its body, or when an agent says it could not upload images to a GitHub PR. | kstack | kstack |
 | [`supervise-agent-fleet`](skills/supervise-agent-fleet/) | kstack | Supervise several coding agents that work in parallel and ship through pull requests. Use when you dispatch tasks to agents, watch their progress, review their PRs, or land a batch of PRs as a merge wave. | kstack | kstack |
-| [`user-guides`](skills/user-guides/) | kstack | Use when creating or updating personal guides that help coding agents understand one user across tools. | kstack | kstack |
+| [`user-guides`](skills/user-guides/) | kstack | Use when reviewing a past agent session to improve prompts and replies, or creating personal guides across coding tools. | kstack | kstack |
 | [`working-agreement`](skills/working-agreement/) | kstack | Apply a consistent working agreement to software tasks, from bug reproduction and browser checks to approval and clear user updates. | kstack | kstack |
 
 ## Optional skills
