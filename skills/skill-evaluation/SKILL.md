@@ -25,8 +25,9 @@ Use the baseline rules in [working-agreement](https://github.com/karanmrn/kstack
 4. For a new skill, record the current arm as absent. Run the candidate and no-skill arms.
 5. Keep candidate-visible prompts organic. Do not disclose the experiment, other arms, the rubric, or the desired trigger.
 6. Remove evaluation terms from task and workspace names that are not part of the tested skill. Preserve the exact skill identity and files in the candidate and current installations. Do not ask the agent to report its chain of reasoning or which skills it used.
-7. Run the same task in every applicable arm. Save outputs, tool actions, exit status, and session transcripts outside the candidate workspaces.
-8. Inspect each transcript and actual file reads. When triggered, verify each installed skill's source and content hash against its frozen version. Confirm no-skill runs did not load the tested skill. Mark an unverified or mismatched version as inconclusive.
+7. Before every candidate and current run, verify the host can discover the intended skill at its frozen source and content hash. Record the evidence, including for cases that do not trigger. Mark the run inconclusive if discovery or the version cannot be verified or does not match.
+8. Run the same task in every applicable arm. Save outputs, tool actions, exit status, and session transcripts outside the candidate workspaces.
+   Inspect each transcript and actual file reads. When triggered, verify the loaded skill's source and content hash against its frozen version. Confirm no-skill runs did not load the tested skill. Mark an unverified or mismatched version as inconclusive.
 9. Check that no run read another arm, its history, or its results. Mark missing transcripts, contamination, or unverified isolation as inconclusive.
 10. Apply the frozen checks to every assigned run. Record dropouts and failures in the full assigned totals before any adherent-only analysis.
     Check trigger correctness for the candidate and current skill on every positive and negative case. Confirm the no-skill arm never loads the tested skill.
