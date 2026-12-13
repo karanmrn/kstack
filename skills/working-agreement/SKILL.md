@@ -17,6 +17,18 @@ Reproduce a reported bug end to end before changing code. Use the path a real us
 
 For web UI changes, verify the affected journey in Playwright at 390, 768, and 1440 CSS pixels wide. Check interaction and layout at each width. Report the browser, viewport, and result. Emulation is not physical-device proof. If a viewport or browser cannot be tested, report the gap rather than claiming a pass.
 
+## Evaluate skill changes
+
+For each new or changed skill, define representative tasks with observable pass criteria before testing.
+Include positive and negative trigger prompts to check when the skill should and should not apply.
+Run the same tasks with the candidate, the current skill, and a no-skill baseline.
+For a new skill, record that the current skill does not exist.
+Keep the model, task inputs, environment, and other instructions comparable across runs.
+Ensure the no-skill baseline cannot load the skill under test.
+Record results for each task and condition, including missed triggers, incorrect triggers, regressions, and uncertainty.
+If a comparison cannot run, report the missing evidence and do not claim an improvement.
+For multi-model measurement, you may use [hill-climb](../hill-climb/SKILL.md).
+
 ## Respect release authority
 
 Obtain the user's explicit authorisation before merging, deploying, or applying a migration. Approval for one action does not imply approval for the others. Prepare the change and evidence first. Never infer permission from a green check or an open pull request.
