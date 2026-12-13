@@ -163,6 +163,7 @@ Each vendored folder has an `UPSTREAM.md` with its source commit and licence.
 | [`megacook`](skills/megacook/) | kstack | Use when the user says "megacook" to divide work among available AI subscriptions by task difficulty. | kstack | kstack |
 | [`openrouter`](skills/openrouter/) | kstack | Use when the user names OpenRouter or asks to list, price, compare or launch models through its API. | kstack | kstack |
 | [`pr-proof-images`](skills/pr-proof-images/) | kstack | Use when a visible change needs before and after images in the PR body or a GitHub image upload fails. | kstack | kstack |
+| [`skill-install-verification`](skills/skill-install-verification/) | kstack | Use when verifying a skill pack installation, selected skill, family install, or upgrade preserves the expected files and dependencies. | kstack | kstack |
 | [`supervise-agent-fleet`](skills/supervise-agent-fleet/) | kstack | Use when assigned to supervise multiple coding workers, review their pull requests or coordinate an approved merge wave. | kstack | kstack |
 | [`user-guides`](skills/user-guides/) | kstack | Use when reviewing a past agent session to improve prompts and replies, or creating personal guides across coding tools. | kstack | kstack |
 | [`working-agreement`](skills/working-agreement/) | kstack | Use when applying a working agreement to software tasks, including verification, delivery evidence, release authority and updates. | kstack | kstack |
