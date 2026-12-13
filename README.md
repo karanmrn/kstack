@@ -121,11 +121,11 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`unslop`](skills/unslop/) | Cut AI tells from any writing. | pstack |
 | [`why`](skills/why/) | Use for 'why does X work this way', 'why we picked Y', design rationale, regressions, postmortems, or data-backed thresholds. | pstack |
 | [`babysit-pr`](skills/babysit-pr/) | Monitor a pull request through review and CI. | tstack |
-| [`catch-up`](skills/catch-up/) | Trigger this if the user says 'catch up' or 'catch me up'. | tstack |
+| [`catch-up`](skills/catch-up/) | Use when the user explicitly requests an assessment of an old branch or work thread. | tstack |
 | [`council`](skills/council/) | Trigger this if the user says 'council'. | tstack |
 | [`file-pr`](skills/file-pr/) | File a concise pull request. | tstack |
-| [`full-send`](skills/full-send/) | Trigger this if the user says 'full send'. | tstack |
-| [`full-stop`](skills/full-stop/) | Trigger this if the user says 'full stop', even as a closing "Full stop." that reads like emphasis. | tstack |
+| [`full-send`](skills/full-send/) | Use when the user explicitly requests the full-send delivery workflow for a named change. | tstack |
+| [`full-stop`](skills/full-stop/) | Use when the user explicitly requests the full-stop delivery workflow for a named change. | tstack |
 | [`leaving-pr-comments`](skills/leaving-pr-comments/) | Use whenever leaving comments on GitHub. | tstack |
 | [`modernize`](skills/modernize/) | For getting old prs up to date. | tstack |
 | [`sol-loop`](skills/sol-loop/) | Use when the user says "sol loop". | tstack |

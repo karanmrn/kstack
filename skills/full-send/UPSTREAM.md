@@ -1,7 +1,7 @@
 # Upstream
 
 This folder is a copy of `skills/full-send` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/1a1d7b076a633d31a33b2f3b984b7f9a9351246d/skills/full-send) at commit `1a1d7b0`.
-kstack adds only this file.
+kstack adapts SKILL.md to require an explicit workflow request and stated permissions for actions.
 Report problems with the skill upstream.
 
 ## Licence: MIT
