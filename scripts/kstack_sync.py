@@ -454,21 +454,22 @@ def pr_body(results: list[SourceResult], untracked: list[str]) -> str:
 # Install and overrides ----------------------------------------------------------
 
 
-def installed_kstack_skills(manifest: dict, agents_home: Path, root: Path, results: list[SourceResult] = ()) -> dict[str, str]:
+def installed_kstack_skills(manifest: dict, agents_home: Path, root: Path, results: list[SourceResult] = (),
+                            candidates: set[str] | None = None) -> dict[str, str]:
     """Map installed folders with a matching receipt or upstream pin."""
     skills_dir = agents_home / "skills"
     entries = manifest["skills"] + manifest.get("optional", [])
     found = {}
     repos = {result.source.name: result.repo for result in results if result.repo}
 
-    def matches(folder: Path, entry: dict) -> bool:
+    def matches(folder: Path, entry: dict, direct: bool = False) -> bool:
         if not folder.is_dir() or folder.is_symlink():
             return False
         files = {str(p.relative_to(folder)): p.read_bytes() for p in folder.rglob("*") if p.is_file() and not p.is_symlink()}
         if any(p.is_symlink() for p in folder.rglob("*")):
             return False
         reference = root / "skills" / entry["name"]
-        if reference.is_dir():
+        if reference.is_dir() and not direct:
             expected = {str(p.relative_to(reference)): p.read_bytes() for p in reference.rglob("*") if p.is_file() and not p.is_symlink()}
             return files == expected and not any(p.is_symlink() for p in reference.rglob("*"))
         repo = repos.get(entry["source"])
@@ -490,9 +491,36 @@ def installed_kstack_skills(manifest: dict, agents_home: Path, root: Path, resul
             if blob.returncode:
                 return False
             expected[os.fsdecode(path[len(prefix):])] = blob.stdout
-        files.pop(kstack.UPSTREAM_NOTE, None)
-        expected.pop(kstack.UPSTREAM_NOTE, None)
-        return bool(expected) and files == expected
+        if not expected:
+            return False
+        if not direct:
+            for directory in (Path(entry["path"]), *Path(entry["path"]).parents):
+                treeish = f"{entry['commit']}:{directory}" if str(directory) != "." else entry["commit"]
+                tree = subprocess.run(["git", "-C", str(repo), "ls-tree", "-z", treeish], capture_output=True)
+                if tree.returncode:
+                    continue
+                licences = []
+                for record in tree.stdout.split(b"\0"):
+                    if not record:
+                        continue
+                    metadata, name = record.split(b"\t", 1)
+                    mode, kind, oid = metadata.split()
+                    if kind == b"blob" and mode in (b"100644", b"100755") and kstack.is_license_name(os.fsdecode(name)):
+                        licences.append((os.fsdecode(name), oid.decode()))
+                if licences:
+                    texts = []
+                    for _, oid in sorted(licences):
+                        blob = subprocess.run(["git", "-C", str(repo), "cat-file", "blob", oid], capture_output=True)
+                        if blob.returncode:
+                            return False
+                        texts.append(blob.stdout.decode("utf-8"))
+                    license_id = kstack.detect_license(texts[0])
+                    license_text = "\n\n".join(text.rstrip() for text in texts)
+                    expected[kstack.UPSTREAM_NOTE] = kstack.upstream_note(entry, entry["commit"], license_id, license_text, []).encode("utf-8")
+                    break
+            else:
+                return False
+        return files == expected
     for entry in entries:
         folder = skills_dir / entry["name"]
         note = folder / kstack.UPSTREAM_NOTE
@@ -512,10 +540,13 @@ def installed_kstack_skills(manifest: dict, agents_home: Path, root: Path, resul
             entry = by_name.get(Path(path).name)
             if entry and path != f"skills/{entry['name']}":
                 entry = None
-        elif entry and (not entry.get("commit") or item.get("commit") != entry["commit"]):
-            entry = None
+        direct = item.get("source") != manifest.get("repository")
         folder = installed_name(key)
-        if entry and matches(skills_dir / folder, entry):
+        if entry and (skills_dir / folder).is_dir() and candidates is not None:
+            candidates.add(folder)
+        if direct and entry and item.get("commit") not in (None, entry.get("commit")):
+            entry = None
+        if entry and matches(skills_dir / folder, entry, direct=direct):
             found[folder] = entry["name"]
     return found
 
@@ -658,7 +689,9 @@ def sync(
         sources, untracked = collect_sources(manifest)
         upstream = workspace / "upstream"
         results = [check_source(work, manifest, source, upstream, url_for) for source in sources]
-        installed = installed_kstack_skills(manifest, agents_home, work, results)
+        candidates = {entry["name"] for entry in manifest["skills"] + manifest.get("optional", [])
+                      if (agents_home / "skills" / entry["name"]).is_dir()}
+        installed = installed_kstack_skills(manifest, agents_home, work, results, candidates)
         changed = any(result.changed for result in results)
         if changed:
             apply_results(work, manifest, results)
@@ -684,8 +717,6 @@ def sync(
             echo(pr_body(results, untracked))
 
         exempt = set(manifest.get(EXEMPT_KEY, []))
-        candidates = {entry["name"] for entry in manifest["skills"] + manifest.get("optional", [])
-                      if (agents_home / "skills" / entry["name"]).is_dir()}
         for name in sorted(candidates - installed.keys()):
             echo(f"Unknown owner: {name}")
         added, removed = apply_overrides(settings_path, installed, exempt, dry_run=True)
