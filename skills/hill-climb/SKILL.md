@@ -18,6 +18,9 @@ A failed or timed-out worker is not a completed result. Report failed integratio
 Report requested, started, and completed workers separately. Include missing workers and evidence
 for each result. Record unknown costs and unavailable routes without guessing.
 
+Verify any claimed defect in this skill's commands against the loaded skill text. Quote the exact
+affected line. If the line cannot be checked, report the claim as unverified.
+
 
 Improve one scoped outcome through measured experiments and independent reviews.
 The driver owns the scope, measurements, decisions, and edits.
