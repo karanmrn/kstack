@@ -5,6 +5,20 @@ description: Trigger this if the user says 'council'.
 
 # Council
 
+## Route safety
+
+Before dispatch, discover the available tools and exact model routes. Do not call an unlisted tool.
+Do not substitute a user-requested model. Do not dispatch when cost is unknown or not authorised.
+Do not dispatch when delegation is prohibited. Respect the session and per-provider concurrency limits.
+Check that each required route is available before starting a fixed panel. If a required route or
+capacity is unavailable, report the gap and keep the panel incomplete. A binary or requested model
+is not proof that a worker started or returned a review.
+
+A failed or timed-out worker is not a completed result. Report failed integration and do not claim completion.
+Report requested, started, and completed workers separately. Include missing workers and evidence
+for each result. Record unknown costs and unavailable routes without guessing.
+
+
 Before an audit, address outstanding PR comments, fix known issues, and run
 relevant checks. Give council the updated implementation; do not defer known
 fixes until reviews return. If the user wants to discard the implementation
@@ -16,7 +30,7 @@ high reasoning effort. If the user's instructions name council members, use
 those. Otherwise pick the latest flagship model from each provider, for
 example Claude Opus, GPT Sol, and Gemini Pro.
 
-In T3 Code, use `orchestrator_capabilities` to resolve the models, then
+In T3 Code, use `orchestrator_capabilities` only if listed to resolve the models, then
 `delegate_task` to start one delegate per model in parallel. Elsewhere, use
 the harness's subagent tools. If you cannot reach three providers, or a named
 member is unavailable, report it instead of substituting.

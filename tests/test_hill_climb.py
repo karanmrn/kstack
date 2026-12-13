@@ -57,6 +57,26 @@ class ReviewLaunch(unittest.TestCase):
                 for name in ("sol", "astra", "fable", "opus"):
                     self.assertTrue((out / f"{name}.out").read_bytes() == prompt, name)
 
+    def test_missing_tool_stops_before_any_reviewer_starts(self):
+        for shell in ("bash", "zsh"):
+            with self.subTest(shell=shell), tempfile.TemporaryDirectory() as folder:
+                binary = shutil.which(shell)
+                if not binary:
+                    self.skipTest(f"{shell} unavailable")
+                root = Path(folder)
+                (root / "prompt.txt").write_text("Review")
+                codex = root / "codex"
+                codex.write_text("#!/bin/sh\n/bin/touch started\n")
+                codex.chmod(0o700)
+                result = subprocess.run(
+                    [binary, "-f" if shell == "zsh" else "--norc", "-c", 'PATH="$STUBS"\n' + LAUNCH],
+                    cwd=root, capture_output=True, text=True, timeout=15,
+                    env={"STUBS": str(root), "REVIEW_OUTPUT_DIR": str(root)},
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Required tool unavailable: claude", result.stderr)
+                self.assertFalse((root / "started").exists())
+
     def test_exhausted_reviewer(self):
         for shell in ("bash", "zsh"):
             with self.subTest(shell=shell):

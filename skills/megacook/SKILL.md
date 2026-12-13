@@ -5,13 +5,27 @@ description: Use when the user says "megacook" to divide work among available AI
 
 # megacook
 
+## Route safety
+
+Before dispatch, discover the available tools and exact model routes. Do not call an unlisted tool.
+Do not substitute a user-requested model. Do not dispatch when cost is unknown or not authorised.
+Do not dispatch when delegation is prohibited. Respect the session and per-provider concurrency limits.
+Check that each required route is available before starting a fixed panel. If a required route or
+capacity is unavailable, report the gap and keep the panel incomplete. A binary or requested model
+is not proof that a worker started or returned a review.
+
+A failed or timed-out worker is not a completed result. Report failed integration and do not claim completion.
+Report requested, started, and completed workers separately. Include missing workers and evidence
+for each result. Record unknown costs and unavailable routes without guessing.
+
+
 The lead agent owns the result. Follow the user's scope, project rules, permission gates,
 and the session's limits on delegation, spending, and parallel work.
 
 ## 1. Discover routes
 
-In T3, call `orchestrator_capabilities`. Use the returned delegation routes and model
-choices. If the tool is not listed, try one direct capability call. Outside T3, inspect
+In T3, call `orchestrator_capabilities` only if it is listed. Use its returned routes
+and models. If the tool is not listed, report it unavailable. Outside T3, inspect
 native subagents and installed CLIs, such as `claude`, `codex`, `grok`, and Cursor.
 Use each tool's available model list and authentication or status checks. A binary on
 PATH alone does not prove a subscription or model works. Confirm that each route can
@@ -34,7 +48,7 @@ fast model. Spread suitable tasks across subscriptions to use their allowances. 
 sacrifice the required tier merely to spread work.
 
 If a chosen route fails or is unavailable, use another available model in the same
-tier and report the substitution. If no strong model is available for a hard task,
+tier only when the user did not require the original model. Report the substitution. If no strong model is available for a hard task,
 tell the user. Do not silently downgrade the task. Continue independent work that
 has a suitable route. If a task cannot be split safely, keep it with the lead or
 report the limitation.

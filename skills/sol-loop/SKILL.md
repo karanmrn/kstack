@@ -5,6 +5,20 @@ description: Use when the user says "sol loop".
 
 # sol-loop
 
+## Route safety
+
+Before dispatch, discover the available tools and exact model routes. Do not call an unlisted tool.
+Do not substitute a user-requested model. Do not dispatch when cost is unknown or not authorised.
+Do not dispatch when delegation is prohibited. Respect the session and per-provider concurrency limits.
+Check that each required route is available before starting a fixed panel. If a required route or
+capacity is unavailable, report the gap and keep the panel incomplete. A binary or requested model
+is not proof that a worker started or returned a review.
+
+A failed or timed-out worker is not a completed result. Report failed integration and do not claim completion.
+Report requested, started, and completed workers separately. Include missing workers and evidence
+for each result. Record unknown costs and unavailable routes without guessing.
+
+
 This is a workflow for making your code changes more correct before (or
 sometimes after) filing a pull request. tl;dr - use OpenAI's GPT Sol to review
 your code in a loop.
@@ -45,14 +59,14 @@ missing or pre-failing checks in the brief.
 
 ## 2. Start Sol
 
-In T3, call `orchestrator_capabilities`. Pick the latest Sol unless the user
+In T3, call `orchestrator_capabilities` only if it is listed. Pick the latest Sol unless the user
 named a version. Do not hardcode an ID. Record provider, model, and effort
 only if exposed. Use `delegate_task` every round (`role: "review"`,
 `mode: "async"`). Save `taskId`. New `clientRequestId` per round.
 `childThreadId` is storage, not the next target. Do not use
 `t3_thread_send`, `create_threads`, or `t3_thread_launch` for review.
 
-If T3 tools are not listed, try one direct capability call. Outside T3, use
+If T3 tools are not listed, report them unavailable. Outside T3, use
 a native Sol subagent and keep its ID. In Claude Code, use a custom subagent
 only if it is set up to run Sol. If no route runs Sol, report the blocker. Do
 not substitute a model.
