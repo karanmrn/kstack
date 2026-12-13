@@ -1,7 +1,7 @@
 # Upstream
 
 This folder is a copy of `skills/show-me-your-work` from [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/a9eca6cadf8a4f78eae1e8979bee5570e3ed89fd/skills/show-me-your-work) at commit `a9eca6c`.
-kstack adds only this file.
+kstack adapts `SKILL.md` to make transcript sharing and independent review conditional on task scope, with local review and an unavailable result. Sync must retain this adaptation.
 Report problems with the skill upstream.
 
 ## Licence: MIT

@@ -73,7 +73,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Autonomy
 
-**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.
+**Act within the task scope.** Proceed with authorised reversible work. Send external messages or ticket updates only when the task authorises them. Run paid evaluations only when the task authorises their cost and scope. If permission is absent, prepare a local draft or use a free local check where available. Otherwise report the action as unavailable. Never imply that a draft or local check completed the external action or paid evaluation.
 
 **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
 

@@ -64,14 +64,14 @@ Correct the log, not the story. The audit never edits or removes a row, even an 
 
 ## Cross-model review of the trail
 
-Before handing back, spawn a subagent on another vendor's model than the one that did the work. Self-review is not a substitute. The subagent reads the audit trail and the run's transcript, then flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
+Review the trail locally before handing back. Share the audit trail or transcript with another model only when the task permits that recipient and content. Check any cost and delegation permissions before starting the review. Share only the permitted material. If independent review is permitted and available, use another vendor's model to flag what the user should pay attention to. Pick its reasoning level for the job, per the Subagents section of the **poteto-mode** skill. If permission, a suitable model, or the needed material is unavailable, report `independent review unavailable` and give the reason. A local review does not count as independent review.
 
 - Decisions logged with weak or absent evidence.
 - Verification steps skipped or claimed without proof in the transcript.
 - Choices that look risky in hindsight (premature, scope-creeping, papering over a symptom).
 - Gaps the user would otherwise miss on a casual skim.
 
-Every reply for a run that produced a trail ends with an "Attention" section. Lead with the reviewer's model on its own line (`reviewed by <model>`), then list each flag pointing to specific rows or moments. "No flags" is a valid value. The model name is not.
+Every reply for a run that produced a trail ends with an "Attention" section. If an independent review completed, lead with `reviewed by <model>`. Otherwise lead with `independent review unavailable` and the reason. List each flag with specific rows or moments. "No flags" applies only to a completed review and is not a substitute for the model name.
 
 ## Reviewing the trail
 
