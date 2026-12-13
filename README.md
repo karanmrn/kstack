@@ -220,10 +220,12 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`hill-climb`](skills/hill-climb/) | Use when the user asks for hill climb or an iterative four-model review against a measurable target. | kstack |
 | [`host-policy-diagnosis`](skills/host-policy-diagnosis/) | Use when a skill appears installed but the host hides its command, selects a different copy or never invokes it automatically. | kstack |
 | [`integration-rehearsal`](skills/integration-rehearsal/) | Use when two or more changes pass separately and you need to check them together before merge. | kstack |
+| [`interrupted-work-recovery`](skills/interrupted-work-recovery/) | Use when an agent stops during an external operation and the outcome of one or more requests is uncertain. | kstack |
 | [`mac-disk-cleanup`](skills/mac-disk-cleanup/) | Use when measuring or reclaiming space on a developer Mac. | kstack |
 | [`megacook`](skills/megacook/) | Use when the user says "megacook" to divide work among available AI subscriptions by task difficulty. | kstack |
 | [`openrouter`](skills/openrouter/) | Use when the user names OpenRouter or asks to list, price, compare or launch models through its API. | kstack |
 | [`pr-proof-images`](skills/pr-proof-images/) | Use when a visible change needs before and after images in the PR body or a GitHub image upload fails. | kstack |
+| [`review-evidence-reconciliation`](skills/review-evidence-reconciliation/) | Use when reviewers disagree about a finding or cite different revisions of the same change. | kstack |
 | [`skill-evaluation`](skills/skill-evaluation/) | Use when testing whether a new or changed agent skill improves task outcomes and triggers only for intended requests. | kstack |
 | [`skill-install-verification`](skills/skill-install-verification/) | Use when verifying a skill pack installation, selected skill, family install, or upgrade preserves the expected files and dependencies. | kstack |
 | [`skill-update-review`](skills/skill-update-review/) | Use when an upstream skill changes and a maintained local adaptation may be lost during a vendor refresh or sync. | kstack |

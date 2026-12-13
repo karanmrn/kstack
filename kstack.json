@@ -476,6 +476,11 @@
       "license": "MIT"
     },
     {
+      "name": "interrupted-work-recovery",
+      "source": "karanmrn/kstack",
+      "path": "skills/interrupted-work-recovery"
+    },
+    {
       "name": "interview-me",
       "source": "addyosmani/agent-skills",
       "path": "skills/interview-me",
@@ -859,6 +864,11 @@
       "path": "skills/engineering/retro",
       "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "license": "MIT"
+    },
+    {
+      "name": "review-evidence-reconciliation",
+      "source": "karanmrn/kstack",
+      "path": "skills/review-evidence-reconciliation"
     },
     {
       "name": "scaffold-exercises",
