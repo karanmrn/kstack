@@ -46,9 +46,11 @@ Layering (which packages may depend on which) is a *different* concern and is le
 
 ### 2. Install dependency-cruiser
 
-Install `dependency-cruiser` as a devDependency with the detected package manager.
+Inspect the project's TypeScript dependency requirement and installed version before installing anything. The supported range is `>=2.0.0 <7.0.0 || >=7.1.0 <8.0.0`. If the existing requirement permits unsupported versions, or the installed version is unsupported, report the incompatibility and stop. Do not change an existing TypeScript requirement, including one that requires 7.0.x.
 
-**Done when:** `dependency-cruiser` is in `devDependencies`.
+Install `dependency-cruiser@18.9.1` as a devDependency with the detected package manager. If the project has no TypeScript dependency, also install `typescript@>=2.0.0 <7.0.0 || >=7.1.0 <8.0.0` as a devDependency. Preserve an existing supported TypeScript dependency and its installed version. Check `depcruise --info` before updating either dependency.
+
+**Done when:** dependency-cruiser is installed and the existing or newly installed TypeScript dependency is supported.
 
 ### 3. Write the config
 
@@ -58,7 +60,7 @@ Copy [`dependency-cruiser.config.cjs`](./dependency-cruiser.config.cjs) to the r
 
 ### 4. Wire it into the checks
 
-- Add a `lint:boundaries` script: `depcruise <packages-root>` (or `depcruise src`).
+- Copy [`check-boundaries.cjs`](./check-boundaries.cjs) to the repo root. Add a `lint:boundaries` script: `node check-boundaries.cjs <packages-root>` (or `node check-boundaries.cjs src`). The script fails for unsupported TypeScript versions, zero modules or rule violations.
 - Fold it into the repo's umbrella check command, the one that already runs typecheck (e.g. a `check` / `ci` / `validate` script). Do **not** touch `tsconfig` or add path aliases.
 - If there is no umbrella script, add `lint:boundaries` and tell the user to include it in CI.
 
@@ -80,11 +82,11 @@ Tell the user this is a starter template to copy or delete.
 
 This is the completion criterion for the whole skill: a config that doesn't fail on a violation is worthless.
 
-1. Run `lint:boundaries`. It must **pass** on the clean example.
+1. Run `lint:boundaries`. It must **pass** on the clean example and report a nonzero module count.
 2. Temporarily add a deep import to `tests/example.test.ts` (e.g. `import { thing } from "../lib/impl"`). Run `lint:boundaries` again; it must **fail** with `tests-through-entrypoints`.
 3. Revert the deep import. Run once more, and it must **pass**.
 
-**Done when:** you have observed a pass, then a fail on the deep import, then a pass again. If step 2 does not fail, the rules are not wired correctly, so fix before finishing. If the run reports 0 modules cruised, dependency-cruiser can't parse the project's TypeScript version: `npx depcruise --info` shows the supported range.
+**Done when:** you have observed a pass, then a fail on the deep import, then a pass again, with a nonzero module count on every run. If step 2 does not fail, the rules are not wired correctly, so fix before finishing. If the scan reports zero modules or an unsupported TypeScript version, inspect the setup with `npx depcruise --info`.
 
 ### 7. Document the convention
 
