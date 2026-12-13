@@ -328,6 +328,7 @@ Link-only skills have unknown policy. Other hosts and optional skills are not ev
 | [`audit-agent-worktrees`](skills/audit-agent-worktrees/) | auto | auto | explicit-only |
 | [`ci-failure-attribution`](skills/ci-failure-attribution/) | auto | auto | explicit-only |
 | [`delegate-to-model`](skills/delegate-to-model/) | auto | auto | explicit-only |
+| [`delivery-verification`](skills/delivery-verification/) | auto | auto | explicit-only |
 | [`flaky-test-investigation`](skills/flaky-test-investigation/) | auto | auto | explicit-only |
 | [`formal-verification`](skills/formal-verification/) | auto | auto | explicit-only |
 | [`hill-climb`](skills/hill-climb/) | auto | auto | explicit-only |
@@ -335,6 +336,7 @@ Link-only skills have unknown policy. Other hosts and optional skills are not ev
 | [`megacook`](skills/megacook/) | auto | auto | explicit-only |
 | [`openrouter`](skills/openrouter/) | auto | auto | explicit-only |
 | [`pr-proof-images`](skills/pr-proof-images/) | auto | auto | explicit-only |
+| [`skill-install-verification`](skills/skill-install-verification/) | auto | auto | explicit-only |
 | [`supervise-agent-fleet`](skills/supervise-agent-fleet/) | auto | auto | explicit-only |
 | [`user-guides`](skills/user-guides/) | auto | auto | explicit-only |
 | [`working-agreement`](skills/working-agreement/) | auto | auto | explicit-only |
