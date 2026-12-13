@@ -676,6 +676,7 @@ shutil.copytree(source / "skills" / "gamma", Path(os.environ["INSTALL_TARGET"]) 
         data = json.loads(self.settings.read_text())
         self.assertEqual(list(data), ["skillOverrides", "theme"])
         self.assertEqual(data["skillOverrides"], {"alpha": "off", "other": "off", "beta": "user-invocable-only"})
+        self.assertIn('"alpha": "\\u006fff"', self.settings.read_text())
         self.assertTrue(self.settings.read_text().startswith('{\n    "skillOverrides"'))
 
     def test_optional_generated_note_must_match_for_note_and_receipt(self):

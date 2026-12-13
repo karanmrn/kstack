@@ -157,13 +157,14 @@ The command does these steps:
    If there is no commit, or you use `--no-pr`, sync prints any report to the terminal.
    It never pushes to the default branch.
 4. It previews changes to `skillOverrides` in `~/.claude/settings.json` before applying them.
-   It adds `"user-invocable-only"` only for skills with a kstack install record or a matching upstream pin.
-   It reports same-name folders with uncertain ownership and leaves their settings unchanged.
+   It adds `"user-invocable-only"` only after checking installed files against the relevant kstack copy or upstream pin.
+   A matching provenance note or install record identifies the skill for this check.
+   It reports same-name folders and recognised aliases with uncertain ownership and leaves their settings unchanged.
    Project-only installations are not scanned unless sync is configured to scan them.
    The `agent_invocable` list in `kstack.json` exempts skills from new overrides.
    The list is empty, so sync adds this override for each verified skill without an existing choice.
    Sync preserves existing overrides, including choices for exempt skills. Remove an override yourself to restore its source policy.
-   Sync preserves existing settings values and key order, but may change whitespace and escape sequences when it adds overrides.
+   Sync preserves existing settings bytes and inserts new override entries.
    Sync does not change other keys or other skills. See `CATALOG.md` for host policies and their limits.
 5. It prints one line for each author, for example `Matt Pocock: 2 updated, 1 new`.
 

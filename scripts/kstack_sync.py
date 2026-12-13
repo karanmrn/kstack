@@ -551,6 +551,39 @@ def installed_kstack_skills(manifest: dict, agents_home: Path, root: Path, resul
     return found
 
 
+def append_override_settings(original: str, added: list[str]) -> str:
+    """Insert new entries without reserializing any existing settings bytes."""
+    if not original:
+        return json.dumps({"skillOverrides": {name: OVERRIDE for name in added}}, indent=2) + "\n"
+    decoder = json.JSONDecoder()
+    whitespace = " \t\r\n"
+    pos = original.index("{") + 1
+    target = None
+    while True:
+        pos += len(original[pos:]) - len(original[pos:].lstrip(whitespace))
+        if original[pos] == "}":
+            root_end = pos
+            break
+        key, pos = decoder.raw_decode(original, pos)
+        pos = original.index(":", pos) + 1
+        pos += len(original[pos:]) - len(original[pos:].lstrip(whitespace))
+        start = pos
+        _, pos = decoder.raw_decode(original, pos)
+        if key == "skillOverrides":
+            target = (start, pos)
+        pos += len(original[pos:]) - len(original[pos:].lstrip(whitespace))
+        if original[pos] == ",":
+            pos += 1
+    entries = ", ".join(f"{json.dumps(name, ensure_ascii=False)}: {json.dumps(OVERRIDE)}" for name in added)
+    if target:
+        start, end = target
+        insert = end - 1
+        prefix = ", " if json.loads(original[start:end]) else ""
+        return original[:insert] + prefix + entries + original[insert:]
+    prefix = ", " if json.loads(original) else ""
+    return original[:root_end] + prefix + '"skillOverrides": {' + entries + "}" + original[root_end:]
+
+
 def apply_overrides(
     settings_path: Path, installed: dict[str, str], exempt: set[str], dry_run: bool = False
 ) -> tuple[list[str], list[str]]:
@@ -561,7 +594,7 @@ def apply_overrides(
     Keep every other key and value. Return the added and removed names.
     """
     path = settings_path.resolve()
-    original = path.read_text(encoding="utf-8") if path.is_file() else ""
+    original = path.read_bytes().decode("utf-8") if path.is_file() else ""
     data = json.loads(original) if path.is_file() else {}
     if not isinstance(data, dict):
         raise SystemExit(f"error: {path} does not hold a JSON object")
@@ -575,14 +608,13 @@ def apply_overrides(
             overrides[folder] = OVERRIDE
             added.append(folder)
     if (added or removed) and not dry_run:
-        indentation = re.search(r'\n([ \t]+)"', original)
-        text = json.dumps(data, indent=indentation.group(1) if indentation else 2, ensure_ascii=False) + "\n"
+        text = append_override_settings(original, added)
         json.loads(text)
         path.parent.mkdir(parents=True, exist_ok=True)
         handle, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
         try:
-            with os.fdopen(handle, "w", encoding="utf-8") as stream:
-                stream.write(text)
+            with os.fdopen(handle, "wb") as stream:
+                stream.write(text.encode("utf-8"))
                 stream.flush()
                 os.fsync(stream.fileno())
             json.loads(Path(temp_name).read_text(encoding="utf-8"))
