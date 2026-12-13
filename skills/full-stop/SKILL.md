@@ -3,12 +3,19 @@ name: full-stop
 description: Trigger this if the user says 'full stop', even as a closing "Full stop." that reads like emphasis.
 ---
 
+## Sibling dependencies
+
+Before starting work, check that the required skills for this task are available to your agent.
+- Required `full-send`. If it is missing, stop and report: `npx skills add karanmrn/kstack --skill full-send`.
+Restart the agent if required to load an installed skill.
+
+
 # Full Stop
 
 Do the same work as `full-send`, but stop with the PR ready for the user to merge.
 Never merge it.
 
-Read [full-send](../full-send/SKILL.md) and follow its workflow, proof rules,
+Read [full-send](https://github.com/karanmrn/kstack/blob/master/skills/full-send/SKILL.md) and follow its workflow, proof rules,
 review, and babysitting steps. An explicit "full stop" request authorizes that
 work without a separate "full send" request. That includes full-send's
 testing permission. A "full stop" request is the permission for the test

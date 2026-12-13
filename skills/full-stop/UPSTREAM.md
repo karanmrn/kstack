@@ -1,8 +1,12 @@
 # Upstream
 
 This folder is a copy of `skills/full-stop` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/1b7c50ecfdd85154180fa0282a75a7f635ea451e/skills/full-stop) at commit `1b7c50e`.
-kstack adds only this file.
+kstack adapts the skill as described below.
 Report problems with the skill upstream.
+
+## kstack adaptations
+
+- Declare sibling requirements and use accessible links for sibling references.
 
 ## Licence: MIT
 
