@@ -121,12 +121,17 @@ def checkout(upstream_root: Path, source: str, cache: dict[str, Path]) -> Path:
 
 
 def license_file(repo: Path, skill_dir: Path | None = None) -> Path | None:
-    for directory in dict.fromkeys((skill_dir, repo)):
-        if directory is None or not directory.is_dir():
+    directory = skill_dir if skill_dir is not None else repo
+    while directory == repo or repo in directory.parents:
+        if not directory.is_dir():
+            directory = directory.parent
             continue
         for candidate in sorted(directory.iterdir()):
             if candidate.is_file() and re.match(r"(?i)^(licen[cs]e|copying)(\.|$)", candidate.name):
                 return candidate
+        if directory == repo:
+            break
+        directory = directory.parent
     return None
 
 
@@ -152,7 +157,8 @@ SOFTWARE.'''
 def detect_license(text: str) -> str:
     prefix, marker, body = text.partition("Permission is hereby granted, free of charge")
     header = [line.strip() for line in prefix.splitlines() if line.strip()]
-    if (marker and header and all(re.match(r"(?i)^(?:MIT licen[cs]e|copyright\b|\(c\)|©)", line) for line in header)
+    if (marker and header and all(re.fullmatch(r"(?i)(?:the )?MIT licen[cs]e(?: \(MIT\))?", line)
+                                  or re.match(r"(?i)^(?:copyright\b|\(c\)|©)", line) for line in header)
             and " ".join((marker + body).split()) == " ".join(MIT_BODY.split())):
         return "MIT"
     if marker:

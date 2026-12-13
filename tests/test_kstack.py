@@ -70,6 +70,18 @@ class KstackTest(unittest.TestCase):
         self.assertEqual(kstack.detect_license(MIT_TEXT), 'MIT')
         self.assertEqual(kstack.detect_license(MIT_TEXT + '\nAdditional restriction: no commercial use.\n'), 'unknown')
 
+    def test_mit_heading_must_be_complete(self):
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('MIT License', 'The MIT License (MIT)', 1)), 'MIT')
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('MIT License', 'MIT License - non-commercial use only', 1)), 'unknown')
+
+    def test_vendor_prefers_intermediate_licence_to_root(self):
+        repo = self.upstream / 'example__skills'
+        make_repo(repo, {'LICENSE': MIT_TEXT, 'skills/group/LICENSE': 'Restricted licence', 'skills/group/alpha/SKILL.md': 'alpha'})
+        skill = {'name': 'alpha', 'source': 'example/skills', 'path': 'skills/group/alpha'}
+        self.assertFalse(kstack.vendor_skill(self.root / 'skills', skill, repo))
+        self.assertEqual(skill['license'], 'unknown')
+        self.assertFalse((self.root / 'skills/alpha').exists())
+
     def test_vendor_prefers_skill_licence_to_root(self):
         repo = self.upstream / 'example__skills'
         make_repo(repo, {'LICENSE': MIT_TEXT, 'skills/alpha/LICENSE': 'PolyForm Shield License 1.0.0\nPermission is hereby granted, free of charge.\n', 'skills/alpha/SKILL.md': 'alpha'})
