@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -347,6 +348,33 @@ class ChangeDetectionTest(UpstreamFixture):
         for name in ("excluded", "sub", "inner", "nested"):
             self.assertNotIn(name, saved)
         self.assertIn("[`gamma`](skills/gamma/)", (self.root / "CATALOG.md").read_text(encoding="utf-8"))
+
+    def test_sync_copy_failure_preserves_tree_and_manifest(self):
+        for name in ("alpha", "beta"):
+            write(self.upstream / "skills" / name / "SKILL.md", skill_md(name, "Updated."))
+        commit_all(self.upstream, "update two skills")
+        manifest = kstack.load_manifest(self.root)
+        sources, _ = kstack_sync.collect_sources(manifest)
+        results = [kstack_sync.check_source(self.root, manifest, source, self.workspace, self.urls.get)
+                   for source in sources]
+        before_manifest = (self.root / "kstack.json").read_bytes()
+        before_skills = {p.relative_to(self.root / "skills"): p.read_bytes()
+                         for p in (self.root / "skills").rglob("*") if p.is_file()}
+        copytree = shutil.copytree
+
+        def fail_beta(source, destination, *args, **kwargs):
+            if Path(source) == results[0].repo / "skills" / "beta":
+                write(Path(destination) / "SKILL.md", "partial copy")
+                raise OSError("upstream copy failed")
+            return copytree(source, destination, *args, **kwargs)
+
+        with patch.object(kstack.shutil, "copytree", side_effect=fail_beta):
+            with self.assertRaisesRegex(OSError, "upstream copy failed"):
+                kstack_sync.apply_results(self.root, manifest, results)
+
+        self.assertEqual((self.root / "kstack.json").read_bytes(), before_manifest)
+        self.assertEqual({p.relative_to(self.root / "skills"): p.read_bytes()
+                          for p in (self.root / "skills").rglob("*") if p.is_file()}, before_skills)
 
     def test_optional_sources_move_pins_and_gain_new_skills(self):
         write(self.design / "skills" / "animate" / "SKILL.md", skill_md("animate", "New body."))

@@ -85,7 +85,8 @@ The following steps select and copy core skills, then generate documentation for
 
    The command uses one checkout per source. It cannot reproduce different revisions from the same source in one pass.
    Before a bulk refresh, check the [historical revision retained in this refresh](docs/refresh-2026-11-16.md#restored-approved-skill).
-   An upstream checkout that lacks a listed skill causes `vendor` to stop after it deletes that skill's existing folder.
+   If a listed skill is missing or a copy fails, `vendor` keeps the existing skills tree and manifest.
+   A skill with a non-redistributable licence is removed when the refresh succeeds.
    Preserve historical entries and their `UPSTREAM.md` files separately when refreshing the remaining skills.
    Before refreshing, inspect each skill's `UPSTREAM.md` for kstack adaptations.
    The vendor command overwrites these adaptations. Restore them before rendering the catalogue.
@@ -124,6 +125,8 @@ The command does these steps:
    Sync does not count a `SKILL.md` inside another skill folder. In a family source with no tracked skill, each skill is new.
    Sync never adds a source or a family. It cannot list the repositories of a wildcard source such as `kunchenguid/*`, so it checks only the matching sources that already have a skill.
 2. It copies updated and new core skills into `skills/` and moves the pins of optional skills.
+   If a copy fails during the refresh, sync keeps the existing skills tree and manifest.
+   Sync reports missing upstream skills and retains their existing copies while applying other updates.
    Then it writes `CATALOG.md` and the README skill table.
    A core skill with a recognised redistributable licence is held if its `UPSTREAM.md` records kstack adaptations.
    Sync does not overwrite a held skill.
