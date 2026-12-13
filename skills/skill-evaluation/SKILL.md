@@ -26,7 +26,7 @@ Use the baseline rules in [working-agreement](https://github.com/karanmrn/kstack
 5. Keep candidate-visible prompts organic. Do not disclose the experiment, other arms, the rubric, or the desired trigger.
 6. Remove evaluation terms from task and workspace names that are not part of the tested skill. Preserve the exact skill identity and files in the candidate and current installations. Do not ask the agent to report its chain of reasoning or which skills it used.
 7. Run the same task in every applicable arm. Save outputs, tool actions, exit status, and session transcripts outside the candidate workspaces.
-8. Inspect each transcript and actual file reads. Confirm the candidate loaded the intended version when triggered. Confirm no-skill runs did not load it.
+8. Inspect each transcript and actual file reads. When triggered, verify each installed skill's source and content hash against its frozen version. Confirm no-skill runs did not load the tested skill. Mark an unverified or mismatched version as inconclusive.
 9. Check that no run read another arm, its history, or its results. Mark missing transcripts, contamination, or unverified isolation as inconclusive.
 10. Apply the frozen checks to every assigned run. Record dropouts and failures in the full assigned totals before any adherent-only analysis.
     Check trigger correctness for the candidate and current skill on every positive and negative case. Confirm the no-skill arm never loads the tested skill.
