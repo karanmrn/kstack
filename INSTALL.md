@@ -91,7 +91,7 @@ The following steps select and copy core skills, then generate documentation for
    python3 scripts/kstack.py vendor --upstream-root /tmp/kstack-upstream
    ```
 
-3. Write `CATALOG.md` and the README skill table:
+3. Write `CATALOG.md`, the README skill table, and the generated sections of the [routing index](docs/routing-index.md):
 
    ```bash
    python3 scripts/kstack.py render
@@ -130,7 +130,7 @@ The command does these steps:
 2. It copies updated and new core skills into `skills/` and moves the pins of optional skills.
    If a copy fails during the refresh, sync keeps the existing skills tree and manifest.
    Sync reports missing upstream skills and retains their existing copies while applying other updates.
-   Then it writes `CATALOG.md` and the README skill table.
+   Then it runs `render` as described above.
    A core skill with a recognised redistributable licence is held if its `UPSTREAM.md` records kstack adaptations.
    Sync does not overwrite a held skill.
    The summary names each held skill whose upstream changed, so that you can refresh it manually.
