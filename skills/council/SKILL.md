@@ -8,6 +8,8 @@ description: Trigger this if the user says 'council'.
 ## Route safety
 
 Before dispatch, discover the available tools and exact model routes. Do not call an unlisted tool.
+Before every dispatch, check each recipient's authorisation for the request and all supplied context.
+Do not send material to a recipient who is not authorised to receive it.
 Do not substitute a user-requested model. Do not dispatch when cost is unknown or not authorised.
 Do not dispatch when delegation is prohibited. Respect the session and per-provider concurrency limits.
 Check that each required route is available before starting a fixed panel. If a required route or
