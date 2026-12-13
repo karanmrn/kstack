@@ -71,6 +71,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [in-your-own-words](../skills/in-your-own-words/SKILL.md) | Restate the user's goal. | [bro](../skills/bro/SKILL.md) |
 | [incremental-implementation](../skills/incremental-implementation/SKILL.md) | Deliver verifiable slices. | [planning-and-task-breakdown](../skills/planning-and-task-breakdown/SKILL.md) |
 | [interrogate](../skills/interrogate/SKILL.md) | Attack a specific design or diff. | [council](../skills/council/SKILL.md) |
+| [interrupted-work-recovery](../skills/interrupted-work-recovery/SKILL.md) | Use when an agent stops during an external operation and the outcome of one or more requests is uncertain. | - |
 | [interview-me](../skills/interview-me/SKILL.md) | Discover unclear requirements. | [grilling](../skills/grilling/SKILL.md) |
 | [ketchup](../skills/ketchup/SKILL.md) | Summarise changes and open calls. | [ahoy](../skills/ahoy/SKILL.md) |
 | [ketchup-video](../skills/ketchup-video/SKILL.md) | Show a video recap. | [ketchup](../skills/ketchup/SKILL.md) |
@@ -126,6 +127,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [research](../skills/research/SKILL.md) | Research a question using primary sources. | [source-driven-development](../skills/source-driven-development/SKILL.md) |
 | [resolving-merge-conflicts](../skills/resolving-merge-conflicts/SKILL.md) | Resolve an active Git conflict. | [modernize](../skills/modernize/SKILL.md) |
 | [retro](../skills/retro/SKILL.md) | Review a coding session. | [reflect](../skills/reflect/SKILL.md) |
+| [review-evidence-reconciliation](../skills/review-evidence-reconciliation/SKILL.md) | Use when reviewers disagree about a finding or cite different revisions of the same change. | - |
 | [scaffold-exercises](../skills/scaffold-exercises/SKILL.md) | Scaffold course exercises. | [setup-pre-commit](../skills/setup-pre-commit/SKILL.md) |
 | [security-and-hardening](../skills/security-and-hardening/SKILL.md) | Review defensive controls. | [formal-verification](../skills/formal-verification/SKILL.md) |
 | [setup-matt-pocock-skills](../skills/setup-matt-pocock-skills/SKILL.md) | Set up Matt Pocock workflows. | [ask-matt](../skills/ask-matt/SKILL.md) |
