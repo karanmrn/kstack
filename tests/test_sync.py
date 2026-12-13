@@ -504,24 +504,34 @@ class SyncCommandTest(UpstreamFixture):
         return git(self.origin, "for-each-ref", "--format=%(refname:short)", "refs/heads").splitlines()
 
     def test_discovery_does_not_install_unreviewed_skills_when_head_moves(self):
-        self.advance_upstream()
+        approved_upstream = self.advance_upstream()
         write(self.design / "skills" / "polish" / "SKILL.md", skill_md("polish"))
         commit_all(self.design, "Add optional skill")
         lock = json.loads((self.home / ".skill-lock.json").read_text())
         lock["skills"]["animate"] = {"source": "artist/skills", "skillPath": "skills/animate/SKILL.md"}
         write(self.home / ".skill-lock.json", json.dumps(lock))
-        original_fake = self.fake
-
-        def moving_head_installer(command, cwd=None):
-            if command[0] == "npx":
-                write(self.upstream / "skills" / "gamma" / "SKILL.md", skill_md("gamma", "Unreviewed HEAD."))
-                commit_all(self.upstream, "Move HEAD after discovery")
-            return original_fake(command, cwd)
-
-        with patch.object(self, "fake", side_effect=moving_head_installer):
-            self.sync()
+        self.sync()
         self.assertFalse(any(command[0] == "npx" for command in self.calls))
         self.assertFalse((self.home / "skills" / "gamma").exists())
+        self.assertFalse((self.home / "skills" / "polish").exists())
+
+        branch = next(branch for branch in self.remote_branches() if branch.startswith("kstack-sync/"))
+        reviewed = git(self.origin, "rev-parse", branch)
+        write(self.upstream / "skills" / "gamma" / "SKILL.md", skill_md("gamma", "Unreviewed HEAD."))
+        moved = commit_all(self.upstream, "Move HEAD after discovery")
+        self.assertNotEqual(moved, approved_upstream)
+        checkout = Path(self.temp.name) / "reviewed"
+        subprocess.run(["git", "clone", "-q", str(self.origin), str(checkout)], check=True)
+        git(checkout, "checkout", "-q", "--detach", reviewed)
+
+        def fake_installer(source: Path, destination: Path) -> None:
+            shutil.copytree(source / "skills" / "gamma", destination / "gamma")
+
+        fake_installer(checkout, self.home / "skills")
+        self.assertEqual(
+            (self.home / "skills" / "gamma" / "SKILL.md").read_text(),
+            "---\nname: gamma\ndescription: The gamma skill.\n---\nBody.\n",
+        )
         self.assertFalse((self.home / "skills" / "polish").exists())
 
     def test_no_change_opens_no_pr_and_still_writes_overrides(self):
