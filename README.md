@@ -192,6 +192,7 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`megacook`](skills/megacook/) | Use when the user says "megacook" to divide work among available AI subscriptions by task difficulty. | kstack |
 | [`openrouter`](skills/openrouter/) | Use when the user names OpenRouter or asks to list, price, compare or launch models through its API. | kstack |
 | [`pr-proof-images`](skills/pr-proof-images/) | Use when a visible change needs before and after images in the PR body or a GitHub image upload fails. | kstack |
+| [`skill-install-verification`](skills/skill-install-verification/) | Use when verifying a skill pack installation, selected skill, family install, or upgrade preserves the expected files and dependencies. | kstack |
 | [`supervise-agent-fleet`](skills/supervise-agent-fleet/) | Use when assigned to supervise multiple coding workers, review their pull requests or coordinate an approved merge wave. | kstack |
 | [`user-guides`](skills/user-guides/) | Use when reviewing a past agent session to improve prompts and replies, or creating personal guides across coding tools. | kstack |
 | [`working-agreement`](skills/working-agreement/) | Use when applying a working agreement to software tasks, including verification, delivery evidence, release authority and updates. | kstack |
