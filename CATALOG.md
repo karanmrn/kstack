@@ -208,6 +208,7 @@ These upstream skills are installed only when requested.
 | `remove-animations` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/remove-animations) | MIT |
 | `review-animations` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/review-animations) | MIT |
 | `rpi` | workflows | [humanlayer/skills](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/rpi/skills/rpi) | MIT |
+| `security-threat-model` | workflows | [openai/skills](https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/security-threat-model) | Apache-2.0 |
 | `show-me` | workflows | [humanlayer/skills](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/show-me/skills/show-me) | MIT |
 | `state-machine` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/state-machine) | MIT |
 | `typesafe-ai` | research | [typesafe-ai/skills](https://github.com/typesafe-ai/skills/tree/302eea662c54bca6730873fe245bec1d69ebc23d/skills/typesafe-ai) | MIT |

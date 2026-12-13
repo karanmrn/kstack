@@ -1433,6 +1433,14 @@
       "license": "MIT"
     },
     {
+      "name": "security-threat-model",
+      "family": "workflows",
+      "source": "openai/skills",
+      "path": "skills/.curated/security-threat-model",
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "license": "Apache-2.0"
+    },
+    {
       "name": "show-me",
       "family": "workflows",
       "source": "humanlayer/skills",

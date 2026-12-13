@@ -14,6 +14,7 @@ sys.path.insert(0, str(SCRIPT.parent))
 import install as optional_install
 
 MIT_TEXT = (SCRIPT.parent.parent / 'LICENSE').read_text().replace('Karan Manoharan', 'Example')
+APACHE_TEXT = (SCRIPT.parent.parent / 'tests/fixtures/licenses/Apache-2.0.txt').read_text()
 
 
 class OptionalInstallTest(unittest.TestCase):
@@ -114,6 +115,30 @@ class OptionalInstallTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         for skill in self.skills:
             self.assertFalse((self.target / skill['name']).exists())
+
+    def test_skill_level_apache_licence_and_references_are_installed(self):
+        skill = self.skills[0]
+        source = self.upstream / skill['path']
+        (self.upstream / 'LICENSE').unlink()
+        (source / 'LICENSE').unlink()
+        (source / 'LICENSE.txt').write_text(APACHE_TEXT)
+        (source / 'references').mkdir()
+        (source / 'references/prompt-template.md').write_text('Threat model template')
+        self.commit()
+        skill['commit'] = subprocess.check_output(
+            ['git', '-C', str(self.upstream), 'rev-parse', 'HEAD'], text=True
+        ).strip()
+        self.write_manifest()
+
+        result = self.run_installer('--optional', 'design')
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        installed = self.target / skill['name']
+        self.assertEqual((installed / 'references/prompt-template.md').read_text(), 'Threat model template')
+        note = (installed / 'UPSTREAM.md').read_text()
+        self.assertIn('Apache-2.0', note)
+        self.assertIn(APACHE_TEXT.rstrip(), note)
+        self.assertIn(skill['commit'], note)
 
     def test_restrictive_skill_licence_overrides_mit_root(self):
         (self.upstream / 'LICENSE').write_text(MIT_TEXT)
