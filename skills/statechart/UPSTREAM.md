@@ -3,9 +3,9 @@
 This folder is a copy of `skills/statechart` from [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/a9eca6cadf8a4f78eae1e8979bee5570e3ed89fd/skills/statechart) at commit `a9eca6c`.
 kstack adds the feature-modelling and transition-testing workflow in `SKILL.md` and `references/feature-model.md`.
 It keeps the upstream TLA+ and Lean 4 instructions in `references/formal-models.md`.
-The CLI test removes the exact Node 26.15.0 internal diagnostic emitted for a caught `null` before checking the remaining stderr.
-The test still rejects other diagnostics and stack traces. Restore this adaptation after refreshing the upstream copy.
-Restore that layout and the feature workflow after refreshing the upstream copy.
+On Node 26, `scripts/worker.ts` loads TLA+ and Lean views asynchronously to avoid a runtime diagnostic when a view throws `null`.
+The CLI tests compare raw stderr and check that a view can still print its own stack trace.
+Restore these changes, the layout and the feature workflow after refreshing the upstream copy.
 Report problems with the skill upstream.
 
 ## Licence: MIT
