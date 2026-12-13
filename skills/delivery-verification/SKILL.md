@@ -23,16 +23,16 @@ Use the [working agreement's delivery evidence](../working-agreement/SKILL.md#re
    ```
 
 2. Record the tested commit and every dirty path, including staged, unstaged and untracked files. Record `clean` when there are none.
-3. Preserve the actual contents of dirty paths with the proof, or report the tested source as unknown. Do not publish secrets.
+3. Preserve the staged and working-tree contents of every dirty path with the proof. Include untracked files, file types, modes, symlink targets, and deletions. If preservation is unavailable, report the tested source as unknown. Do not publish secrets.
 4. Run the relevant checks. Record each command, outcome, and proof artefact against the tested source. Record unavailable checks as unknown.
-5. Capture the commit and dirty paths again after testing. If source changed during testing, identify the affected checks and repeat them on the final source.
+5. Capture the commit, dirty paths, and their staged and working-tree states again after testing. Compare the contents and metadata with the preserved states, even when status is unchanged. If source changed during testing, identify the affected checks and repeat them on the final source.
 6. For visible changes, use [PR proof images](../pr-proof-images/SKILL.md). Check hosted images load as that skill specifies.
 
 ## 3. Check integration and delivery
 
 1. Record the CI result, the revision CI tested, and a link to its output. If no CI exists, say so and record the local checks separately.
 2. Read the merge result from the forge. Record the merged commit separately from the tested commit. If not merged, record `not merged`.
-3. Compare the tested source with the merged revision. Account for squash, rebase, merge commits, and changes from other branches.
+3. Compare the tested working-tree source, including preserved dirty contents and metadata, with the merged revision. Account for squash, rebase, merge commits, and changes from other branches. If the tested source cannot be compared, report the comparison as unknown.
 4. If the source differs, including a generated catalogue, mark affected proof stale. Run the affected checks on the integrated revision and replace the stale proof.
 5. Read the deployed revision from the deployment provider or another authoritative source. Record it and the live URL separately. If unavailable, record `unknown`. A merge alone does not establish a deployment.
 6. Compare the deployed build's source revision and build identity with the tested source and relevant CI proof. A mismatched or unknown build invalidates the deployment claim. Obtain matching proof or report the gap.
