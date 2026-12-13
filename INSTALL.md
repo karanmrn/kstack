@@ -149,7 +149,9 @@ The command does these steps:
 Sync never installs discoveries. Review and merge the sync pull request before installing its skills.
 To install core skills from the reviewed revision, check out its exact commit in a kstack clone.
 Move existing core skill folders out of the target agent's skill directories before reinstalling them.
-Run `npx skills add .` from that checkout for a project install, or `npx skills add . -g` for a global install.
+For a project install, run `npx skills add /path/to/reviewed/kstack` from the target project.
+Replace `/path/to/reviewed/kstack` with the absolute path to the reviewed checkout.
+For a global install, run `npx skills add . -g` from the reviewed checkout.
 Select the same agents as the existing installation. This installs the reviewed files instead of a moving branch.
 Optional skills remain opt-in. To update existing optional skills, move their folders out of `~/.agents/skills` first.
 Run the pinned optional installer above from the same reviewed checkout for the families you want.
