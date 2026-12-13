@@ -66,7 +66,7 @@ Merge each PR or return it with a reason. Finish only when the default branch is
 
 ## 5. Clean up
 
-After a PR merges, check the worker copy for uncommitted changes, stashes, and unlanded work. Remove an idle copy only when its work is safe and the responsible tool permits removal. Preserve copies with unresolved work or active owners. Use [`audit-agent-worktrees`](https://github.com/karanmrn/kstack/blob/master/skills/audit-agent-worktrees/SKILL.md) for old worktrees.
+After a PR merges, check the worker copy for uncommitted changes, stashes, and unlanded work. Remove an idle copy only when its work is safe and the responsible tool permits removal. Preserve copies with unresolved work or active owners. Use the installed `audit-agent-worktrees` skill that passed the dependency check for old worktrees. The [public reference](https://github.com/karanmrn/kstack/blob/master/skills/audit-agent-worktrees/SKILL.md) is optional.
 
 ## Rules
 

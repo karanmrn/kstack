@@ -1,5 +1,6 @@
 """Check full and single-skill installations through the skills CLI."""
 import os
+import json
 import shutil
 import subprocess
 import tempfile
@@ -39,14 +40,14 @@ class InstalledSkills(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return home / '.agents' / 'skills'
 
-    def test_full_pack_installs_affected_skills_and_required_wrappers(self):
+    def test_full_pack_installs_declared_core_skills(self):
         with tempfile.TemporaryDirectory() as temp:
             installed = self.install(Path(temp), '*')
-            for name in AFFECTED:
+            manifest = json.loads((ROOT / 'kstack.json').read_text())
+            for name in (skill['name'] for skill in manifest['skills']
+                         if skill.get('license') != 'none'):
                 with self.subTest(skill=name):
                     self.assertTrue((installed / name / 'SKILL.md').is_file())
-            for name in ('grilling', 'domain-modeling', 'full-send'):
-                self.assertTrue((installed / name / 'SKILL.md').is_file())
 
     def test_each_affected_single_install_installs_only_selected_skill(self):
         with tempfile.TemporaryDirectory() as temp:

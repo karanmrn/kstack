@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Before starting work, check that the required skills for this task are available to your agent.
 - Required `principle-encode-lessons-in-structure`. If it is missing, stop and report: `npx skills add karanmrn/kstack --skill principle-encode-lessons-in-structure`.
-- If surviving prose requires an ablation eval, require `poteto-mode`. If it is missing, stop and report: `npx skills add karanmrn/kstack --skill poteto-mode`.
+- Before any edits, require `poteto-mode` if the requested workflow may reach ablation. An audit-only request does not require it. A single short file with only concise unencodable operational or policy guardrails does not require it if the Step 2 early-stop rule applies. If required and missing, stop and report: `npx skills add karanmrn/kstack --skill poteto-mode`.
 Restart the agent if required to load an installed skill.
 
 

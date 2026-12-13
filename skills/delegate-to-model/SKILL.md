@@ -6,7 +6,7 @@ description: Use when requesting a second opinion or handing one bounded task to
 ## Sibling dependencies
 
 Before starting work, check that the required skills for this task are available to your agent.
-- If the task uses OpenRouter, check for `openrouter/scripts/openrouter` beside this skill's directory. If it is missing or not executable, stop and report: `npx skills add karanmrn/kstack --skill openrouter` into the same skill root.
+- If the task uses OpenRouter, resolve the installed `openrouter` skill and check that its `scripts/openrouter` is executable. If it is missing or not executable, stop and report: `npx skills add karanmrn/kstack --skill openrouter`.
 Restart the agent if required to load an installed skill.
 
 
@@ -61,10 +61,9 @@ cursor-agent -p --resume "$chat_id" --mode plan --workspace "$repo" --model "$mo
 
 ### OpenRouter
 
-Set `skills` to the absolute parent of this skill's directory. Use only the sibling [OpenRouter script](https://github.com/karanmrn/kstack/blob/master/skills/openrouter/scripts/openrouter). Never search PATH. Stop if the script is missing or its help lacks `--max-tokens`.
+Set `router` to the absolute path of `scripts/openrouter` in the installed `openrouter` skill that passed the dependency check. The [public reference](https://github.com/karanmrn/kstack/blob/master/skills/openrouter/scripts/openrouter) is optional. Never search PATH. Stop if the script is missing or its help lacks `--max-tokens`.
 
 ```bash
-router="$skills/openrouter/scripts/openrouter"
 "$router" ask --help
 "$router" list "$model"
 ```

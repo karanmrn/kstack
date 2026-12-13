@@ -31,7 +31,7 @@ Go down into the largest folders until each large item has a name and a size. Re
 | Rebuildable cache | `~/Library/Caches/*`, `~/.npm/_cacache`, `~/.cache/*`, `~/Library/Caches/Homebrew`, `~/.gradle/caches`, `~/.cargo/registry/cache` | Delete with the tool's own command when it has one. |
 | Build output | `node_modules`, `target`, `.next`, `dist`, `build`, `DerivedData` in projects that you do not use now | Delete when git ignores the folder and it holds only generated files. The name alone is not proof. |
 | Tool data | Docker images and volumes, Xcode simulators and device support, old SDKs, Ollama or other model weights | Keep until you prove that another copy exists or the human approves that exact item. See below. |
-| Agent work | Old git worktrees and clones | Use [`audit-agent-worktrees`](https://github.com/karanmrn/kstack/blob/master/skills/audit-agent-worktrees/SKILL.md). Never delete them as plain folders. |
+| Agent work | Old git worktrees and clones | Use the installed `audit-agent-worktrees` skill that passed the dependency check. The [public reference](https://github.com/karanmrn/kstack/blob/master/skills/audit-agent-worktrees/SKILL.md) is optional. Never delete them as plain folders. |
 | User data | Documents, Desktop, Downloads, Photos, Mail, app data, databases, `.env` files, keys | Never delete. Report the size and let the human decide. |
 
 For a rebuildable cache, use the tool's own clean-up command:
