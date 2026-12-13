@@ -24,8 +24,7 @@ pushes, rebases, tests, PR changes, queue changes and delegation.
 For "Do not change anything. Full stop." and "Stop the server", do zero writes
 through this workflow. Follow the actual request instead.
 
-Read [full-send](https://github.com/karanmrn/kstack/blob/master/skills/full-send/SKILL.md) for its workflow, proof rules, review,
-and babysitting steps. The restrictions here take precedence. Never merge.
+Read the installed `full-send` skill that passed the dependency check. Follow its workflow, proof rules, review, and babysitting steps. The [public reference](https://github.com/karanmrn/kstack/blob/master/skills/full-send/SKILL.md) is optional. The restrictions here take precedence. Never merge.
 
 ## No merging
 

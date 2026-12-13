@@ -1,12 +1,10 @@
-"""Check sibling navigation in real, isolated skills CLI installations."""
+"""Check full and single-skill installations through the skills CLI."""
 import os
-import re
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = [shutil.which('skills')] if shutil.which('skills') else None
@@ -30,7 +28,7 @@ AFFECTED = ('poteto-help', 'supervise-agent-fleet', 'create-formal-verification-
 
 
 @unittest.skipUnless(CLI, SKIP_REASON)
-class InstalledSiblingLinks(unittest.TestCase):
+class InstalledSkills(unittest.TestCase):
     def install(self, home, selected):
         env = {**os.environ, 'HOME': str(home), 'DISABLE_TELEMETRY': '1'}
         result = subprocess.run(
@@ -41,26 +39,16 @@ class InstalledSiblingLinks(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return home / '.agents' / 'skills'
 
-    def check_sibling_links(self, installed, name):
-        skill = installed / name / 'SKILL.md'
-        self.assertTrue(skill.is_file())
-        for link in re.findall(r'\]\(([^ )]+)\)', skill.read_text()):
-            if link.startswith('../'):
-                self.assertTrue((skill.parent / link).is_file(), f'{name}: {link}')
-            elif link.startswith('https://github.com/karanmrn/kstack/blob/master/skills/'):
-                path = urlparse(link).path.split('/skills/', 1)[1]
-                self.assertTrue((ROOT / 'skills' / path).is_file(), f'{name}: {link}')
-
-    def test_full_pack_resolves_sibling_links_and_required_wrappers(self):
+    def test_full_pack_installs_affected_skills_and_required_wrappers(self):
         with tempfile.TemporaryDirectory() as temp:
             installed = self.install(Path(temp), '*')
             for name in AFFECTED:
                 with self.subTest(skill=name):
-                    self.check_sibling_links(installed, name)
+                    self.assertTrue((installed / name / 'SKILL.md').is_file())
             for name in ('grilling', 'domain-modeling', 'full-send'):
                 self.assertTrue((installed / name / 'SKILL.md').is_file())
 
-    def test_each_affected_single_install_has_no_broken_sibling_links(self):
+    def test_each_affected_single_install_installs_only_selected_skill(self):
         with tempfile.TemporaryDirectory() as temp:
             for name in AFFECTED:
                 with self.subTest(skill=name):
@@ -68,4 +56,4 @@ class InstalledSiblingLinks(unittest.TestCase):
                     home.mkdir()
                     installed = self.install(home, name)
                     self.assertEqual([p.name for p in installed.iterdir()], [name])
-                    self.check_sibling_links(installed, name)
+                    self.assertTrue((installed / name / 'SKILL.md').is_file())

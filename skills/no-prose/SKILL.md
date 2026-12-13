@@ -35,7 +35,7 @@ If zero prose survives Step 2, or if you are reviewing a single short file whose
 
 ## 3. Run a blinded ablation eval on surviving prose
 
-Follow the [Eval playbook](https://github.com/karanmrn/kstack/blob/master/skills/poteto-mode/playbooks/eval.md) of the **poteto-mode** skill for blinding and grading hygiene whenever surviving prose remains to justify.
+Follow the Eval playbook in the installed `poteto-mode` skill that passed the dependency check. Use it for blinding and grading hygiene whenever surviving prose remains to justify. The [public reference](https://github.com/karanmrn/kstack/blob/master/skills/poteto-mode/playbooks/eval.md) is optional.
 
 1. Pick 1 or 2 representative real tasks from the repository, each with an objective rubric and automated stress or probe tests.
 2. Pre-register the prune rule before running any arm. For example, drop the larger text set unless its median beats the smaller set by at least 2 points with no probe regressions.
