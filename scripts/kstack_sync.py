@@ -508,7 +508,7 @@ def apply_overrides(
     """Merge "user-invocable-only" overrides for kstack skills into a settings file.
 
     Add the override for each installed kstack skill that has no override
-    and is not exempt. Remove the override from exempt kstack skills.
+    and is not exempt. Preserve existing overrides, including for exempt skills.
     Keep every other key and value. Return the added and removed names.
     """
     path = settings_path.resolve()
@@ -521,10 +521,7 @@ def apply_overrides(
     added, removed = [], []
     for folder, name in sorted(installed.items()):
         is_exempt = folder in exempt or name in exempt
-        if is_exempt and overrides.get(folder) == OVERRIDE:
-            del overrides[folder]
-            removed.append(folder)
-        elif not is_exempt and folder not in overrides:
+        if not is_exempt and folder not in overrides:
             overrides[folder] = OVERRIDE
             added.append(folder)
     if (added or removed) and not dry_run:

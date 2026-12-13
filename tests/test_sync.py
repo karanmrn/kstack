@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -50,6 +51,28 @@ class OverrideTest(unittest.TestCase):
     def read_settings(self) -> dict:
         return json.loads(self.settings.read_text(encoding="utf-8"))
 
+    def test_exemption_preserves_explicit_user_choice(self):
+        self.write_settings({"skillOverrides": {"exempt": "user-invocable-only"}})
+        self.assertEqual(kstack_sync.apply_overrides(self.settings, {"exempt": "exempt"}, {"exempt"}), ([], []))
+        self.assertEqual(self.read_settings()["skillOverrides"]["exempt"], "user-invocable-only")
+
+    def test_clean_install_and_post_sync_modes(self):
+        home = Path(self.temp.name) / "agents"
+        manifest = kstack.load_manifest(REPO_ROOT)
+        names = ("gh-axi", "benchmark-checklist", "technical-writing")
+        for name in names:
+            shutil.copytree(REPO_ROOT / "skills" / name, home / "skills" / name)
+        installed = kstack_sync.installed_kstack_skills(manifest, home)
+        catalog = kstack.render_catalog(REPO_ROOT, manifest)
+        self.assertIn("| [`gh-axi`](skills/gh-axi/) | auto (background) | auto | explicit-only |", catalog)
+        self.assertIn("| [`benchmark-checklist`](skills/benchmark-checklist/) | explicit-only | explicit-only | explicit-only |", catalog)
+        self.write_settings({"skillOverrides": {"gh-axi": "off", "technical-writing": "user-invocable-only"}})
+        added, removed = kstack_sync.apply_overrides(self.settings, installed, {"technical-writing"})
+        self.assertEqual((added, removed), (["benchmark-checklist"], []))
+        self.assertEqual(self.read_settings()["skillOverrides"], {
+            "gh-axi": "off", "technical-writing": "user-invocable-only", "benchmark-checklist": "user-invocable-only"
+        })
+
     def test_merges_without_touching_other_keys_or_entries(self):
         self.write_settings(
             {
@@ -61,7 +84,7 @@ class OverrideTest(unittest.TestCase):
         installed = {"alpha": "alpha", "kept-off": "kept-off", "exempt": "exempt", "vision.md-x": "vision-md-x"}
         added, removed = kstack_sync.apply_overrides(self.settings, installed, {"exempt"})
         self.assertEqual(added, ["alpha", "vision.md-x"])
-        self.assertEqual(removed, ["exempt"])
+        self.assertEqual(removed, [])
         data = self.read_settings()
         self.assertEqual(data["env"], {"A": "1"})
         self.assertEqual(data["theme"], "dark – ✓")
@@ -70,6 +93,7 @@ class OverrideTest(unittest.TestCase):
             {
                 "plugin:other": "off",
                 "kept-off": "off",
+                "exempt": "user-invocable-only",
                 "alpha": "user-invocable-only",
                 "vision.md-x": "user-invocable-only",
             },

@@ -59,6 +59,13 @@ class KstackTest(unittest.TestCase):
     def manifest(self) -> dict:
         return json.loads((self.root / "kstack.json").read_text(encoding="utf-8"))
 
+    def test_catalog_publishes_host_invocation_modes(self):
+        write(self.root / "skills/own/SKILL.md", "---\nname: own\ndescription: Own skill.\ndisable-model-invocation: true\n---\n")
+        write(self.root / "skills/own/agents/openai.yaml", "policy:\n  allow_implicit_invocation: false\n")
+        catalog = kstack.render_catalog(self.root, self.manifest())
+        self.assertIn("| Claude (clean) | Codex (clean) | Claude (after sync) |", catalog)
+        self.assertIn("| explicit-only | explicit-only | explicit-only |", catalog)
+
     def select_from(self, skills: dict) -> list[str]:
         lock = Path(self.temp.name) / "lock.json"
         lock.write_text(json.dumps({"skills": skills}), encoding="utf-8")
