@@ -1,6 +1,6 @@
 ---
 name: catch-up
-description: Trigger this if the user says 'catch up' or 'catch me up'.
+description: Use when the user explicitly requests an assessment of an old branch or work thread.
 ---
 
 # Catch Up
@@ -8,10 +8,17 @@ description: Trigger this if the user says 'catch up' or 'catch me up'.
 Get the user back into flow on an old thread with minimal cognitive load, or
 clear it out if the work is no longer needed.
 
-A "catch up" request authorizes closing this thread's own PRs/issues, posting
-the teammate handoff comment, rebasing with `--force-with-lease`, cleaning up
-task-started resources, and settling on Drop. Never merge or close a teammate's
-PR. Use `leaving-pr-comments` for every GitHub comment.
+## Permission boundary
+
+Require an explicit workflow request naming the work to assess. Treat a recap
+request as a read-only report. Require the user to state each permitted action
+before any write or operational change. A workflow name alone grants no writes.
+Without permission, report the proposed action and stop at that action. This
+boundary governs every step below, including fetch, rebase, push, close,
+comment, cleanup, unwatch and settle. Never merge or close a teammate's PR.
+Use `leaving-pr-comments` for every authorised GitHub comment.
+
+For "Catch me up on this chat" and "Read the incident log", do zero writes.
 
 ## 1. Check if the work is still needed
 

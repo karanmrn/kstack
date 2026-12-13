@@ -1,7 +1,7 @@
 # Upstream
 
 This folder is a copy of `skills/full-stop` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/1b7c50ecfdd85154180fa0282a75a7f635ea451e/skills/full-stop) at commit `1b7c50e`.
-kstack adds only this file.
+kstack adapts SKILL.md to require an explicit workflow request and stated permissions for actions.
 Report problems with the skill upstream.
 
 ## Licence: MIT
