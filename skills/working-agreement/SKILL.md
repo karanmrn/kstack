@@ -31,11 +31,11 @@ For multi-model measurement, you may use [hill-climb](../hill-climb/SKILL.md).
 
 ## Record delivery evidence
 
-Tie each result to the exact commit or URL tested. Record the test command and output. For UI changes, capture before and after screenshots on phone and desktop. Record the device and viewport for each screenshot, and identify emulation.
+Tie each result to the exact commit tested. Record the test command and output. For UI changes, capture before and after screenshots on phone and desktop. Record the device and viewport for each screenshot, and identify emulation.
 
 Label each piece of evidence as local, simulated, deployed, or physical-device evidence. For database changes, name the applied migration and target database.
 
-Report the live URL or merged commit when delivered. Check that the delivered revision matches the tested revision. Never claim completion from a different build. After any change, recheck the evidence against the delivered revision. Report missing or stale proof as unknown. A merge does not prove deployment.
+Report the merged commit when relevant. For a deployment, report the live URL and the deployed revision behind it. Check that the delivered revision matches the tested revision. Never claim completion from a different build. After any change, recheck the evidence against the delivered revision. Report missing or stale proof as unknown. A merge does not prove deployment.
 
 ## Respect release authority
 
