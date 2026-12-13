@@ -183,6 +183,7 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`whathappened`](skills/whathappened/) | Brief what just happened on a topic and map public opinion from X (Twitter) only. | Kun Chen |
 | [`astra-loop`](skills/astra-loop/) | Use when the user says "astra loop", "boil the ocean", "100x", "extreme creativity", "think of every possibility", or "go all out". | kstack |
 | [`audit-agent-worktrees`](skills/audit-agent-worktrees/) | Use when auditing old agent worktrees or loose clones for unpushed work, active owners and safe removal. | kstack |
+| [`ci-failure-attribution`](skills/ci-failure-attribution/) | Use when a CI check fails and you need to determine whether the change caused the failure. | kstack |
 | [`delegate-to-model`](skills/delegate-to-model/) | Use when requesting a second opinion or handing one bounded task to another authorised model and checking its result. | kstack |
 | [`flaky-test-investigation`](skills/flaky-test-investigation/) | Use when a test fails intermittently or its result changes between runs or environments. | kstack |
 | [`formal-verification`](skills/formal-verification/) | Select verification for a code change. | kstack |
