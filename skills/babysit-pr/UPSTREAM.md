@@ -7,6 +7,8 @@ This folder is a copy of `skills/babysit-pr` from [t3dotgg/tstack](https://githu
 - Require a review of the current head or a summary naming its revision before reporting ready.
 - Require trusted, fresh rerun evidence and print review and summary links.
 - Read every review thread page and reassess unresolved findings regardless of age.
+- Accept only full current-head revisions in summaries and print only qualifying summaries.
+- Keep checks-only results separate from readiness and require a CLEAN merge state for ready.
 - Keep these changes when updating from upstream. Review upstream changes before syncing.
 
 ## Licence: MIT
