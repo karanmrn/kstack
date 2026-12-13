@@ -308,6 +308,11 @@
       "license": "MIT"
     },
     {
+      "name": "flaky-test-investigation",
+      "source": "karanmrn/kstack",
+      "path": "skills/flaky-test-investigation"
+    },
+    {
       "name": "formal-verification",
       "source": "karanmrn/kstack",
       "path": "skills/formal-verification"
