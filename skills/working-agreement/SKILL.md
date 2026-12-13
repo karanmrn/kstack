@@ -1,6 +1,6 @@
 ---
 name: working-agreement
-description: Apply a consistent working agreement to software tasks, from bug reproduction and browser checks to approval and clear user updates.
+description: Use when applying a working agreement to software tasks, including verification, delivery evidence, release authority and updates.
 ---
 
 # Working agreement
@@ -28,6 +28,12 @@ Ensure the no-skill baseline cannot load the skill under test.
 Record results for each task and condition, including missed triggers, incorrect triggers, regressions, and uncertainty.
 If a comparison cannot run, report the missing evidence and do not claim an improvement.
 For multi-model measurement, you may use [hill-climb](../hill-climb/SKILL.md).
+
+## Record delivery evidence
+
+Tie each result to the exact commit or URL tested. Record the test command and output. For UI changes, capture before and after screenshots on phone and desktop. Record the device and viewport for each screenshot, and identify emulation.
+
+Report the live URL or merged commit when delivered. Check that the delivered revision matches the tested revision. Never claim completion from a different build. After any change, recheck the evidence against the delivered revision. Report missing or stale proof as unknown. A merge does not prove deployment.
 
 ## Respect release authority
 

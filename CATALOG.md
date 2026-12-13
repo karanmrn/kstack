@@ -163,7 +163,7 @@ Each vendored folder has an `UPSTREAM.md` with its source commit and licence.
 | [`pr-proof-images`](skills/pr-proof-images/) | kstack | Use when a visible change needs before and after images in the PR body or a GitHub image upload fails. | kstack | kstack |
 | [`supervise-agent-fleet`](skills/supervise-agent-fleet/) | kstack | Use when assigned to supervise multiple coding workers, review their pull requests or coordinate an approved merge wave. | kstack | kstack |
 | [`user-guides`](skills/user-guides/) | kstack | Use when reviewing a past agent session to improve prompts and replies, or creating personal guides across coding tools. | kstack | kstack |
-| [`working-agreement`](skills/working-agreement/) | kstack | Apply a consistent working agreement to software tasks, from bug reproduction and browser checks to approval and clear user updates. | kstack | kstack |
+| [`working-agreement`](skills/working-agreement/) | kstack | Use when applying a working agreement to software tasks, including verification, delivery evidence, release authority and updates. | kstack | kstack |
 
 ## Optional skills
 
