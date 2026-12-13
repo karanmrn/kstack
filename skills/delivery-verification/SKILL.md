@@ -26,17 +26,18 @@ Use the [working agreement's delivery evidence](../working-agreement/SKILL.md#re
 
 2. Record the tested commit and every dirty path, including staged, unstaged and untracked files. Record `clean` when there are none.
 3. Preserve the staged and working-tree contents of every dirty path with the proof. Include untracked files, file types, modes, symlink targets, and deletions. If preservation is unavailable, report the tested source as unknown. Do not publish secrets.
-4. Run the relevant checks. Record each command, outcome, and proof artefact against the tested source. Record unavailable checks as unknown.
-5. Capture the commit, dirty paths, and their staged and working-tree states again after testing. Compare all preserved contents and metadata, even when status is unchanged. If either capture is incomplete, report the tested source as unknown. If source changed during testing, identify the affected checks and repeat them on the final source.
-6. For visible changes, use [PR proof images](../pr-proof-images/SKILL.md). Check hosted images load as that skill specifies.
+4. Identify all ignored files and other inputs used by the build and checks. Preserve their contents and metadata with the proof. If you cannot identify or preserve every relevant input, report the tested source as unknown. Do not publish secrets.
+5. Run the relevant checks. Record each command, outcome, and proof artefact against the tested source. Record unavailable checks as unknown.
+6. Capture the commit, dirty paths, and all relevant inputs again after testing. Compare all preserved contents and metadata, even when status is unchanged. If either capture is incomplete, report the tested source as unknown. If source or inputs changed during testing, identify the affected checks and repeat them on the final source.
+7. For visible changes, use [PR proof images](../pr-proof-images/SKILL.md). Check hosted images load as that skill specifies.
 
 ## 3. Check integration and delivery
 
 1. Record the CI result, the revision CI tested, and a link to its output. If no CI exists, say so and record the local checks separately.
 2. Read the merge result from the forge. Record the merged commit separately from the tested commit. If not merged, record `not merged`.
-3. Compare the tested working-tree source, including preserved dirty contents and metadata, with the merged revision. Account for squash, rebase, merge commits, and changes from other branches. If the tested source cannot be compared, report the comparison as unknown.
+3. Compare the tested working-tree source, including preserved dirty contents and metadata, with the merged revision. Account for squash, rebase, merge commits, and changes from other branches. Compare relevant ignored and other inputs with those used for integrated checks. If any required comparison cannot be made, report it as unknown.
 4. If the source differs, including a generated catalogue, mark affected proof stale. Run the affected checks on the integrated revision and replace the stale proof.
 5. Compare the CI-tested revision with the merged commit. Mark CI proof stale if the revisions differ. If either revision is unknown, report CI proof as unknown. Run CI on the merged commit to replace stale proof.
 6. Read the deployed revision from the deployment provider or another authoritative source. Record it and the live URL separately. If unavailable, record `unknown`. A merge alone does not establish a deployment.
-7. Compare the deployed build's source revision and build identity with the tested source and relevant CI proof. A mismatched or unknown build invalidates the deployment claim. Obtain matching proof or report the gap.
+7. Compare the deployed build's source revision, build identity, and relevant inputs with the tested source and relevant CI proof. A mismatched or unknown build invalidates the deployment claim. Obtain matching proof or report the gap.
 8. Recheck these comparisons after any change. Report each stage independently as verified, stale, unknown, or not applicable. Report CI as verified only when its result passed and its tested revision matches the merged commit. Do not call the delivery verified while required proof is stale or unknown.

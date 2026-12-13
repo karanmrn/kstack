@@ -16,7 +16,7 @@ class EvidenceCapture(unittest.TestCase):
         self.git("config", "user.name", "Test")
         (self.root / "CATALOG.md").write_text("original\n")
         self.git("add", "CATALOG.md")
-        self.git("commit", "-qm", "initial")
+        self.initial_commit = self.commit("initial")
 
     def git(self, *args):
         return subprocess.run(["git", *args], cwd=self.root, check=True,
@@ -28,8 +28,17 @@ class EvidenceCapture(unittest.TestCase):
         return subprocess.run(["sh", "-c", command], cwd=self.root, check=True,
                               text=True, capture_output=True).stdout
 
+    def commit(self, message, parent=None):
+        tree = self.git("write-tree")
+        args = ["commit-tree", tree, "-m", message]
+        if parent:
+            args.extend(["-p", parent])
+        commit = self.git(*args)
+        self.git("update-ref", "HEAD", commit)
+        return commit
+
     def test_clean_capture_identifies_exact_commit(self):
-        self.assertIn(self.git("rev-parse", "HEAD"), self.capture())
+        self.assertEqual(self.initial_commit, self.capture().splitlines()[0])
         self.assertNotIn("CATALOG.md", self.capture())
 
     def test_generated_change_and_untracked_file_are_visible(self):
@@ -43,7 +52,7 @@ class EvidenceCapture(unittest.TestCase):
         before = self.capture()
         (self.root / "CATALOG.md").write_text("changed\n")
         self.git("add", "CATALOG.md")
-        self.git("commit", "-qm", "update")
+        updated_commit = self.commit("update", self.initial_commit)
         after = self.capture()
         self.assertNotEqual(before, after)
-        self.assertIn(self.git("rev-parse", "HEAD"), after)
+        self.assertEqual(updated_commit, after.splitlines()[0])
