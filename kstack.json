@@ -264,6 +264,11 @@
       "path": "skills/delegate-to-model"
     },
     {
+      "name": "delivery-verification",
+      "source": "karanmrn/kstack",
+      "path": "skills/delivery-verification"
+    },
+    {
       "name": "deprecation-and-migration",
       "source": "addyosmani/agent-skills",
       "path": "skills/deprecation-and-migration",
