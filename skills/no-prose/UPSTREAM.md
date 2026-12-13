@@ -1,8 +1,12 @@
 # Upstream
 
 This folder is a copy of `skills/no-prose` from [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/0ee0b4e6e8f38209605c4c01c94259304b45fd5d/skills/no-prose) at commit `0ee0b4e`.
-kstack adds only this file.
+kstack adapts the skill as described below.
 Report problems with the skill upstream.
+
+## kstack adaptations
+
+- Declare sibling requirements and use accessible links for sibling references.
 
 ## Licence: MIT
 

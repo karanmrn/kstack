@@ -3,6 +3,9 @@ name: working-agreement
 description: Use when applying a working agreement to software tasks, including verification, delivery evidence, release authority and updates.
 ---
 
+Sibling links are references. They do not require you to install those skills unless a task explicitly calls for them.
+
+
 # Working agreement
 
 Apply these practices to software work unless the user gives a different instruction. Follow project instructions and the user's explicit scope.
@@ -27,7 +30,7 @@ Keep the model, task inputs, environment, and other instructions comparable acro
 Ensure the no-skill baseline cannot load the skill under test.
 Record results for each task and condition, including missed triggers, incorrect triggers, regressions, and uncertainty.
 If a comparison cannot run, report the missing evidence and do not claim an improvement.
-For multi-model measurement, you may use [hill-climb](../hill-climb/SKILL.md).
+For multi-model measurement, you may use [hill-climb](https://github.com/karanmrn/kstack/blob/master/skills/hill-climb/SKILL.md).
 
 ## Record delivery evidence
 

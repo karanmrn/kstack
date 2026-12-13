@@ -3,6 +3,13 @@ name: full-stop
 description: Use when the user explicitly requests the full-stop delivery workflow for a named change.
 ---
 
+## Sibling dependencies
+
+Before starting work, check that the required skills for this task are available to your agent.
+- Required `full-send`. If it is missing, stop and report: `npx skills add karanmrn/kstack --skill full-send`.
+Restart the agent if required to load an installed skill.
+
+
 # Full Stop
 
 Do the same work as `full-send`, but stop with the PR ready for the user to merge.
@@ -17,8 +24,7 @@ pushes, rebases, tests, PR changes, queue changes and delegation.
 For "Do not change anything. Full stop." and "Stop the server", do zero writes
 through this workflow. Follow the actual request instead.
 
-Read [full-send](../full-send/SKILL.md) for its workflow, proof rules, review,
-and babysitting steps. The restrictions here take precedence. Never merge.
+Read the installed `full-send` skill that passed the dependency check. Follow its workflow, proof rules, review, and babysitting steps. The [public reference](https://github.com/karanmrn/kstack/blob/master/skills/full-send/SKILL.md) is optional. The restrictions here take precedence. Never merge.
 
 ## No merging
 

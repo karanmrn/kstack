@@ -16,6 +16,8 @@ npx skills add karanmrn/kstack --skill <name>
 
 Add `-g` to install for your user instead of the current project. Add `-y` to skip the prompts.
 
+Single-skill installs do not include sibling skills. When a skill identifies a required sibling, install it in the appropriate project or user scope. Restart your agent if needed. Optional references do not require installation.
+
 For an upstream skill, you can also install it from its own repository. Then updates come straight from the author:
 
 ```bash
