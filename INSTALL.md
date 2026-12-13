@@ -106,8 +106,13 @@ The following steps select and copy core skills, then generate documentation for
 4. Run the tests:
 
    ```bash
-   python3 -m unittest discover -s tests
+   ./scripts/test-all.sh
    ```
+
+   This runs the Python suite, the statechart suite, and the pstack watcher tests and typecheck.
+   It needs Python 3.10 or later, Node 22.18 to 22.x or 23.6 or later, and Bun.
+   It installs test dependencies in a temporary directory.
+   Run it with each supported Node version on the PATH when checking runtime compatibility.
 
 ## Daily sync
 
