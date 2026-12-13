@@ -79,7 +79,7 @@ FAILED = ("fail", "cancel")
 RANK = {"fail": 4, "cancel": 3, "pending": 2, "pass": 1, "skipping": 0}
 
 QUERY = """
-query($owner: String!, $name: String!, $number: Int!) {
+query($owner: String!, $name: String!, $number: Int!, $cursor: String) {
   viewer { login }
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
@@ -90,7 +90,8 @@ query($owner: String!, $name: String!, $number: Int!) {
       reviews(last: 100) {
         nodes { id url state body commit { oid } author { login __typename } }
       }
-      reviewThreads(last: 100) {
+      reviewThreads(first: 100, after: $cursor) {
+        pageInfo { hasNextPage endCursor }
         nodes {
           isResolved path line
           comments(first: 100) { nodes { id url body author { login __typename } } }
@@ -296,14 +297,45 @@ class Watcher:
         sys.exit(code)
 
     def fetch_pr(self) -> Json:
-        proc = gh([
-            "api", "graphql", "-f", f"query={QUERY}",
-            "-f", f"owner={self.owner}", "-f", f"name={self.name}", "-F", f"number={self.pr}",
-        ])
-        data = json.loads(proc.stdout)["data"]
-        pr = data["repository"]["pullRequest"]
-        pr["viewer"] = data["viewer"]["login"]
+        cursor = None
+        seen_cursors: set[str] = set()
+        pr = None
+        threads: list[Json] = []
+        while True:
+            args = [
+                "api", "graphql", "-f", f"query={QUERY}",
+                "-f", f"owner={self.owner}", "-f", f"name={self.name}", "-F", f"number={self.pr}",
+            ]
+            if cursor is not None:
+                args.extend(["-f", f"cursor={cursor}"])
+            data = json.loads(gh(args).stdout)["data"]
+            page = data["repository"]["pullRequest"]
+            if pr is None:
+                pr = page
+                pr["viewer"] = data["viewer"]["login"]
+            elif page["headRefOid"] != pr["headRefOid"]:
+                raise GhError("head changed while reading review threads", True)
+            connection = page["reviewThreads"]
+            threads.extend(connection["nodes"])
+            info = connection["pageInfo"]
+            if not info["hasNextPage"]:
+                break
+            cursor = info["endCursor"]
+            if not cursor or cursor in seen_cursors:
+                raise GhError("invalid review thread pagination cursor", False)
+            seen_cursors.add(cursor)
+        pr["reviewThreads"]["nodes"] = threads
         return pr
+
+    def fetch_head(self) -> str:
+        query = """query($owner: String!, $name: String!, $number: Int!) {
+          repository(owner: $owner, name: $name) {
+            pullRequest(number: $number) { headRefOid }
+          }
+        }"""
+        proc = gh(["api", "graphql", "-f", f"query={query}",
+                   "-f", f"owner={self.owner}", "-f", f"name={self.name}", "-F", f"number={self.pr}"])
+        return json.loads(proc.stdout)["data"]["repository"]["pullRequest"]["headRefOid"]
 
     def fetch_checks(self) -> dict[str, Json]:
         # gh pr checks exits 8 while checks are pending and 1 when one failed.
@@ -412,9 +444,8 @@ class Watcher:
                 kind = "new thread" if index == 0 else "thread reply"
                 self.emit(f"c:{comment['id']}", f"{kind} from {login} on {where}: {snippet(comment['body'])} {comment['url']}")
 
-        # Review bots on the current head. A bot with checks is done when they
-        # finish. Otherwise it is done once it reviews the head commit or its
-        # summary names the head.
+        # A finished check is not proof that a bot reviewed the current head.
+        # Require a review or a summary naming the revision as well.
         bot_status: dict[str, str] = {}
         reviewed: list[str] = []
         for bot in GATING_BOTS + ADVISORY_BOTS:
@@ -422,10 +453,13 @@ class Watcher:
             summaries = [c for c in comments if bot_name(who(c)[0]) == bot]
             own_reviews = [r for r in reviews if bot_name(who(r)[0]) == bot]
             on_head = any((r.get("commit") or {}).get("oid") == head for r in own_reviews)
-            if own_checks:
-                done = all(c["bucket"] != "pending" for c in own_checks.values())
-            else:
-                done = on_head or any(short in s["body"] for s in summaries)
+            revision = re.compile(r"(?<![0-9a-fA-F])" + re.escape(head[:7]) +
+                                  r"[0-9a-fA-F]{0,33}(?![0-9a-fA-F])")
+            summary_on_head = any(
+                any(head.startswith(match.group().lower()) for match in revision.finditer(s["body"]))
+                for s in summaries
+            )
+            done = (on_head or summary_on_head) and all(c["bucket"] != "pending" for c in own_checks.values())
             seen = bool(own_checks or summaries or own_reviews)
             if bot in ADVISORY_BOTS and own_checks:
                 desc = next(iter(own_checks.values()))
@@ -505,6 +539,8 @@ class Watcher:
                 self.finish(0, [f"green on {short}: {summary}{self.behind(base, base_oid, head)}"])
             # ready waits for Greptile or Macroscope, never for CodeRabbit.
             if green and reviewed:
+                if self.fetch_head() != head:
+                    raise GhError("head changed before readiness check", True)
                 if unresolved:
                     self.finish(1, [f"blocked by {len(unresolved)} unresolved threads on {short}: {' '.join(unresolved)}"])
                 if merge_state == "BEHIND":
