@@ -70,6 +70,18 @@ def main():
         (project / 'node_modules').unlink()
         os.symlink(args.unsupported_tools.resolve() / 'node_modules', project / 'node_modules', target_is_directory=True)
         check('unsupported TypeScript with JavaScript', 1, 'Unsupported TypeScript version: 7.0.')
+        (project / 'node_modules').unlink()
+        typescript = project / 'node_modules/typescript'
+        typescript.mkdir(parents=True)
+        (typescript / 'package.json').write_text(json.dumps({'name': 'typescript', 'version': '8.0.0'}))
+        check('unsupported TypeScript 8', 1, 'Unsupported TypeScript version: 8.0.0')
+        binary = project / 'node_modules/.bin'
+        binary.mkdir()
+        fake_cruiser = binary / 'depcruise'
+        fake_cruiser.write_text('#!/bin/sh\nprintf \'%s\\n\' \'{"summary":{"totalCruised":1,"violations":[]}}\'\n')
+        fake_cruiser.chmod(0o755)
+        (typescript / 'package.json').write_text(json.dumps({'name': 'typescript', 'version': '7.1.0'}))
+        check('supported TypeScript 7.1', 0)
     wizard = ROOT / 'skills/wizard/template.sh'
     for command in (['bash', '-n', str(wizard)], ['shellcheck', str(wizard)]):
         result = run(command, ROOT)
