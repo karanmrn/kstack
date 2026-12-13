@@ -26,11 +26,11 @@ For kstack, `npx skills add` installs core skills and `python3 scripts/install.p
 
 ## Record and compare a custom copy
 
-Run the bundled verifier with Python 3.10 or newer. Pass the installed skills directory, not its parent. Store snapshots outside the repository. Add `--require NAME` once for each required sibling.
+Run the bundled verifier with Python 3.10 or newer. Set `SKILL_DIR` to the absolute path of this installed skill directory. Pass the installed skills directory, not its parent. Store snapshots outside the repository. Add `--require NAME` once for each required sibling.
 
 ```sh
-python3 verify.py snapshot /tmp/example-home/.agents/skills /tmp/before.json --require sibling
-python3 verify.py check /tmp/example-home/.agents/skills /tmp/before.json
+python3 "$SKILL_DIR/verify.py" snapshot /tmp/example-home/.agents/skills /tmp/before.json --require sibling
+python3 "$SKILL_DIR/verify.py" check /tmp/example-home/.agents/skills /tmp/before.json
 ```
 
 Run `snapshot` before the upgrade and `check` after it. A nonzero status fails the preservation check. The snapshot records SHA-256 hashes, permission modes, symlink targets, and required siblings. `check` permits new paths, so inspect additions separately. The snapshot does not prove the source pin or run smoke commands. Record those results separately.

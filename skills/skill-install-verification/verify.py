@@ -10,15 +10,36 @@ from pathlib import Path
 
 def inventory(root):
     result = {}
-    for path in sorted(root.rglob('*')):
+
+    def visit(path, ancestors):
         relative = path.relative_to(root).as_posix()
-        mode = stat.S_IMODE(path.lstat().st_mode)
-        if path.is_symlink():
-            result[relative] = {'type': 'symlink', 'target': os.readlink(path), 'mode': mode}
-        elif path.is_file():
-            result[relative] = {'type': 'file', 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'mode': mode}
-        elif path.is_dir():
+        metadata = path.lstat()
+        mode = stat.S_IMODE(metadata.st_mode)
+        if stat.S_ISLNK(metadata.st_mode):
+            target = path.stat()
+            result[relative] = {'type': 'symlink', 'target': os.readlink(path), 'mode': mode,
+                                'target_mode': stat.S_IMODE(target.st_mode)}
+            metadata = target
+        elif stat.S_ISDIR(metadata.st_mode):
             result[relative] = {'type': 'directory', 'mode': mode}
+        if stat.S_ISREG(metadata.st_mode):
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if relative in result:
+                result[relative]['sha256'] = digest
+            else:
+                result[relative] = {'type': 'file', 'sha256': digest, 'mode': mode}
+        elif stat.S_ISDIR(metadata.st_mode):
+            identity = (metadata.st_dev, metadata.st_ino)
+            if identity in ancestors:
+                raise ValueError(f'symlink cycle at {relative}')
+            for child in sorted(path.iterdir()):
+                visit(child, ancestors | {identity})
+        else:
+            raise ValueError(f'unsupported path: {relative}')
+
+    metadata = root.stat()
+    for path in sorted(root.iterdir()):
+        visit(path, {(metadata.st_dev, metadata.st_ino)})
     return result
 
 
@@ -37,7 +58,11 @@ def main():
         parser.error('skills directory does not exist')
     if any(Path(name).name != name or name in ('.', '..') for name in args.require):
         parser.error('required skill must be a folder name')
-    files = inventory(args.root)
+    try:
+        files = inventory(args.root)
+    except (OSError, ValueError) as exc:
+        print(f'Cannot verify installed paths: {exc}')
+        return 1
     if args.action == 'snapshot':
         absent = missing(args.root, args.require)
         if absent:

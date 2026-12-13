@@ -48,3 +48,29 @@ class InstallVerificationTest(unittest.TestCase):
             self.assertEqual(run('snapshot', root / 'skills', snap).returncode, 0)
             script.chmod(0o644)
             self.assertNotEqual(run('check', root / 'skills', snap).returncode, 0)
+
+    def test_linked_payload_changes_and_unreadable_links_fail(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            target = root / 'skills'
+            target.mkdir()
+            payload = root / 'payload'
+            payload.mkdir()
+            custom = payload / 'SKILL.md'
+            custom.write_text('custom')
+            (target / 'wrapper').symlink_to(payload, target_is_directory=True)
+            (target / 'linked-file').symlink_to(custom)
+            snapshot = root / 'snapshot.json'
+            run = lambda *args: subprocess.run([sys.executable, str(SCRIPT), *map(str, args)], capture_output=True, text=True)
+            self.assertEqual(run('snapshot', target, snapshot, '--require', 'wrapper').returncode, 0)
+            self.assertEqual(run('check', target, snapshot).returncode, 0)
+            custom.write_text('overwritten')
+            result = run('check', target, snapshot)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('wrapper/SKILL.md', result.stdout)
+            self.assertIn('linked-file', result.stdout)
+            custom.unlink()
+            result = run('check', target, snapshot)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('Cannot verify', result.stdout)
+            self.assertNotEqual(run('snapshot', target, snapshot).returncode, 0)
