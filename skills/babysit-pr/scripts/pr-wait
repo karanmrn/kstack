@@ -71,6 +71,8 @@ STATE_DIR = Path.home() / ".local" / "state" / "pr-wait"
 # instead of replaying hours of comments as new events.
 STALE_STATE_SECONDS = 6 * 3600
 MAX_FAILED_POLLS = 10
+CI_DISCOVERY_SECONDS = 60
+monotonic = time.monotonic
 TRANSIENT = re.compile(
     r"HTTP (5\d\d|429)|rate limit|timed? ?out|connection (reset|refused)|EOF|"
     r"temporar|could not resolve host|TLS handshake|Something went wrong",
@@ -257,9 +259,10 @@ def required_checks(repo: str, base: str) -> set[str]:
 
 
 class Watcher:
-    def __init__(self, repo: str, pr: int, until: str, interval: int, since: datetime | None = None, reviewer: str | None = None) -> None:
+    def __init__(self, repo: str, pr: int, until: str, interval: int, since: datetime | None = None, reviewer: str | None = None, allow_skipped: bool = False) -> None:
         self.repo, self.pr, self.until, self.interval = repo, pr, until, interval
         self.since, self.reviewer = since, reviewer
+        self.allow_skipped = allow_skipped
         self.owner, self.name = repo.split("/")
         self.path = STATE_DIR / f"{repo.replace('/', '__')}__{pr}.json"
         state = self.load()
@@ -272,6 +275,8 @@ class Watcher:
         self.required: set[str] | None = None
         self.prev_snapshot: list[tuple[str, str]] | None = None
         self.pr_files: dict[str, set[str]] = {}
+        self.discovery_head: str | None = None
+        self.discovery_started = monotonic()
 
     def load(self) -> Json | None:
         try:
@@ -358,8 +363,10 @@ class Watcher:
             raise GhError(proc.stderr.strip() or f"gh pr checks exited {proc.returncode}", False)
         checks: dict[str, Json] = {}
         for row in json.loads(proc.stdout):
+            if row.get("bucket") not in RANK:
+                raise GhError(f"unrecognised check state for {row.get('name', 'unknown')}: {row.get('bucket')}", False)
             current = checks.get(row["name"])
-            if current is None or RANK.get(row["bucket"], 2) > RANK.get(current["bucket"], 2):
+            if current is None or RANK[row["bucket"]] > RANK[current["bucket"]]:
                 checks[row["name"]] = row
         return checks
 
@@ -398,6 +405,17 @@ class Watcher:
             log(f"watching {self.repo}#{self.pr} until {self.until}; required checks: {gate}")
         checks = self.fetch_checks()
         head = pr["headRefOid"]
+        for name, check in checks.items():
+            if check.get("bucket") not in RANK:
+                self.finish(1, [f"unrecognised check state for {name}: {check.get('bucket')}"])
+        if head != self.discovery_head:
+            self.discovery_head = head
+            self.discovery_started = monotonic()
+        if not any(not bot_name(name) for name in checks):
+            if monotonic() - self.discovery_started >= CI_DISCOVERY_SECONDS:
+                self.finish(1, [f"no CI observed on {head[:7]} after {CI_DISCOVERY_SECONDS} seconds"])
+        else:
+            self.discovery_started = monotonic()
         short = head[:7]
         mine = {who(pr)[0], pr["viewer"]}
         comments = pr["comments"]["nodes"]
@@ -414,11 +432,15 @@ class Watcher:
             return checks[name]["bucket"] if name in checks else "pending"
 
         fail_lines: list[str] = []
+        skipped_lines: list[str] = []
         for name in sorted(gate):
             if bucket(name) in FAILED:
                 link = checks[name]["link"]
                 fail_lines.append(f"{label} failed: {name} {link}")
                 self.emit(f"fail:{head}:{name}:{link}", fail_lines[-1])
+            if bucket(name) == "skipping" and not self.allow_skipped:
+                skipped_lines.append(f"{label} skipped: {name}")
+                self.emit(f"skip:{head}:{name}", skipped_lines[-1])
         watched = {name: c for name, c in checks.items() if bot_name(name) not in ADVISORY_BOTS}
         gate_done = bool(gate) and all(bucket(n) != "pending" for n in gate)
         all_done = gate_done and all(c["bucket"] != "pending" for c in watched.values())
@@ -427,7 +449,7 @@ class Watcher:
         snapshot = sorted((name, c["bucket"]) for name, c in watched.items())
         stable = snapshot == self.prev_snapshot
         self.prev_snapshot = snapshot
-        green = gate_done and stable and not fail_lines
+        green = gate_done and stable and not fail_lines and not skipped_lines
 
         # People and bots talking. Edits are never events.
         for comment in comments:
@@ -461,6 +483,10 @@ class Watcher:
         reviewed: list[str] = []
         ready_summaries: list[Json] = []
         ready_reviews: list[Json] = []
+        adverse_lines: list[str] = []
+        blocking_adverse: list[str] = []
+        review_failures: list[str] = []
+        changes_requested = False
         for bot in GATING_BOTS + ADVISORY_BOTS:
             own_checks = {name: c for name, c in checks.items() if bot_name(name) == bot}
             def trusted(node: Json) -> bool:
@@ -477,10 +503,32 @@ class Watcher:
 
             summaries = [c for c in comments if trusted(c)]
             own_reviews = [r for r in reviews if trusted(r)]
+            decisive: dict[str, Json] = {}
+            for review in own_reviews:
+                if review.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+                    decisive[who(review)[0].lower()] = review
+            if bot in GATING_BOTS:
+                for review in decisive.values():
+                    if review["state"] == "CHANGES_REQUESTED":
+                        changes_requested = True
+                        blocking_adverse.append(f"{bot} review changes requested: {review['url']}")
             on_head = [r for r in own_reviews if (r.get("commit") or {}).get("oid") == head and fresh(r, "submittedAt")]
+            acceptable = [r for r in on_head if r.get("state") in ("APPROVED", "COMMENTED")]
+            for review in on_head:
+                if review.get("state") in ("DISMISSED", "CHANGES_REQUESTED"):
+                    state = review["state"].lower().replace("_", " ")
+                    adverse_lines.append(f"{bot} review {state}: {review['url']}")
+                    if bot in GATING_BOTS and review["state"] == "DISMISSED":
+                        blocking_adverse.append(adverse_lines[-1])
+                    self.emit(f"adverse:{review['id']}:{review['state']}", adverse_lines[-1])
+            if bot in GATING_BOTS:
+                review_failures.extend(f"review bot check failed: {name} {c.get('link', '')}"
+                                       for name, c in own_checks.items() if c["bucket"] in FAILED)
             revision = re.compile(r"(?im)^\s*(?:\*\*)?reviewed revision(?:\*\*)?\s*:?\s*`?([0-9a-f]{1,40})`?\s*$")
             matching_summaries = [s for s in summaries if fresh(s, "updatedAt") and {match.lower() for match in revision.findall(plain(s["body"]))} == {head.lower()} ]
-            done = (on_head or bool(matching_summaries)) and all(c["bucket"] != "pending" for c in own_checks.values())
+            done = (acceptable or bool(matching_summaries)) and all(c["bucket"] != "pending" for c in own_checks.values())
+            if on_head and on_head[-1].get("state") == "CHANGES_REQUESTED":
+                done = False
             seen = bool(own_checks or summaries or own_reviews)
             if bot in ADVISORY_BOTS and own_checks:
                 desc = next(iter(own_checks.values()))
@@ -493,7 +541,7 @@ class Watcher:
                 if bot in GATING_BOTS and (self.reviewer is None or bot == self.reviewer):
                     reviewed.append(bot)
                     ready_summaries.extend(matching_summaries)
-                    ready_reviews.extend(on_head)
+                    ready_reviews.extend(acceptable)
                 failed = [name for name, c in own_checks.items() if c["bucket"] in FAILED]
                 detail = "; ".join(filter(None, [
                     next((v for v in map(verdict, (s["body"] for s in matching_summaries)) if v), ""),
@@ -539,7 +587,8 @@ class Watcher:
         parts = [
             ", ".join(f"{n} {b}" for b, n in sorted(counts.items()))
             + (f" ({', '.join(failed_names)})" if failed_names else ""),
-            f"required {sum(bucket(n) in ('pass', 'skipping') for n in self.required)}/{len(self.required)} green"
+            f"required {sum(bucket(n) == 'pass' for n in self.required)}/{len(self.required)} passed, "
+            f"{sum(bucket(n) == 'skipping' for n in self.required)} skipped"
             if self.required
             else "",
             ", ".join(bot_status[b] for b in GATING_BOTS + ADVISORY_BOTS if b in bot_status)
@@ -555,10 +604,16 @@ class Watcher:
         if self.until != "any-change":
             if fail_lines:
                 self.finish(1, fail_lines)
+            if skipped_lines:
+                self.finish(1, skipped_lines)
             if green and self.until == "green":
                 self.reported.add(checks_key)
                 self.finish(0, [f"green on {short}: {summary}{self.behind(base, base_oid, head)}"])
             if self.until == "ready":
+                if review_failures:
+                    self.finish(1, review_failures + adverse_lines)
+                if changes_requested or (blocking_adverse and not reviewed):
+                    self.finish(1, blocking_adverse)
                 if merge_state == "DIRTY":
                     self.finish(1, [dirty_line])
                 if merge_state == "BEHIND":
@@ -577,7 +632,7 @@ class Watcher:
                 summary_lines = [f"read {bot_name(who(s)[0])} summary: {verdict(s['body']) or 'no verdict provided'} {s['url']}"
                                  for s in ready_summaries]
                 summary_lines += [f"read {bot_name(who(r)[0])} review: {verdict(r['body']) or 'no verdict provided'} {r['url']}" for r in ready_reviews]
-                self.finish(0, [*summary_lines, f"ready on {short}: {summary}{self.behind(base, base_oid, head)}"])
+                self.finish(0, [*adverse_lines, *summary_lines, f"ready on {short}: {summary}{self.behind(base, base_oid, head)}"])
         if all_done and (stable or self.baseline):
             self.emit(checks_key, f"checks finished on {short}: {summary}")
         if self.until == "any-change" and self.events:
@@ -612,6 +667,7 @@ def main() -> None:
     parser.add_argument("--interval", type=int, default=20, help="seconds between polls (default 20, min 5)")
     parser.add_argument("--since", help="rerun trigger time in ISO 8601 with timezone")
     parser.add_argument("--reviewer", choices=GATING_BOTS, help="reviewer asked to rerun")
+    parser.add_argument("--allow-skipped", action="store_true", help="allow skipped gating checks")
     args = parser.parse_args()
     if bool(args.since) != bool(args.reviewer):
         parser.error("--since and --reviewer must be used together")
@@ -621,7 +677,7 @@ def main() -> None:
         parser.error("--since must be an ISO 8601 timestamp with timezone")
     repo, pr = parse_target(args.pr, args.repo)
     _lock = lock(repo, pr)
-    Watcher(repo, pr, args.until, max(args.interval, 5), since, args.reviewer).run()
+    Watcher(repo, pr, args.until, max(args.interval, 5), since, args.reviewer, args.allow_skipped).run()
 
 
 if __name__ == "__main__":

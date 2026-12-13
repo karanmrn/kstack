@@ -50,7 +50,7 @@ Wait with `scripts/pr-wait` from this skill's directory (use its absolute
 path).
 
 ```bash
-pr-wait <pr> [--repo owner/name] [--until ready|green|any-change] [--since ISO-8601-time --reviewer greptile|macroscope]
+pr-wait <pr> [--repo owner/name] [--until ready|green|any-change] [--allow-skipped] [--since ISO-8601-time --reviewer greptile|macroscope]
 ```
 
 It prints one line per real event. It exits 0 when the `--until` condition is
@@ -63,6 +63,14 @@ action. It exits 2 on bad input.
 - `green`: required checks only. Use it when the repo has no Greptile or
   Macroscope.
 - `any-change`: exit on the first event.
+
+Skipped required checks stop the watcher unless `--allow-skipped` is set.
+Unknown check states stop the watcher. If no CI check appears within 60 seconds
+on a head, the watcher reports that no CI was observed. In `ready` mode, a
+failed Greptile or Macroscope check or a current change request from either bot
+stops the watcher. CodeRabbit reviews are advisory and do not block readiness.
+A required CodeRabbit check still gates readiness. Dismissed reviews do not
+prove readiness.
 
 Before requesting a review rerun, record the current UTC time. Pass that time with
 `--since` and the requested bot with `--reviewer` when starting or restarting
