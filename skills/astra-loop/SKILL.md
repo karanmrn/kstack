@@ -38,7 +38,9 @@ Astra, report the blocker. Do not substitute a model.
 
 Do not edit the scoped files while Astra runs. Wait for its notice. Do not poll or start a
 second worker. A timeout, error, or missing reply is not a result. On failure, cancel the
-worker, verify that it stopped, and restart with the ledger.
+worker and verify that it stopped. If it stopped, retry once with the ledger. If the retry
+fails, cancel it, verify that it stopped, and report the failure. If a worker cannot be
+confirmed stopped, do not retry. Report the blocker.
 
 ## 3. Round brief
 
