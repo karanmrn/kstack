@@ -54,6 +54,39 @@ class RoutingCasesTest(unittest.TestCase):
             self.assertTrue((ROOT / 'skills' / case['skill'] / 'SKILL.md').is_file())
             self.assertIs(type(case['match']), bool)
 
+    def test_render_updates_routing_index_for_pack_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'docs').mkdir()
+            (root / 'skills' / 'alpha').mkdir(parents=True)
+            (root / 'skills' / 'alpha' / 'SKILL.md').write_text(
+                '---\nname: alpha\ndescription: Inspect the alpha system.\n---\n')
+            (root / 'README.md').write_text('<!-- kstack:skills:start -->\n<!-- kstack:skills:end -->\n')
+            (root / 'docs' / 'routing-index.md').write_text(
+                '<!-- core-skills:start -->\n<!-- core-skills:end -->\n'
+                '<!-- optional-skills:start -->\n<!-- optional-skills:end -->\n')
+            manifest = {'repository': 'owner/repo',
+                        'families': [{'name': 'Test', 'sources': ['owner/repo']}],
+                        'skills': [{'name': 'alpha', 'source': 'owner/repo', 'path': 'alpha'},
+                                   {'name': 'remote', 'source': 'owner/repo', 'path': 'remote',
+                                    'commit': 'abc', 'summary': 'Review remote work.'}],
+                        'optional': [{'name': 'icons', 'family': 'design', 'source': 'owner/repo',
+                                      'path': 'icons', 'commit': 'abc', 'license': 'MIT',
+                                      'summary': 'Audit an icon set.'}]}
+            def render():
+                (root / 'kstack.json').write_text(json.dumps(manifest))
+                subprocess.run([sys.executable, str(ROOT / 'scripts/kstack.py'), '--root', str(root),
+                                'render'], check=True, capture_output=True, text=True)
+                return (root / 'docs' / 'routing-index.md').read_text()
+            index = render()
+            self.assertIn('| [alpha](../skills/alpha/SKILL.md) | Inspect the alpha system. |', index)
+            self.assertIn('| Review remote work. |', index)
+            self.assertIn('| design | Installable | Audit an icon set. |', index)
+            manifest['skills'] = [manifest['skills'][1]]
+            index = render()
+            self.assertNotIn('[alpha]', index)
+            self.assertIn('[remote]', index)
+
     def test_index_covers_pack(self):
         manifest = json.loads((ROOT / 'kstack.json').read_text())
         index = (ROOT / 'docs/routing-index.md').read_text()

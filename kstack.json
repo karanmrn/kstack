@@ -1156,7 +1156,8 @@
       "source": "vercel-labs/agent-skills",
       "path": "skills/composition-patterns",
       "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
-      "license": "none"
+      "license": "none",
+      "summary": "React composition patterns that scale."
     },
     {
       "name": "vercel-react-best-practices",
@@ -1164,7 +1165,8 @@
       "source": "vercel-labs/agent-skills",
       "path": "skills/react-best-practices",
       "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
-      "license": "none"
+      "license": "none",
+      "summary": "React and Next.js performance optimization guidelines from Vercel Engineering."
     },
     {
       "name": "animate",
@@ -1172,7 +1174,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/animate",
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Build an animation from scratch, making the decisions in the order that determines whether it feels right - should it animate at all,..."
     },
     {
       "name": "animate-expo",
@@ -1180,7 +1183,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/animate-expo",
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Build animations in React Native and Expo, making the decisions in the order that determines whether they feel right - should it..."
     },
     {
       "name": "animation-performance",
@@ -1188,7 +1192,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/animation-performance",
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Keep web animations inside the frame budget - animate composite-only properties, keep motion off the main thread when the page is busy,..."
     },
     {
       "name": "animation-vocabulary",
@@ -1196,7 +1201,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/animation-vocabulary",
       "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Reverse-lookup glossary that turns a vague description of a web animation or motion effect into its exact term (\"the bouncy thing when a..."
     },
     {
       "name": "apple-design",
@@ -1204,7 +1210,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/apple-design",
       "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Apple's approach to interface design and fluid, physical motion, translated for the web."
     },
     {
       "name": "ask-sonner",
@@ -1212,7 +1219,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/ask-sonner",
       "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Guide to Sonner, the React toast library - install and wire up the Toaster, pick the right toast() call, promise and loading toasts,..."
     },
     {
       "name": "better-accessibility",
@@ -1220,7 +1228,8 @@
       "source": "jakubkrehel/skills",
       "path": "skills/better-accessibility",
       "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Reviews and fixes keyboard and focus behavior, ARIA, accessible names, forms, screen-reader announcements, motion and zoom against WCAG 2.2."
     },
     {
       "name": "better-colors",
@@ -1228,7 +1237,8 @@
       "source": "jakubkrehel/skills",
       "path": "skills/better-colors",
       "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Builds and checks color systems by generating palettes, naming semantic tokens, converting between formats and measuring contrast."
     },
     {
       "name": "better-interface",
@@ -1236,7 +1246,8 @@
       "source": "jakubkrehel/skills",
       "path": "skills/better-interface",
       "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Reviews a screen, flow or whole interface across accessibility, layout, writing, typography, color, UI polish and motion, and returns..."
     },
     {
       "name": "better-layout",
@@ -1244,7 +1255,8 @@
       "source": "jakubkrehel/skills",
       "path": "skills/better-layout",
       "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Sets grouping, alignment, reading order, responsive structure and room for translated text, so a layout holds up when it is resized,..."
     },
     {
       "name": "better-typography",
@@ -1252,7 +1264,8 @@
       "source": "jakubkrehel/skills",
       "path": "skills/better-typography",
       "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Sets and reviews how text renders, from the type scale and spacing to font features, wrapping, truncation and punctuation."
     },
     {
       "name": "better-ui",
@@ -1260,7 +1273,8 @@
       "source": "jakubkrehel/skills",
       "path": "skills/better-ui",
       "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Polishes surfaces and icons with exact values for border radius, optical alignment, shadows and icon states."
     },
     {
       "name": "better-writing",
@@ -1268,7 +1282,8 @@
       "source": "jakubkrehel/skills",
       "path": "skills/better-writing",
       "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Writes and reviews interface copy, from labels and errors to empty states and confirmations, so it matches the product's voice and tells..."
     },
     {
       "name": "break",
@@ -1276,7 +1291,8 @@
       "source": "jakubkrehel/skills",
       "path": "skills/break",
       "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Renders a component you choose under every scenario that can reach it on a temporary page and stress tests it."
     },
     {
       "name": "break-ui",
@@ -1284,7 +1300,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/break-ui",
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Try to break a piece of UI by feeding it worst-case data - long names, unbreakable emails, one-letter names, missing fields, huge..."
     },
     {
       "name": "build-design",
@@ -1292,7 +1309,8 @@
       "source": "jakubkrehel/skills",
       "path": "skills/build-design",
       "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Builds UI from a Figma file or a design image so it matches the design, using the project's existing tokens and components."
     },
     {
       "name": "build-iterated-agentic-loop",
@@ -1300,7 +1318,8 @@
       "source": "humanlayer/skills",
       "path": "plugins/build-iterated-agentic-loop/skills/build-iterated-agentic-loop",
       "commit": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "build a repo-local skill and install a matching iterated coding-agent GitHub Actions workflow, prompt, memory file, and reference templates"
     },
     {
       "name": "choreograph",
@@ -1308,7 +1327,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/choreograph",
       "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Coordinate several elements that animate together - decide what moves, in what order, how much they overlap, and what stays still - so a..."
     },
     {
       "name": "design-control-loop",
@@ -1316,7 +1336,8 @@
       "source": "humanlayer/skills",
       "path": "plugins/design-control-loop/skills/design-control-loop",
       "commit": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "interview the user to design an agentic control loop (sensor, controller, actuator under disturbances) tailored to their codebase, then..."
     },
     {
       "name": "design-taste-frontend",
@@ -1324,7 +1345,8 @@
       "source": "Leonxlnx/taste-skill",
       "path": "skills/taste-skill",
       "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "tasteskill 2.5.1, the anti-slop frontend skill."
     },
     {
       "name": "emil-design-eng",
@@ -1332,7 +1354,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/emil-design-eng",
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Emil Kowalski's design-engineering philosophy for UI polish, component design, animation decisions, and the invisible details that make..."
     },
     {
       "name": "explain-interface",
@@ -1340,7 +1363,8 @@
       "source": "jakubkrehel/skills",
       "path": "skills/explain-interface",
       "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Explains how a website, a visual effect or an animation was built, from a live URL or a screenshot."
     },
     {
       "name": "find-animation-opportunities",
@@ -1348,7 +1372,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/find-animation-opportunities",
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Search a codebase or UI for places that don't animate but should, and reject everything that shouldn't."
     },
     {
       "name": "gestures",
@@ -1356,7 +1381,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/gestures",
       "commit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Build drag, swipe, and sheet interactions that track the finger 1:1 and stay interruptible."
     },
     {
       "name": "icon-set-audit",
@@ -1364,7 +1390,8 @@
       "source": "shadcn-labs/skills",
       "path": "skills/icon-set-audit",
       "commit": "5316082202ab6a7e0779b16b5c58b846c006a460",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Audit an existing SVG icon set and prioritize inconsistencies by visibility and repair cost."
     },
     {
       "name": "icon-set-extend",
@@ -1372,7 +1399,8 @@
       "source": "shadcn-labs/skills",
       "path": "skills/icon-set-extend",
       "commit": "5316082202ab6a7e0779b16b5c58b846c006a460",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Add new SVG icons or restyle selected existing icons so they match an established set."
     },
     {
       "name": "icon-set-generator",
@@ -1380,7 +1408,8 @@
       "source": "shadcn-labs/skills",
       "path": "skills/icon-set-generator",
       "commit": "5316082202ab6a7e0779b16b5c58b846c006a460",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Create a new product-specific SVG icon system on a fixed visual specification."
     },
     {
       "name": "improve-animations",
@@ -1388,7 +1417,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/improve-animations",
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Survey a codebase's animation and motion code as a senior motion advisor, then produce a prioritized audit and self-contained..."
     },
     {
       "name": "improve-claude-md",
@@ -1396,7 +1426,8 @@
       "source": "humanlayer/skills",
       "path": "plugins/improve-claude-md/skills/improve-claude-md",
       "commit": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "improve a CLAUDE.md file using <important if> blocks to improve instruction adherence"
     },
     {
       "name": "interface-review",
@@ -1404,7 +1435,8 @@
       "source": "jakubkrehel/skills",
       "path": "skills/interface-review",
       "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Reviews a branch, pull request or uncommitted change for the interface problems it introduced or regressed, across accessibility,..."
     },
     {
       "name": "last30days",
@@ -1412,7 +1444,8 @@
       "source": "mvanhorn/last30days-skill",
       "path": "skills/last30days",
       "commit": "3c8e96b510eff2d42de2b87468ea3210670a10b9",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Research the last 30 days; doctor diagnoses broken sources."
     },
     {
       "name": "learn-taste",
@@ -1420,7 +1453,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/learn-taste",
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Turn a session's design corrections into rules, with their why, in DESIGN.md, a project skill, or a lint check."
     },
     {
       "name": "mobile-native",
@@ -1428,7 +1462,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/mobile-native",
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Make a web app feel native on a phone - the small CSS and meta-tag fixes that separate \"a website in a browser\" from something that..."
     },
     {
       "name": "narrow-react-prop-types",
@@ -1436,7 +1471,8 @@
       "source": "humanlayer/skills",
       "path": "plugins/narrow-react-prop-types/skills/narrow-react-prop-types",
       "commit": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "narrow React component prop types to match live code paths"
     },
     {
       "name": "pick-ui-library",
@@ -1444,7 +1480,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/pick-ui-library",
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Pick the library for a frontend task from a curated list - primitives, toasts, drawers, command menus, OTP, numbers, charts,..."
     },
     {
       "name": "prototype",
@@ -1452,7 +1489,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/prototype",
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Build multiple genuinely different versions of a UI piece you describe, rendered behind a visual picker so you can flip through them..."
     },
     {
       "name": "remove-animations",
@@ -1460,7 +1498,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/remove-animations",
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Find the animations an interface doesn't need and remove them - motion on keyboard actions, high-frequency surfaces, functional data,..."
     },
     {
       "name": "review-animations",
@@ -1468,7 +1507,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/review-animations",
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Reviews animation and motion code against a high craft bar derived from Emil Kowalski's design engineering philosophy."
     },
     {
       "name": "rpi",
@@ -1476,7 +1516,8 @@
       "source": "humanlayer/skills",
       "path": "plugins/rpi/skills/rpi",
       "commit": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Only use when the user explicitly invokes this skill by name."
     },
     {
       "name": "security-threat-model",
@@ -1484,7 +1525,8 @@
       "source": "openai/skills",
       "path": "skills/.curated/security-threat-model",
       "commit": "49f948faa9258a0c61caceaf225e179651397431",
-      "license": "Apache-2.0"
+      "license": "Apache-2.0",
+      "summary": "Repository-grounded threat modeling that enumerates trust boundaries, assets, attacker capabilities, abuse paths, and mitigations, and..."
     },
     {
       "name": "show-me",
@@ -1492,7 +1534,8 @@
       "source": "humanlayer/skills",
       "path": "plugins/show-me/skills/show-me",
       "commit": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Help the user understand the current topic visually with concise diagrams, code-shape sketches, and focused HTML artifacts."
     },
     {
       "name": "state-machine",
@@ -1500,7 +1543,8 @@
       "source": "jakubkrehel/skills",
       "path": "skills/state-machine",
       "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Renders every state of a component you choose on a throwaway page, with mock data and a switcher, so you can work on each state."
     },
     {
       "name": "typesafe-ai",
@@ -1508,7 +1552,8 @@
       "source": "typesafe-ai/skills",
       "path": "skills/typesafe-ai",
       "commit": "302eea662c54bca6730873fe245bec1d69ebc23d",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "TypeSafe integration craft for System One models (sometimes called Decision Models) such as Jev, which answer typed questions about..."
     },
     {
       "name": "variant",
@@ -1516,7 +1561,8 @@
       "source": "jakubkrehel/skills",
       "path": "skills/variant",
       "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Builds multiple variants of a component you're working on and helps you iterate and pick one."
     },
     {
       "name": "visual-pr",
@@ -1524,7 +1570,8 @@
       "source": "humanlayer/skills",
       "path": "plugins/visual-pr/skills/visual-pr",
       "commit": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Only use when the user explicitly invokes this skill by name."
     },
     {
       "name": "write-swift",
@@ -1532,7 +1579,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/write-swift",
       "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "How to write modern Swift well - modeling with value types, Swift 6 data-race safety and approachable concurrency (@concurrent,..."
     },
     {
       "name": "fix-layout-shift",
@@ -1540,7 +1588,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/fix-layout-shift",
       "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Find and fix every layout shift in an app - content that jumps when fonts, images, or data arrive, buttons that move right before you..."
     },
     {
       "name": "interrupt-ui",
@@ -1548,7 +1597,8 @@
       "source": "emilkowalski/skills",
       "path": "skills/interrupt-ui",
       "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Make every animation interruptible - interrupt each one halfway, find the ones that jump, restart, ignore clicks, or block the page, and..."
     },
     {
       "name": "better-motion",
@@ -1556,7 +1606,8 @@
       "source": "jakubkrehel/skills",
       "path": "skills/better-motion",
       "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Decides what should animate and builds it, with exact values for duration, easing, scale and distance and recipes for enters, exits,..."
     },
     {
       "name": "upskill",
@@ -1564,7 +1615,8 @@
       "source": "jakubkrehel/skills",
       "path": "skills/upskill",
       "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Studies a project and your past agent sessions on it, proposes the skills, hooks and automations that would have saved you the most..."
     },
     {
       "name": "viewport-audit",
@@ -1573,7 +1625,8 @@
       "source": "jakubkrehel/skills",
       "path": "skills/viewport-audit",
       "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
-      "license": "MIT"
+      "license": "MIT",
+      "summary": "Audits your app at every width from phone to desktop, fixes what breaks or looks awkward and saves annotated before and after..."
     }
   ],
   "agent_invocable": []
