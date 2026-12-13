@@ -455,18 +455,34 @@ def pr_body(results: list[SourceResult], untracked: list[str]) -> str:
 
 
 def installed_kstack_skills(manifest: dict, agents_home: Path) -> dict[str, str]:
-    """Map each installed kstack skill's folder name to its kstack name."""
+    """Map installed folders with a matching receipt or upstream pin."""
     skills_dir = agents_home / "skills"
     entries = manifest["skills"] + manifest.get("optional", [])
-    found = {entry["name"]: entry["name"] for entry in entries if (skills_dir / entry["name"]).is_dir()}
-    by_path = {(entry["source"], entry["path"]): entry["name"] for entry in entries}
+    found = {}
+    for entry in entries:
+        folder = skills_dir / entry["name"]
+        note = folder / kstack.UPSTREAM_NOTE
+        commit = entry.get("commit")
+        if commit and note.is_file():
+            expected = f"from [{entry['source']}](https://github.com/{entry['source']}/tree/{commit}/{entry['path']})"
+            if expected in note.read_text(encoding="utf-8"):
+                found[entry["name"]] = entry["name"]
+    by_path = {(entry["source"], entry["path"]): entry for entry in entries}
+    by_name = {entry["name"]: entry for entry in entries}
     lock_path = agents_home / ".skill-lock.json"
     lock = json.loads(lock_path.read_text(encoding="utf-8")).get("skills", {}) if lock_path.is_file() else {}
     for key, item in lock.items():
-        name = by_path.get((item.get("source"), str(Path(item.get("skillPath", "")).parent)))
+        path = str(Path(item.get("skillPath", "")).parent)
+        entry = by_path.get((item.get("source"), path))
+        if item.get("source") == manifest.get("repository"):
+            entry = by_name.get(Path(path).name)
+            if entry and path != f"skills/{entry['name']}":
+                entry = None
+        elif entry and (not entry.get("commit") or item.get("commit") != entry["commit"]):
+            entry = None
         folder = installed_name(key)
-        if name and (skills_dir / folder).is_dir():
-            found[folder] = name
+        if entry and (skills_dir / folder).is_dir():
+            found[folder] = entry["name"]
     return found
 
 
@@ -631,13 +647,17 @@ def sync(
             echo(pr_body(results, untracked))
 
         exempt = set(manifest.get(EXEMPT_KEY, []))
-        added, removed = apply_overrides(
-            settings_path, installed_kstack_skills(manifest, agents_home), exempt, dry_run
-        )
-        verb = "would add" if dry_run else "added"
-        echo(f"Overrides: {verb} {len(added)}, {'would remove' if dry_run else 'removed'} {len(removed)}.")
+        installed = installed_kstack_skills(manifest, agents_home)
+        candidates = {entry["name"] for entry in manifest["skills"] + manifest.get("optional", [])
+                      if (agents_home / "skills" / entry["name"]).is_dir()}
+        for name in sorted(candidates - installed.keys()):
+            echo(f"Unknown owner: {name}")
+        added, removed = apply_overrides(settings_path, installed, exempt, dry_run=True)
+        echo(f"Overrides: would add {len(added)}, would remove {len(removed)}.")
         for name in added:
             echo(f"  + {name}")
         for name in removed:
             echo(f"  - {name}")
+        if not dry_run:
+            apply_overrides(settings_path, installed, exempt)
     return 1 if any(result.error for result in results) else 0
