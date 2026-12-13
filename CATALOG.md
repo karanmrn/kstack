@@ -165,7 +165,7 @@ Each vendored folder has an `UPSTREAM.md` with its source commit and licence.
 
 ## Optional skills
 
-These upstream skills are installed only when requested. Link-only skills have no applicable licence file at the pinned commit.
+These upstream skills are installed only when requested. Link-only skills lack a recognised redistributable licence at the pinned commit. A licence of `none` means no applicable licence file was found.
 
 | Skill | Family | Source | Licence |
 |---|---|---|---|
