@@ -193,5 +193,5 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`pr-proof-images`](skills/pr-proof-images/) | Use when a visible change needs before and after images in the PR body or a GitHub image upload fails. | kstack |
 | [`supervise-agent-fleet`](skills/supervise-agent-fleet/) | Use when assigned to supervise multiple coding workers, review their pull requests or coordinate an approved merge wave. | kstack |
 | [`user-guides`](skills/user-guides/) | Use when reviewing a past agent session to improve prompts and replies, or creating personal guides across coding tools. | kstack |
-| [`working-agreement`](skills/working-agreement/) | Apply a consistent working agreement to software tasks, from bug reproduction and browser checks to approval and clear user updates. | kstack |
+| [`working-agreement`](skills/working-agreement/) | Use when applying a working agreement to software tasks, including verification, delivery evidence, release authority and updates. | kstack |
 <!-- kstack:skills:end -->
