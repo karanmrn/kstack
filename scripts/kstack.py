@@ -809,9 +809,56 @@ def validate_optional_destinations(manifest: dict) -> None:
         taken.add(name)
 
 
+def render_routing_core(root: Path, manifest: dict, previous: str) -> str:
+    rows = {}
+    for line in previous.splitlines():
+        match = re.match(r"\| \[([^]]+)\]\([^)]+\) \|", line)
+        if match:
+            rows[match.group(1)] = line
+    lines = ["| Skill | Task | Compare |", "|---|---|---|"]
+    for skill in sorted(manifest["skills"], key=lambda item: item["name"].casefold()):
+        name = skill["name"]
+        if (root / "skills" / name / "SKILL.md").is_file():
+            lines.append(rows.get(name, f"| [{name}](../skills/{name}/SKILL.md) | {first_sentence(describe(root, skill, manifest))} | - |"))
+    return "\n".join(lines)
+
+
+def render_routing_optional(root: Path, manifest: dict) -> str:
+    lines = ["## Core link-only skills", "", "These skills are available upstream.", "", "| Skill | Task | Compare |", "|---|---|---|"]
+    for skill in sorted(manifest["skills"], key=lambda item: item["name"].casefold()):
+        if not (root / "skills" / skill["name"] / "SKILL.md").is_file():
+            url = f"https://github.com/{skill['source']}/tree/{skill['commit']}/{skill['path']}"
+            lines.append(f"| [{skill['name']}]({url}) | {first_sentence(describe(root, skill, manifest))} | - |")
+    lines += ["", "## Optional skills", "", "These skills are opt-in. Install a family with `python3 scripts/install.py --optional FAMILY`. Link-only skills are not installed by the optional installer.", "", "| Skill | Install family | Availability | Task |", "|---|---|---|---|"]
+    for skill in sorted(manifest.get("optional", []), key=lambda item: item["name"].casefold()):
+        url = f"https://github.com/{skill['source']}/tree/{skill['commit']}/{skill['path']}"
+        availability = "Installable" if skill["license"] in REDISTRIBUTABLE else "Link-only"
+        task = first_sentence(clean_cell(skill.get("summary", "Read the upstream skill.")))
+        lines.append(f"| [{skill['name']}]({url}) | {', '.join(optional_families(skill))} | {availability} | {task} |")
+    return "\n".join(lines)
+
+
 def render(root: Path) -> int:
     manifest = load_manifest(root)
     validate_optional_destinations(manifest)
+    index_path = root / "docs" / "routing-index.md"
+    if index_path.is_file():
+        index = index_path.read_text(encoding="utf-8")
+        head, rest = index.split("<!-- core-skills:start -->", 1)
+        core, rest = rest.split("<!-- core-skills:end -->", 1)
+        index = head + "<!-- core-skills:start -->\n" + render_routing_core(root, manifest, core) + "\n<!-- core-skills:end -->" + rest
+        start, rest = index.split("<!-- optional-skills:start -->", 1)
+        _, end = rest.split("<!-- optional-skills:end -->", 1)
+        index = start + "<!-- optional-skills:start -->\n" + render_routing_optional(root, manifest) + "\n<!-- optional-skills:end -->" + end
+        skills = {skill["name"]: skill for skill in manifest["skills"]}
+        def resolve_reference(match):
+            label, name = (match.group(1), match.group(2)) if match.group(1) is not None else (match.group(4), match.group(3))
+            skill = skills.get(name)
+            if skill and (root / "skills" / name / "SKILL.md").is_file():
+                return f"[{label}](../skills/{name}/SKILL.md)"
+            return f"<!-- kstack-ref:{name} -->{label}<!-- /kstack-ref -->"
+        index = re.sub(r"\[([^]]+)\]\(\.\./skills/([^/]+)/SKILL\.md\)|<!-- kstack-ref:([^ ]+) -->(.*?)<!-- /kstack-ref -->", resolve_reference, index)
+        index_path.write_text(index, encoding="utf-8")
     (root / "CATALOG.md").write_text(render_catalog(root, manifest), encoding="utf-8")
     readme_path = root / "README.md"
     readme = readme_path.read_text(encoding="utf-8")

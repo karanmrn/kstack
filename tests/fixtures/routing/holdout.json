@@ -1,0 +1,102 @@
+[
+  {
+    "id": "5b5426cd-009d-41b3-a287-7f55ab654eb1",
+    "skill": "skill-evaluation",
+    "prompt": "Install a command line tool from a package manager."
+  },
+  {
+    "id": "42d072df-53f7-4de1-ab3d-4e2fa72536a9",
+    "skill": "skill-install-verification",
+    "prompt": "Explain the text in this existing skill."
+  },
+  {
+    "id": "9cce9ab2-6039-4d11-8731-993eb7cb9180",
+    "skill": "browser-testing-with-devtools",
+    "prompt": "Review this SQL migration without running a browser."
+  },
+  {
+    "id": "38cc1306-55bb-4de2-8411-b528cf606c3b",
+    "skill": "audit-agent-worktrees",
+    "prompt": "Find local Git checkouts with commits that have no remote copy."
+  },
+  {
+    "id": "52223353-fe19-4112-a677-133d8b9cc5cd",
+    "skill": "audit-agent-worktrees",
+    "prompt": "Measure the size of my photo library."
+  },
+  {
+    "id": "206ae347-bfa4-4c24-9c95-41e44feda5a9",
+    "skill": "astra-loop",
+    "prompt": "Show me how a while loop executes."
+  },
+  {
+    "id": "8d57e58d-ec42-44b2-bb7d-3f87315635a7",
+    "skill": "browser-testing-with-devtools",
+    "prompt": "Exercise this page in a real browser and inspect its controls."
+  },
+  {
+    "id": "7f722f6e-ded6-4b26-aa28-a2b9de726939",
+    "skill": "babysit-pr",
+    "prompt": "Create a fresh branch on my laptop."
+  },
+  {
+    "id": "ab50a35f-a1c8-446d-a340-343c132e9360",
+    "skill": "skill-evaluation",
+    "prompt": "Measure whether this skill helps on independent tasks against a baseline."
+  },
+  {
+    "id": "7ff17bed-32bd-43bc-89ef-702dcbd5e220",
+    "skill": "delivery-verification",
+    "prompt": "Write a unit test for the date parser."
+  },
+  {
+    "id": "c02b4565-6ca7-43db-ac11-d289766de13d",
+    "skill": "code-review",
+    "prompt": "Inspect this patch for reachable defects before it is merged."
+  },
+  {
+    "id": "9fc37539-abff-4e90-a2be-55d6310a3a89",
+    "skill": "user-guides",
+    "prompt": "Review my earlier agent exchange and suggest how to improve my prompt."
+  },
+  {
+    "id": "6b00edaa-802a-4eda-b625-2fb4c3e574ce",
+    "skill": "code-review",
+    "prompt": "Summarise the author biography on this page."
+  },
+  {
+    "id": "cc5fb103-771b-4843-aaae-084a36a9788a",
+    "skill": "skill-install-verification",
+    "prompt": "Check a clean install and a selected skill upgrade in a temporary home."
+  },
+  {
+    "id": "53998f6f-b432-4d83-ad96-39921b1f2c4e",
+    "skill": "api-and-interface-design",
+    "prompt": "Choose the font size for this dialog."
+  },
+  {
+    "id": "aa1aedff-e487-487f-90e0-1c36717fc141",
+    "skill": "user-guides",
+    "prompt": "Retrieve the current weather forecast."
+  },
+  {
+    "id": "324644d9-f8a3-408c-a9fc-1f3a523bbedc",
+    "skill": "babysit-pr",
+    "prompt": "Keep monitoring the pull request until its review and checks finish."
+  },
+  {
+    "id": "803bf076-58fe-4680-a2ed-7b4e9fd7aa4d",
+    "skill": "delivery-verification",
+    "prompt": "Confirm the revision that passed tests is the revision that was deployed."
+  },
+  {
+    "id": "f5b95006-d0e0-4802-a67e-1050bdaf37bd",
+    "skill": "astra-loop",
+    "prompt": "Use Astra to explore alternative solutions over several rounds."
+  },
+  {
+    "id": "872b8e32-b853-4832-9c29-baf19f4397ad",
+    "skill": "api-and-interface-design",
+    "prompt": "Specify the backwards compatibility rules for a public library interface."
+  }
+]

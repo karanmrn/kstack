@@ -352,6 +352,8 @@ def apply_results(root: Path, manifest: dict, results: list[SourceResult]) -> No
                             shared.setdefault('additional_families', []).append(family)
                         continue
                     entry.update({'commit': result.head, 'license': license_id})
+                    body = kstack.git('-C', str(result.repo), 'show', f"{result.head}:{entry['path']}/SKILL.md")
+                    entry['summary'] = kstack.first_sentence(kstack.frontmatter_value(body, 'description') or 'Read the upstream skill.')
                     discoveries[key] = entry
                 accepted.append(entry)
             result.new = accepted
@@ -366,6 +368,8 @@ def apply_results(root: Path, manifest: dict, results: list[SourceResult]) -> No
                     license_id, _ = kstack.skill_license(result.repo, result.repo / entry["path"])
                     entry["commit"] = result.head
                     entry["license"] = license_id
+                    body = kstack.git("-C", str(result.repo), "show", f"{result.head}:{entry['path']}/SKILL.md")
+                    entry["summary"] = kstack.first_sentence(kstack.frontmatter_value(body, "description") or "Read the upstream skill.")
                 optional = manifest["optional"]
                 for entry in result.new:
                     last = max(i for i, skill in enumerate(optional) if skill["source"] == entry["source"])
