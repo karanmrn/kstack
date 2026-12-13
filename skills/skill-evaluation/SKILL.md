@@ -24,7 +24,7 @@ Use the baseline rules in [working-agreement](https://github.com/karanmrn/kstack
 3. Create a no-skill arm that cannot discover or load the tested skill. Remove all copies and disable its host routing. Record how you checked isolation.
 4. For a new skill, record the current arm as absent. Run the candidate and no-skill arms.
 5. Keep candidate-visible prompts organic. Do not disclose the experiment, other arms, the rubric, or the desired trigger.
-6. Remove evaluation terms from candidate-visible file and directory names. Do not ask the agent to report its chain of reasoning or which skills it used.
+6. Remove evaluation terms from task and workspace names that are not part of the tested skill. Preserve the exact skill identity and files in the candidate and current installations. Do not ask the agent to report its chain of reasoning or which skills it used.
 7. Run the same task in every applicable arm. Save outputs, tool actions, exit status, and session transcripts outside the candidate workspaces.
 8. Inspect each transcript and actual file reads. Confirm the candidate loaded the intended version when triggered. Confirm no-skill runs did not load it.
 9. Check that no run read another arm, its history, or its results. Mark missing transcripts, contamination, or unverified isolation as inconclusive.
