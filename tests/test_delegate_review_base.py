@@ -58,6 +58,11 @@ class DelegatedReviewBase(unittest.TestCase):
             self.assertNotEqual(rejected.returncode, 0)
             self.assertFalse(args_file.exists())
 
+            missing = subprocess.run([str(REVIEW), str(repo), 'missing-baseline'], env=env,
+                                     input='yes\n', capture_output=True, text=True)
+            self.assertNotEqual(missing.returncode, 0)
+            self.assertFalse(args_file.exists())
+
             process = subprocess.Popen([str(REVIEW), str(repo), "target"], env=env,
                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                        stderr=subprocess.PIPE, text=True)

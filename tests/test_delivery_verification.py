@@ -74,3 +74,21 @@ class EvidenceCapture(unittest.TestCase):
         self.assertIn("module", result)
         self.assertIn("input.txt", result)
         self.assertIn("new.txt", result)
+
+    def test_capture_marks_uninitialised_submodule_as_missing(self):
+        sub = self.root / 'module'
+        sub.mkdir()
+        subprocess.run(['git', 'init', '-q', str(sub)], check=True)
+        subprocess.run(['git', '-C', str(sub), 'config', 'user.email', 'test@example.invalid'], check=True)
+        subprocess.run(['git', '-C', str(sub), 'config', 'user.name', 'Test'], check=True)
+        (sub / 'input.txt').write_text('original\n')
+        subprocess.run(['git', '-C', str(sub), 'add', 'input.txt'], check=True)
+        subprocess.run(['git', '-C', str(sub), 'commit', '-qm', 'initial'], check=True)
+        self.git('submodule', 'add', '-q', './module', 'module')
+        self.git('add', '.gitmodules', 'module')
+        self.commit('add submodule', self.initial_commit)
+        self.assertTrue(any(line.startswith(' ') and ' module' in line
+                            for line in self.capture().splitlines()))
+        self.git('submodule', 'deinit', '-f', '--', 'module')
+        self.assertTrue(any(line.startswith('-') and ' module' in line
+                            for line in self.capture().splitlines()))

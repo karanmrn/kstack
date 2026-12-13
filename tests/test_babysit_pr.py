@@ -76,6 +76,17 @@ class WatcherTest(unittest.TestCase):
             self.assertEqual(code, 0, output)
             self.assertIn('ready on', output)
 
+    def test_red_required_check_rejects_otherwise_ready_evidence(self):
+        summary = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
+                   'id': 's', 'body': 'Reviewed revision ' + HEAD, 'url': 'summary'}
+        for bucket, expected in (('pass', 0), ('fail', 1)):
+            with self.subTest(bucket=bucket):
+                watcher = self.watcher(pr(comments=[summary]))
+                watcher.fetch_checks = lambda: {'unit': {'bucket': bucket, 'link': 'check'}}
+                code, output = self.outcome(watcher)
+                self.assertEqual(code, expected, output)
+                self.assertEqual('ready on' in output, bucket == 'pass', output)
+
     def test_only_exact_bot_identities_count_for_both_evidence_types(self):
         for login, kind in [('greptile-fan', 'Bot'), ('greptile[bot]', 'User'),
                             ('macroscope-fan', 'Bot'), ('macroscope[bot]', 'User')]:
