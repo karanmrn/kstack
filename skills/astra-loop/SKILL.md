@@ -8,9 +8,8 @@ description: Use when the user says "astra loop" or explicitly asks the stronges
 Use GPT Astra for the hardest analysis. Keep the cheaper work with the calling agent.
 Astra proposes and ranks ideas. It does not edit files.
 
-## Budget
+## Loop rules
 
-- Default: up to 4 rounds total. Run more only when the user asks.
 - Continue while each round yields new verified ideas. Stop when a round adds none.
 - Run one Astra worker at a time. Tell Astra not to start subagents.
 - Keep a ledger for each idea: stable ID, claim, evidence, measurement, and status.
@@ -71,9 +70,9 @@ Update the ledger after verification, rejection, implementation, and measurement
 
 ## 5. Next round and stop
 
-If the round yields new verified ideas and budget remains, send Astra the updated ledger,
+If the round yields new verified ideas, send Astra the updated ledger,
 the changes, and the measurements. Ask for new ideas or material revisions grounded in
-the current target. Stop when a round adds no new verified ideas or the budget ends.
+the current target. Stop when a round adds no new verified ideas.
 
 Report the rounds, model if exposed, ranked ideas, ledger, measurements, and unresolved
-unknowns. A budget end or missing Astra response does not prove an idea works.
+unknowns. A missing Astra response does not prove an idea works.
