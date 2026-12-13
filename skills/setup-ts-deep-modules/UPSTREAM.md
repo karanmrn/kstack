@@ -6,7 +6,7 @@ Report problems with the skill upstream.
 
 ## kstack adaptations
 
-`SKILL.md` requires a nonzero module count for every boundary check. Sync must retain this adaptation.
+`SKILL.md` pins dependency-cruiser 18.9.1 and its supported TypeScript range, and requires a nonzero module count for every boundary check. Sync must retain this adaptation.
 
 ## Licence: MIT
 
