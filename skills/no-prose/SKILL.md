@@ -4,6 +4,14 @@ description: "Audit unstructured agent-facing prose, replace enforceable rules w
 disable-model-invocation: true
 ---
 
+## Sibling dependencies
+
+Before starting work, check that the required skills for this task are available to your agent.
+- Required `principle-encode-lessons-in-structure`. If it is missing, stop and report: `npx skills add karanmrn/kstack --skill principle-encode-lessons-in-structure`.
+- Before any edits, require `poteto-mode` if the requested workflow may reach ablation. An audit-only request does not require it. A single short file with only concise unencodable operational or policy guardrails does not require it if the Step 2 early-stop rule applies. If required and missing, stop and report: `npx skills add karanmrn/kstack --skill poteto-mode`.
+Restart the agent if required to load an installed skill.
+
+
 # No prose
 
 Audit unstructured agent-facing text in scope, replace enforceable rules with executable code, types, lints, or tests, and keep only prose that proves its value under blinded ablation.
@@ -27,7 +35,7 @@ If zero prose survives Step 2, or if you are reviewing a single short file whose
 
 ## 3. Run a blinded ablation eval on surviving prose
 
-Follow the [Eval playbook](../poteto-mode/playbooks/eval.md) of the **poteto-mode** skill for blinding and grading hygiene whenever surviving prose remains to justify.
+Follow the Eval playbook in the installed `poteto-mode` skill that passed the dependency check. Use it for blinding and grading hygiene whenever surviving prose remains to justify. The [public reference](https://github.com/karanmrn/kstack/blob/master/skills/poteto-mode/playbooks/eval.md) is optional.
 
 1. Pick 1 or 2 representative real tasks from the repository, each with an objective rubric and automated stress or probe tests.
 2. Pre-register the prune rule before running any arm. For example, drop the larger text set unless its median beats the smaller set by at least 2 points with no probe regressions.

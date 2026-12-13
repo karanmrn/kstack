@@ -16,6 +16,8 @@ npx skills add karanmrn/kstack --skill <name>
 
 Add `-g` to install for your user instead of the current project. Add `-y` to skip the prompts.
 
+Single-skill installs do not include sibling skills. When a skill identifies a required sibling, install it in the appropriate project or user scope. Restart your agent if needed. Optional references do not require installation.
+
 For an upstream skill, you can also install it from its own repository. Then updates come straight from the author:
 
 ```bash
@@ -98,8 +100,13 @@ The following steps select and copy core skills, then generate documentation for
 4. Run the tests:
 
    ```bash
-   python3 -m unittest discover -s tests
+   ./scripts/test-all.sh
    ```
+
+   This runs the Python suite, the statechart suite, and the pstack watcher tests and typecheck.
+   It needs Python 3.10 or later, Node 22.18 to 22.x or 23.6 or later, and Bun.
+   It installs test dependencies in a temporary directory.
+   Run it with each supported Node version on the PATH when checking runtime compatibility.
 
 ## Daily sync
 

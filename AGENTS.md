@@ -17,7 +17,7 @@ kstack is a curated pack of agent skills. This file tells a person or an agent h
    - **A kstack skill:** create or edit `skills/<name>/SKILL.md`. A new skill also needs an entry in `kstack.json` with `"source": "karanmrn/kstack"`.
    - **A new upstream family:** add it to `families` in `kstack.json`, then follow "Maintain this repository" in [INSTALL.md](INSTALL.md).
 3. Run `python3 scripts/kstack.py render` when a skill or `kstack.json` changed.
-4. Run `python3 -m unittest discover -s tests`. The tests need Python 3.10 or newer.
+4. Run the tests described in [INSTALL.md](INSTALL.md#maintain-this-repository).
 5. Open a pull request. Say what changed, why, and how you checked it.
 
 ## Write a kstack skill
