@@ -114,8 +114,8 @@ The following steps select and copy core skills, then generate documentation for
    install ShellCheck and install `dependency-cruiser` and `typescript` in a temporary npm prefix.
    Run `python3 tests/template_checks.py --tools <npm-prefix>`.
    The check requires a nonzero module count, a rejected private import, a clean rerun,
-   and a ShellCheck-clean wizard. It fails when the installed TypeScript version is unsupported.
-   Check `depcruise --info` in that prefix and rerun with a supported TypeScript version.
+   and a ShellCheck-clean wizard. If the check reports zero modules, inspect the supported
+   TypeScript versions with `<npm-prefix>/node_modules/.bin/depcruise --info`.
 
 ## Daily sync
 
