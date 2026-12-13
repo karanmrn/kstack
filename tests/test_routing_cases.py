@@ -68,14 +68,20 @@ class RoutingCasesTest(unittest.TestCase):
             (root / 'skills' / 'alpha').mkdir(parents=True)
             (root / 'skills' / 'alpha' / 'SKILL.md').write_text(
                 '---\nname: alpha\ndescription: Inspect the alpha system.\n---\n')
+            (root / 'skills' / 'beta').mkdir()
+            (root / 'skills' / 'beta' / 'SKILL.md').write_text(
+                '---\nname: beta\ndescription: Inspect the beta system.\n---\n')
             (root / 'README.md').write_text('<!-- kstack:skills:start -->\n<!-- kstack:skills:end -->\n')
             (root / 'docs' / 'routing-index.md').write_text(
-                '<!-- core-skills:start -->\n<!-- core-skills:end -->\n'
+                '<!-- core-skills:start -->\n'
+                '| [beta](../skills/beta/SKILL.md) | Inspect beta. | [alpha](../skills/alpha/SKILL.md) |\n'
+                '<!-- core-skills:end -->\n'
                 '<!-- optional-skills:start -->\n<!-- optional-skills:end -->\n'
                 'Compare [alpha](../skills/alpha/SKILL.md).\n')
             manifest = {'repository': 'owner/repo',
                         'families': [{'name': 'Test', 'sources': ['owner/repo']}],
                         'skills': [{'name': 'alpha', 'source': 'owner/repo', 'path': 'alpha'},
+                                   {'name': 'beta', 'source': 'owner/repo', 'path': 'beta'},
                                    {'name': 'remote', 'source': 'owner/repo', 'path': 'remote',
                                     'commit': 'abc', 'summary': 'Review remote work.'}],
                         'optional': [{'name': 'icons', 'family': 'design', 'source': 'owner/repo',
@@ -90,11 +96,24 @@ class RoutingCasesTest(unittest.TestCase):
             self.assertIn('| [alpha](../skills/alpha/SKILL.md) | Inspect the alpha system. |', index)
             self.assertIn('| Review remote work. |', index)
             self.assertIn('| design, workflows | Installable | Audit an icon set. |', index)
-            manifest['skills'] = [manifest['skills'][1]]
+            alpha = manifest['skills'].pop(0)
             index = render()
             self.assertNotIn('[alpha](', index)
-            self.assertIn('Compare alpha.', index)
+            self.assertIn('Compare <!-- kstack-ref:alpha -->alpha<!-- /kstack-ref -->.', index)
             self.assertIn('[remote]', index)
+            manifest['skills'].append(alpha)
+            index = render()
+            self.assertIn('| [beta](../skills/beta/SKILL.md) | Inspect beta. | [alpha](../skills/alpha/SKILL.md) |', index)
+            self.assertIn('Compare [alpha](../skills/alpha/SKILL.md).', index)
+            (root / 'skills' / 'alpha' / 'SKILL.md').unlink()
+            alpha.update(commit='abc', summary='Inspect alpha.')
+            index = render()
+            self.assertNotIn('[alpha](../skills/alpha/SKILL.md)', index)
+            (root / 'skills' / 'alpha' / 'SKILL.md').write_text(
+                '---\nname: alpha\ndescription: Inspect the alpha system.\n---\n')
+            index = render()
+            self.assertIn('| [beta](../skills/beta/SKILL.md) | Inspect beta. | [alpha](../skills/alpha/SKILL.md) |', index)
+            self.assertIn('Compare [alpha](../skills/alpha/SKILL.md).', index)
 
     def test_index_covers_pack(self):
         manifest = json.loads((ROOT / 'kstack.json').read_text())
