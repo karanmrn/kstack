@@ -83,6 +83,11 @@
       "license": "MIT"
     },
     {
+      "name": "astra-loop",
+      "source": "karanmrn/kstack",
+      "path": "skills/astra-loop"
+    },
+    {
       "name": "audit-agent-worktrees",
       "source": "karanmrn/kstack",
       "path": "skills/audit-agent-worktrees"
