@@ -26,6 +26,13 @@ branch conflicts.
   `watch_pull_request`. The parent owns the PR. Do not watch PRs you are not
   working on.
 - **A wake is news, not a merge decision.** Check the merge gate yourself.
+  Require a trusted Greptile or Macroscope review on the full current head SHA,
+  or a trusted summary with an explicit matching revision. Trust only Bot accounts
+  named `greptile[bot]`, `greptile-apps[bot]`, or `macroscope[bot]`. Read the summary.
+  For a requested rerun, record the reviewer and trigger time before the request.
+  Require evidence from that reviewer newer than the trigger. Read every page of
+  unresolved review threads and reassess each finding against current code.
+  Recheck the head before reporting readiness. A missing page prevents readiness.
 - **Unwatch when you hand off.** A watched thread stays in Working and out of
   the user's inbox. When you stop (ready, blocked, or asking the user a question),
   call `unwatch_pull_request` first. A merge or close ends the watch on its
@@ -41,7 +48,7 @@ Wait with `scripts/pr-wait` from this skill's directory (use its absolute
 path).
 
 ```bash
-pr-wait <pr> [--repo owner/name] [--until ready|green|any-change] [--since ISO-8601-time]
+pr-wait <pr> [--repo owner/name] [--until ready|green|any-change] [--since ISO-8601-time --reviewer greptile|macroscope]
 ```
 
 It prints one line per real event. It exits 0 when the `--until` condition is
@@ -55,7 +62,8 @@ unresolved threads, PR closed), and 2 on bad input.
 - `any-change`: exit on the first event.
 
 Before requesting a review rerun, record the current UTC time. Pass that time with
-`--since` when starting or restarting the watcher after the request. Read every
+`--since` and the requested bot with `--reviewer` when starting or restarting
+the watcher after the request. Read every
 summary URL that the watcher prints before reporting readiness.
 
 In Claude Code, run it with the Monitor tool (`timeout_ms: 3600000`), so each

@@ -102,7 +102,48 @@ class WatcherTest(unittest.TestCase):
                     data = pr(reviews=[review]) if evidence == 'review' else pr(comments=[comment])
                     w = self.watcher(data, 'pass')
                     w.since = MODULE['timestamp']('2026-01-01T12:00:00Z')
+                    w.reviewer = 'greptile'
                     self.assertEqual(self.outcome(w)[0], expected)
+
+    def test_greptile_apps_bot_review_and_summary_are_trusted(self):
+        author = {'login': 'greptile-apps[bot]', '__typename': 'Bot'}
+        review = {'author': author, 'commit': {'oid': HEAD}, 'id': 'r',
+                  'body': '', 'state': 'COMMENTED', 'url': 'review'}
+        comment = {'author': author, 'id': 's', 'body': 'Reviewed revision ' + HEAD,
+                   'url': 'summary'}
+        for data in (pr(reviews=[review]), pr(comments=[comment])):
+            self.assertEqual(self.outcome(self.watcher(data, 'pass'))[0], 0)
+
+    def test_rerun_waits_for_requested_reviewer_for_both_evidence_types(self):
+        for requested, other in (('greptile', 'macroscope'), ('macroscope', 'greptile')):
+            for evidence in ('review', 'summary'):
+                with self.subTest(requested=requested, evidence=evidence):
+                    author = {'login': other + '[bot]', '__typename': 'Bot'}
+                    review = {'author': author, 'commit': {'oid': HEAD}, 'id': 'r',
+                              'body': '', 'state': 'COMMENTED', 'url': 'review',
+                              'submittedAt': '2026-01-01T12:00:01Z'}
+                    comment = {'author': author, 'id': 's', 'body': 'Reviewed revision ' + HEAD,
+                               'url': 'summary', 'updatedAt': '2026-01-01T12:00:01Z'}
+                    data = pr(reviews=[review]) if evidence == 'review' else pr(comments=[comment])
+                    w = self.watcher(data, 'pass')
+                    w.since = MODULE['timestamp']('2026-01-01T12:00:00Z')
+                    w.reviewer = requested
+                    self.assertIsNone(self.outcome(w)[0])
+                    author['login'] = requested + '[bot]'
+                    self.assertEqual(self.outcome(self.watcher_with_rerun(data, requested))[0], 0)
+
+    def watcher_with_rerun(self, data, reviewer):
+        w = self.watcher(data, 'pass')
+        w.since = MODULE['timestamp']('2026-01-01T12:00:00Z')
+        w.reviewer = reviewer
+        return w
+
+    def test_rerun_options_must_be_paired(self):
+        for args in (['--since', '2026-01-01T12:00:00Z'], ['--reviewer', 'greptile']):
+            result = subprocess.run(['python3', str(SCRIPT), '1', *args],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn('--since and --reviewer must be used together', result.stderr)
 
     def test_summary_requires_explicit_reviewed_revision(self):
         author = {'login': 'greptile[bot]', '__typename': 'Bot'}

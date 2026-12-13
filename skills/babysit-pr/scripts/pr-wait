@@ -62,8 +62,8 @@ from typing import Any, NoReturn
 
 GATING_BOTS = ("greptile", "macroscope")
 ADVISORY_BOTS = ("coderabbit",)
-TRUSTED_BOTS = {"greptile": "greptile[bot]", "macroscope": "macroscope[bot]",
-                "coderabbit": "coderabbitai[bot]"}
+TRUSTED_BOTS = {"greptile": {"greptile[bot]", "greptile-apps[bot]"},
+                "macroscope": {"macroscope[bot]"}, "coderabbit": {"coderabbitai[bot]"}}
 # CI and deploy bots report through checks. Their PR comments are status reports.
 STATUS_BOTS = ("github-actions", "vercel", "netlify", "railway", "cloudflare")
 STATE_DIR = Path.home() / ".local" / "state" / "pr-wait"
@@ -257,9 +257,9 @@ def required_checks(repo: str, base: str) -> set[str]:
 
 
 class Watcher:
-    def __init__(self, repo: str, pr: int, until: str, interval: int, since: datetime | None = None) -> None:
+    def __init__(self, repo: str, pr: int, until: str, interval: int, since: datetime | None = None, reviewer: str | None = None) -> None:
         self.repo, self.pr, self.until, self.interval = repo, pr, until, interval
-        self.since = since
+        self.since, self.reviewer = since, reviewer
         self.owner, self.name = repo.split("/")
         self.path = STATE_DIR / f"{repo.replace('/', '__')}__{pr}.json"
         state = self.load()
@@ -464,7 +464,7 @@ class Watcher:
             own_checks = {name: c for name, c in checks.items() if bot_name(name) == bot}
             def trusted(node: Json) -> bool:
                 login, is_bot = who(node)
-                return is_bot and login.lower() == TRUSTED_BOTS[bot]
+                return is_bot and login.lower() in TRUSTED_BOTS[bot]
 
             def fresh(node: Json, field: str) -> bool:
                 if self.since is None:
@@ -491,7 +491,7 @@ class Watcher:
             key = f"bot:{bot}:{head}"
             was_done = key in self.reported
             if done:
-                if bot in GATING_BOTS:
+                if bot in GATING_BOTS and (self.reviewer is None or bot == self.reviewer):
                     reviewed.append(bot)
                     ready_summaries.extend(summaries)
                 failed = [name for name, c in own_checks.items() if c["bucket"] in FAILED]
@@ -605,14 +605,17 @@ def main() -> None:
     parser.add_argument("--until", choices=("green", "ready", "any-change"), default="ready")
     parser.add_argument("--interval", type=int, default=20, help="seconds between polls (default 20, min 5)")
     parser.add_argument("--since", help="rerun trigger time in ISO 8601 with timezone")
+    parser.add_argument("--reviewer", choices=GATING_BOTS, help="reviewer asked to rerun")
     args = parser.parse_args()
+    if bool(args.since) != bool(args.reviewer):
+        parser.error("--since and --reviewer must be used together")
     try:
         since = timestamp(args.since) if args.since else None
     except ValueError:
         parser.error("--since must be an ISO 8601 timestamp with timezone")
     repo, pr = parse_target(args.pr, args.repo)
     _lock = lock(repo, pr)
-    Watcher(repo, pr, args.until, max(args.interval, 5), since).run()
+    Watcher(repo, pr, args.until, max(args.interval, 5), since, args.reviewer).run()
 
 
 if __name__ == "__main__":
