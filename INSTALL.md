@@ -104,7 +104,18 @@ The following steps select and copy core skills, then generate documentation for
    ```
 
    This runs the Python suite, the statechart suite, and the pstack watcher tests and typecheck.
-   Run these tests again on the integration commit after combining changes.
+   Before merging overlapping pull requests, check their combined revision in order:
+
+   ```bash
+   python3 scripts/check-integration.py feature/catalogue feature/routing
+   ```
+
+   Use pull request numbers or local Git refs. The command uses the local `master` commit.
+   Update and inspect `master` before the check.
+   The command fetches pull request heads from `origin` and merges in a temporary clone.
+   It reports the input commits, combined commit, tool versions, conflicts, and test output.
+   The test output includes skips. The command fails if rendering changes tracked or untracked files.
+   It never pushes. Repeat the check if an input or `master` changes.
    The Python suite checks that generated files match that commit's manifest and skill files.
    It needs Python 3.10 or later, Node 22.18 to 22.x or 23.6 or later, and Bun.
    It installs test dependencies in a temporary directory.
