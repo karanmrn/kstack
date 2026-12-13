@@ -64,6 +64,11 @@ action. It exits 2 on bad input.
   Macroscope.
 - `any-change`: exit on the first event.
 
+Required skipped checks are reported as skipped. Unknown check states stop the
+watcher. If no CI check appears within 60 seconds on a head, it reports that
+no CI was observed. In `ready` mode, a failed review-bot check or a current
+request for changes stops the watcher. Dismissed reviews do not prove readiness.
+
 Before requesting a review rerun, record the current UTC time. Pass that time with
 `--since` and the requested bot with `--reviewer` when starting or restarting
 the watcher after the request. Read every

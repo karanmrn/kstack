@@ -9,6 +9,9 @@ This folder is a copy of `skills/babysit-pr` from [t3dotgg/tstack](https://githu
 - Read every review thread page and reassess unresolved findings regardless of age.
 - Accept only full current-head revisions in summaries and print only qualifying summaries.
 - Keep checks-only results separate from readiness and require a CLEAN merge state for ready.
+- Report dismissed and change-requesting reviews separately, and reject adverse current review outcomes.
+- Report skipped required checks, reject unknown check states, and stop after bounded CI discovery.
+- Report failed review-bot checks before claiming readiness.
 - Keep these changes when updating from upstream. Review upstream changes before syncing.
 
 ## Licence: MIT
