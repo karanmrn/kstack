@@ -80,6 +80,19 @@ class KstackTest(unittest.TestCase):
         self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'Example no commercial distribution')), 'unknown')
         self.assertEqual(kstack.detect_license(MIT_TEXT.replace('2026 Example', '2020-2026 Example')), 'MIT')
         self.assertEqual(kstack.detect_license(MIT_TEXT), 'MIT')
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'kunchenguid')), 'MIT')
+
+    def test_vendor_checks_all_nearest_ancestor_licences(self):
+        for ancestor in ('', 'skills/group', 'skills/group/alpha'):
+            with self.subTest(ancestor=ancestor):
+                repo = self.upstream / ('example__' + (ancestor.replace('/', '_') or 'root'))
+                prefix = ancestor + '/' if ancestor else ''
+                make_repo(repo, {prefix + 'LICENSE': MIT_TEXT,
+                                 prefix + 'LICENSE.txt': 'Restricted licence',
+                                 'skills/group/alpha/SKILL.md': 'alpha'})
+                skill = {'name': 'alpha', 'source': 'example/skills', 'path': 'skills/group/alpha'}
+                self.assertFalse(kstack.vendor_skill(self.root / 'skills', skill, repo))
+                self.assertEqual(skill['license'], 'unknown')
 
     def test_vendor_rejects_restricted_descendant(self):
         repo = self.upstream / 'example__skills'

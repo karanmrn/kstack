@@ -121,19 +121,20 @@ def checkout(upstream_root: Path, source: str, cache: dict[str, Path]) -> Path:
     return target
 
 
-def license_file(repo: Path, skill_dir: Path | None = None) -> Path | None:
+def license_files(repo: Path, skill_dir: Path | None = None) -> list[Path]:
     directory = skill_dir if skill_dir is not None else repo
     while directory == repo or repo in directory.parents:
         if not directory.is_dir():
             directory = directory.parent
             continue
-        for candidate in sorted(directory.iterdir()):
-            if candidate.is_file() and re.match(r"(?i)^(licen[cs]e|copying)(\.|$)", candidate.name):
-                return candidate
+        candidates = [candidate for candidate in sorted(directory.iterdir())
+                      if candidate.is_file() and re.match(r"(?i)^(licen[cs]e|copying)(\.|$)", candidate.name)]
+        if candidates:
+            return candidates
         if directory == repo:
             break
         directory = directory.parent
-    return None
+    return []
 
 
 MIT_BODY = '''Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -159,7 +160,7 @@ def detect_license(text: str) -> str:
     prefix, marker, body = text.partition("Permission is hereby granted, free of charge")
     header = [line.strip() for line in prefix.splitlines() if line.strip()]
     if (marker and header and all(re.fullmatch(r"(?i)(?:the )?MIT licen[cs]e(?: \(MIT\))?", line)
-                                  or re.fullmatch(r"(?i:copyright(?: \(c\)| ©)?|\(c\)|©) +[0-9]{4}(?: *[-,] *[0-9]{4})* +[A-Z][a-zA-Z]*(?: +[A-Z][a-zA-Z]*)?", line) for line in header)
+                                  or re.fullmatch(r"(?i:copyright(?: \(c\)| ©)?|\(c\)|©) +[0-9]{4}(?: *[-,] *[0-9]{4})* +[a-zA-Z]+(?: +[A-Z][a-zA-Z]*)?", line) for line in header)
             and " ".join((marker + body).split()) == " ".join(MIT_BODY.split())):
         return "MIT"
     if marker:
@@ -174,11 +175,16 @@ def detect_license(text: str) -> str:
 
 
 def skill_license(repo: Path, skill_dir: Path) -> tuple[str, str]:
-    found = license_file(repo, skill_dir)
-    text = found.read_text(encoding="utf-8") if found else ""
-    license_id = detect_license(text) if found else "none"
-    if license_id not in REDISTRIBUTABLE:
-        return license_id, text
+    found = license_files(repo, skill_dir)
+    texts = [path.read_text(encoding="utf-8") for path in found]
+    text = "\n\n".join(item.rstrip() for item in texts)
+    if not texts:
+        return "none", text
+    license_id = detect_license(texts[0])
+    for item in texts:
+        item_id = detect_license(item)
+        if item_id not in REDISTRIBUTABLE:
+            return item_id, text
     for directory, _, files in os.walk(skill_dir, followlinks=True):
         for name in files:
             if not re.match(r"(?i)^(licen[cs]e|copying)(\.|$)", name):
