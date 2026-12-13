@@ -184,6 +184,7 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`astra-loop`](skills/astra-loop/) | Use when the user says "astra loop", "boil the ocean", "100x", "extreme creativity", "think of every possibility", or "go all out". | kstack |
 | [`audit-agent-worktrees`](skills/audit-agent-worktrees/) | Use when auditing old agent worktrees or loose clones for unpushed work, active owners and safe removal. | kstack |
 | [`delegate-to-model`](skills/delegate-to-model/) | Use when requesting a second opinion or handing one bounded task to another authorised model and checking its result. | kstack |
+| [`flaky-test-investigation`](skills/flaky-test-investigation/) | Use when a test fails intermittently or its result changes between runs or environments. | kstack |
 | [`formal-verification`](skills/formal-verification/) | Select verification for a code change. | kstack |
 | [`hill-climb`](skills/hill-climb/) | Use when the user asks for hill climb or an iterative four-model review against a measurable target. | kstack |
 | [`mac-disk-cleanup`](skills/mac-disk-cleanup/) | Use when measuring or reclaiming space on a developer Mac. | kstack |
