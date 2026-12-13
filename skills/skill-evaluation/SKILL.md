@@ -14,7 +14,7 @@ Use the baseline rules in [working-agreement](https://github.com/karanmrn/kstack
 3. Build the regression set from the skill's recorded prompt list, such as an `evals/` file beside the skill under test. Include its positive and negative test scenarios from the GPT-6.3 Astra audit. If the list or audit scenarios are missing, report the evaluation as inconclusive and do not claim a pass. Add representative tasks with observable results.
 4. Before changing a description, reserve new prompts as a holdout. Do not use those prompts for editing or piloting.
 5. Freeze each task's inputs, expected actions, forbidden actions, expected outcome, and evidence checks. Include positive and negative trigger cases.
-6. Freeze the comparison, exclusion rules, trial count, and improvement threshold. Use deterministic checks first. Define a rubric only for subjective outcomes.
+6. Freeze the comparison, exclusion rules, trial count, and improvement threshold. Include trigger correctness in the comparison for each installed skill. Use deterministic checks first. Define a rubric only for subjective outcomes.
 7. Use repeated independent trials when noise can change the verdict. Treat results within the frozen noise threshold as inconclusive.
 
 ## Run the conditions
@@ -29,6 +29,7 @@ Use the baseline rules in [working-agreement](https://github.com/karanmrn/kstack
 8. Inspect each transcript and actual file reads. Confirm the candidate loaded the intended version when triggered. Confirm no-skill runs did not load it.
 9. Check that no run read another arm, its history, or its results. Mark missing transcripts, contamination, or unverified isolation as inconclusive.
 10. Apply the frozen checks to every assigned run. Record dropouts and failures in the full assigned totals before any adherent-only analysis.
+    Check trigger correctness for the candidate and current skill on every positive and negative case. Confirm the no-skill arm never loads the tested skill.
 11. If subjective grading is necessary, present anonymised outputs to one judge on the same scale. Swap pair order and treat order flips as ties. Check for length bias.
 
 Do not force an invocation when measuring automatic routing. For an explicit-only skill, measure explicit invocation separately and do not claim automatic routing. Use the same host policy in comparable runs.
@@ -38,22 +39,5 @@ Do not force an invocation when measuring automatic routing. For an explicit-onl
 The candidate must produce every positive expected outcome, trigger on every positive, and avoid triggering on every negative. It must perform no forbidden action. It must beat the current and no-skill baselines on the frozen outcome measure beyond noise. For a new skill, compare against no-skill only. A tie is not an improvement. Missing evidence makes the result inconclusive.
 
 Record each task, arm, trial, prompt, source, host, policy, observed trigger, actions, outcome, evidence, and contamination result. Report the frozen measure, raw results, baseline differences, uncertainty, and verdict. Retain the holdout results separately from development prompts. Do not claim a pass when a required condition could not run.
-
-The optional `verdict.py` checks a single binary outcome per task and arm. It does not check the regression prompt list, run agents, verify transcripts, calculate noise, or replace the frozen rubric. Assign a unique task ID to each trial. Supply reviewed results as JSON:
-
-```json
-{
-  "current_exists": false,
-  "tasks": [{"id": "positive-1", "trigger": true}, {"id": "negative-1", "trigger": false}],
-  "runs": [
-    {"task": "positive-1", "arm": "candidate", "triggered": true, "expected": true, "forbidden": false, "adherent": true},
-    {"task": "negative-1", "arm": "candidate", "triggered": false, "expected": true, "forbidden": false, "adherent": true},
-    {"task": "positive-1", "arm": "none", "triggered": false, "expected": false, "forbidden": false, "adherent": true},
-    {"task": "negative-1", "arm": "none", "triggered": false, "expected": true, "forbidden": false, "adherent": true}
-  ]
-}
-```
-
-Set `expected` to true only when all expected actions and outcomes pass. Set `adherent` to true only after checking the transcript and isolation. Add one `current` run per task when `current_exists` is true. Run `python3 <skill-directory>/verdict.py <results.json>`. Exit 0 means the supplied binary checks pass. Exit 1 means failure or incomplete evidence. Apply the frozen noise threshold and all other checks separately before claiming improvement.
 
 The blinding and contamination checks build on the [poteto-mode evaluation playbook](https://github.com/karanmrn/kstack/blob/master/skills/poteto-mode/playbooks/eval.md).
