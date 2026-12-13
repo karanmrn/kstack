@@ -185,6 +185,7 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`audit-agent-worktrees`](skills/audit-agent-worktrees/) | Use when auditing old agent worktrees or loose clones for unpushed work, active owners and safe removal. | kstack |
 | [`ci-failure-attribution`](skills/ci-failure-attribution/) | Use when a CI check fails and you need to determine whether the change caused the failure. | kstack |
 | [`delegate-to-model`](skills/delegate-to-model/) | Use when requesting a second opinion or handing one bounded task to another authorised model and checking its result. | kstack |
+| [`delivery-verification`](skills/delivery-verification/) | Use when verifying that a tested change matches the revision merged or deployed, including after integration changes. | kstack |
 | [`flaky-test-investigation`](skills/flaky-test-investigation/) | Use when a test fails intermittently or its result changes between runs or environments. | kstack |
 | [`formal-verification`](skills/formal-verification/) | Select verification for a code change. | kstack |
 | [`hill-climb`](skills/hill-climb/) | Use when the user asks for hill climb or an iterative four-model review against a measurable target. | kstack |
