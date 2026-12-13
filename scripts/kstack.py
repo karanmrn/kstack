@@ -407,18 +407,24 @@ LICENSE_TEXTS = {'Apache-2.0': 'Apache License\n'
 def valid_license_header(header: list[str], license_id: str) -> bool:
     title = rf"(?i)(?:the )?{re.escape(license_id)} licen[cs]e(?: \({re.escape(license_id)}\))?"
     copyright_line = r"(?i:copyright(?: \(c\)| ©)?|\(c\)|©) +[0-9]{4}(?: *[-,] *[0-9]{4})* +[a-zA-Z0-9][a-zA-Z0-9.,&'’() -]*"
-    restriction = r"(?i)\b(?:commercial|prohibited|forbidden|restricted|restriction|only|disallowed|redistribution|banned)\b"
+    restriction = r"(?i)\b(?:commercial|prohibited|forbidden|restricted|restriction|only|disallowed|redistribution|banned|resale|allowed)\b"
     return bool(header) and all(
         re.fullmatch(title, line) or (
-            re.fullmatch(copyright_line, re.sub(r"(?i)\.? +all rights reserved\.?$", "", line))
+            re.fullmatch(copyright_line, re.sub(r"(?i)\.? +all rights reserved\.*$", "", line))
             and not re.search(restriction, line)
             and not re.search(r"\s-\s", line)
+            and not re.search(r"\.(?!\s*$)(?!\s*\d{4}\s*$)", re.sub(r"(?i)\.? +all rights reserved\.*$", "", line))
         ) for line in header
     )
 
 
 def normalize_license(text: str) -> str:
     return " ".join(re.findall(r"\w+", text.casefold()))
+
+
+def license_marker(text: str, marker: str):
+    words = re.findall(r"\w+", marker)
+    return re.search(r"\b" + r"\W+".join(map(re.escape, words)) + r"\b", text, re.IGNORECASE)
 
 
 def detect_license(text: str) -> str:
@@ -431,29 +437,33 @@ def detect_license(text: str) -> str:
             if normalized == normalize_license(core):
                 return license_id
             placeholder = "Copyright [yyyy] [name of copyright owner]"
-            input_before, separator, input_after = text.partition("\nLicensed under the Apache License")
-            if separator:
-                lines = input_before.splitlines()
+            appendix = license_marker(text, "Licensed under the Apache License")
+            if appendix:
+                input_before, input_after = text[:appendix.start()], text[appendix.end():]
+                lines = input_before.rstrip().splitlines()
                 if lines and valid_license_header([lines[-1].strip()], license_id):
-                    candidate = "\n".join(lines[:-1]) + "\n" + placeholder + separator + input_after
+                    candidate = "\n".join(lines[:-1]) + "\n" + placeholder + "\nLicensed under the Apache License" + input_after
                     if normalize_license(candidate) == normalize_license(template):
                         return license_id
             continue
         body_marker = "Permission to use, copy, modify, and/or distribute" if license_id == "ISC" else "Redistribution and use in source and binary forms"
-        prefix, marker, body = text.partition(body_marker)
+        marker = license_marker(text, body_marker)
+        if not marker:
+            continue
+        prefix, body = text[:marker.start()], text[marker.start():]
         template_body = template.partition(body_marker)[1] + template.partition(body_marker)[2]
         header = [line.strip() for line in prefix.splitlines() if line.strip()]
         if license_id == "BSD-3-Clause" and valid_license_header(header, license_id):
             for line in header:
                 match = re.fullmatch(r"(?i:copyright(?: \(c\)| ©)?|\(c\)|©) +[0-9]{4}(?: *[-,] *[0-9]{4})* +(.+?)\.?", line)
                 if match:
-                    body = body.replace("Neither the name of " + match.group(1) + " nor", "Neither the name of the copyright holder nor", 1)
-        if marker and valid_license_header(header, license_id) and normalize_license(marker + body) == normalize_license(template_body):
+                    body = re.sub(r"\bneither\W+the\W+name\W+of\W+" + r"\W+".join(map(re.escape, re.findall(r"\w+", match.group(1)))) + r"\W+nor\b", "Neither the name of the copyright holder nor", body, count=1, flags=re.IGNORECASE)
+        if valid_license_header(header, license_id) and normalize_license(body) == normalize_license(template_body):
             return license_id
-    prefix, marker, body = text.partition("Permission is hereby granted, free of charge")
-    header = [line.strip() for line in prefix.splitlines() if line.strip()]
+    marker = license_marker(text, "Permission is hereby granted, free of charge")
+    header = [line.strip() for line in text[:marker.start()].splitlines() if line.strip()] if marker else []
     if (marker and valid_license_header(header, "MIT")
-            and normalize_license(marker + body) == normalize_license(MIT_BODY)):
+            and normalize_license(text[marker.start():]) == normalize_license(MIT_BODY)):
         return "MIT"
     return "unknown"
 

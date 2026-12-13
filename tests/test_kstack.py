@@ -124,6 +124,22 @@ class KstackTest(unittest.TestCase):
         self.assertEqual(kstack.detect_license(text.replace('Example', 'Example - commercial use banned')), 'unknown')
         self.assertEqual(kstack.detect_license(text + '\nCommercial use banned.\n'), 'unknown')
 
+    def test_restrictions_in_copyright_and_wrapped_body_markers(self):
+        texts = {'MIT': MIT_TEXT}
+        for license_id in ('ISC', 'BSD-2-Clause', 'BSD-3-Clause', 'Apache-2.0'):
+            text = (REPO_ROOT / 'tests/fixtures/licenses' / (license_id + '.txt')).read_text()
+            texts[license_id] = (text.replace('<year>', '2026').replace('<owner>', 'Example')
+                                 .replace('Copyright [yyyy] [name of copyright owner]', 'Copyright 2026 Example'))
+        markers = {'MIT': 'Permission is hereby', 'ISC': 'Permission to use',
+                   'BSD-2-Clause': 'Redistribution and use', 'BSD-3-Clause': 'Redistribution and use',
+                   'Apache-2.0': 'Licensed under the Apache License'}
+        for license_id, text in texts.items():
+            with self.subTest(license_id=license_id):
+                self.assertEqual(kstack.detect_license(text.replace('Example', 'Example. No resale allowed.', 1)), 'unknown')
+                marker = markers[license_id]
+                wrapped = marker.lower().replace(' ', '\n', 1)
+                self.assertEqual(kstack.detect_license(text.replace(marker, wrapped, 1)), license_id)
+
     def test_bsd_three_clause_accepts_named_copyright_holder(self):
         text = (REPO_ROOT / 'tests/fixtures/licenses/BSD-3-Clause.txt').read_text().replace('<year>', '2026').replace('<owner>', 'Example organisation')
         named = text.replace('the copyright holder', 'Example organisation', 1)
