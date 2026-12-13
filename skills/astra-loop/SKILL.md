@@ -1,6 +1,6 @@
 ---
 name: astra-loop
-description: Use when the user says "astra loop" to explore ambitious improvements with GPT Astra.
+description: Use when the user says "astra loop" or explicitly asks the strongest model to boil the ocean, pursue 100x improvements, use extreme creativity, or explore every possibility.
 ---
 
 # astra-loop
@@ -10,8 +10,8 @@ Astra proposes and ranks ideas. It does not edit files.
 
 ## Budget
 
-- Default: 2 rounds total. Run up to 4 rounds only when the user asks.
-- Stop when a round adds nothing new.
+- Default: up to 4 rounds total. Run more only when the user asks.
+- Continue while each round yields new verified ideas. Stop when a round adds none.
 - Run one Astra worker at a time. Tell Astra not to start subagents.
 - Keep a ledger for each idea: stable ID, claim, evidence, measurement, and status.
   Use proposed, verified, rejected with reason, built, or measured. Record usage only if returned.
@@ -69,9 +69,9 @@ Update the ledger after verification, rejection, implementation, and measurement
 
 ## 5. Next round and stop
 
-If the user wants another round and budget remains, send Astra the updated ledger, the
-changes, and the measurements. Ask for new ideas or material revisions grounded in the
-current target. Stop when a round adds nothing new or the budget ends.
+If the round yields new verified ideas and budget remains, send Astra the updated ledger,
+the changes, and the measurements. Ask for new ideas or material revisions grounded in
+the current target. Stop when a round adds no new verified ideas or the budget ends.
 
 Report the rounds, model if exposed, ranked ideas, ledger, measurements, and unresolved
 unknowns. A budget end or missing Astra response does not prove an idea works.
