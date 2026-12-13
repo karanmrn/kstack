@@ -108,6 +108,22 @@ class KstackTest(unittest.TestCase):
                 self.assertEqual(kstack.detect_license(text.replace('Example', 'Example - redistribution disallowed')), 'unknown')
                 self.assertEqual(kstack.detect_license(text), license_id)
 
+    def test_copyright_headers_accept_reservation_and_reject_bans(self):
+        texts = {'MIT': MIT_TEXT}
+        for license_id in ('ISC', 'BSD-2-Clause', 'BSD-3-Clause'):
+            texts[license_id] = (REPO_ROOT / 'tests/fixtures/licenses' / (license_id + '.txt')).read_text().replace('<year>', '2026').replace('<owner>', 'Example')
+        for license_id, text in texts.items():
+            with self.subTest(license_id=license_id):
+                self.assertEqual(kstack.detect_license(text.replace('Example', 'Example. All rights reserved.')), license_id)
+                self.assertEqual(kstack.detect_license(text.replace('Example', 'Example - commercial use banned')), 'unknown')
+
+    def test_apache_appendix_accepts_owner_but_rejects_restrictions(self):
+        text = (REPO_ROOT / 'tests/fixtures/licenses/Apache-2.0.txt').read_text()
+        text = text.replace('Copyright [yyyy] [name of copyright owner]', 'Copyright 2026 Example')
+        self.assertEqual(kstack.detect_license(text), 'Apache-2.0')
+        self.assertEqual(kstack.detect_license(text.replace('Example', 'Example - commercial use banned')), 'unknown')
+        self.assertEqual(kstack.detect_license(text + '\nCommercial use banned.\n'), 'unknown')
+
     def test_bsd_three_clause_accepts_named_copyright_holder(self):
         text = (REPO_ROOT / 'tests/fixtures/licenses/BSD-3-Clause.txt').read_text().replace('<year>', '2026').replace('<owner>', 'Example organisation')
         named = text.replace('the copyright holder', 'Example organisation', 1)
