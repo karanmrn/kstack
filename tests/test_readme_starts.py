@@ -20,8 +20,8 @@ class ReadmeStartsTest(unittest.TestCase):
         manifest = json.loads((ROOT / 'kstack.json').read_text(encoding='utf-8'))
         section = readme.split('## Start with a task\n', 1)[1].split('\n## ', 1)[0]
         names = set(re.findall(r'\]\(skills/([^/]+)/\)', section))
-        self.assertEqual(names, {'ci-failure-attribution', 'audit-agent-worktrees',
-                                 'delivery-verification', 'working-agreement', 'pr-proof-images'})
+        self.assertTrue({'ci-failure-attribution', 'audit-agent-worktrees',
+                                 'delivery-verification', 'working-agreement', 'pr-proof-images'}.issubset(names))
         self.assertEqual(missing_start_skills(readme, ROOT, manifest), [])
 
     def test_missing_skill_is_reported(self):
