@@ -1,6 +1,11 @@
 #!/bin/sh
 set -eu
 
+if ! command -v shellcheck >/dev/null 2>&1; then
+  echo "Install ShellCheck to check the wizard template." >&2
+  exit 1
+fi
+
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/kstack-tests.XXXXXXXX")
 scratch=$(CDPATH='' cd -- "$scratch" && pwd -P)
@@ -27,3 +32,10 @@ export BUN_INSTALL_CACHE_DIR="$scratch/bun-cache"
   bun test watch-pr
   bun run typecheck
 )
+
+for version in 6.0.3 7.0.2; do
+  npm install --prefix "$scratch/ts-$version" --ignore-scripts --no-audit --no-fund --no-package-lock \
+    dependency-cruiser@18.9.1 "typescript@$version"
+done
+python3 "$root/tests/template_checks.py" \
+  --tools "$scratch/ts-6.0.3" --unsupported-tools "$scratch/ts-7.0.2"

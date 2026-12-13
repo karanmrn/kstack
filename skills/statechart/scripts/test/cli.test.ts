@@ -838,19 +838,23 @@ for (const [what, body, words] of [
   });
 }
 
-const node26NullDiagnostic = "\nnode:internal/modules/esm/module_job:702\n    return this.module.evaluateSync();\n                       ^\n";
-const withoutNode26NullDiagnostic = (stderr: string) =>
-  stderr.startsWith(node26NullDiagnostic) ? stderr.slice(node26NullDiagnostic.length) : stderr;
-
-test("the Node diagnostic filter leaves a real stack trace visible", () => {
-  const stderr = `${node26NullDiagnostic}null\n    at view.mjs:1:1\n`;
-  assert.throws(() => assert.equal(withoutNode26NullDiagnostic(stderr), "null\n"));
+test("the CLI preserves a stack trace printed by the view before it throws null", () => {
+  const view = writeView(`
+    const stack = new Error("view failed").stack;
+    console.log(stack);
+    console.error(stack);
+    throw null;
+  `);
+  const r = run(path.join(corpus, "Login"), { view });
+  assert.equal(r.status, 2);
+  assert.match(r.stdout, /^Error: view failed\n +at .*view\.mjs:/);
+  assert.equal(r.stderr, `${r.stdout}null\n`);
 });
 
 test("a view module that throws null stops the command with exit 2 and no stack trace", () => {
   const r = run(path.join(corpus, "Login"), { view: writeView("throw null;\n") });
-  r.stderr = withoutNode26NullDiagnostic(r.stderr);
   assert.equal(r.status, 2);
+  assert.equal(r.stdout, "");
   assert.equal(r.stderr, "null\n");
   assert.deepEqual(r.files, []);
   assert.deepEqual(r.configs, {});

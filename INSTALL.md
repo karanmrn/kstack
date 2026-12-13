@@ -97,13 +97,22 @@ The following steps select and copy core skills, then generate documentation for
    python3 scripts/kstack.py render
    ```
 
-4. Run the tests:
+4. Run the combined tests. Install Python 3.10 or later, Node with npm, Bun, Bash and ShellCheck first.
+   Use Node 22.18 through 22.x or Node 23.6 or later.
 
    ```bash
    ./scripts/test-all.sh
    ```
 
-   This runs the Python suite, the statechart suite, and the pstack watcher tests and typecheck.
+   The script installs dependencies in a temporary directory. It runs the Python and statechart suites,
+   the pstack watcher tests and typecheck, and the template checks below.
+   Run the command once with Node 24 first on `PATH` and once with Node 26 first.
+
+   - The boundary check uses dependency-cruiser 18.9.1 with TypeScript 6.0.3.
+     It requires a nonzero module count, rejects a private import and passes after the repair.
+     It also checks that the wrapper rejects zero modules and unsupported TypeScript 7.0.2.
+   - The wizard template must pass `bash -n` and ShellCheck.
+
    Before merging overlapping pull requests, check their combined revision in order:
 
    ```bash
@@ -117,23 +126,6 @@ The following steps select and copy core skills, then generate documentation for
    The test output includes skips. The command fails if rendering changes tracked or untracked files.
    It never pushes. Repeat the check if an input or `master` changes.
    The Python suite checks that generated files match that commit's manifest and skill files.
-   It needs Python 3.10 or later, Node 22.18 to 22.x or 23.6 or later, and Bun.
-   It installs test dependencies in a temporary directory.
-   Run it with each supported Node version on the PATH when checking runtime compatibility.
-
-   To check the TypeScript boundary and wizard templates, install ShellCheck first.
-   Install the supported tool versions in a fresh temporary npm prefix:
-
-   ```bash
-   npm install --prefix <npm-prefix> --ignore-scripts --no-audit --no-fund dependency-cruiser@18.9.1 'typescript@>=2.0.0 <7.0.0 || >=7.1.0 <8.0.0'
-   npm install --prefix <unsupported-prefix> --ignore-scripts --no-audit --no-fund dependency-cruiser@18.9.1 typescript@7.0.2
-   python3 tests/template_checks.py --tools <npm-prefix> --unsupported-tools <unsupported-prefix>
-   ```
-
-   The TypeScript range excludes 7.0.x, which dependency-cruiser 18.9.1 does not support.
-   The check requires a nonzero module count, a rejected private import, a clean rerun,
-   and a ShellCheck-clean wizard. If the check reports zero modules, inspect the supported
-   TypeScript versions with `<npm-prefix>/node_modules/.bin/depcruise --info`.
 
 ## Daily sync
 
