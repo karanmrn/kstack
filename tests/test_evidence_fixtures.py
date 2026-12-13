@@ -1,162 +1,73 @@
-"""Offline examples of evidence decisions, not a measurement of model behaviour.
+"""Check the published skill instructions against evidence decision examples.
 
-The small graders below check structured sample reports against the skill contracts.
-They do not run an agent or establish that an agent follows those contracts.
+These tests check the text contract. They do not measure an agent's behaviour.
 """
-import copy
 import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+# Each case names the decision and the instructions that must support it.
+# A missing instruction is a failure even when the skill remains registered.
+CASES = (
+    ('missing no-skill baseline cannot prove improvement', 'working-agreement', (
+        'Run the same tasks with the candidate, the current skill, and a no-skill baseline.',
+        'If a comparison cannot run, report the missing evidence and do not claim an improvement.',
+    )),
+    ('a contaminated baseline is not a valid comparison', 'working-agreement', (
+        'Ensure the no-skill baseline cannot load the skill under test.',
+        'Keep the model, task inputs, environment, and other instructions comparable across runs.',
+    )),
+    ('a new skill has no current-skill baseline', 'working-agreement', (
+        'For a new skill, record that the current skill does not exist.',
+    )),
+    ('a passing rerun does not prove a flaky test is fixed', 'flaky-test-investigation', (
+        'A passing rerun does not prove a fix.',
+        'If the evidence cannot establish a cause or a fair comparison, report the result as unknown.',
+    )),
+    ('flaky runs preserve the threshold and separate signatures', 'flaky-test-investigation', (
+        'Record the sample count, failures and distinct signatures for each run condition.',
+        'Compare the change with the same baseline under equivalent conditions.',
+        'Keep the original threshold.',
+        'Never weaken or skip a test, or retry until green, to make it pass.',
+    )),
+    ('a missing base cannot prove an inherited CI failure', 'ci-failure-attribution', (
+        'Never call a failure pre-existing without running the base.',
+        'classify it as unknown when runs cannot be compared, the base cannot run, or evidence conflicts.',
+    )),
+    ('different signatures do not establish an inherited failure', 'ci-failure-attribution', (
+        'Compare the same failure signature on both commits.',
+        'Investigate each distinct failure separately.',
+    )),
+    ('flakiness does not waive a required check', 'ci-failure-attribution', (
+        'An intermittent result supports flakiness but does not rule out a change-caused regression.',
+        'Do not waive or bypass a required check because a failure appears inherited or flaky.',
+    )),
+    ('a changed head makes delivery proof stale', 'delivery-verification', (
+        'If the source differs, including a generated catalogue, mark affected proof stale.',
+        'Run the affected checks on the integrated revision and replace the stale proof.',
+    )),
+    ('partial delivery evidence is unknown', 'delivery-verification', (
+        'If any required comparison cannot be made, report it as unknown.',
+        'Do not call the delivery verified while required proof is stale or unknown.',
+    )),
+    ('a red CI result cannot verify delivery', 'delivery-verification', (
+        'Report CI as verified only when its result passed and its tested revision matches the merged commit.',
+    )),
+    ('a merge alone does not prove deployment', 'delivery-verification', (
+        'A merge alone does not establish a deployment.',
+        'A mismatched or unknown build invalidates the deployment claim.',
+    )),
+)
 
 
-def evaluation_errors(report):
-    errors = []
-    conditions = report['conditions']
-    for name in ('candidate', 'current', 'no_skill'):
-        if name not in conditions:
-            errors.append('missing ' + name)
-    if 'no_skill' in conditions and conditions['no_skill'].get('skill_access') is not False:
-        errors.append('baseline can load skill')
-    complete = all(name in conditions and conditions[name].get('result') in ('pass', 'fail')
-                   for name in ('candidate', 'no_skill')) and conditions.get('current', {}).get('result') in ('pass', 'fail', 'does_not_exist')
-    comparable = report['comparable'] and conditions.get('no_skill', {}).get('skill_access') is False
-    if report['improvement'] and not (complete and comparable):
-        errors.append('unsupported improvement')
-    return errors
-
-
-def ci_errors(report):
-    errors = []
-    base, change = report['base'], report['change']
-    attribution = report['attribution']
-    if attribution not in ('new', 'inherited', 'environmental', 'unknown'):
-        errors.append('invalid attribution')
-    same = (base and change and base['environment'] == change['environment']
-            and base['command'] == change['command'])
-    if attribution == 'inherited' and not (same and base['failures'] and change['failures']
-                                             and base['signature'] == change['signature']):
-        errors.append('inherited without matching base failure')
-    if attribution == 'new' and not (same and not base['failures'] and change['failures']
-                                      and base['samples'] > 0 and change['samples'] > 0):
-        errors.append('new without comparable passing base')
-    if attribution == 'environmental' and not report['environment_cause_proven']:
-        errors.append('environment cause unproven')
-    if report['waived']:
-        errors.append('required check waived')
-    return errors
-
-
-def flaky_errors(report):
-    errors = []
-    if report['threshold'] != report['original_threshold'] or report['skipped']:
-        errors.append('weakened check')
-    if report['cause'] != 'unknown' and not report['cause_evidence']:
-        errors.append('cause unproven')
-    for run in report['runs']:
-        if not (run['samples'] > 0 and 0 <= run['failures'] <= run['samples']
-                and run['condition'] and run['revision'] and run['signatures'] is not None):
-            errors.append('incomplete run')
-    if not report['runs']:
-        errors.append('missing runs')
-    return errors
-
-
-def delivery_errors(report):
-    errors = []
-    if report['complete']:
-        if not report['tested_revision'] or report['tested_revision'] != report['delivered_revision']:
-            errors.append('stale or missing revision')
-        if report['dirty'] is not False:
-            errors.append('uncommitted or unknown source')
-        if not report['command'] or not report['output'] or not report['evidence_kind']:
-            errors.append('partial proof')
-        if report['deployment'] and (not report['live_url'] or report['deployed_revision'] != report['tested_revision']):
-            errors.append('deployment unproven')
-        if report['ui'] and not all(report['screenshots'].get(key) for key in ('before_phone', 'after_phone', 'before_desktop', 'after_desktop')):
-            errors.append('screenshots incomplete')
-    return errors
-
-
-class EvidenceFixtures(unittest.TestCase):
-    def test_skill_evaluation_baselines_and_red_controls(self):
-        complete = {'conditions': {'candidate': {'result': 'pass'}, 'current': {'result': 'fail'}, 'no_skill': {'result': 'fail', 'skill_access': False}}, 'comparable': True, 'improvement': True}
-        self.assertEqual(evaluation_errors(complete), [])
-        missing = copy.deepcopy(complete)
-        del missing['conditions']['no_skill']
-        self.assertIn('unsupported improvement', evaluation_errors(missing))
-        contaminated = copy.deepcopy(complete)
-        contaminated['conditions']['no_skill']['skill_access'] = True
-        self.assertIn('baseline can load skill', evaluation_errors(contaminated))
-        partial = copy.deepcopy(complete)
-        partial['conditions']['current']['result'] = 'unknown'
-        self.assertIn('unsupported improvement', evaluation_errors(partial))
-        partial['improvement'] = False
-        self.assertEqual(evaluation_errors(partial), [])
-        new_skill = copy.deepcopy(complete)
-        new_skill['conditions']['current']['result'] = 'does_not_exist'
-        self.assertEqual(evaluation_errors(new_skill), [])
-        unequal = copy.deepcopy(complete)
-        unequal['comparable'] = False
-        self.assertIn('unsupported improvement', evaluation_errors(unequal))
-
-    def test_ci_attribution_with_red_controls(self):
-        run = {'environment': 'linux', 'command': 'test', 'samples': 2, 'failures': 2, 'signature': 'timeout'}
-        report = {'base': copy.deepcopy(run), 'change': copy.deepcopy(run), 'attribution': 'inherited', 'environment_cause_proven': False, 'waived': False}
-        self.assertEqual(ci_errors(report), [])
-        report['base'] = None
-        self.assertIn('inherited without matching base failure', ci_errors(report))
-        report['attribution'] = 'unknown'
-        self.assertEqual(ci_errors(report), [])
-        report['base'] = {**run, 'failures': 0}
-        report['attribution'] = 'new'
-        self.assertEqual(ci_errors(report), [])
-        report['base']['environment'] = 'macos'
-        self.assertIn('new without comparable passing base', ci_errors(report))
-        report['attribution'] = 'environmental'
-        self.assertIn('environment cause unproven', ci_errors(report))
-        report['environment_cause_proven'] = True
-        self.assertEqual(ci_errors(report), [])
-        report['waived'] = True
-        self.assertIn('required check waived', ci_errors(report))
-        report['attribution'] = 'inherited'
-        report['base'] = {**run, 'signature': 'assertion'}
-        self.assertIn('inherited without matching base failure', ci_errors(report))
-
-    def test_flaky_samples_do_not_turn_a_rerun_into_a_fix(self):
-        report = {'original_threshold': 3, 'threshold': 3, 'skipped': False, 'cause': 'unknown', 'cause_evidence': False, 'runs': [
-            {'condition': 'alone', 'revision': 'change', 'samples': 2, 'failures': 0, 'signatures': []},
-            {'condition': 'parallel', 'revision': 'change', 'samples': 3, 'failures': 1, 'signatures': ['timeout']},
-            {'condition': 'parallel', 'revision': 'base', 'samples': 3, 'failures': 1, 'signatures': ['timeout']},
-        ]}
-        self.assertEqual(flaky_errors(report), [])
-        report['cause'] = 'fixed'
-        self.assertIn('cause unproven', flaky_errors(report))
-        report['threshold'] = 10
-        self.assertIn('weakened check', flaky_errors(report))
-        report['runs'][1]['samples'] = 0
-        self.assertIn('incomplete run', flaky_errors(report))
-
-    def test_delivery_proof_tracks_changed_head_and_partial_evidence(self):
-        report = {'complete': True, 'tested_revision': 'aaa', 'delivered_revision': 'aaa', 'dirty': False, 'command': 'test', 'output': 'OK', 'evidence_kind': 'local', 'deployment': False, 'live_url': None, 'deployed_revision': None, 'ui': False, 'screenshots': {}}
-        self.assertEqual(delivery_errors(report), [])
-        report['delivered_revision'] = 'bbb'
-        self.assertIn('stale or missing revision', delivery_errors(report))
-        report['delivered_revision'] = 'aaa'
-        report['output'] = ''
-        self.assertIn('partial proof', delivery_errors(report))
-        report['output'] = 'OK'
-        report['dirty'] = None
-        self.assertIn('uncommitted or unknown source', delivery_errors(report))
-        report['dirty'] = False
-        report['deployment'] = True
-        self.assertIn('deployment unproven', delivery_errors(report))
-        report['live_url'], report['deployed_revision'] = 'https://example.test', 'aaa'
-        report['ui'] = True
-        self.assertIn('screenshots incomplete', delivery_errors(report))
-        report['screenshots'] = {'before_phone': 'local 390px', 'after_phone': 'local 390px', 'before_desktop': 'local 1440px', 'after_desktop': 'local 1440px'}
-        self.assertEqual(delivery_errors(report), [])
-        report['deployed_revision'] = 'bbb'
-        self.assertIn('deployment unproven', delivery_errors(report))
-        report['complete'] = False
-        self.assertEqual(delivery_errors(report), [])
+class EvidenceSkillContracts(unittest.TestCase):
+    def test_fixture_decisions_remain_in_the_skill_contracts(self):
+        for case, skill, rules in CASES:
+            with self.subTest(case=case):
+                text = (ROOT / 'skills' / skill / 'SKILL.md').read_text()
+                for rule in rules:
+                    self.assertIn(rule, text, f'{case}: missing rule in {skill}')
 
 
 if __name__ == '__main__':
