@@ -12,8 +12,10 @@ SCRIPT = Path(__file__).resolve().parents[1] / 'scripts' / 'install.py'
 sys.path.insert(0, str(SCRIPT.parent))
 
 import install as optional_install
+import kstack
 
 MIT_TEXT = (SCRIPT.parent.parent / 'LICENSE').read_text().replace('Karan Manoharan', 'Example')
+APACHE_TEXT = (SCRIPT.parent.parent / 'tests/fixtures/licenses/Apache-2.0.txt').read_text()
 
 
 class OptionalInstallTest(unittest.TestCase):
@@ -114,6 +116,53 @@ class OptionalInstallTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         for skill in self.skills:
             self.assertFalse((self.target / skill['name']).exists())
+
+    def test_link_only_skills_are_skipped_for_family_and_all(self):
+        for license_id in ('none', 'unknown'):
+            self.skills.append({'name': 'link-' + license_id, 'family': 'design', 'source': '/missing',
+                                'path': 'skills/link-only', 'commit': self.revision, 'license': license_id})
+        self.write_manifest()
+        for selection in ('design', 'all'):
+            with self.subTest(selection=selection):
+                home = self.home / selection
+                result = self.run_installer('--optional', selection, home=home)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertTrue((home / '.agents/skills/animate/SKILL.md').is_file())
+                for license_id in ('none', 'unknown'):
+                    self.assertFalse((home / '.agents/skills' / ('link-' + license_id)).exists())
+
+    def test_catalog_marks_unrecognised_licences_link_only(self):
+        optional = [dict(self.skills[0], name=name, license=license_id) for name, license_id in
+                    [('unlicensed', 'none'), ('restricted', 'unknown'), ('permitted', 'MIT')]]
+        manifest = {'skills': [], 'families': [], 'repository': 'example/repo', 'optional': optional}
+        catalog = kstack.render_catalog(self.root, manifest)
+        self.assertIn('| `unlicensed` (link-only) | design |', catalog)
+        self.assertIn('| `restricted` (link-only) | design |', catalog)
+        self.assertIn('| `permitted` | design |', catalog)
+
+    def test_skill_level_apache_licence_and_references_are_installed(self):
+        skill = self.skills[0]
+        source = self.upstream / skill['path']
+        (self.upstream / 'LICENSE').unlink()
+        (source / 'LICENSE').unlink()
+        (source / 'LICENSE.txt').write_text(APACHE_TEXT)
+        (source / 'references').mkdir()
+        (source / 'references/prompt-template.md').write_text('Threat model template')
+        self.commit()
+        skill['commit'] = subprocess.check_output(
+            ['git', '-C', str(self.upstream), 'rev-parse', 'HEAD'], text=True
+        ).strip()
+        self.write_manifest()
+
+        result = self.run_installer('--optional', 'design')
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        installed = self.target / skill['name']
+        self.assertEqual((installed / 'references/prompt-template.md').read_text(), 'Threat model template')
+        note = (installed / 'UPSTREAM.md').read_text()
+        self.assertIn('Apache-2.0', note)
+        self.assertIn(APACHE_TEXT.rstrip(), note)
+        self.assertIn(skill['commit'], note)
 
     def test_restrictive_skill_licence_overrides_mit_root(self):
         (self.upstream / 'LICENSE').write_text(MIT_TEXT)

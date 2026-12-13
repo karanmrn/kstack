@@ -1131,6 +1131,22 @@
   ],
   "optional": [
     {
+      "name": "vercel-composition-patterns",
+      "family": "design",
+      "source": "vercel-labs/agent-skills",
+      "path": "skills/composition-patterns",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "license": "none"
+    },
+    {
+      "name": "vercel-react-best-practices",
+      "family": "design",
+      "source": "vercel-labs/agent-skills",
+      "path": "skills/react-best-practices",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "license": "none"
+    },
+    {
       "name": "animate",
       "family": "design",
       "source": "emilkowalski/skills",
@@ -1441,6 +1457,14 @@
       "path": "plugins/rpi/skills/rpi",
       "commit": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
       "license": "MIT"
+    },
+    {
+      "name": "security-threat-model",
+      "family": "workflows",
+      "source": "openai/skills",
+      "path": "skills/.curated/security-threat-model",
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "license": "Apache-2.0"
     },
     {
       "name": "show-me",
