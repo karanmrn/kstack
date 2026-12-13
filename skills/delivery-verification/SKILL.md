@@ -5,6 +5,8 @@ description: Use when verifying that a tested change matches the revision merged
 
 # Delivery verification
 
+Requires: `working-agreement` and `pr-proof-images`. Before starting, locate both installed skills. If either is missing, stop and name each skill to install.
+
 Use the [working agreement's delivery evidence](../working-agreement/SKILL.md#record-delivery-evidence) for the evidence format and release boundaries. This procedure checks each revision separately. It does not authorise a merge or deployment.
 
 ## 1. Identify the change
