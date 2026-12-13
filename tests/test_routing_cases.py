@@ -108,7 +108,11 @@ class RoutingCasesTest(unittest.TestCase):
             self.assertIn(url, {entry[0] for entry in links[skill['name']]})
         for skill in manifest['optional']:
             url = f"https://github.com/{skill['source']}/tree/{skill['commit']}/{skill['path']}"
-            self.assertIn((url, skill['family']), {entry[:2] for entry in links[skill['name']]})
+            families = {skill['family'], *skill.get('additional_families', [])}
+            self.assertTrue(any(
+                entry[0] == url and {family.strip() for family in entry[1].split(',')} == families
+                for entry in links[skill['name']]
+            ), skill['name'])
 
 
 
