@@ -196,6 +196,40 @@ class WatcherTest(unittest.TestCase):
                 self.assertIn('green on', output)
                 self.assertNotIn('ready on', output)
 
+    def test_actionable_merge_states_stop_before_checks_or_review(self):
+        for state in ('DIRTY', 'BEHIND', 'BLOCKED', 'DRAFT', 'UNSTABLE', 'HAS_HOOKS'):
+            with self.subTest(state=state):
+                data = pr()
+                data['mergeStateStatus'] = state
+                watcher = self.watcher(data, None)
+                watcher.fetch_checks = lambda: {'unit': {'bucket': 'pending'}}
+                code, output = self.outcome(watcher)
+                self.assertEqual(code, 1, output)
+                self.assertIn('merge state is ' + state, output)
+
+    def test_only_current_summary_edits_produce_current_head_events(self):
+        for bot in ('greptile', 'macroscope'):
+            with self.subTest(bot=bot):
+                author = {'login': bot + '[bot]', '__typename': 'Bot'}
+                current = {'author': author, 'id': 'current',
+                           'body': 'Reviewed revision ' + HEAD + '\nVerdict: initial', 'url': 'current-url'}
+                stale = {'author': author, 'id': 'stale',
+                         'body': 'Reviewed revision ' + 'b' * 40 + '\nVerdict: initial', 'url': 'stale-url'}
+                watcher = self.watcher(pr(comments=[current, stale]), None)
+                watcher.until = 'green'
+                watcher.fetch_checks = lambda: {'unit': {'bucket': 'pending'}}
+                watcher.baseline = False
+                with contextlib.redirect_stdout(io.StringIO()):
+                    watcher.poll()
+                current['body'] += '\nUpdated current'
+                stale['body'] += '\nUpdated stale'
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    watcher.poll()
+                self.assertIn('summary changed on', out.getvalue())
+                self.assertIn('current-url', out.getvalue())
+                self.assertNotIn('stale-url', out.getvalue())
+
     def test_ready_excludes_stale_summaries(self):
         author = {'login': 'greptile[bot]', '__typename': 'Bot'}
         comments = [{'author': author, 'id': rev[0],

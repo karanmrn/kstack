@@ -27,12 +27,14 @@ branch conflicts.
   working on.
 - **A wake is news, not a merge decision.** Check the merge gate yourself.
   Require a trusted Greptile or Macroscope review on the full current head SHA,
-  or a trusted summary with an explicit matching revision. Trust only Bot accounts
+  or a trusted summary naming the full 40-character current head SHA as its reviewed revision.
+  Reject abbreviated or conflicting revisions. Trust only Bot accounts
   named `greptile[bot]`, `greptile-apps[bot]`, or `macroscope[bot]`. Read the summary.
   For a requested rerun, record the reviewer and trigger time before the request.
   Require evidence from that reviewer newer than the trigger. Read every page of
   unresolved review threads and reassess each finding against current code.
-  Recheck the head before reporting readiness. A missing page prevents readiness.
+  Require merge state `CLEAN` before reporting readiness or merging. Reject every
+  other merge state. Recheck the head before reporting readiness. A missing page prevents readiness.
 - **Unwatch when you hand off.** A watched thread stays in Working and out of
   the user's inbox. When you stop (ready, blocked, or asking the user a question),
   call `unwatch_pull_request` first. A merge or close ends the watch on its
@@ -126,7 +128,7 @@ user, and ask before closing the PR unless closure was explicitly authorized.
 If nothing has changed, stay quiet rather than posting filler comments. Stop
 when the selected `pr-wait` condition passes, or in T3 Code when the merge gate
 passes on the latest head. A `green` result confirms checks only. Check review
-evidence, unresolved threads, and merge eligibility before reporting readiness.
+evidence, unresolved threads, and a `CLEAN` merge state before reporting readiness.
 Merge only when the user explicitly requested it. Otherwise report readiness
 only after those checks pass. Right before a merge, run `git fetch` and check
 the PR again. Never merge when it is BEHIND or DIRTY, or when base commits

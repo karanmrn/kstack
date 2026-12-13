@@ -502,7 +502,7 @@ class Watcher:
                 tag = " (advisory, not waited on)" if bot in ADVISORY_BOTS else ""
                 self.emit(key, f"{bot} finished on {short}{': ' + detail if detail else ''}{tag}")
             if bot in GATING_BOTS:
-                for s in summaries:
+                for s in matching_summaries:
                     new, old = digest(s["body"]), self.state["summaries"].get(s["id"])
                     self.state["summaries"][s["id"]] = new
                     if was_done and old and old != new:
@@ -558,18 +558,19 @@ class Watcher:
             if green and self.until == "green":
                 self.reported.add(checks_key)
                 self.finish(0, [f"green on {short}: {summary}{self.behind(base, base_oid, head)}"])
-            if self.until == "ready" and merge_state == "DIRTY":
-                self.finish(1, [dirty_line])
+            if self.until == "ready":
+                if merge_state == "DIRTY":
+                    self.finish(1, [dirty_line])
+                if merge_state == "BEHIND":
+                    self.finish(1, [behind_line])
+                if merge_state in ("BLOCKED", "DRAFT", "UNSTABLE", "HAS_HOOKS"):
+                    self.finish(1, [f"merge state is {merge_state}: merge eligibility is blocked"])
             # ready waits for Greptile or Macroscope, never for CodeRabbit.
             if green and reviewed:
                 if self.fetch_head() != head:
                     raise GhError("head changed before readiness check", True)
                 if unresolved:
                     self.finish(1, [f"blocked by {len(unresolved)} unresolved threads on {short}: {' '.join(unresolved)}"])
-                if merge_state == "BEHIND":
-                    self.finish(1, [behind_line])
-                if merge_state in ("BLOCKED", "DRAFT", "UNSTABLE", "HAS_HOOKS"):
-                    self.finish(1, [f"merge state is {merge_state}: merge eligibility is blocked"])
                 if merge_state != "CLEAN":
                     return
                 self.reported.add(checks_key)
