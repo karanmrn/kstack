@@ -159,6 +159,7 @@ Each vendored folder has an `UPSTREAM.md` with its source commit and licence.
 | [`formal-verification`](skills/formal-verification/) | kstack | Select verification for a code change. Use for invariants, generated tests, or model checking of state, retries, and concurrency. | kstack | kstack |
 | [`hill-climb`](skills/hill-climb/) | kstack | Use when the user asks for hill climb or an iterative four-model review against a measurable target. | kstack | kstack |
 | [`mac-disk-cleanup`](skills/mac-disk-cleanup/) | kstack | Use when measuring or reclaiming space on a developer Mac. Send agent checkout decisions to audit-agent-worktrees. | kstack | kstack |
+| [`megacook`](skills/megacook/) | kstack | Use when the user says "megacook" to divide work among available AI subscriptions by task difficulty. | kstack | kstack |
 | [`openrouter`](skills/openrouter/) | kstack | Use when the user names OpenRouter or asks to list, price, compare or launch models through its API. | kstack | kstack |
 | [`pr-proof-images`](skills/pr-proof-images/) | kstack | Use when a visible change needs before and after images in the PR body or a GitHub image upload fails. | kstack | kstack |
 | [`supervise-agent-fleet`](skills/supervise-agent-fleet/) | kstack | Use when assigned to supervise multiple coding workers, review their pull requests or coordinate an approved merge wave. | kstack | kstack |

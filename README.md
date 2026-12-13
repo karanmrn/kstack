@@ -189,6 +189,7 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`formal-verification`](skills/formal-verification/) | Select verification for a code change. | kstack |
 | [`hill-climb`](skills/hill-climb/) | Use when the user asks for hill climb or an iterative four-model review against a measurable target. | kstack |
 | [`mac-disk-cleanup`](skills/mac-disk-cleanup/) | Use when measuring or reclaiming space on a developer Mac. | kstack |
+| [`megacook`](skills/megacook/) | Use when the user says "megacook" to divide work among available AI subscriptions by task difficulty. | kstack |
 | [`openrouter`](skills/openrouter/) | Use when the user names OpenRouter or asks to list, price, compare or launch models through its API. | kstack |
 | [`pr-proof-images`](skills/pr-proof-images/) | Use when a visible change needs before and after images in the PR body or a GitHub image upload fails. | kstack |
 | [`supervise-agent-fleet`](skills/supervise-agent-fleet/) | Use when assigned to supervise multiple coding workers, review their pull requests or coordinate an approved merge wave. | kstack |

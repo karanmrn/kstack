@@ -537,6 +537,11 @@
       "license": "MIT"
     },
     {
+      "name": "megacook",
+      "source": "karanmrn/kstack",
+      "path": "skills/megacook"
+    },
+    {
       "name": "migrate-to-shoehorn",
       "source": "mattpocock/skills",
       "path": "skills/misc/migrate-to-shoehorn",
