@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """pr-wait: watch one GitHub pull request and print one line per real event.
 
-  pr-wait <pr> [--repo owner/name] [--until green|ready|any-change] [--interval 20]
+See the babysit-pr SKILL.md for usage and readiness instructions.
 
 <pr> is a PR number or PR URL. Without --repo, the repo comes from the URL or
 from the current checkout. Stdout carries only events, one line each, so a
@@ -27,8 +27,8 @@ Events
   - all checks finished on the head (one summary line)
   - a new comment, review, thread, or thread reply from someone other than the
     PR author or the gh user
-  - Greptile, Macroscope, or CodeRabbit finished on the head, or a Greptile or
-    Macroscope summary changed after that
+  - Greptile, Macroscope, or CodeRabbit has review evidence on the head and no
+    pending bot checks, or a Greptile or Macroscope summary changed after that
   - the base branch moved and the new commits touch files in this PR
   - merge state became BEHIND or DIRTY
   - the PR merged or closed
@@ -56,11 +56,14 @@ import subprocess
 import sys
 import time
 from collections.abc import Sequence
+from datetime import datetime
 from pathlib import Path
 from typing import Any, NoReturn
 
 GATING_BOTS = ("greptile", "macroscope")
 ADVISORY_BOTS = ("coderabbit",)
+TRUSTED_BOTS = {"greptile": {"greptile[bot]", "greptile-apps[bot]"},
+                "macroscope": {"macroscope[bot]"}, "coderabbit": {"coderabbitai[bot]"}}
 # CI and deploy bots report through checks. Their PR comments are status reports.
 STATUS_BOTS = ("github-actions", "vercel", "netlify", "railway", "cloudflare")
 STATE_DIR = Path.home() / ".local" / "state" / "pr-wait"
@@ -79,18 +82,19 @@ FAILED = ("fail", "cancel")
 RANK = {"fail": 4, "cancel": 3, "pending": 2, "pass": 1, "skipping": 0}
 
 QUERY = """
-query($owner: String!, $name: String!, $number: Int!) {
+query($owner: String!, $name: String!, $number: Int!, $cursor: String) {
   viewer { login }
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
       url state headRefOid baseRefName mergeStateStatus
       author { login }
       baseRef { target { oid } }
-      comments(last: 100) { nodes { id url body author { login __typename } } }
+      comments(last: 100) { nodes { id url body createdAt updatedAt author { login __typename } } }
       reviews(last: 100) {
-        nodes { id url state body commit { oid } author { login __typename } }
+        nodes { id url state body submittedAt commit { oid } author { login __typename } }
       }
-      reviewThreads(last: 100) {
+      reviewThreads(first: 100, after: $cursor) {
+        pageInfo { hasNextPage endCursor }
         nodes {
           isResolved path line
           comments(first: 100) { nodes { id url body author { login __typename } } }
@@ -151,6 +155,13 @@ def bot_name(text: str | None) -> str | None:
 def who(node: Json) -> tuple[str, bool]:
     author = node.get("author") or {}
     return author.get("login") or "ghost", author.get("__typename") == "Bot"
+
+
+def timestamp(value: str) -> datetime:
+    result = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if result.utcoffset() is None:
+        raise ValueError("timestamp must include a timezone")
+    return result
 
 
 def plain(body: str) -> str:
@@ -246,8 +257,9 @@ def required_checks(repo: str, base: str) -> set[str]:
 
 
 class Watcher:
-    def __init__(self, repo: str, pr: int, until: str, interval: int) -> None:
+    def __init__(self, repo: str, pr: int, until: str, interval: int, since: datetime | None = None, reviewer: str | None = None) -> None:
         self.repo, self.pr, self.until, self.interval = repo, pr, until, interval
+        self.since, self.reviewer = since, reviewer
         self.owner, self.name = repo.split("/")
         self.path = STATE_DIR / f"{repo.replace('/', '__')}__{pr}.json"
         state = self.load()
@@ -296,14 +308,45 @@ class Watcher:
         sys.exit(code)
 
     def fetch_pr(self) -> Json:
-        proc = gh([
-            "api", "graphql", "-f", f"query={QUERY}",
-            "-f", f"owner={self.owner}", "-f", f"name={self.name}", "-F", f"number={self.pr}",
-        ])
-        data = json.loads(proc.stdout)["data"]
-        pr = data["repository"]["pullRequest"]
-        pr["viewer"] = data["viewer"]["login"]
+        cursor = None
+        seen_cursors: set[str] = set()
+        pr = None
+        threads: list[Json] = []
+        while True:
+            args = [
+                "api", "graphql", "-f", f"query={QUERY}",
+                "-f", f"owner={self.owner}", "-f", f"name={self.name}", "-F", f"number={self.pr}",
+            ]
+            if cursor is not None:
+                args.extend(["-f", f"cursor={cursor}"])
+            data = json.loads(gh(args).stdout)["data"]
+            page = data["repository"]["pullRequest"]
+            if pr is None:
+                pr = page
+                pr["viewer"] = data["viewer"]["login"]
+            elif page["headRefOid"] != pr["headRefOid"]:
+                raise GhError("head changed while reading review threads", True)
+            connection = page["reviewThreads"]
+            threads.extend(connection["nodes"])
+            info = connection["pageInfo"]
+            if not info["hasNextPage"]:
+                break
+            cursor = info["endCursor"]
+            if not cursor or cursor in seen_cursors:
+                raise GhError("invalid review thread pagination cursor", False)
+            seen_cursors.add(cursor)
+        pr["reviewThreads"]["nodes"] = threads
         return pr
+
+    def fetch_head(self) -> str:
+        query = """query($owner: String!, $name: String!, $number: Int!) {
+          repository(owner: $owner, name: $name) {
+            pullRequest(number: $number) { headRefOid }
+          }
+        }"""
+        proc = gh(["api", "graphql", "-f", f"query={query}",
+                   "-f", f"owner={self.owner}", "-f", f"name={self.name}", "-F", f"number={self.pr}"])
+        return json.loads(proc.stdout)["data"]["repository"]["pullRequest"]["headRefOid"]
 
     def fetch_checks(self) -> dict[str, Json]:
         # gh pr checks exits 8 while checks are pending and 1 when one failed.
@@ -412,20 +455,33 @@ class Watcher:
                 kind = "new thread" if index == 0 else "thread reply"
                 self.emit(f"c:{comment['id']}", f"{kind} from {login} on {where}: {snippet(comment['body'])} {comment['url']}")
 
-        # Review bots on the current head. A bot with checks is done when they
-        # finish. Otherwise it is done once it reviews the head commit or its
-        # summary names the head.
+        # A finished check is not proof that a bot reviewed the current head.
+        # Require a review or a summary naming the revision as well.
         bot_status: dict[str, str] = {}
         reviewed: list[str] = []
+        ready_summaries: list[Json] = []
+        ready_reviews: list[Json] = []
         for bot in GATING_BOTS + ADVISORY_BOTS:
             own_checks = {name: c for name, c in checks.items() if bot_name(name) == bot}
-            summaries = [c for c in comments if bot_name(who(c)[0]) == bot]
-            own_reviews = [r for r in reviews if bot_name(who(r)[0]) == bot]
-            on_head = any((r.get("commit") or {}).get("oid") == head for r in own_reviews)
-            if own_checks:
-                done = all(c["bucket"] != "pending" for c in own_checks.values())
-            else:
-                done = on_head or any(short in s["body"] for s in summaries)
+            def trusted(node: Json) -> bool:
+                login, is_bot = who(node)
+                return is_bot and login.lower() in TRUSTED_BOTS[bot]
+
+            def fresh(node: Json, field: str) -> bool:
+                if self.since is None:
+                    return True
+                try:
+                    return timestamp(node[field]) > self.since
+                except (KeyError, TypeError, ValueError):
+                    return False
+
+            summaries = [c for c in comments if trusted(c)]
+            own_reviews = [r for r in reviews if trusted(r)]
+            on_head = [r for r in own_reviews if (r.get("commit") or {}).get("oid") == head and fresh(r, "submittedAt")]
+            revision = re.compile(r"(?im)^\s*(?:\*\*)?reviewed revision(?:\*\*)?\s*:?\s*`?([0-9a-f]{7,40})`?\s*$")
+            matching_summaries = [s for s in summaries if fresh(s, "updatedAt") and any(
+                head.lower().startswith(match.group(1).lower()) for match in revision.finditer(plain(s["body"]))) ]
+            done = (on_head or bool(matching_summaries)) and all(c["bucket"] != "pending" for c in own_checks.values())
             seen = bool(own_checks or summaries or own_reviews)
             if bot in ADVISORY_BOTS and own_checks:
                 desc = next(iter(own_checks.values()))
@@ -435,8 +491,10 @@ class Watcher:
             key = f"bot:{bot}:{head}"
             was_done = key in self.reported
             if done:
-                if bot in GATING_BOTS:
+                if bot in GATING_BOTS and (self.reviewer is None or bot == self.reviewer):
                     reviewed.append(bot)
+                    ready_summaries.extend(summaries)
+                    ready_reviews.extend(on_head)
                 failed = [name for name, c in own_checks.items() if c["bucket"] in FAILED]
                 detail = "; ".join(filter(None, [
                     next((v for v in map(verdict, (s["body"] for s in summaries)) if v), ""),
@@ -505,12 +563,17 @@ class Watcher:
                 self.finish(0, [f"green on {short}: {summary}{self.behind(base, base_oid, head)}"])
             # ready waits for Greptile or Macroscope, never for CodeRabbit.
             if green and reviewed:
+                if self.fetch_head() != head:
+                    raise GhError("head changed before readiness check", True)
                 if unresolved:
                     self.finish(1, [f"blocked by {len(unresolved)} unresolved threads on {short}: {' '.join(unresolved)}"])
                 if merge_state == "BEHIND":
                     self.finish(1, [behind_line])
                 self.reported.add(checks_key)
-                self.finish(0, [f"ready on {short}: {summary}{self.behind(base, base_oid, head)}"])
+                summary_lines = [f"read {bot_name(who(s)[0])} summary: {verdict(s['body']) or 'no verdict provided'} {s['url']}"
+                                 for s in ready_summaries]
+                summary_lines += [f"read {bot_name(who(r)[0])} review: {verdict(r['body']) or 'no verdict provided'} {r['url']}" for r in ready_reviews]
+                self.finish(0, [*summary_lines, f"ready on {short}: {summary}{self.behind(base, base_oid, head)}"])
         if all_done and (stable or self.baseline):
             self.emit(checks_key, f"checks finished on {short}: {summary}")
         if self.until == "any-change" and self.events:
@@ -543,10 +606,18 @@ def main() -> None:
     parser.add_argument("--repo", help="owner/name (default: from the URL or the current checkout)")
     parser.add_argument("--until", choices=("green", "ready", "any-change"), default="ready")
     parser.add_argument("--interval", type=int, default=20, help="seconds between polls (default 20, min 5)")
+    parser.add_argument("--since", help="rerun trigger time in ISO 8601 with timezone")
+    parser.add_argument("--reviewer", choices=GATING_BOTS, help="reviewer asked to rerun")
     args = parser.parse_args()
+    if bool(args.since) != bool(args.reviewer):
+        parser.error("--since and --reviewer must be used together")
+    try:
+        since = timestamp(args.since) if args.since else None
+    except ValueError:
+        parser.error("--since must be an ISO 8601 timestamp with timezone")
     repo, pr = parse_target(args.pr, args.repo)
     _lock = lock(repo, pr)
-    Watcher(repo, pr, args.until, max(args.interval, 5)).run()
+    Watcher(repo, pr, args.until, max(args.interval, 5), since, args.reviewer).run()
 
 
 if __name__ == "__main__":

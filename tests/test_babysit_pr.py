@@ -1,0 +1,221 @@
+"""Offline regression tests for the pull request watcher."""
+import contextlib
+import io
+import json
+import runpy
+import subprocess
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+SCRIPT = Path(__file__).resolve().parents[1] / 'skills/babysit-pr/scripts/pr-wait'
+MODULE = runpy.run_path(str(SCRIPT))
+Watcher = MODULE['Watcher']
+HEAD = 'a' * 40
+
+
+def thread(resolved=False):
+    return {'isResolved': resolved, 'path': 'sample', 'line': 2,
+            'comments': {'nodes': [{'author': {'login': 'reviewer'}, 'id': '1',
+                                    'body': 'pending', 'url': 'fixture'}]}}
+
+
+def pr(threads=(), reviews=(), comments=()):
+    return {'state': 'OPEN', 'baseRefName': 'master', 'headRefOid': HEAD,
+            'viewer': 'me', 'author': {'login': 'author'},
+            'comments': {'nodes': list(comments)}, 'reviews': {'nodes': list(reviews)},
+            'reviewThreads': {'nodes': list(threads)}, 'mergeStateStatus': 'CLEAN'}
+
+
+class WatcherTest(unittest.TestCase):
+    def watcher(self, data, bot='skipping'):
+        with patch.object(Watcher, 'load', return_value=None):
+            w = Watcher('fixture/project', 1, 'ready', 20)
+        w.required = {'unit'}
+        w.fetch_pr = lambda: data
+        w.fetch_head = lambda: HEAD
+        w.fetch_checks = lambda: {'unit': {'bucket': 'pass'}, **(
+            {'Greptile': {'bucket': bot}} if bot else {})}
+        w.save = lambda: None
+        return w
+
+    def outcome(self, w):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            try:
+                w.poll()
+                w.poll()
+            except SystemExit as exc:
+                return exc.code, out.getvalue()
+        return None, out.getvalue()
+
+    def test_skipped_or_neutral_check_without_review_is_not_ready(self):
+        for bucket in ('skipping', 'neutral'):
+            with self.subTest(bucket=bucket):
+                code, output = self.outcome(self.watcher(pr(), bucket))
+                self.assertIsNone(code, output)
+                self.assertNotIn('ready on', output)
+
+    def test_missing_bot_stays_pending(self):
+        self.assertIsNone(self.outcome(self.watcher(pr(), None))[0])
+
+    def test_visible_unresolved_thread_blocks_reviewed_head(self):
+        review = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
+                  'commit': {'oid': HEAD}, 'id': 'r', 'body': '', 'state': 'COMMENTED', 'url': 'review'}
+        code, output = self.outcome(self.watcher(pr([thread()], [review]), 'pass'))
+        self.assertEqual(code, 1, output)
+        self.assertIn('blocked by 1 unresolved', output)
+
+    def test_review_or_matching_summary_allows_ready(self):
+        review = {'author': {'login': 'macroscope[bot]', '__typename': 'Bot'},
+                  'commit': {'oid': HEAD}, 'id': 'r', 'body': '', 'state': 'COMMENTED', 'url': 'review'}
+        summary = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
+                   'id': 's', 'body': 'Reviewed revision ' + HEAD, 'url': 'summary'}
+        for data in (pr(reviews=[review]), pr(comments=[summary])):
+            code, output = self.outcome(self.watcher(data, 'skipping'))
+            self.assertEqual(code, 0, output)
+            self.assertIn('ready on', output)
+
+    def test_only_exact_bot_identities_count_for_both_evidence_types(self):
+        for login, kind in [('greptile-fan', 'Bot'), ('greptile[bot]', 'User'),
+                            ('macroscope-fan', 'Bot'), ('macroscope[bot]', 'User')]:
+            for evidence in ('review', 'summary'):
+                with self.subTest(login=login, kind=kind, evidence=evidence):
+                    author = {'login': login, '__typename': kind}
+                    review = {'author': author, 'commit': {'oid': HEAD}, 'id': 'r',
+                              'body': '', 'state': 'COMMENTED', 'url': 'review'}
+                    comment = {'author': author, 'id': 's',
+                               'body': 'Reviewed revision ' + HEAD, 'url': 'summary'}
+                    data = pr(reviews=[review]) if evidence == 'review' else pr(comments=[comment])
+                    self.assertIsNone(self.outcome(self.watcher(data, 'pass'))[0])
+
+    def test_rerun_requires_new_evidence_for_reviews_and_summaries(self):
+        author = {'login': 'greptile[bot]', '__typename': 'Bot'}
+        for evidence in ('review', 'summary'):
+            for when, expected in [('2026-01-01T12:00:00Z', None),
+                                   ('2026-01-01T12:00:01Z', 0)]:
+                with self.subTest(evidence=evidence, when=when):
+                    review = {'author': author, 'commit': {'oid': HEAD}, 'id': 'r',
+                              'body': '', 'state': 'COMMENTED', 'url': 'review', 'submittedAt': when}
+                    comment = {'author': author, 'id': 's', 'body': 'Reviewed revision ' + HEAD,
+                               'url': 'summary', 'updatedAt': when}
+                    data = pr(reviews=[review]) if evidence == 'review' else pr(comments=[comment])
+                    w = self.watcher(data, 'pass')
+                    w.since = MODULE['timestamp']('2026-01-01T12:00:00Z')
+                    w.reviewer = 'greptile'
+                    self.assertEqual(self.outcome(w)[0], expected)
+
+    def test_greptile_apps_bot_review_and_summary_are_trusted(self):
+        author = {'login': 'greptile-apps[bot]', '__typename': 'Bot'}
+        review = {'author': author, 'commit': {'oid': HEAD}, 'id': 'r',
+                  'body': '', 'state': 'COMMENTED', 'url': 'review'}
+        comment = {'author': author, 'id': 's', 'body': 'Reviewed revision ' + HEAD,
+                   'url': 'summary'}
+        for data in (pr(reviews=[review]), pr(comments=[comment])):
+            self.assertEqual(self.outcome(self.watcher(data, 'pass'))[0], 0)
+
+    def test_rerun_waits_for_requested_reviewer_for_both_evidence_types(self):
+        for requested, other in (('greptile', 'macroscope'), ('macroscope', 'greptile')):
+            for evidence in ('review', 'summary'):
+                with self.subTest(requested=requested, evidence=evidence):
+                    author = {'login': other + '[bot]', '__typename': 'Bot'}
+                    review = {'author': author, 'commit': {'oid': HEAD}, 'id': 'r',
+                              'body': '', 'state': 'COMMENTED', 'url': 'review',
+                              'submittedAt': '2026-01-01T12:00:01Z'}
+                    comment = {'author': author, 'id': 's', 'body': 'Reviewed revision ' + HEAD,
+                               'url': 'summary', 'updatedAt': '2026-01-01T12:00:01Z'}
+                    data = pr(reviews=[review]) if evidence == 'review' else pr(comments=[comment])
+                    w = self.watcher(data, 'pass')
+                    w.since = MODULE['timestamp']('2026-01-01T12:00:00Z')
+                    w.reviewer = requested
+                    self.assertIsNone(self.outcome(w)[0])
+                    author['login'] = requested + '[bot]'
+                    self.assertEqual(self.outcome(self.watcher_with_rerun(data, requested))[0], 0)
+
+    def watcher_with_rerun(self, data, reviewer):
+        w = self.watcher(data, 'pass')
+        w.since = MODULE['timestamp']('2026-01-01T12:00:00Z')
+        w.reviewer = reviewer
+        return w
+
+    def test_rerun_options_must_be_paired(self):
+        for args in (['--since', '2026-01-01T12:00:00Z'], ['--reviewer', 'greptile']):
+            result = subprocess.run(['python3', str(SCRIPT), '1', *args],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn('--since and --reviewer must be used together', result.stderr)
+
+    def test_summary_requires_explicit_reviewed_revision(self):
+        author = {'login': 'greptile[bot]', '__typename': 'Bot'}
+        for body in ('See https://example.com/' + HEAD, 'Not reviewed: ' + HEAD,
+                     'Reviewed revision ' + 'b' * 40):
+            with self.subTest(body=body):
+                comment = {'author': author, 'id': 's', 'body': body, 'url': 'summary'}
+                self.assertIsNone(self.outcome(self.watcher(pr(comments=[comment]), 'pass'))[0])
+
+    def test_ready_prints_matching_summary_url_and_verdict(self):
+        comment = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
+                   'id': 's', 'body': 'Reviewed revision ' + HEAD + '\nVerdict: findings',
+                   'url': 'https://example.com/summary'}
+        code, output = self.outcome(self.watcher(pr(comments=[comment]), 'pass'))
+        self.assertEqual(code, 0, output)
+        self.assertIn('https://example.com/summary', output)
+        self.assertIn('Verdict: findings', output)
+
+    def test_ready_prints_qualifying_review_url_and_verdict(self):
+        for bot in ('greptile', 'macroscope'):
+            with self.subTest(bot=bot):
+                review = {'author': {'login': bot + '[bot]', '__typename': 'Bot'},
+                          'commit': {'oid': HEAD}, 'id': 'r', 'state': 'COMMENTED',
+                          'body': 'Verdict: findings', 'url': 'https://example.com/review'}
+                code, output = self.outcome(self.watcher(pr(reviews=[review]), 'pass'))
+                self.assertEqual(code, 0, output)
+                self.assertIn('https://example.com/review', output)
+                self.assertIn('Verdict: findings', output)
+
+    def test_changed_head_cannot_be_reported_ready(self):
+        summary = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
+                   'id': 's', 'body': 'Reviewed revision ' + HEAD, 'url': 'summary'}
+        w = self.watcher(pr(comments=[summary]), 'pass')
+        w.fetch_head = lambda: 'b' * 40
+        with self.assertRaises(MODULE['GhError']):
+            self.outcome(w)
+
+    def test_all_thread_pages_include_old_unresolved_thread(self):
+        w = self.watcher(pr())
+        first = pr([thread()])
+        first.pop('viewer')
+        first['reviewThreads']['pageInfo'] = {'hasNextPage': True, 'endCursor': 'next'}
+        second = {'headRefOid': HEAD, 'reviewThreads': {'nodes': [thread(True)] * 100,
+                                    'pageInfo': {'hasNextPage': False, 'endCursor': None}}}
+        calls = []
+        def fake_gh(args, **kwargs):
+            calls.append(args)
+            payload = second if 'cursor=next' in args else first
+            return subprocess.CompletedProcess(args, 0, json.dumps({'data': {
+                'viewer': {'login': 'me'}, 'repository': {'pullRequest': payload}}}))
+        with patch.dict(Watcher.fetch_pr.__globals__, {'gh': fake_gh}):
+            data = Watcher.fetch_pr(w)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(data['reviewThreads']['nodes']), 101)
+        self.assertFalse(data['reviewThreads']['nodes'][0]['isResolved'])
+        summary = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
+                   'id': 's', 'body': 'Reviewed revision ' + HEAD, 'url': 'summary'}
+        data['comments']['nodes'] = [summary]
+        code, output = self.outcome(self.watcher(data, 'pass'))
+        self.assertEqual(code, 1, output)
+        self.assertIn('blocked by 1 unresolved', output)
+
+    def test_missing_pagination_cursor_stops_fetch(self):
+        w = self.watcher(pr())
+        data = pr([thread()])
+        data['reviewThreads']['pageInfo'] = {'hasNextPage': True, 'endCursor': None}
+        response = subprocess.CompletedProcess([], 0, json.dumps({'data': {
+            'viewer': {'login': 'me'}, 'repository': {'pullRequest': data}}}))
+        with patch.dict(Watcher.fetch_pr.__globals__, {'gh': lambda args: response}):
+            with self.assertRaises(MODULE['GhError']):
+                Watcher.fetch_pr(w)
+
+
+if __name__ == '__main__':
+    unittest.main()
