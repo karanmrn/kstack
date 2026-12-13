@@ -1,0 +1,122 @@
+[
+  {
+    "id": "holdout-001",
+    "skill": "code-review",
+    "prompt": "Inspect this patch for reachable defects before it is merged.",
+    "match": true
+  },
+  {
+    "id": "holdout-002",
+    "skill": "code-review",
+    "prompt": "Summarise the author biography on this page.",
+    "match": false
+  },
+  {
+    "id": "holdout-003",
+    "skill": "audit-agent-worktrees",
+    "prompt": "Find local Git checkouts with commits that have no remote copy.",
+    "match": true
+  },
+  {
+    "id": "holdout-004",
+    "skill": "audit-agent-worktrees",
+    "prompt": "Measure the size of my photo library.",
+    "match": false
+  },
+  {
+    "id": "holdout-005",
+    "skill": "api-and-interface-design",
+    "prompt": "Specify the backwards compatibility rules for a public library interface.",
+    "match": true
+  },
+  {
+    "id": "holdout-006",
+    "skill": "api-and-interface-design",
+    "prompt": "Choose the font size for this dialog.",
+    "match": false
+  },
+  {
+    "id": "holdout-007",
+    "skill": "babysit-pr",
+    "prompt": "Keep monitoring the pull request until its review and checks finish.",
+    "match": true
+  },
+  {
+    "id": "holdout-008",
+    "skill": "babysit-pr",
+    "prompt": "Create a fresh branch on my laptop.",
+    "match": false
+  },
+  {
+    "id": "holdout-009",
+    "skill": "skill-install-verification",
+    "prompt": "Check a clean install and a selected skill upgrade in a temporary home.",
+    "match": true
+  },
+  {
+    "id": "holdout-010",
+    "skill": "skill-install-verification",
+    "prompt": "Explain the text in this existing skill.",
+    "match": false
+  },
+  {
+    "id": "holdout-011",
+    "skill": "delivery-verification",
+    "prompt": "Confirm the revision that passed tests is the revision that was deployed.",
+    "match": true
+  },
+  {
+    "id": "holdout-012",
+    "skill": "delivery-verification",
+    "prompt": "Write a unit test for the date parser.",
+    "match": false
+  },
+  {
+    "id": "holdout-013",
+    "skill": "user-guides",
+    "prompt": "Write a guide based on the steps we took during this session.",
+    "match": true
+  },
+  {
+    "id": "holdout-014",
+    "skill": "user-guides",
+    "prompt": "Retrieve the current weather forecast.",
+    "match": false
+  },
+  {
+    "id": "holdout-015",
+    "skill": "astra-loop",
+    "prompt": "Use Astra to explore alternative solutions over several rounds.",
+    "match": true
+  },
+  {
+    "id": "holdout-016",
+    "skill": "astra-loop",
+    "prompt": "Show me how a while loop executes.",
+    "match": false
+  },
+  {
+    "id": "holdout-017",
+    "skill": "browser-testing-with-devtools",
+    "prompt": "Exercise this page in a real browser and inspect its controls.",
+    "match": true
+  },
+  {
+    "id": "holdout-018",
+    "skill": "browser-testing-with-devtools",
+    "prompt": "Review this SQL migration without running a browser.",
+    "match": false
+  },
+  {
+    "id": "holdout-019",
+    "skill": "skill-evaluation",
+    "prompt": "Measure whether this skill helps on independent tasks against a baseline.",
+    "match": true
+  },
+  {
+    "id": "holdout-020",
+    "skill": "skill-evaluation",
+    "prompt": "Install a command line tool from a package manager.",
+    "match": false
+  }
+]

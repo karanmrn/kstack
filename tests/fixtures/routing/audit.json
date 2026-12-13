@@ -1,0 +1,3818 @@
+[
+  {
+    "id": "audit-001-positive-1",
+    "prompt": "Close stale author-waiting contributions after 14 days",
+    "skill": "14-day-stale-pr-close",
+    "match": true
+  },
+  {
+    "id": "audit-001-positive-2",
+    "prompt": "Retire abandoned patches with no author activity",
+    "skill": "14-day-stale-pr-close",
+    "match": true
+  },
+  {
+    "id": "audit-001-negative-1",
+    "prompt": "List stale contributions only",
+    "skill": "14-day-stale-pr-close",
+    "match": false
+  },
+  {
+    "id": "audit-001-negative-2",
+    "prompt": "Close a bot update",
+    "skill": "14-day-stale-pr-close",
+    "match": false
+  },
+  {
+    "id": "audit-002-positive-1",
+    "prompt": "Ahoy",
+    "skill": "ahoy",
+    "match": true
+  },
+  {
+    "id": "audit-002-positive-2",
+    "prompt": "What happened here since I last spoke and what do I owe?",
+    "skill": "ahoy",
+    "match": true
+  },
+  {
+    "id": "audit-002-negative-1",
+    "prompt": "Check the live queue",
+    "skill": "ahoy",
+    "match": false
+  },
+  {
+    "id": "audit-002-negative-2",
+    "prompt": "Recover last week's chats",
+    "skill": "ahoy",
+    "match": false
+  },
+  {
+    "id": "audit-003-positive-1",
+    "prompt": "Design a REST endpoint",
+    "skill": "api-and-interface-design",
+    "match": true
+  },
+  {
+    "id": "audit-003-positive-2",
+    "prompt": "Define compatibility for the SDK contract",
+    "skill": "api-and-interface-design",
+    "match": true
+  },
+  {
+    "id": "audit-003-negative-1",
+    "prompt": "Pick where to split a private module",
+    "skill": "api-and-interface-design",
+    "match": false
+  },
+  {
+    "id": "audit-003-negative-2",
+    "prompt": "Restyle a button",
+    "skill": "api-and-interface-design",
+    "match": false
+  },
+  {
+    "id": "audit-004-positive-1",
+    "prompt": "Architect this new cache",
+    "skill": "architect",
+    "match": true
+  },
+  {
+    "id": "audit-004-positive-2",
+    "prompt": "Design the ownership of retry state before coding",
+    "skill": "architect",
+    "match": true
+  },
+  {
+    "id": "audit-004-negative-1",
+    "prompt": "Design this banner",
+    "skill": "architect",
+    "match": false
+  },
+  {
+    "id": "audit-004-negative-2",
+    "prompt": "Explain existing retries",
+    "skill": "architect",
+    "match": false
+  },
+  {
+    "id": "audit-005-positive-1",
+    "prompt": "Run an arena for the parser",
+    "skill": "arena",
+    "match": true
+  },
+  {
+    "id": "audit-005-positive-2",
+    "prompt": "Have three agents build competing parsers",
+    "skill": "arena",
+    "match": true
+  },
+  {
+    "id": "audit-005-negative-1",
+    "prompt": "Split unrelated chores",
+    "skill": "arena",
+    "match": false
+  },
+  {
+    "id": "audit-005-negative-2",
+    "prompt": "Get one code review",
+    "skill": "arena",
+    "match": false
+  },
+  {
+    "id": "audit-006-positive-1",
+    "prompt": "Which Matt skill fits a vague idea?",
+    "skill": "ask-matt",
+    "match": true
+  },
+  {
+    "id": "audit-006-positive-2",
+    "prompt": "How do I get from an idea to tickets here?",
+    "skill": "ask-matt",
+    "match": true
+  },
+  {
+    "id": "audit-006-negative-1",
+    "prompt": "Which skill in kstack tests a browser?",
+    "skill": "ask-matt",
+    "match": false
+  },
+  {
+    "id": "audit-006-negative-2",
+    "prompt": "Implement this ticket",
+    "skill": "ask-matt",
+    "match": false
+  },
+  {
+    "id": "audit-007-positive-1",
+    "prompt": "Run an Astra loop on caching",
+    "skill": "astra-loop",
+    "match": true
+  },
+  {
+    "id": "audit-007-positive-2",
+    "prompt": "Think of every possibility for improving this query",
+    "skill": "astra-loop",
+    "match": true
+  },
+  {
+    "id": "audit-007-negative-1",
+    "prompt": "Scale the sample by 100x",
+    "skill": "astra-loop",
+    "match": false
+  },
+  {
+    "id": "audit-007-negative-2",
+    "prompt": "Explain how a loop works",
+    "skill": "astra-loop",
+    "match": false
+  },
+  {
+    "id": "audit-008-positive-1",
+    "prompt": "Audit old agent worktrees",
+    "skill": "audit-agent-worktrees",
+    "match": true
+  },
+  {
+    "id": "audit-008-positive-2",
+    "prompt": "Which loose clones contain unpublished work?",
+    "skill": "audit-agent-worktrees",
+    "match": true
+  },
+  {
+    "id": "audit-008-negative-1",
+    "prompt": "Delete build caches",
+    "skill": "audit-agent-worktrees",
+    "match": false
+  },
+  {
+    "id": "audit-008-negative-2",
+    "prompt": "Create a clean branch",
+    "skill": "audit-agent-worktrees",
+    "match": false
+  },
+  {
+    "id": "audit-009-positive-1",
+    "prompt": "Turn my preferences into a mode skill",
+    "skill": "automate-me",
+    "match": true
+  },
+  {
+    "id": "audit-009-positive-2",
+    "prompt": "Refresh the way my agents work from my past sessions",
+    "skill": "automate-me",
+    "match": true
+  },
+  {
+    "id": "audit-009-negative-1",
+    "prompt": "Automate my CI",
+    "skill": "automate-me",
+    "match": false
+  },
+  {
+    "id": "audit-009-negative-2",
+    "prompt": "Review this one bad reply",
+    "skill": "automate-me",
+    "match": false
+  },
+  {
+    "id": "audit-010-positive-1",
+    "prompt": "Review this CLI for agents",
+    "skill": "axi",
+    "match": true
+  },
+  {
+    "id": "audit-010-positive-2",
+    "prompt": "Make these command results easy for a model to parse",
+    "skill": "axi",
+    "match": true
+  },
+  {
+    "id": "audit-010-negative-1",
+    "prompt": "Review a command for human usability",
+    "skill": "axi",
+    "match": false
+  },
+  {
+    "id": "audit-010-negative-2",
+    "prompt": "Run an existing CLI",
+    "skill": "axi",
+    "match": false
+  },
+  {
+    "id": "audit-011-positive-1",
+    "prompt": "Babysit my pull request",
+    "skill": "babysit-pr",
+    "match": true
+  },
+  {
+    "id": "audit-011-positive-2",
+    "prompt": "Watch the checks and reviews until ready",
+    "skill": "babysit-pr",
+    "match": true
+  },
+  {
+    "id": "audit-011-negative-1",
+    "prompt": "Check once now",
+    "skill": "babysit-pr",
+    "match": false
+  },
+  {
+    "id": "audit-011-negative-2",
+    "prompt": "Create a pull request",
+    "skill": "babysit-pr",
+    "match": false
+  },
+  {
+    "id": "audit-012-positive-1",
+    "prompt": "Vet this benchmark",
+    "skill": "benchmark-checklist",
+    "match": true
+  },
+  {
+    "id": "audit-012-positive-2",
+    "prompt": "Can we trust the reported speedup?",
+    "skill": "benchmark-checklist",
+    "match": true
+  },
+  {
+    "id": "audit-012-negative-1",
+    "prompt": "Find the slow SQL statement",
+    "skill": "benchmark-checklist",
+    "match": false
+  },
+  {
+    "id": "audit-012-negative-2",
+    "prompt": "Price these requests",
+    "skill": "benchmark-checklist",
+    "match": false
+  },
+  {
+    "id": "audit-013-positive-1",
+    "prompt": "Check the blast radius of this API change",
+    "skill": "blast-radius",
+    "match": true
+  },
+  {
+    "id": "audit-013-positive-2",
+    "prompt": "Prove this refactor cannot break other callers",
+    "skill": "blast-radius",
+    "match": true
+  },
+  {
+    "id": "audit-013-negative-1",
+    "prompt": "Review formatting only",
+    "skill": "blast-radius",
+    "match": false
+  },
+  {
+    "id": "audit-013-negative-2",
+    "prompt": "Write release notes",
+    "skill": "blast-radius",
+    "match": false
+  },
+  {
+    "id": "audit-014-positive-1",
+    "prompt": "Say that again plainly",
+    "skill": "bro",
+    "match": true
+  },
+  {
+    "id": "audit-014-positive-2",
+    "prompt": "Restate your last answer without jargon",
+    "skill": "bro",
+    "match": true
+  },
+  {
+    "id": "audit-014-negative-1",
+    "prompt": "Edit my blog post",
+    "skill": "bro",
+    "match": false
+  },
+  {
+    "id": "audit-014-negative-2",
+    "prompt": "Explain my goal back to me",
+    "skill": "bro",
+    "match": false
+  },
+  {
+    "id": "audit-015-positive-1",
+    "prompt": "Debug this page with Chrome DevTools MCP",
+    "skill": "browser-testing-with-devtools",
+    "match": true
+  },
+  {
+    "id": "audit-015-positive-2",
+    "prompt": "Inspect the DOM and console during login",
+    "skill": "browser-testing-with-devtools",
+    "match": true
+  },
+  {
+    "id": "audit-015-negative-1",
+    "prompt": "Write CSS without opening a browser",
+    "skill": "browser-testing-with-devtools",
+    "match": false
+  },
+  {
+    "id": "audit-015-negative-2",
+    "prompt": "Test a backend job",
+    "skill": "browser-testing-with-devtools",
+    "match": false
+  },
+  {
+    "id": "audit-016-positive-1",
+    "prompt": "Catch up on this abandoned branch",
+    "skill": "catch-up",
+    "match": true
+  },
+  {
+    "id": "audit-016-positive-2",
+    "prompt": "Resume and assess whether our patch is obsolete",
+    "skill": "catch-up",
+    "match": true
+  },
+  {
+    "id": "audit-016-negative-1",
+    "prompt": "Catch me up on this chat",
+    "skill": "catch-up",
+    "match": false
+  },
+  {
+    "id": "audit-016-negative-2",
+    "prompt": "Read the incident log",
+    "skill": "catch-up",
+    "match": false
+  },
+  {
+    "id": "audit-017-positive-1",
+    "prompt": "Delegate the work and keep a wiki",
+    "skill": "chief-of-staff",
+    "match": true
+  },
+  {
+    "id": "audit-017-positive-2",
+    "prompt": "Run a chief of staff across these tasks",
+    "skill": "chief-of-staff",
+    "match": true
+  },
+  {
+    "id": "audit-017-negative-1",
+    "prompt": "Summarise my notes",
+    "skill": "chief-of-staff",
+    "match": false
+  },
+  {
+    "id": "audit-017-negative-2",
+    "prompt": "Use just one reviewer",
+    "skill": "chief-of-staff",
+    "match": false
+  },
+  {
+    "id": "audit-018-positive-1",
+    "prompt": "Use chrome-devtools-axi to inspect the page",
+    "skill": "chrome-devtools-axi",
+    "match": true
+  },
+  {
+    "id": "audit-018-positive-2",
+    "prompt": "Take a Chrome screenshot from the terminal",
+    "skill": "chrome-devtools-axi",
+    "match": true
+  },
+  {
+    "id": "audit-018-negative-1",
+    "prompt": "Configure Chrome DevTools MCP only",
+    "skill": "chrome-devtools-axi",
+    "match": false
+  },
+  {
+    "id": "audit-018-negative-2",
+    "prompt": "Parse an HTML file offline",
+    "skill": "chrome-devtools-axi",
+    "match": false
+  },
+  {
+    "id": "audit-019-positive-1",
+    "prompt": "Add a CI quality gate",
+    "skill": "ci-cd-and-automation",
+    "match": true
+  },
+  {
+    "id": "audit-019-positive-2",
+    "prompt": "Configure GitHub Actions for test and deployment",
+    "skill": "ci-cd-and-automation",
+    "match": true
+  },
+  {
+    "id": "audit-019-negative-1",
+    "prompt": "Classify yesterday's red check",
+    "skill": "ci-cd-and-automation",
+    "match": false
+  },
+  {
+    "id": "audit-019-negative-2",
+    "prompt": "Deploy the current build now",
+    "skill": "ci-cd-and-automation",
+    "match": false
+  },
+  {
+    "id": "audit-020-positive-1",
+    "prompt": "Did this change break CI?",
+    "skill": "ci-failure-attribution",
+    "match": true
+  },
+  {
+    "id": "audit-020-positive-2",
+    "prompt": "Determine whether the base already failed",
+    "skill": "ci-failure-attribution",
+    "match": true
+  },
+  {
+    "id": "audit-020-negative-1",
+    "prompt": "Retry a flaky check until green",
+    "skill": "ci-failure-attribution",
+    "match": false
+  },
+  {
+    "id": "audit-020-negative-2",
+    "prompt": "Build a new CI job",
+    "skill": "ci-failure-attribution",
+    "match": false
+  },
+  {
+    "id": "audit-021-positive-1",
+    "prompt": "Hand off to a Claude background agent",
+    "skill": "claude-handoff",
+    "match": true
+  },
+  {
+    "id": "audit-021-positive-2",
+    "prompt": "Start a new Claude session with this task",
+    "skill": "claude-handoff",
+    "match": true
+  },
+  {
+    "id": "audit-021-negative-1",
+    "prompt": "Write a handoff without starting anything",
+    "skill": "claude-handoff",
+    "match": false
+  },
+  {
+    "id": "audit-021-negative-2",
+    "prompt": "Resume the existing worker",
+    "skill": "claude-handoff",
+    "match": false
+  },
+  {
+    "id": "audit-022-positive-1",
+    "prompt": "Review this diff since the release tag",
+    "skill": "code-review",
+    "match": true
+  },
+  {
+    "id": "audit-022-positive-2",
+    "prompt": "Check the branch against our spec and coding rules",
+    "skill": "code-review",
+    "match": true
+  },
+  {
+    "id": "audit-022-negative-1",
+    "prompt": "Review whole-system architecture",
+    "skill": "code-review",
+    "match": false
+  },
+  {
+    "id": "audit-022-negative-2",
+    "prompt": "Write review comments on GitHub",
+    "skill": "code-review",
+    "match": false
+  },
+  {
+    "id": "audit-023-positive-1",
+    "prompt": "Check correctness and maintainability",
+    "skill": "code-review-and-quality",
+    "match": true
+  },
+  {
+    "id": "audit-023-positive-2",
+    "prompt": "Review my unmerged code for quality",
+    "skill": "code-review-and-quality",
+    "match": true
+  },
+  {
+    "id": "audit-023-negative-1",
+    "prompt": "Merge a documentation typo",
+    "skill": "code-review-and-quality",
+    "match": false
+  },
+  {
+    "id": "audit-023-negative-2",
+    "prompt": "Prepare a database migration",
+    "skill": "code-review-and-quality",
+    "match": false
+  },
+  {
+    "id": "audit-024-positive-1",
+    "prompt": "Simplify this working code",
+    "skill": "code-simplification",
+    "match": true
+  },
+  {
+    "id": "audit-024-positive-2",
+    "prompt": "Reduce the complexity without changing behaviour",
+    "skill": "code-simplification",
+    "match": true
+  },
+  {
+    "id": "audit-024-negative-1",
+    "prompt": "Fix incorrect outputs",
+    "skill": "code-simplification",
+    "match": false
+  },
+  {
+    "id": "audit-024-negative-2",
+    "prompt": "Compress the release notes",
+    "skill": "code-simplification",
+    "match": false
+  },
+  {
+    "id": "audit-025-positive-1",
+    "prompt": "Help design a module interface",
+    "skill": "codebase-design",
+    "match": true
+  },
+  {
+    "id": "audit-025-positive-2",
+    "prompt": "Which seam should isolate this service?",
+    "skill": "codebase-design",
+    "match": true
+  },
+  {
+    "id": "audit-025-negative-1",
+    "prompt": "Version our public REST API",
+    "skill": "codebase-design",
+    "match": false
+  },
+  {
+    "id": "audit-025-negative-2",
+    "prompt": "Change the colour palette",
+    "skill": "codebase-design",
+    "match": false
+  },
+  {
+    "id": "audit-026-positive-1",
+    "prompt": "Set our project quality bar",
+    "skill": "constraint-driven-development",
+    "match": true
+  },
+  {
+    "id": "audit-026-positive-2",
+    "prompt": "Decide which checks should block merging",
+    "skill": "constraint-driven-development",
+    "match": true
+  },
+  {
+    "id": "audit-026-negative-1",
+    "prompt": "Run our existing quality checks",
+    "skill": "constraint-driven-development",
+    "match": false
+  },
+  {
+    "id": "audit-026-negative-2",
+    "prompt": "Review this one diff",
+    "skill": "constraint-driven-development",
+    "match": false
+  },
+  {
+    "id": "audit-027-positive-1",
+    "prompt": "Reduce context overload",
+    "skill": "context-engineering",
+    "match": true
+  },
+  {
+    "id": "audit-027-positive-2",
+    "prompt": "Set up project rules for our coding assistant",
+    "skill": "context-engineering",
+    "match": true
+  },
+  {
+    "id": "audit-027-negative-1",
+    "prompt": "Start a new session to answer a trivial question",
+    "skill": "context-engineering",
+    "match": false
+  },
+  {
+    "id": "audit-027-negative-2",
+    "prompt": "Shorten the product headline",
+    "skill": "context-engineering",
+    "match": false
+  },
+  {
+    "id": "audit-028-positive-1",
+    "prompt": "Make our recurring mistakes impossible",
+    "skill": "correct",
+    "match": true
+  },
+  {
+    "id": "audit-028-positive-2",
+    "prompt": "Turn repeated review corrections into checks",
+    "skill": "correct",
+    "match": true
+  },
+  {
+    "id": "audit-028-negative-1",
+    "prompt": "Correct a typo",
+    "skill": "correct",
+    "match": false
+  },
+  {
+    "id": "audit-028-negative-2",
+    "prompt": "Investigate one new crash",
+    "skill": "correct",
+    "match": false
+  },
+  {
+    "id": "audit-029-positive-1",
+    "prompt": "Run a council on this plan",
+    "skill": "council",
+    "match": true
+  },
+  {
+    "id": "audit-029-positive-2",
+    "prompt": "Get three independent provider reviews",
+    "skill": "council",
+    "match": true
+  },
+  {
+    "id": "audit-029-negative-1",
+    "prompt": "Explain a council tax bill",
+    "skill": "council",
+    "match": false
+  },
+  {
+    "id": "audit-029-negative-2",
+    "prompt": "Give your own view only",
+    "skill": "council",
+    "match": false
+  },
+  {
+    "id": "audit-030-positive-1",
+    "prompt": "Create a formal verification skill",
+    "skill": "create-formal-verification-skill",
+    "match": true
+  },
+  {
+    "id": "audit-030-positive-2",
+    "prompt": "Build a project checker for the retry invariant",
+    "skill": "create-formal-verification-skill",
+    "match": true
+  },
+  {
+    "id": "audit-030-negative-1",
+    "prompt": "Check this invariant once",
+    "skill": "create-formal-verification-skill",
+    "match": false
+  },
+  {
+    "id": "audit-030-negative-2",
+    "prompt": "Generate a browser smoke test",
+    "skill": "create-formal-verification-skill",
+    "match": false
+  },
+  {
+    "id": "audit-031-positive-1",
+    "prompt": "Create a verification skill",
+    "skill": "create-verification-skill",
+    "match": true
+  },
+  {
+    "id": "audit-031-positive-2",
+    "prompt": "Make a control CLI for my notes app",
+    "skill": "create-verification-skill",
+    "match": true
+  },
+  {
+    "id": "audit-031-negative-1",
+    "prompt": "Run the existing smoke test",
+    "skill": "create-verification-skill",
+    "match": false
+  },
+  {
+    "id": "audit-031-negative-2",
+    "prompt": "Prove a distributed invariant",
+    "skill": "create-verification-skill",
+    "match": false
+  },
+  {
+    "id": "audit-032-positive-1",
+    "prompt": "Diagnose a broken build",
+    "skill": "debugging-and-error-recovery",
+    "match": true
+  },
+  {
+    "id": "audit-032-positive-2",
+    "prompt": "Recover after a failing change",
+    "skill": "debugging-and-error-recovery",
+    "match": true
+  },
+  {
+    "id": "audit-032-negative-1",
+    "prompt": "Attribute a CI failure to base versus head",
+    "skill": "debugging-and-error-recovery",
+    "match": false
+  },
+  {
+    "id": "audit-032-negative-2",
+    "prompt": "Explain a design pattern",
+    "skill": "debugging-and-error-recovery",
+    "match": false
+  },
+  {
+    "id": "audit-033-positive-1",
+    "prompt": "Get a second opinion from another model",
+    "skill": "delegate-to-model",
+    "match": true
+  },
+  {
+    "id": "audit-033-positive-2",
+    "prompt": "Delegate this parser review to Codex",
+    "skill": "delegate-to-model",
+    "match": true
+  },
+  {
+    "id": "audit-033-negative-1",
+    "prompt": "Compare API prices",
+    "skill": "delegate-to-model",
+    "match": false
+  },
+  {
+    "id": "audit-033-negative-2",
+    "prompt": "Distribute a backlog to a team",
+    "skill": "delegate-to-model",
+    "match": false
+  },
+  {
+    "id": "audit-034-positive-1",
+    "prompt": "Migrate API users off v1",
+    "skill": "deprecation-and-migration",
+    "match": true
+  },
+  {
+    "id": "audit-034-positive-2",
+    "prompt": "Plan a database cutover",
+    "skill": "deprecation-and-migration",
+    "match": true
+  },
+  {
+    "id": "audit-034-negative-1",
+    "prompt": "Rename a private helper with no consumers",
+    "skill": "deprecation-and-migration",
+    "match": false
+  },
+  {
+    "id": "audit-034-negative-2",
+    "prompt": "Write new endpoint docs",
+    "skill": "deprecation-and-migration",
+    "match": false
+  },
+  {
+    "id": "audit-035-positive-1",
+    "prompt": "Diagnose a flaky export failure",
+    "skill": "diagnosing-bugs",
+    "match": true
+  },
+  {
+    "id": "audit-035-positive-2",
+    "prompt": "Debug a slow endpoint",
+    "skill": "diagnosing-bugs",
+    "match": true
+  },
+  {
+    "id": "audit-035-negative-1",
+    "prompt": "Investigate only whether CI broke on this branch",
+    "skill": "diagnosing-bugs",
+    "match": false
+  },
+  {
+    "id": "audit-035-negative-2",
+    "prompt": "Design a new endpoint",
+    "skill": "diagnosing-bugs",
+    "match": false
+  },
+  {
+    "id": "audit-036-positive-1",
+    "prompt": "Write an architecture decision record",
+    "skill": "documentation-and-adrs",
+    "match": true
+  },
+  {
+    "id": "audit-036-positive-2",
+    "prompt": "Compare our docs with the current implementation",
+    "skill": "documentation-and-adrs",
+    "match": true
+  },
+  {
+    "id": "audit-036-negative-1",
+    "prompt": "Define one term in our glossary",
+    "skill": "documentation-and-adrs",
+    "match": false
+  },
+  {
+    "id": "audit-036-negative-2",
+    "prompt": "Implement an API",
+    "skill": "documentation-and-adrs",
+    "match": false
+  },
+  {
+    "id": "audit-037-positive-1",
+    "prompt": "Define what an order means here",
+    "skill": "domain-modeling",
+    "match": true
+  },
+  {
+    "id": "audit-037-positive-2",
+    "prompt": "Reconcile two terms in the glossary",
+    "skill": "domain-modeling",
+    "match": true
+  },
+  {
+    "id": "audit-037-negative-1",
+    "prompt": "Record a tooling ADR unrelated to the domain",
+    "skill": "domain-modeling",
+    "match": false
+  },
+  {
+    "id": "audit-037-negative-2",
+    "prompt": "Generate code docs",
+    "skill": "domain-modeling",
+    "match": false
+  },
+  {
+    "id": "audit-038-positive-1",
+    "prompt": "Cross-examine an architectural assumption",
+    "skill": "doubt-driven-development",
+    "match": true
+  },
+  {
+    "id": "audit-038-positive-2",
+    "prompt": "Get a fresh review of this risky premise",
+    "skill": "doubt-driven-development",
+    "match": true
+  },
+  {
+    "id": "audit-038-negative-1",
+    "prompt": "Decide a minor variable name",
+    "skill": "doubt-driven-development",
+    "match": false
+  },
+  {
+    "id": "audit-038-negative-2",
+    "prompt": "Run our regular tests",
+    "skill": "doubt-driven-development",
+    "match": false
+  },
+  {
+    "id": "audit-039-positive-1",
+    "prompt": "Plan a large unattended migration with an audit trail",
+    "skill": "figure-it-out",
+    "match": true
+  },
+  {
+    "id": "audit-039-positive-2",
+    "prompt": "Create a playbook where none fits",
+    "skill": "figure-it-out",
+    "match": true
+  },
+  {
+    "id": "audit-039-negative-1",
+    "prompt": "Use the existing bug playbook",
+    "skill": "figure-it-out",
+    "match": false
+  },
+  {
+    "id": "audit-039-negative-2",
+    "prompt": "Tell me the current version",
+    "skill": "figure-it-out",
+    "match": false
+  },
+  {
+    "id": "audit-040-positive-1",
+    "prompt": "File a pull request for this branch",
+    "skill": "file-pr",
+    "match": true
+  },
+  {
+    "id": "audit-040-positive-2",
+    "prompt": "Create a draft for my patch",
+    "skill": "file-pr",
+    "match": true
+  },
+  {
+    "id": "audit-040-negative-1",
+    "prompt": "Draft only the body text",
+    "skill": "file-pr",
+    "match": false
+  },
+  {
+    "id": "audit-040-negative-2",
+    "prompt": "Review my branch",
+    "skill": "file-pr",
+    "match": false
+  },
+  {
+    "id": "audit-041-positive-1",
+    "prompt": "This test sometimes times out",
+    "skill": "flaky-test-investigation",
+    "match": true
+  },
+  {
+    "id": "audit-041-positive-2",
+    "prompt": "It passes alone but fails on CI",
+    "skill": "flaky-test-investigation",
+    "match": true
+  },
+  {
+    "id": "audit-041-negative-1",
+    "prompt": "Explain a deterministic type error",
+    "skill": "flaky-test-investigation",
+    "match": false
+  },
+  {
+    "id": "audit-041-negative-2",
+    "prompt": "Increase the timeout",
+    "skill": "flaky-test-investigation",
+    "match": false
+  },
+  {
+    "id": "audit-042-positive-1",
+    "prompt": "Model-check this retry protocol",
+    "skill": "formal-verification",
+    "match": true
+  },
+  {
+    "id": "audit-042-positive-2",
+    "prompt": "Pick a verification method for concurrent writes",
+    "skill": "formal-verification",
+    "match": true
+  },
+  {
+    "id": "audit-042-negative-1",
+    "prompt": "Run one ordinary unit test",
+    "skill": "formal-verification",
+    "match": false
+  },
+  {
+    "id": "audit-042-negative-2",
+    "prompt": "Create a reusable proof skill",
+    "skill": "formal-verification",
+    "match": false
+  },
+  {
+    "id": "audit-043-positive-1",
+    "prompt": "Build a responsive settings page",
+    "skill": "frontend-ui-engineering",
+    "match": true
+  },
+  {
+    "id": "audit-043-positive-2",
+    "prompt": "Make the menu keyboard accessible",
+    "skill": "frontend-ui-engineering",
+    "match": true
+  },
+  {
+    "id": "audit-043-negative-1",
+    "prompt": "Profile a slow database",
+    "skill": "frontend-ui-engineering",
+    "match": false
+  },
+  {
+    "id": "audit-043-negative-2",
+    "prompt": "Write marketing copy",
+    "skill": "frontend-ui-engineering",
+    "match": false
+  },
+  {
+    "id": "audit-044-positive-1",
+    "prompt": "Full send this approved patch",
+    "skill": "full-send",
+    "match": true
+  },
+  {
+    "id": "audit-044-positive-2",
+    "prompt": "Take this change through merge once green",
+    "skill": "full-send",
+    "match": true
+  },
+  {
+    "id": "audit-044-negative-1",
+    "prompt": "Explain what full send means",
+    "skill": "full-send",
+    "match": false
+  },
+  {
+    "id": "audit-044-negative-2",
+    "prompt": "Prepare a draft only",
+    "skill": "full-send",
+    "match": false
+  },
+  {
+    "id": "audit-045-positive-1",
+    "prompt": "Full stop this patch at ready",
+    "skill": "full-stop",
+    "match": true
+  },
+  {
+    "id": "audit-045-positive-2",
+    "prompt": "Get this ready for my merge and stop",
+    "skill": "full-stop",
+    "match": true
+  },
+  {
+    "id": "audit-045-negative-1",
+    "prompt": "Do not change anything. Full stop.",
+    "skill": "full-stop",
+    "match": false
+  },
+  {
+    "id": "audit-045-negative-2",
+    "prompt": "Stop the server",
+    "skill": "full-stop",
+    "match": false
+  },
+  {
+    "id": "audit-046-positive-1",
+    "prompt": "Use gh-axi to read the review",
+    "skill": "gh-axi",
+    "match": true
+  },
+  {
+    "id": "audit-046-positive-2",
+    "prompt": "List repository checks on GitHub",
+    "skill": "gh-axi",
+    "match": true
+  },
+  {
+    "id": "audit-046-negative-1",
+    "prompt": "Use GitLab issues",
+    "skill": "gh-axi",
+    "match": false
+  },
+  {
+    "id": "audit-046-negative-2",
+    "prompt": "Review a local diff only",
+    "skill": "gh-axi",
+    "match": false
+  },
+  {
+    "id": "audit-047-positive-1",
+    "prompt": "Block destructive Git commands in Claude Code",
+    "skill": "git-guardrails-claude-code",
+    "match": true
+  },
+  {
+    "id": "audit-047-positive-2",
+    "prompt": "Prevent Claude from pushing",
+    "skill": "git-guardrails-claude-code",
+    "match": true
+  },
+  {
+    "id": "audit-047-negative-1",
+    "prompt": "Review Git history",
+    "skill": "git-guardrails-claude-code",
+    "match": false
+  },
+  {
+    "id": "audit-047-negative-2",
+    "prompt": "Reset a feature branch",
+    "skill": "git-guardrails-claude-code",
+    "match": false
+  },
+  {
+    "id": "audit-048-positive-1",
+    "prompt": "Split a mixed working tree into commits",
+    "skill": "git-workflow-and-versioning",
+    "match": true
+  },
+  {
+    "id": "audit-048-positive-2",
+    "prompt": "Choose a versioning workflow",
+    "skill": "git-workflow-and-versioning",
+    "match": true
+  },
+  {
+    "id": "audit-048-negative-1",
+    "prompt": "Fix a typo without touching Git",
+    "skill": "git-workflow-and-versioning",
+    "match": false
+  },
+  {
+    "id": "audit-048-negative-2",
+    "prompt": "Explain the running API",
+    "skill": "git-workflow-and-versioning",
+    "match": false
+  },
+  {
+    "id": "audit-049-positive-1",
+    "prompt": "Start GNHF for this approved task",
+    "skill": "gnhf",
+    "match": true
+  },
+  {
+    "id": "audit-049-positive-2",
+    "prompt": "Supervise an active GNHF run",
+    "skill": "gnhf",
+    "match": true
+  },
+  {
+    "id": "audit-049-negative-1",
+    "prompt": "I am going to sleep, stop work",
+    "skill": "gnhf",
+    "match": false
+  },
+  {
+    "id": "audit-049-negative-2",
+    "prompt": "Review a finished patch once",
+    "skill": "gnhf",
+    "match": false
+  },
+  {
+    "id": "audit-050-positive-1",
+    "prompt": "Grill me on this plan",
+    "skill": "grill-me",
+    "match": true
+  },
+  {
+    "id": "audit-050-positive-2",
+    "prompt": "Challenge the choices in my design",
+    "skill": "grill-me",
+    "match": true
+  },
+  {
+    "id": "audit-050-negative-1",
+    "prompt": "Write an ADR as we talk",
+    "skill": "grill-me",
+    "match": false
+  },
+  {
+    "id": "audit-050-negative-2",
+    "prompt": "Review only the implementation",
+    "skill": "grill-me",
+    "match": false
+  },
+  {
+    "id": "audit-051-positive-1",
+    "prompt": "Grill me and maintain the glossary",
+    "skill": "grill-with-docs",
+    "match": true
+  },
+  {
+    "id": "audit-051-positive-2",
+    "prompt": "Interrogate the design and save ADRs",
+    "skill": "grill-with-docs",
+    "match": true
+  },
+  {
+    "id": "audit-051-negative-1",
+    "prompt": "Question the plan without edits",
+    "skill": "grill-with-docs",
+    "match": false
+  },
+  {
+    "id": "audit-051-negative-2",
+    "prompt": "Review the existing ADR silently",
+    "skill": "grill-with-docs",
+    "match": false
+  },
+  {
+    "id": "audit-052-positive-1",
+    "prompt": "Grill me about the API design",
+    "skill": "grilling",
+    "match": true
+  },
+  {
+    "id": "audit-052-positive-2",
+    "prompt": "Challenge my assumptions before we build",
+    "skill": "grilling",
+    "match": true
+  },
+  {
+    "id": "audit-052-negative-1",
+    "prompt": "Suggest a barbecue grill",
+    "skill": "grilling",
+    "match": false
+  },
+  {
+    "id": "audit-052-negative-2",
+    "prompt": "Write a specification from settled answers",
+    "skill": "grilling",
+    "match": false
+  },
+  {
+    "id": "audit-053-positive-1",
+    "prompt": "Write a handoff for the next agent",
+    "skill": "handoff",
+    "match": true
+  },
+  {
+    "id": "audit-053-positive-2",
+    "prompt": "Summarise this chat so another session can continue",
+    "skill": "handoff",
+    "match": true
+  },
+  {
+    "id": "audit-053-negative-1",
+    "prompt": "Launch a new agent now",
+    "skill": "handoff",
+    "match": false
+  },
+  {
+    "id": "audit-053-negative-2",
+    "prompt": "Tell me today's progress",
+    "skill": "handoff",
+    "match": false
+  },
+  {
+    "id": "audit-054-positive-1",
+    "prompt": "Hill climb the query time",
+    "skill": "hill-climb",
+    "match": true
+  },
+  {
+    "id": "audit-054-positive-2",
+    "prompt": "Run four independent reviews against a latency target",
+    "skill": "hill-climb",
+    "match": true
+  },
+  {
+    "id": "audit-054-negative-1",
+    "prompt": "Plan a hill climb route",
+    "skill": "hill-climb",
+    "match": false
+  },
+  {
+    "id": "audit-054-negative-2",
+    "prompt": "Give one informal review",
+    "skill": "hill-climb",
+    "match": false
+  },
+  {
+    "id": "audit-055-positive-1",
+    "prompt": "How does sign-in work?",
+    "skill": "how",
+    "match": true
+  },
+  {
+    "id": "audit-055-positive-2",
+    "prompt": "Where does this validation belong?",
+    "skill": "how",
+    "match": true
+  },
+  {
+    "id": "audit-055-negative-1",
+    "prompt": "Why did the team choose this library?",
+    "skill": "how",
+    "match": false
+  },
+  {
+    "id": "audit-055-negative-2",
+    "prompt": "Rewrite the validator",
+    "skill": "how",
+    "match": false
+  },
+  {
+    "id": "audit-056-positive-1",
+    "prompt": "Help refine my vague product idea",
+    "skill": "idea-refine",
+    "match": true
+  },
+  {
+    "id": "audit-056-positive-2",
+    "prompt": "Explore several approaches then narrow them",
+    "skill": "idea-refine",
+    "match": true
+  },
+  {
+    "id": "audit-056-negative-1",
+    "prompt": "Implement an agreed spec",
+    "skill": "idea-refine",
+    "match": false
+  },
+  {
+    "id": "audit-056-negative-2",
+    "prompt": "Copyedit a press release",
+    "skill": "idea-refine",
+    "match": false
+  },
+  {
+    "id": "audit-057-positive-1",
+    "prompt": "Implement this ticket",
+    "skill": "implement",
+    "match": true
+  },
+  {
+    "id": "audit-057-positive-2",
+    "prompt": "Code the agreed spec directly",
+    "skill": "implement",
+    "match": true
+  },
+  {
+    "id": "audit-057-negative-1",
+    "prompt": "Coordinate parallel execution of a ticket graph",
+    "skill": "implement",
+    "match": false
+  },
+  {
+    "id": "audit-057-negative-2",
+    "prompt": "Write a spec",
+    "skill": "implement",
+    "match": false
+  },
+  {
+    "id": "audit-058-positive-1",
+    "prompt": "Implement the tickets from to-spec",
+    "skill": "implement-spec",
+    "match": true
+  },
+  {
+    "id": "audit-058-positive-2",
+    "prompt": "Coordinate dependent tickets into one integration branch",
+    "skill": "implement-spec",
+    "match": true
+  },
+  {
+    "id": "audit-058-negative-1",
+    "prompt": "Code this small standalone ticket",
+    "skill": "implement-spec",
+    "match": false
+  },
+  {
+    "id": "audit-058-negative-2",
+    "prompt": "Break the spec into tickets",
+    "skill": "implement-spec",
+    "match": false
+  },
+  {
+    "id": "audit-059-positive-1",
+    "prompt": "Find deeper modules in this repo",
+    "skill": "improve-codebase-architecture",
+    "match": true
+  },
+  {
+    "id": "audit-059-positive-2",
+    "prompt": "Produce an HTML architecture improvement report",
+    "skill": "improve-codebase-architecture",
+    "match": true
+  },
+  {
+    "id": "audit-059-negative-1",
+    "prompt": "Explain one function",
+    "skill": "improve-codebase-architecture",
+    "match": false
+  },
+  {
+    "id": "audit-059-negative-2",
+    "prompt": "Fix a layout bug",
+    "skill": "improve-codebase-architecture",
+    "match": false
+  },
+  {
+    "id": "audit-060-positive-1",
+    "prompt": "Tell me what you think I want",
+    "skill": "in-your-own-words",
+    "match": true
+  },
+  {
+    "id": "audit-060-positive-2",
+    "prompt": "Restate my problem in your own words",
+    "skill": "in-your-own-words",
+    "match": true
+  },
+  {
+    "id": "audit-060-negative-1",
+    "prompt": "Simplify your last technical answer",
+    "skill": "in-your-own-words",
+    "match": false
+  },
+  {
+    "id": "audit-060-negative-2",
+    "prompt": "Implement the proposal",
+    "skill": "in-your-own-words",
+    "match": false
+  },
+  {
+    "id": "audit-061-positive-1",
+    "prompt": "Implement this in thin slices",
+    "skill": "incremental-implementation",
+    "match": true
+  },
+  {
+    "id": "audit-061-positive-2",
+    "prompt": "Pick up the next task from the plan",
+    "skill": "incremental-implementation",
+    "match": true
+  },
+  {
+    "id": "audit-061-negative-1",
+    "prompt": "Change a spelling in two files",
+    "skill": "incremental-implementation",
+    "match": false
+  },
+  {
+    "id": "audit-061-negative-2",
+    "prompt": "Publish the backlog",
+    "skill": "incremental-implementation",
+    "match": false
+  },
+  {
+    "id": "audit-062-positive-1",
+    "prompt": "Interrogate this design",
+    "skill": "interrogate",
+    "match": true
+  },
+  {
+    "id": "audit-062-positive-2",
+    "prompt": "Try to disprove this patch with independent reviews",
+    "skill": "interrogate",
+    "match": true
+  },
+  {
+    "id": "audit-062-negative-1",
+    "prompt": "Explain a database interrogation tool",
+    "skill": "interrogate",
+    "match": false
+  },
+  {
+    "id": "audit-062-negative-2",
+    "prompt": "Generate competing implementations",
+    "skill": "interrogate",
+    "match": false
+  },
+  {
+    "id": "audit-063-positive-1",
+    "prompt": "Interview me about what I need",
+    "skill": "interview-me",
+    "match": true
+  },
+  {
+    "id": "audit-063-positive-2",
+    "prompt": "Ask one question at a time to clarify the feature",
+    "skill": "interview-me",
+    "match": true
+  },
+  {
+    "id": "audit-063-negative-1",
+    "prompt": "Challenge an already agreed architecture",
+    "skill": "interview-me",
+    "match": false
+  },
+  {
+    "id": "audit-063-negative-2",
+    "prompt": "Build the agreed feature",
+    "skill": "interview-me",
+    "match": false
+  },
+  {
+    "id": "audit-064-positive-1",
+    "prompt": "Catch me up on this chat",
+    "skill": "ketchup",
+    "match": true
+  },
+  {
+    "id": "audit-064-positive-2",
+    "prompt": "What changed since I last wrote and what needs me?",
+    "skill": "ketchup",
+    "match": true
+  },
+  {
+    "id": "audit-064-negative-1",
+    "prompt": "Check live repository status",
+    "skill": "ketchup",
+    "match": false
+  },
+  {
+    "id": "audit-064-negative-2",
+    "prompt": "Rebase the branch",
+    "skill": "ketchup",
+    "match": false
+  },
+  {
+    "id": "audit-065-positive-1",
+    "prompt": "Give me a ketchup video",
+    "skill": "ketchup-video",
+    "match": true
+  },
+  {
+    "id": "audit-065-positive-2",
+    "prompt": "Summarise this chat in subtitled slides",
+    "skill": "ketchup-video",
+    "match": true
+  },
+  {
+    "id": "audit-065-negative-1",
+    "prompt": "Give me a plain text recap",
+    "skill": "ketchup-video",
+    "match": false
+  },
+  {
+    "id": "audit-065-negative-2",
+    "prompt": "Edit a marketing film",
+    "skill": "ketchup-video",
+    "match": false
+  },
+  {
+    "id": "audit-066-positive-1",
+    "prompt": "Make an annotatable HTML review board",
+    "skill": "lavish",
+    "match": true
+  },
+  {
+    "id": "audit-066-positive-2",
+    "prompt": "Let me mark up the design in Lavish",
+    "skill": "lavish",
+    "match": true
+  },
+  {
+    "id": "audit-066-negative-1",
+    "prompt": "Give a complex answer in plain text",
+    "skill": "lavish",
+    "match": false
+  },
+  {
+    "id": "audit-066-negative-2",
+    "prompt": "Generate a static JSON report",
+    "skill": "lavish",
+    "match": false
+  },
+  {
+    "id": "audit-067-positive-1",
+    "prompt": "Reply to this reviewer on GitHub",
+    "skill": "leaving-pr-comments",
+    "match": true
+  },
+  {
+    "id": "audit-067-positive-2",
+    "prompt": "Leave an inline pull request comment",
+    "skill": "leaving-pr-comments",
+    "match": true
+  },
+  {
+    "id": "audit-067-negative-1",
+    "prompt": "Add a comment to a GitHub issue with a required template",
+    "skill": "leaving-pr-comments",
+    "match": false
+  },
+  {
+    "id": "audit-067-negative-2",
+    "prompt": "Write the pull request body",
+    "skill": "leaving-pr-comments",
+    "match": false
+  },
+  {
+    "id": "audit-068-positive-1",
+    "prompt": "Interview me about a weekly workflow",
+    "skill": "loop-me",
+    "match": true
+  },
+  {
+    "id": "audit-068-positive-2",
+    "prompt": "Design a recurring invoice review loop",
+    "skill": "loop-me",
+    "match": true
+  },
+  {
+    "id": "audit-068-negative-1",
+    "prompt": "Run the loop now",
+    "skill": "loop-me",
+    "match": false
+  },
+  {
+    "id": "audit-068-negative-2",
+    "prompt": "Decide an API name",
+    "skill": "loop-me",
+    "match": false
+  },
+  {
+    "id": "audit-069-positive-1",
+    "prompt": "Measure what is taking Mac storage",
+    "skill": "mac-disk-cleanup",
+    "match": true
+  },
+  {
+    "id": "audit-069-positive-2",
+    "prompt": "Help reclaim rebuildable caches",
+    "skill": "mac-disk-cleanup",
+    "match": true
+  },
+  {
+    "id": "audit-069-negative-1",
+    "prompt": "Remove old agent worktrees only",
+    "skill": "mac-disk-cleanup",
+    "match": false
+  },
+  {
+    "id": "audit-069-negative-2",
+    "prompt": "Clean a Linux server",
+    "skill": "mac-disk-cleanup",
+    "match": false
+  },
+  {
+    "id": "audit-070-positive-1",
+    "prompt": "Update our proof after a transaction change",
+    "skill": "maintain-formal-verification-skill",
+    "match": true
+  },
+  {
+    "id": "audit-070-positive-2",
+    "prompt": "Detect drift in the model and harness",
+    "skill": "maintain-formal-verification-skill",
+    "match": true
+  },
+  {
+    "id": "audit-070-negative-1",
+    "prompt": "Build the first checker",
+    "skill": "maintain-formal-verification-skill",
+    "match": false
+  },
+  {
+    "id": "audit-070-negative-2",
+    "prompt": "Change the product to make a proof pass",
+    "skill": "maintain-formal-verification-skill",
+    "match": false
+  },
+  {
+    "id": "audit-071-positive-1",
+    "prompt": "Audit our existing feature map",
+    "skill": "maintain-verification-skill",
+    "match": true
+  },
+  {
+    "id": "audit-071-positive-2",
+    "prompt": "Update the verification driver after a UI change",
+    "skill": "maintain-verification-skill",
+    "match": true
+  },
+  {
+    "id": "audit-071-negative-1",
+    "prompt": "Start a new verification skill",
+    "skill": "maintain-verification-skill",
+    "match": false
+  },
+  {
+    "id": "audit-071-negative-2",
+    "prompt": "Run one smoke test",
+    "skill": "maintain-verification-skill",
+    "match": false
+  },
+  {
+    "id": "audit-072-positive-1",
+    "prompt": "Build a Grok Bot webhook dashboard",
+    "skill": "make-bot-ui",
+    "match": true
+  },
+  {
+    "id": "audit-072-positive-2",
+    "prompt": "Expose our bot controls on the tailnet",
+    "skill": "make-bot-ui",
+    "match": true
+  },
+  {
+    "id": "audit-072-negative-1",
+    "prompt": "Make a static dashboard",
+    "skill": "make-bot-ui",
+    "match": false
+  },
+  {
+    "id": "audit-072-negative-2",
+    "prompt": "Send a Slack message",
+    "skill": "make-bot-ui",
+    "match": false
+  },
+  {
+    "id": "audit-073-positive-1",
+    "prompt": "Migrate test casts to Shoehorn",
+    "skill": "migrate-to-shoehorn",
+    "match": true
+  },
+  {
+    "id": "audit-073-positive-2",
+    "prompt": "Replace partial test objects cast with as",
+    "skill": "migrate-to-shoehorn",
+    "match": true
+  },
+  {
+    "id": "audit-073-negative-1",
+    "prompt": "Replace production casts",
+    "skill": "migrate-to-shoehorn",
+    "match": false
+  },
+  {
+    "id": "audit-073-negative-2",
+    "prompt": "Install a generic test runner",
+    "skill": "migrate-to-shoehorn",
+    "match": false
+  },
+  {
+    "id": "audit-074-positive-1",
+    "prompt": "Rebase this pull request",
+    "skill": "modernize",
+    "match": true
+  },
+  {
+    "id": "audit-074-positive-2",
+    "prompt": "Modernize the old patch for current main",
+    "skill": "modernize",
+    "match": true
+  },
+  {
+    "id": "audit-074-negative-1",
+    "prompt": "Modernize our CSS",
+    "skill": "modernize",
+    "match": false
+  },
+  {
+    "id": "audit-074-negative-2",
+    "prompt": "Resolve my current conflict only",
+    "skill": "modernize",
+    "match": false
+  },
+  {
+    "id": "audit-075-positive-1",
+    "prompt": "Run Comment Sicko on this branch",
+    "skill": "no-comments",
+    "match": true
+  },
+  {
+    "id": "audit-075-positive-2",
+    "prompt": "Find stale comments and encode real constraints",
+    "skill": "no-comments",
+    "match": true
+  },
+  {
+    "id": "audit-075-negative-1",
+    "prompt": "Add a design comment",
+    "skill": "no-comments",
+    "match": false
+  },
+  {
+    "id": "audit-075-negative-2",
+    "prompt": "Write a GitHub review reply",
+    "skill": "no-comments",
+    "match": false
+  },
+  {
+    "id": "audit-076-positive-1",
+    "prompt": "Run no-mistakes for this commit",
+    "skill": "no-mistakes",
+    "match": true
+  },
+  {
+    "id": "audit-076-positive-2",
+    "prompt": "Continue the existing pipeline at its gate",
+    "skill": "no-mistakes",
+    "match": true
+  },
+  {
+    "id": "audit-076-negative-1",
+    "prompt": "Run local tests only",
+    "skill": "no-mistakes",
+    "match": false
+  },
+  {
+    "id": "audit-076-negative-2",
+    "prompt": "Explain a Git conflict",
+    "skill": "no-mistakes",
+    "match": false
+  },
+  {
+    "id": "audit-077-positive-1",
+    "prompt": "Prune unnecessary agent rules by ablation",
+    "skill": "no-prose",
+    "match": true
+  },
+  {
+    "id": "audit-077-positive-2",
+    "prompt": "Replace enforceable instructions with lint checks",
+    "skill": "no-prose",
+    "match": true
+  },
+  {
+    "id": "audit-077-negative-1",
+    "prompt": "Copyedit a user guide",
+    "skill": "no-prose",
+    "match": false
+  },
+  {
+    "id": "audit-077-negative-2",
+    "prompt": "Remove source comments",
+    "skill": "no-prose",
+    "match": false
+  },
+  {
+    "id": "audit-078-positive-1",
+    "prompt": "Add traces to the payment queue",
+    "skill": "observability-and-instrumentation",
+    "match": true
+  },
+  {
+    "id": "audit-078-positive-2",
+    "prompt": "Design alerts for failed retries",
+    "skill": "observability-and-instrumentation",
+    "match": true
+  },
+  {
+    "id": "audit-078-negative-1",
+    "prompt": "Deploy an already instrumented service",
+    "skill": "observability-and-instrumentation",
+    "match": false
+  },
+  {
+    "id": "audit-078-negative-2",
+    "prompt": "Profile a slow function",
+    "skill": "observability-and-instrumentation",
+    "match": false
+  },
+  {
+    "id": "audit-079-positive-1",
+    "prompt": "List OpenRouter model prices",
+    "skill": "openrouter",
+    "match": true
+  },
+  {
+    "id": "audit-079-positive-2",
+    "prompt": "Compare two models via OpenRouter",
+    "skill": "openrouter",
+    "match": true
+  },
+  {
+    "id": "audit-079-negative-1",
+    "prompt": "Compare two local model files",
+    "skill": "openrouter",
+    "match": false
+  },
+  {
+    "id": "audit-079-negative-2",
+    "prompt": "Explain routing in Next.js",
+    "skill": "openrouter",
+    "match": false
+  },
+  {
+    "id": "audit-080-positive-1",
+    "prompt": "Improve our page load time",
+    "skill": "performance-optimization",
+    "match": true
+  },
+  {
+    "id": "audit-080-positive-2",
+    "prompt": "Find why SQL requests run slowly",
+    "skill": "performance-optimization",
+    "match": true
+  },
+  {
+    "id": "audit-080-negative-1",
+    "prompt": "Vet an existing benchmark report",
+    "skill": "performance-optimization",
+    "match": false
+  },
+  {
+    "id": "audit-080-negative-2",
+    "prompt": "Rewrite the UI copy",
+    "skill": "performance-optimization",
+    "match": false
+  },
+  {
+    "id": "audit-081-positive-1",
+    "prompt": "Break this spec into tasks",
+    "skill": "planning-and-task-breakdown",
+    "match": true
+  },
+  {
+    "id": "audit-081-positive-2",
+    "prompt": "Find dependencies and order the work",
+    "skill": "planning-and-task-breakdown",
+    "match": true
+  },
+  {
+    "id": "audit-081-negative-1",
+    "prompt": "Publish tickets to the issue tracker",
+    "skill": "planning-and-task-breakdown",
+    "match": false
+  },
+  {
+    "id": "audit-081-negative-2",
+    "prompt": "Implement a one-line fix",
+    "skill": "planning-and-task-breakdown",
+    "match": false
+  },
+  {
+    "id": "audit-082-positive-1",
+    "prompt": "Which pstack playbook fits a UI regression?",
+    "skill": "poteto-help",
+    "match": true
+  },
+  {
+    "id": "audit-082-positive-2",
+    "prompt": "Help me configure poteto-mode",
+    "skill": "poteto-help",
+    "match": true
+  },
+  {
+    "id": "audit-082-negative-1",
+    "prompt": "Which kstack tool checks GitHub quota?",
+    "skill": "poteto-help",
+    "match": false
+  },
+  {
+    "id": "audit-082-negative-2",
+    "prompt": "Write a test",
+    "skill": "poteto-help",
+    "match": false
+  },
+  {
+    "id": "audit-083-positive-1",
+    "prompt": "Use poteto-mode for this task",
+    "skill": "poteto-mode",
+    "match": true
+  },
+  {
+    "id": "audit-083-positive-2",
+    "prompt": "Follow the poteto style while coding",
+    "skill": "poteto-mode",
+    "match": true
+  },
+  {
+    "id": "audit-083-negative-1",
+    "prompt": "Explain a potato recipe",
+    "skill": "poteto-mode",
+    "match": false
+  },
+  {
+    "id": "audit-083-negative-2",
+    "prompt": "Apply one formatting rule",
+    "skill": "poteto-mode",
+    "match": false
+  },
+  {
+    "id": "audit-084-positive-1",
+    "prompt": "Write the pull request body",
+    "skill": "pr",
+    "match": true
+  },
+  {
+    "id": "audit-084-positive-2",
+    "prompt": "Draft the evidence and rollback-risk sections",
+    "skill": "pr",
+    "match": true
+  },
+  {
+    "id": "audit-084-negative-1",
+    "prompt": "Open the pull request",
+    "skill": "pr",
+    "match": false
+  },
+  {
+    "id": "audit-084-negative-2",
+    "prompt": "Reply to a reviewer",
+    "skill": "pr",
+    "match": false
+  },
+  {
+    "id": "audit-085-positive-1",
+    "prompt": "Attach UI proof to the pull request",
+    "skill": "pr-proof-images",
+    "match": true
+  },
+  {
+    "id": "audit-085-positive-2",
+    "prompt": "Recover a failed GitHub screenshot upload",
+    "skill": "pr-proof-images",
+    "match": true
+  },
+  {
+    "id": "audit-085-negative-1",
+    "prompt": "Record test output only",
+    "skill": "pr-proof-images",
+    "match": false
+  },
+  {
+    "id": "audit-085-negative-2",
+    "prompt": "Capture a personal photo",
+    "skill": "pr-proof-images",
+    "match": false
+  },
+  {
+    "id": "audit-086-positive-1",
+    "prompt": "Two fixes failed the same check. Test our premise",
+    "skill": "principle-attack-the-premise",
+    "match": true
+  },
+  {
+    "id": "audit-086-positive-2",
+    "prompt": "Challenge the assumption behind these failed retries",
+    "skill": "principle-attack-the-premise",
+    "match": true
+  },
+  {
+    "id": "audit-086-negative-1",
+    "prompt": "Run the first reproduction",
+    "skill": "principle-attack-the-premise",
+    "match": false
+  },
+  {
+    "id": "audit-086-negative-2",
+    "prompt": "Try a new colour",
+    "skill": "principle-attack-the-premise",
+    "match": false
+  },
+  {
+    "id": "audit-087-positive-1",
+    "prompt": "Place validation for an API adapter",
+    "skill": "principle-boundary-discipline",
+    "match": true
+  },
+  {
+    "id": "audit-087-positive-2",
+    "prompt": "Decide where to parse CLI input",
+    "skill": "principle-boundary-discipline",
+    "match": true
+  },
+  {
+    "id": "audit-087-negative-1",
+    "prompt": "Check an internal mutable invariant",
+    "skill": "principle-boundary-discipline",
+    "match": false
+  },
+  {
+    "id": "audit-087-negative-2",
+    "prompt": "Write a CSS adapter",
+    "skill": "principle-boundary-discipline",
+    "match": false
+  },
+  {
+    "id": "audit-088-positive-1",
+    "prompt": "Automate this repeated edit",
+    "skill": "principle-build-the-lever",
+    "match": true
+  },
+  {
+    "id": "audit-088-positive-2",
+    "prompt": "Make a rerunnable proof script for a sweep",
+    "skill": "principle-build-the-lever",
+    "match": true
+  },
+  {
+    "id": "audit-088-negative-1",
+    "prompt": "Handle one nontrivial but unique investigation",
+    "skill": "principle-build-the-lever",
+    "match": false
+  },
+  {
+    "id": "audit-088-negative-2",
+    "prompt": "Explain a method",
+    "skill": "principle-build-the-lever",
+    "match": false
+  },
+  {
+    "id": "audit-089-positive-1",
+    "prompt": "Turn repeated instructions into an enforced rule",
+    "skill": "principle-encode-lessons-in-structure",
+    "match": true
+  },
+  {
+    "id": "audit-089-positive-2",
+    "prompt": "Replace a recurring review warning with a lint",
+    "skill": "principle-encode-lessons-in-structure",
+    "match": true
+  },
+  {
+    "id": "audit-089-negative-1",
+    "prompt": "Explain an unfamiliar rule",
+    "skill": "principle-encode-lessons-in-structure",
+    "match": false
+  },
+  {
+    "id": "audit-089-negative-2",
+    "prompt": "Write product guidance",
+    "skill": "principle-encode-lessons-in-structure",
+    "match": false
+  },
+  {
+    "id": "audit-090-positive-1",
+    "prompt": "Prototype competing first-use interactions",
+    "skill": "principle-exhaust-the-design-space",
+    "match": true
+  },
+  {
+    "id": "audit-090-positive-2",
+    "prompt": "Compare designs for an unprecedented architecture",
+    "skill": "principle-exhaust-the-design-space",
+    "match": true
+  },
+  {
+    "id": "audit-090-negative-1",
+    "prompt": "Change one button label",
+    "skill": "principle-exhaust-the-design-space",
+    "match": false
+  },
+  {
+    "id": "audit-090-negative-2",
+    "prompt": "Review an existing benchmark",
+    "skill": "principle-exhaust-the-design-space",
+    "match": false
+  },
+  {
+    "id": "audit-091-positive-1",
+    "prompt": "Decide which controls to cut",
+    "skill": "principle-experience-first",
+    "match": true
+  },
+  {
+    "id": "audit-091-positive-2",
+    "prompt": "Trade feature breadth for a polished onboarding flow",
+    "skill": "principle-experience-first",
+    "match": true
+  },
+  {
+    "id": "audit-091-negative-1",
+    "prompt": "Fix an internal import cycle",
+    "skill": "principle-experience-first",
+    "match": false
+  },
+  {
+    "id": "audit-091-negative-2",
+    "prompt": "Benchmark the database",
+    "skill": "principle-experience-first",
+    "match": false
+  },
+  {
+    "id": "audit-092-positive-1",
+    "prompt": "Explain our evaluation score increase",
+    "skill": "principle-explain-the-number",
+    "match": true
+  },
+  {
+    "id": "audit-092-positive-2",
+    "prompt": "Check whether a latency gain is real",
+    "skill": "principle-explain-the-number",
+    "match": true
+  },
+  {
+    "id": "audit-092-negative-1",
+    "prompt": "Format a currency value",
+    "skill": "principle-explain-the-number",
+    "match": false
+  },
+  {
+    "id": "audit-092-negative-2",
+    "prompt": "Estimate a future budget",
+    "skill": "principle-explain-the-number",
+    "match": false
+  },
+  {
+    "id": "audit-093-positive-1",
+    "prompt": "Find the root cause of this crash",
+    "skill": "principle-fix-root-causes",
+    "match": true
+  },
+  {
+    "id": "audit-093-positive-2",
+    "prompt": "Decide whether a guard hides an invalid state",
+    "skill": "principle-fix-root-causes",
+    "match": true
+  },
+  {
+    "id": "audit-093-negative-1",
+    "prompt": "Debug a flaky assertion in detail",
+    "skill": "principle-fix-root-causes",
+    "match": false
+  },
+  {
+    "id": "audit-093-negative-2",
+    "prompt": "Write a new endpoint",
+    "skill": "principle-fix-root-causes",
+    "match": false
+  },
+  {
+    "id": "audit-094-positive-1",
+    "prompt": "Choose the data shape before implementing",
+    "skill": "principle-foundational-thinking",
+    "match": true
+  },
+  {
+    "id": "audit-094-positive-2",
+    "prompt": "Design types around the dominant access patterns",
+    "skill": "principle-foundational-thinking",
+    "match": true
+  },
+  {
+    "id": "audit-094-negative-1",
+    "prompt": "Write any small utility",
+    "skill": "principle-foundational-thinking",
+    "match": false
+  },
+  {
+    "id": "audit-094-negative-2",
+    "prompt": "Edit the release notes",
+    "skill": "principle-foundational-thinking",
+    "match": false
+  },
+  {
+    "id": "audit-095-positive-1",
+    "prompt": "Reduce large tool outputs before context fills",
+    "skill": "principle-guard-the-context-window",
+    "match": true
+  },
+  {
+    "id": "audit-095-positive-2",
+    "prompt": "Plan a bounded read of long files",
+    "skill": "principle-guard-the-context-window",
+    "match": true
+  },
+  {
+    "id": "audit-095-negative-1",
+    "prompt": "Refactor a small helper",
+    "skill": "principle-guard-the-context-window",
+    "match": false
+  },
+  {
+    "id": "audit-095-negative-2",
+    "prompt": "Add a metric",
+    "skill": "principle-guard-the-context-window",
+    "match": false
+  },
+  {
+    "id": "audit-096-positive-1",
+    "prompt": "Avoid unnecessary abstractions",
+    "skill": "principle-laziness-protocol",
+    "match": true
+  },
+  {
+    "id": "audit-096-positive-2",
+    "prompt": "Reduce this refactoring diff",
+    "skill": "principle-laziness-protocol",
+    "match": true
+  },
+  {
+    "id": "audit-096-negative-1",
+    "prompt": "Shrink a PNG",
+    "skill": "principle-laziness-protocol",
+    "match": false
+  },
+  {
+    "id": "audit-096-negative-2",
+    "prompt": "Cut marketing copy",
+    "skill": "principle-laziness-protocol",
+    "match": false
+  },
+  {
+    "id": "audit-097-positive-1",
+    "prompt": "Make a job safe after a crash",
+    "skill": "principle-make-operations-idempotent",
+    "match": true
+  },
+  {
+    "id": "audit-097-positive-2",
+    "prompt": "Prevent duplicate effects on retry",
+    "skill": "principle-make-operations-idempotent",
+    "match": true
+  },
+  {
+    "id": "audit-097-negative-1",
+    "prompt": "Optimise a read-only calculation",
+    "skill": "principle-make-operations-idempotent",
+    "match": false
+  },
+  {
+    "id": "audit-097-negative-2",
+    "prompt": "Reword an error",
+    "skill": "principle-make-operations-idempotent",
+    "match": false
+  },
+  {
+    "id": "audit-098-positive-1",
+    "prompt": "Move all internal callers to the replacement",
+    "skill": "principle-migrate-callers-then-delete-legacy-apis",
+    "match": true
+  },
+  {
+    "id": "audit-098-positive-2",
+    "prompt": "Delete a private API after coordinated migration",
+    "skill": "principle-migrate-callers-then-delete-legacy-apis",
+    "match": true
+  },
+  {
+    "id": "audit-098-negative-1",
+    "prompt": "Retire a public versioned API",
+    "skill": "principle-migrate-callers-then-delete-legacy-apis",
+    "match": false
+  },
+  {
+    "id": "audit-098-negative-2",
+    "prompt": "List callers without changing them",
+    "skill": "principle-migrate-callers-then-delete-legacy-apis",
+    "match": false
+  },
+  {
+    "id": "audit-099-positive-1",
+    "prompt": "Collapse forwarding layers",
+    "skill": "principle-minimize-reader-load",
+    "match": true
+  },
+  {
+    "id": "audit-099-positive-2",
+    "prompt": "Reduce the state needed to follow this function",
+    "skill": "principle-minimize-reader-load",
+    "match": true
+  },
+  {
+    "id": "audit-099-negative-1",
+    "prompt": "Shorten an article",
+    "skill": "principle-minimize-reader-load",
+    "match": false
+  },
+  {
+    "id": "audit-099-negative-2",
+    "prompt": "Design a new database",
+    "skill": "principle-minimize-reader-load",
+    "match": false
+  },
+  {
+    "id": "audit-100-positive-1",
+    "prompt": "Model repeated state branches",
+    "skill": "principle-model-the-domain",
+    "match": true
+  },
+  {
+    "id": "audit-100-positive-2",
+    "prompt": "Replace scattered shape assumptions with a domain type",
+    "skill": "principle-model-the-domain",
+    "match": true
+  },
+  {
+    "id": "audit-100-negative-1",
+    "prompt": "Write a glossary",
+    "skill": "principle-model-the-domain",
+    "match": false
+  },
+  {
+    "id": "audit-100-negative-2",
+    "prompt": "Build a static page",
+    "skill": "principle-model-the-domain",
+    "match": false
+  },
+  {
+    "id": "audit-101-positive-1",
+    "prompt": "Decide a reversible detail without asking",
+    "skill": "principle-never-block-on-the-human",
+    "match": true
+  },
+  {
+    "id": "audit-101-positive-2",
+    "prompt": "Continue routine work while I am away",
+    "skill": "principle-never-block-on-the-human",
+    "match": true
+  },
+  {
+    "id": "audit-101-negative-1",
+    "prompt": "Post an update to the team",
+    "skill": "principle-never-block-on-the-human",
+    "match": false
+  },
+  {
+    "id": "audit-101-negative-2",
+    "prompt": "Choose a new product strategy",
+    "skill": "principle-never-block-on-the-human",
+    "match": false
+  },
+  {
+    "id": "audit-102-positive-1",
+    "prompt": "Plan temporary breakage in a staged rewrite",
+    "skill": "principle-outcome-oriented-execution",
+    "match": true
+  },
+  {
+    "id": "audit-102-positive-2",
+    "prompt": "Set verification boundaries for a migration",
+    "skill": "principle-outcome-oriented-execution",
+    "match": true
+  },
+  {
+    "id": "audit-102-negative-1",
+    "prompt": "Leave the default branch broken",
+    "skill": "principle-outcome-oriented-execution",
+    "match": false
+  },
+  {
+    "id": "audit-102-negative-2",
+    "prompt": "Make a one-line fix",
+    "skill": "principle-outcome-oriented-execution",
+    "match": false
+  },
+  {
+    "id": "audit-103-positive-1",
+    "prompt": "Verify the real feature before declaring success",
+    "skill": "principle-prove-it-works",
+    "match": true
+  },
+  {
+    "id": "audit-103-positive-2",
+    "prompt": "Check the actual delivered value",
+    "skill": "principle-prove-it-works",
+    "match": true
+  },
+  {
+    "id": "audit-103-negative-1",
+    "prompt": "Plan the work before coding",
+    "skill": "principle-prove-it-works",
+    "match": false
+  },
+  {
+    "id": "audit-103-negative-2",
+    "prompt": "Write an unrelated spec",
+    "skill": "principle-prove-it-works",
+    "match": false
+  },
+  {
+    "id": "audit-104-positive-1",
+    "prompt": "Rethink the design for this new constraint",
+    "skill": "principle-redesign-from-first-principles",
+    "match": true
+  },
+  {
+    "id": "audit-104-positive-2",
+    "prompt": "Find a cleaner shape without the old workaround",
+    "skill": "principle-redesign-from-first-principles",
+    "match": true
+  },
+  {
+    "id": "audit-104-negative-1",
+    "prompt": "Add a routine field with no design issue",
+    "skill": "principle-redesign-from-first-principles",
+    "match": false
+  },
+  {
+    "id": "audit-104-negative-2",
+    "prompt": "Explain the current code",
+    "skill": "principle-redesign-from-first-principles",
+    "match": false
+  },
+  {
+    "id": "audit-105-positive-1",
+    "prompt": "Separate workers writing the same file",
+    "skill": "principle-separate-before-serializing-shared-state",
+    "match": true
+  },
+  {
+    "id": "audit-105-positive-2",
+    "prompt": "Decide between separate keys and a lock",
+    "skill": "principle-separate-before-serializing-shared-state",
+    "match": true
+  },
+  {
+    "id": "audit-105-negative-1",
+    "prompt": "Serialise JSON for display",
+    "skill": "principle-separate-before-serializing-shared-state",
+    "match": false
+  },
+  {
+    "id": "audit-105-negative-2",
+    "prompt": "Rename an isolated variable",
+    "skill": "principle-separate-before-serializing-shared-state",
+    "match": false
+  },
+  {
+    "id": "audit-106-positive-1",
+    "prompt": "Plan a verifiable migration sweep",
+    "skill": "principle-sequence-verifiable-units",
+    "match": true
+  },
+  {
+    "id": "audit-106-positive-2",
+    "prompt": "Order stacked changes so each can be tested",
+    "skill": "principle-sequence-verifiable-units",
+    "match": true
+  },
+  {
+    "id": "audit-106-negative-1",
+    "prompt": "Run a single unit test",
+    "skill": "principle-sequence-verifiable-units",
+    "match": false
+  },
+  {
+    "id": "audit-106-negative-2",
+    "prompt": "Choose the UI colour",
+    "skill": "principle-sequence-verifiable-units",
+    "match": false
+  },
+  {
+    "id": "audit-107-positive-1",
+    "prompt": "Remove dead validators before the rewrite",
+    "skill": "principle-subtract-before-you-add",
+    "match": true
+  },
+  {
+    "id": "audit-107-positive-2",
+    "prompt": "Find obsolete code before replacing a module",
+    "skill": "principle-subtract-before-you-add",
+    "match": true
+  },
+  {
+    "id": "audit-107-negative-1",
+    "prompt": "Add support for a new user group",
+    "skill": "principle-subtract-before-you-add",
+    "match": false
+  },
+  {
+    "id": "audit-107-negative-2",
+    "prompt": "Explain a library",
+    "skill": "principle-subtract-before-you-add",
+    "match": false
+  },
+  {
+    "id": "audit-108-positive-1",
+    "prompt": "Check that a test catches a wrong result",
+    "skill": "principle-test-behavior-not-implementation",
+    "match": true
+  },
+  {
+    "id": "audit-108-positive-2",
+    "prompt": "Make tests survive internal refactoring",
+    "skill": "principle-test-behavior-not-implementation",
+    "match": true
+  },
+  {
+    "id": "audit-108-negative-1",
+    "prompt": "Review a production benchmark",
+    "skill": "principle-test-behavior-not-implementation",
+    "match": false
+  },
+  {
+    "id": "audit-108-negative-2",
+    "prompt": "Format a test file",
+    "skill": "principle-test-behavior-not-implementation",
+    "match": false
+  },
+  {
+    "id": "audit-109-positive-1",
+    "prompt": "Make illegal states unrepresentable",
+    "skill": "principle-type-system-discipline",
+    "match": true
+  },
+  {
+    "id": "audit-109-positive-2",
+    "prompt": "Brand otherwise identical identifiers",
+    "skill": "principle-type-system-discipline",
+    "match": true
+  },
+  {
+    "id": "audit-109-negative-1",
+    "prompt": "Edit a string in a typed file",
+    "skill": "principle-type-system-discipline",
+    "match": false
+  },
+  {
+    "id": "audit-109-negative-2",
+    "prompt": "Write a release announcement",
+    "skill": "principle-type-system-discipline",
+    "match": false
+  },
+  {
+    "id": "audit-110-positive-1",
+    "prompt": "Show my remaining Codex quota",
+    "skill": "quota-axi",
+    "match": true
+  },
+  {
+    "id": "audit-110-positive-2",
+    "prompt": "Compare provider headroom",
+    "skill": "quota-axi",
+    "match": true
+  },
+  {
+    "id": "audit-110-negative-1",
+    "prompt": "Choose a model for this task",
+    "skill": "quota-axi",
+    "match": false
+  },
+  {
+    "id": "audit-110-negative-2",
+    "prompt": "Price an API call",
+    "skill": "quota-axi",
+    "match": false
+  },
+  {
+    "id": "audit-111-positive-1",
+    "prompt": "Recover context across recent sessions",
+    "skill": "recall",
+    "match": true
+  },
+  {
+    "id": "audit-111-positive-2",
+    "prompt": "Rebuild the history of this feature and related reports",
+    "skill": "recall",
+    "match": true
+  },
+  {
+    "id": "audit-111-negative-1",
+    "prompt": "Summarise only this chat",
+    "skill": "recall",
+    "match": false
+  },
+  {
+    "id": "audit-111-negative-2",
+    "prompt": "Resume one named thread",
+    "skill": "recall",
+    "match": false
+  },
+  {
+    "id": "audit-112-positive-1",
+    "prompt": "Reflect on this session's skill use",
+    "skill": "reflect",
+    "match": true
+  },
+  {
+    "id": "audit-112-positive-2",
+    "prompt": "Turn repeated mistakes here into a skill edit",
+    "skill": "reflect",
+    "match": true
+  },
+  {
+    "id": "audit-112-negative-1",
+    "prompt": "Reflect on a poem",
+    "skill": "reflect",
+    "match": false
+  },
+  {
+    "id": "audit-112-negative-2",
+    "prompt": "Save an unrelated project note",
+    "skill": "reflect",
+    "match": false
+  },
+  {
+    "id": "audit-113-positive-1",
+    "prompt": "Reframe this idea in expert terms",
+    "skill": "reframe",
+    "match": true
+  },
+  {
+    "id": "audit-113-positive-2",
+    "prompt": "Borrow vocabulary from adjacent fields",
+    "skill": "reframe",
+    "match": true
+  },
+  {
+    "id": "audit-113-negative-1",
+    "prompt": "Rewrite the task for depth",
+    "skill": "reframe",
+    "match": false
+  },
+  {
+    "id": "audit-113-negative-2",
+    "prompt": "Simplify the last reply",
+    "skill": "reframe",
+    "match": false
+  },
+  {
+    "id": "audit-114-positive-1",
+    "prompt": "Research this library and write a note",
+    "skill": "research",
+    "match": true
+  },
+  {
+    "id": "audit-114-positive-2",
+    "prompt": "Gather API evidence for our design",
+    "skill": "research",
+    "match": true
+  },
+  {
+    "id": "audit-114-negative-1",
+    "prompt": "Answer a quick docs question in chat",
+    "skill": "research",
+    "match": false
+  },
+  {
+    "id": "audit-114-negative-2",
+    "prompt": "Implement the design",
+    "skill": "research",
+    "match": false
+  },
+  {
+    "id": "audit-115-positive-1",
+    "prompt": "Resolve this merge conflict",
+    "skill": "resolving-merge-conflicts",
+    "match": true
+  },
+  {
+    "id": "audit-115-positive-2",
+    "prompt": "Continue resolving a conflicted rebase",
+    "skill": "resolving-merge-conflicts",
+    "match": true
+  },
+  {
+    "id": "audit-115-negative-1",
+    "prompt": "Rebase a clean branch",
+    "skill": "resolving-merge-conflicts",
+    "match": false
+  },
+  {
+    "id": "audit-115-negative-2",
+    "prompt": "Explain the conflict without editing",
+    "skill": "resolving-merge-conflicts",
+    "match": false
+  },
+  {
+    "id": "audit-116-positive-1",
+    "prompt": "Run a coding retrospective",
+    "skill": "retro",
+    "match": true
+  },
+  {
+    "id": "audit-116-positive-2",
+    "prompt": "Suggest environment improvements from today's run",
+    "skill": "retro",
+    "match": true
+  },
+  {
+    "id": "audit-116-negative-1",
+    "prompt": "Install a new skill",
+    "skill": "retro",
+    "match": false
+  },
+  {
+    "id": "audit-116-negative-2",
+    "prompt": "Summarise the last minute",
+    "skill": "retro",
+    "match": false
+  },
+  {
+    "id": "audit-117-positive-1",
+    "prompt": "Create a course exercise with solution",
+    "skill": "scaffold-exercises",
+    "match": true
+  },
+  {
+    "id": "audit-117-positive-2",
+    "prompt": "Set up numbered problem and explainer folders",
+    "skill": "scaffold-exercises",
+    "match": true
+  },
+  {
+    "id": "audit-117-negative-1",
+    "prompt": "Create generic practice questions for a class",
+    "skill": "scaffold-exercises",
+    "match": false
+  },
+  {
+    "id": "audit-117-negative-2",
+    "prompt": "Write a production module",
+    "skill": "scaffold-exercises",
+    "match": false
+  },
+  {
+    "id": "audit-118-positive-1",
+    "prompt": "Check validation and authorisation on this handler",
+    "skill": "security-and-hardening",
+    "match": true
+  },
+  {
+    "id": "audit-118-positive-2",
+    "prompt": "Plan hardening for a new external integration",
+    "skill": "security-and-hardening",
+    "match": true
+  },
+  {
+    "id": "audit-118-negative-1",
+    "prompt": "Format a form label",
+    "skill": "security-and-hardening",
+    "match": false
+  },
+  {
+    "id": "audit-118-negative-2",
+    "prompt": "Tune a SQL query",
+    "skill": "security-and-hardening",
+    "match": false
+  },
+  {
+    "id": "audit-119-positive-1",
+    "prompt": "Configure Matt's engineering skills",
+    "skill": "setup-matt-pocock-skills",
+    "match": true
+  },
+  {
+    "id": "audit-119-positive-2",
+    "prompt": "Set up tracker labels and glossary conventions",
+    "skill": "setup-matt-pocock-skills",
+    "match": true
+  },
+  {
+    "id": "audit-119-negative-1",
+    "prompt": "Install all core skills",
+    "skill": "setup-matt-pocock-skills",
+    "match": false
+  },
+  {
+    "id": "audit-119-negative-2",
+    "prompt": "Triage one ticket",
+    "skill": "setup-matt-pocock-skills",
+    "match": false
+  },
+  {
+    "id": "audit-120-positive-1",
+    "prompt": "Set up Husky and lint-staged",
+    "skill": "setup-pre-commit",
+    "match": true
+  },
+  {
+    "id": "audit-120-positive-2",
+    "prompt": "Run formatting before committing",
+    "skill": "setup-pre-commit",
+    "match": true
+  },
+  {
+    "id": "audit-120-negative-1",
+    "prompt": "Set up a non-JavaScript Git hook",
+    "skill": "setup-pre-commit",
+    "match": false
+  },
+  {
+    "id": "audit-120-negative-2",
+    "prompt": "Run CI once",
+    "skill": "setup-pre-commit",
+    "match": false
+  },
+  {
+    "id": "audit-121-positive-1",
+    "prompt": "Configure pstack models",
+    "skill": "setup-pstack",
+    "match": true
+  },
+  {
+    "id": "audit-121-positive-2",
+    "prompt": "Set reasoning budgets for arena and swarm",
+    "skill": "setup-pstack",
+    "match": true
+  },
+  {
+    "id": "audit-121-negative-1",
+    "prompt": "Choose a one-off reviewer",
+    "skill": "setup-pstack",
+    "match": false
+  },
+  {
+    "id": "audit-121-negative-2",
+    "prompt": "Report my quota",
+    "skill": "setup-pstack",
+    "match": false
+  },
+  {
+    "id": "audit-122-positive-1",
+    "prompt": "Set up dependency-cruiser for deep modules",
+    "skill": "setup-ts-deep-modules",
+    "match": true
+  },
+  {
+    "id": "audit-122-positive-2",
+    "prompt": "Block private imports across packages",
+    "skill": "setup-ts-deep-modules",
+    "match": true
+  },
+  {
+    "id": "audit-122-negative-1",
+    "prompt": "Explain a module boundary",
+    "skill": "setup-ts-deep-modules",
+    "match": false
+  },
+  {
+    "id": "audit-122-negative-2",
+    "prompt": "Check Python imports",
+    "skill": "setup-ts-deep-modules",
+    "match": false
+  },
+  {
+    "id": "audit-123-positive-1",
+    "prompt": "Sharpen this research prompt",
+    "skill": "sharpen",
+    "match": true
+  },
+  {
+    "id": "audit-123-positive-2",
+    "prompt": "Improve the method without expanding scope",
+    "skill": "sharpen",
+    "match": true
+  },
+  {
+    "id": "audit-123-negative-1",
+    "prompt": "Invent additional product features",
+    "skill": "sharpen",
+    "match": false
+  },
+  {
+    "id": "audit-123-negative-2",
+    "prompt": "Summarise the answer",
+    "skill": "sharpen",
+    "match": false
+  },
+  {
+    "id": "audit-124-positive-1",
+    "prompt": "Prepare a launch checklist",
+    "skill": "shipping-and-launch",
+    "match": true
+  },
+  {
+    "id": "audit-124-positive-2",
+    "prompt": "Check monitoring and rollback before deployment",
+    "skill": "shipping-and-launch",
+    "match": true
+  },
+  {
+    "id": "audit-124-negative-1",
+    "prompt": "Deploy now without a readiness review",
+    "skill": "shipping-and-launch",
+    "match": false
+  },
+  {
+    "id": "audit-124-negative-2",
+    "prompt": "Open a feature branch",
+    "skill": "shipping-and-launch",
+    "match": false
+  },
+  {
+    "id": "audit-125-positive-1",
+    "prompt": "Log the decisions in this long run",
+    "skill": "show-me-your-work",
+    "match": true
+  },
+  {
+    "id": "audit-125-positive-2",
+    "prompt": "Keep evidence for every unattended change",
+    "skill": "show-me-your-work",
+    "match": true
+  },
+  {
+    "id": "audit-125-negative-1",
+    "prompt": "Write a Git commit message",
+    "skill": "show-me-your-work",
+    "match": false
+  },
+  {
+    "id": "audit-125-negative-2",
+    "prompt": "Show the current test result only",
+    "skill": "show-me-your-work",
+    "match": false
+  },
+  {
+    "id": "audit-126-positive-1",
+    "prompt": "Run a Sol loop on this patch",
+    "skill": "sol-loop",
+    "match": true
+  },
+  {
+    "id": "audit-126-positive-2",
+    "prompt": "Ask Sol to review fixes until agreement",
+    "skill": "sol-loop",
+    "match": true
+  },
+  {
+    "id": "audit-126-negative-1",
+    "prompt": "Explain a Sol loop",
+    "skill": "sol-loop",
+    "match": false
+  },
+  {
+    "id": "audit-126-negative-2",
+    "prompt": "Explore ideas with Astra",
+    "skill": "sol-loop",
+    "match": false
+  },
+  {
+    "id": "audit-127-positive-1",
+    "prompt": "Verify our approach against official docs",
+    "skill": "source-driven-development",
+    "match": true
+  },
+  {
+    "id": "audit-127-positive-2",
+    "prompt": "Check the installed framework version before coding",
+    "skill": "source-driven-development",
+    "match": true
+  },
+  {
+    "id": "audit-127-negative-1",
+    "prompt": "Write an independent market study",
+    "skill": "source-driven-development",
+    "match": false
+  },
+  {
+    "id": "audit-127-negative-2",
+    "prompt": "Fix a spelling error",
+    "skill": "source-driven-development",
+    "match": false
+  },
+  {
+    "id": "audit-128-positive-1",
+    "prompt": "Write a PRD for this feature",
+    "skill": "spec-driven-development",
+    "match": true
+  },
+  {
+    "id": "audit-128-positive-2",
+    "prompt": "Define a specification for a new project",
+    "skill": "spec-driven-development",
+    "match": true
+  },
+  {
+    "id": "audit-128-negative-1",
+    "prompt": "Publish our already agreed issue",
+    "skill": "spec-driven-development",
+    "match": false
+  },
+  {
+    "id": "audit-128-negative-2",
+    "prompt": "Change one line in an existing spec implementation",
+    "skill": "spec-driven-development",
+    "match": false
+  },
+  {
+    "id": "audit-129-positive-1",
+    "prompt": "Model the login flow as a statechart",
+    "skill": "statechart",
+    "match": true
+  },
+  {
+    "id": "audit-129-positive-2",
+    "prompt": "Render our Lean proof results",
+    "skill": "statechart",
+    "match": true
+  },
+  {
+    "id": "audit-129-negative-1",
+    "prompt": "Run a routine unit test",
+    "skill": "statechart",
+    "match": false
+  },
+  {
+    "id": "audit-129-negative-2",
+    "prompt": "Draw a static organisation chart",
+    "skill": "statechart",
+    "match": false
+  },
+  {
+    "id": "audit-130-positive-1",
+    "prompt": "Stow the lessons from this session",
+    "skill": "stow",
+    "match": true
+  },
+  {
+    "id": "audit-130-positive-2",
+    "prompt": "Save these decisions for the next session",
+    "skill": "stow",
+    "match": true
+  },
+  {
+    "id": "audit-130-negative-1",
+    "prompt": "I am taking a long break",
+    "skill": "stow",
+    "match": false
+  },
+  {
+    "id": "audit-130-negative-2",
+    "prompt": "Show me a recap without saving",
+    "skill": "stow",
+    "match": false
+  },
+  {
+    "id": "audit-131-positive-1",
+    "prompt": "Supervise these coding workers",
+    "skill": "supervise-agent-fleet",
+    "match": true
+  },
+  {
+    "id": "audit-131-positive-2",
+    "prompt": "Coordinate the approved merge wave",
+    "skill": "supervise-agent-fleet",
+    "match": true
+  },
+  {
+    "id": "audit-131-negative-1",
+    "prompt": "Review one unrelated pull request",
+    "skill": "supervise-agent-fleet",
+    "match": false
+  },
+  {
+    "id": "audit-131-negative-2",
+    "prompt": "Start a new fleet without approval",
+    "skill": "supervise-agent-fleet",
+    "match": false
+  },
+  {
+    "id": "audit-132-positive-1",
+    "prompt": "Swarm this authorised audit",
+    "skill": "swarm",
+    "match": true
+  },
+  {
+    "id": "audit-132-positive-2",
+    "prompt": "Divide these independent checks among workers",
+    "skill": "swarm",
+    "match": true
+  },
+  {
+    "id": "audit-132-negative-1",
+    "prompt": "Ask one model a question",
+    "skill": "swarm",
+    "match": false
+  },
+  {
+    "id": "audit-132-negative-2",
+    "prompt": "Run a local for loop",
+    "skill": "swarm",
+    "match": false
+  },
+  {
+    "id": "audit-133-positive-1",
+    "prompt": "Take over this pull request",
+    "skill": "takeover",
+    "match": true
+  },
+  {
+    "id": "audit-133-positive-2",
+    "prompt": "Continue another agent's unfinished branch",
+    "skill": "takeover",
+    "match": true
+  },
+  {
+    "id": "audit-133-negative-1",
+    "prompt": "Read the branch history only",
+    "skill": "takeover",
+    "match": false
+  },
+  {
+    "id": "audit-133-negative-2",
+    "prompt": "Start an unrelated feature",
+    "skill": "takeover",
+    "match": false
+  },
+  {
+    "id": "audit-134-positive-1",
+    "prompt": "List ready items with tasks-axi",
+    "skill": "tasks-axi",
+    "match": true
+  },
+  {
+    "id": "audit-134-positive-2",
+    "prompt": "Record a blocked dependency in my task queue",
+    "skill": "tasks-axi",
+    "match": true
+  },
+  {
+    "id": "audit-134-negative-1",
+    "prompt": "Publish GitHub issues",
+    "skill": "tasks-axi",
+    "match": false
+  },
+  {
+    "id": "audit-134-negative-2",
+    "prompt": "Summarise the chat",
+    "skill": "tasks-axi",
+    "match": false
+  },
+  {
+    "id": "audit-135-positive-1",
+    "prompt": "Write a failing regression test for this bug",
+    "skill": "tdd",
+    "match": true
+  },
+  {
+    "id": "audit-135-positive-2",
+    "prompt": "Use TDD on this local parser defect",
+    "skill": "tdd",
+    "match": true
+  },
+  {
+    "id": "audit-135-negative-1",
+    "prompt": "Develop a new feature with TDD",
+    "skill": "tdd",
+    "match": false
+  },
+  {
+    "id": "audit-135-negative-2",
+    "prompt": "Add coverage with no known failure",
+    "skill": "tdd",
+    "match": false
+  },
+  {
+    "id": "audit-136-positive-1",
+    "prompt": "Teach me how this subsystem works",
+    "skill": "teach",
+    "match": true
+  },
+  {
+    "id": "audit-136-positive-2",
+    "prompt": "Explain what changed and why to a newcomer",
+    "skill": "teach",
+    "match": true
+  },
+  {
+    "id": "audit-136-negative-1",
+    "prompt": "Find a commit hash only",
+    "skill": "teach",
+    "match": false
+  },
+  {
+    "id": "audit-136-negative-2",
+    "prompt": "Write a course exercise",
+    "skill": "teach",
+    "match": false
+  },
+  {
+    "id": "audit-137-positive-1",
+    "prompt": "Write a tutorial for maintainers",
+    "skill": "technical-writing",
+    "match": true
+  },
+  {
+    "id": "audit-137-positive-2",
+    "prompt": "Edit these reference pages for clarity",
+    "skill": "technical-writing",
+    "match": true
+  },
+  {
+    "id": "audit-137-negative-1",
+    "prompt": "Write advertising copy",
+    "skill": "technical-writing",
+    "match": false
+  },
+  {
+    "id": "audit-137-negative-2",
+    "prompt": "Refactor source code",
+    "skill": "technical-writing",
+    "match": false
+  },
+  {
+    "id": "audit-138-positive-1",
+    "prompt": "Implement this feature test-first",
+    "skill": "test-driven-development",
+    "match": true
+  },
+  {
+    "id": "audit-138-positive-2",
+    "prompt": "Use red, green and refactor for this module",
+    "skill": "test-driven-development",
+    "match": true
+  },
+  {
+    "id": "audit-138-negative-1",
+    "prompt": "Fix a typo in a comment",
+    "skill": "test-driven-development",
+    "match": false
+  },
+  {
+    "id": "audit-138-negative-2",
+    "prompt": "Run only the existing suite",
+    "skill": "test-driven-development",
+    "match": false
+  },
+  {
+    "id": "audit-139-positive-1",
+    "prompt": "Draft a questionnaire for our operations lead",
+    "skill": "to-questionnaire",
+    "match": true
+  },
+  {
+    "id": "audit-139-positive-2",
+    "prompt": "Ask a domain expert for missing decisions in writing",
+    "skill": "to-questionnaire",
+    "match": true
+  },
+  {
+    "id": "audit-139-negative-1",
+    "prompt": "Interview me now",
+    "skill": "to-questionnaire",
+    "match": false
+  },
+  {
+    "id": "audit-139-negative-2",
+    "prompt": "Email the answers to the team",
+    "skill": "to-questionnaire",
+    "match": false
+  },
+  {
+    "id": "audit-140-positive-1",
+    "prompt": "Publish our agreed plan as an issue",
+    "skill": "to-spec",
+    "match": true
+  },
+  {
+    "id": "audit-140-positive-2",
+    "prompt": "Turn this settled conversation into a tracker spec",
+    "skill": "to-spec",
+    "match": true
+  },
+  {
+    "id": "audit-140-negative-1",
+    "prompt": "Draft a private PRD only",
+    "skill": "to-spec",
+    "match": false
+  },
+  {
+    "id": "audit-140-negative-2",
+    "prompt": "Interview me about a vague idea",
+    "skill": "to-spec",
+    "match": false
+  },
+  {
+    "id": "audit-141-positive-1",
+    "prompt": "Publish tracer-bullet tickets from this spec",
+    "skill": "to-tickets",
+    "match": true
+  },
+  {
+    "id": "audit-141-positive-2",
+    "prompt": "Turn the plan into linked issues",
+    "skill": "to-tickets",
+    "match": true
+  },
+  {
+    "id": "audit-141-negative-1",
+    "prompt": "Make a local task list",
+    "skill": "to-tickets",
+    "match": false
+  },
+  {
+    "id": "audit-141-negative-2",
+    "prompt": "Implement the first ticket",
+    "skill": "to-tickets",
+    "match": false
+  },
+  {
+    "id": "audit-142-positive-1",
+    "prompt": "Triage incoming issues",
+    "skill": "triage",
+    "match": true
+  },
+  {
+    "id": "audit-142-positive-2",
+    "prompt": "Categorise external pull requests for agent work",
+    "skill": "triage",
+    "match": true
+  },
+  {
+    "id": "audit-142-negative-1",
+    "prompt": "Diagnose a runtime error",
+    "skill": "triage",
+    "match": false
+  },
+  {
+    "id": "audit-142-negative-2",
+    "prompt": "Write a generic review response",
+    "skill": "triage",
+    "match": false
+  },
+  {
+    "id": "audit-143-positive-1",
+    "prompt": "Review these TypeScript types",
+    "skill": "typescript-best-practices",
+    "match": true
+  },
+  {
+    "id": "audit-143-positive-2",
+    "prompt": "Improve the union handling in this TSX component",
+    "skill": "typescript-best-practices",
+    "match": true
+  },
+  {
+    "id": "audit-143-negative-1",
+    "prompt": "Change one text label in TSX",
+    "skill": "typescript-best-practices",
+    "match": false
+  },
+  {
+    "id": "audit-143-negative-2",
+    "prompt": "Refactor a Python class",
+    "skill": "typescript-best-practices",
+    "match": false
+  },
+  {
+    "id": "audit-144-positive-1",
+    "prompt": "Remove AI tells from my reply",
+    "skill": "unslop",
+    "match": true
+  },
+  {
+    "id": "audit-144-positive-2",
+    "prompt": "Make this generated prose sound natural",
+    "skill": "unslop",
+    "match": true
+  },
+  {
+    "id": "audit-144-negative-1",
+    "prompt": "Rewrite a verbatim quotation",
+    "skill": "unslop",
+    "match": false
+  },
+  {
+    "id": "audit-144-negative-2",
+    "prompt": "Write a new feature",
+    "skill": "unslop",
+    "match": false
+  },
+  {
+    "id": "audit-145-positive-1",
+    "prompt": "Review this prior Codex conversation",
+    "skill": "user-guides",
+    "match": true
+  },
+  {
+    "id": "audit-145-positive-2",
+    "prompt": "Create personal guides from my coding sessions",
+    "skill": "user-guides",
+    "match": true
+  },
+  {
+    "id": "audit-145-negative-1",
+    "prompt": "Summarise only the current task",
+    "skill": "user-guides",
+    "match": false
+  },
+  {
+    "id": "audit-145-negative-2",
+    "prompt": "Install every guide without review",
+    "skill": "user-guides",
+    "match": false
+  },
+  {
+    "id": "audit-146-positive-1",
+    "prompt": "Which engineering workflow should I use?",
+    "skill": "using-agent-skills",
+    "match": true
+  },
+  {
+    "id": "audit-146-positive-2",
+    "prompt": "Help me pick a skill for this task",
+    "skill": "using-agent-skills",
+    "match": true
+  },
+  {
+    "id": "audit-146-negative-1",
+    "prompt": "Start a session just to translate a word",
+    "skill": "using-agent-skills",
+    "match": false
+  },
+  {
+    "id": "audit-146-negative-2",
+    "prompt": "Run a named skill directly",
+    "skill": "using-agent-skills",
+    "match": false
+  },
+  {
+    "id": "audit-147-positive-1",
+    "prompt": "Create a project vision",
+    "skill": "vision",
+    "match": true
+  },
+  {
+    "id": "audit-147-positive-2",
+    "prompt": "Refine our Vision section interactively",
+    "skill": "vision",
+    "match": true
+  },
+  {
+    "id": "audit-147-negative-1",
+    "prompt": "Judge one patch against VISION.md",
+    "skill": "vision",
+    "match": false
+  },
+  {
+    "id": "audit-147-negative-2",
+    "prompt": "Write a generic marketing slogan",
+    "skill": "vision",
+    "match": false
+  },
+  {
+    "id": "audit-148-positive-1",
+    "prompt": "Check this proposal against VISION.md before triage",
+    "skill": "vision-md-triage-verdict",
+    "match": true
+  },
+  {
+    "id": "audit-148-positive-2",
+    "prompt": "Classify a new default using the Vision section",
+    "skill": "vision-md-triage-verdict",
+    "match": true
+  },
+  {
+    "id": "audit-148-negative-1",
+    "prompt": "Write a new repository vision",
+    "skill": "vision-md-triage-verdict",
+    "match": false
+  },
+  {
+    "id": "audit-148-negative-2",
+    "prompt": "Auto-approve a change without a vision",
+    "skill": "vision-md-triage-verdict",
+    "match": false
+  },
+  {
+    "id": "audit-149-positive-1",
+    "prompt": "Wait, what did you mean?",
+    "skill": "wait-what",
+    "match": true
+  },
+  {
+    "id": "audit-149-positive-2",
+    "prompt": "Explain that again with missing context",
+    "skill": "wait-what",
+    "match": true
+  },
+  {
+    "id": "audit-149-negative-1",
+    "prompt": "Restate my own goal",
+    "skill": "wait-what",
+    "match": false
+  },
+  {
+    "id": "audit-149-negative-2",
+    "prompt": "Summarise a week of work",
+    "skill": "wait-what",
+    "match": false
+  },
+  {
+    "id": "audit-150-positive-1",
+    "prompt": "Map a multi-session decision project",
+    "skill": "wayfinder",
+    "match": true
+  },
+  {
+    "id": "audit-150-positive-2",
+    "prompt": "Plan a long effort with dependent decision issues",
+    "skill": "wayfinder",
+    "match": true
+  },
+  {
+    "id": "audit-150-negative-1",
+    "prompt": "Break a settled spec into implementation tickets",
+    "skill": "wayfinder",
+    "match": false
+  },
+  {
+    "id": "audit-150-negative-2",
+    "prompt": "Resolve a single bug",
+    "skill": "wayfinder",
+    "match": false
+  },
+  {
+    "id": "audit-151-positive-1",
+    "prompt": "What is X saying about this release?",
+    "skill": "whathappened",
+    "match": true
+  },
+  {
+    "id": "audit-151-positive-2",
+    "prompt": "Use Grok to brief me on the launch reaction",
+    "skill": "whathappened",
+    "match": true
+  },
+  {
+    "id": "audit-151-negative-1",
+    "prompt": "What happened to my test run?",
+    "skill": "whathappened",
+    "match": false
+  },
+  {
+    "id": "audit-151-negative-2",
+    "prompt": "Research using multiple sources",
+    "skill": "whathappened",
+    "match": false
+  },
+  {
+    "id": "audit-152-positive-1",
+    "prompt": "Why did we choose this library?",
+    "skill": "why",
+    "match": true
+  },
+  {
+    "id": "audit-152-positive-2",
+    "prompt": "Find the rationale behind this threshold",
+    "skill": "why",
+    "match": true
+  },
+  {
+    "id": "audit-152-negative-1",
+    "prompt": "How does this method run?",
+    "skill": "why",
+    "match": false
+  },
+  {
+    "id": "audit-152-negative-2",
+    "prompt": "Set a new threshold",
+    "skill": "why",
+    "match": false
+  },
+  {
+    "id": "audit-153-positive-1",
+    "prompt": "Make an interactive Bash setup wizard",
+    "skill": "wizard",
+    "match": true
+  },
+  {
+    "id": "audit-153-positive-2",
+    "prompt": "Guide a human through obtaining CI secrets",
+    "skill": "wizard",
+    "match": true
+  },
+  {
+    "id": "audit-153-negative-1",
+    "prompt": "Collect a secret in chat",
+    "skill": "wizard",
+    "match": false
+  },
+  {
+    "id": "audit-153-negative-2",
+    "prompt": "Run a silent automated install",
+    "skill": "wizard",
+    "match": false
+  },
+  {
+    "id": "audit-154-positive-1",
+    "prompt": "Apply our working agreement",
+    "skill": "working-agreement",
+    "match": true
+  },
+  {
+    "id": "audit-154-positive-2",
+    "prompt": "Specify delivery proof and release authority",
+    "skill": "working-agreement",
+    "match": true
+  },
+  {
+    "id": "audit-154-negative-1",
+    "prompt": "Deploy the build now",
+    "skill": "working-agreement",
+    "match": false
+  },
+  {
+    "id": "audit-154-negative-2",
+    "prompt": "Write marketing copy",
+    "skill": "working-agreement",
+    "match": false
+  },
+  {
+    "id": "audit-155-positive-1",
+    "prompt": "Plan an article as learning beats",
+    "skill": "writing-beats",
+    "match": true
+  },
+  {
+    "id": "audit-155-positive-2",
+    "prompt": "Order ideas so each term is introduced before use",
+    "skill": "writing-beats",
+    "match": true
+  },
+  {
+    "id": "audit-155-negative-1",
+    "prompt": "Draft an article one paragraph at a time",
+    "skill": "writing-beats",
+    "match": false
+  },
+  {
+    "id": "audit-155-negative-2",
+    "prompt": "Collect unordered notes",
+    "skill": "writing-beats",
+    "match": false
+  },
+  {
+    "id": "audit-156-positive-1",
+    "prompt": "Write a new SKILL.md",
+    "skill": "writing-for-agents",
+    "match": true
+  },
+  {
+    "id": "audit-156-positive-2",
+    "prompt": "Edit project AGENTS.md for clarity",
+    "skill": "writing-for-agents",
+    "match": true
+  },
+  {
+    "id": "audit-156-negative-1",
+    "prompt": "Write customer documentation",
+    "skill": "writing-for-agents",
+    "match": false
+  },
+  {
+    "id": "audit-156-negative-2",
+    "prompt": "Run a code review",
+    "skill": "writing-for-agents",
+    "match": false
+  },
+  {
+    "id": "audit-157-positive-1",
+    "prompt": "Collect fragments for an essay",
+    "skill": "writing-fragments",
+    "match": true
+  },
+  {
+    "id": "audit-157-positive-2",
+    "prompt": "Mine source notes without outlining",
+    "skill": "writing-fragments",
+    "match": true
+  },
+  {
+    "id": "audit-157-negative-1",
+    "prompt": "Arrange paragraphs into a narrative",
+    "skill": "writing-fragments",
+    "match": false
+  },
+  {
+    "id": "audit-157-negative-2",
+    "prompt": "Write the final conclusion",
+    "skill": "writing-fragments",
+    "match": false
+  },
+  {
+    "id": "audit-158-positive-1",
+    "prompt": "Shape my notes into an article",
+    "skill": "writing-shape",
+    "match": true
+  },
+  {
+    "id": "audit-158-positive-2",
+    "prompt": "Help choose an opening then write one paragraph at a time",
+    "skill": "writing-shape",
+    "match": true
+  },
+  {
+    "id": "audit-158-negative-1",
+    "prompt": "Plan conceptual beats for an article",
+    "skill": "writing-shape",
+    "match": false
+  },
+  {
+    "id": "audit-158-negative-2",
+    "prompt": "Collect more fragments",
+    "skill": "writing-shape",
+    "match": false
+  },
+  {
+    "id": "audit-159-positive-1",
+    "prompt": "Megacook this mixed backlog",
+    "skill": "megacook",
+    "match": true
+  },
+  {
+    "id": "audit-159-positive-2",
+    "prompt": "Use megacook to divide these tasks by difficulty",
+    "skill": "megacook",
+    "match": true
+  },
+  {
+    "id": "audit-159-negative-1",
+    "prompt": "Explain what megacook does",
+    "skill": "megacook",
+    "match": false
+  },
+  {
+    "id": "audit-159-negative-2",
+    "prompt": "Run one named reviewer",
+    "skill": "megacook",
+    "match": false
+  }
+]
