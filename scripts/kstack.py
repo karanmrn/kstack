@@ -406,15 +406,19 @@ LICENSE_TEXTS = {'Apache-2.0': 'Apache License\n'
 
 def valid_license_header(header: list[str], license_id: str) -> bool:
     title = rf"(?i)(?:the )?{re.escape(license_id)} licen[cs]e(?: \({re.escape(license_id)}\))?"
-    copyright_line = r"(?i:copyright(?: \(c\)| ©)?|\(c\)|©) +[0-9]{4}(?: *[-,] *[0-9]{4})* +[a-zA-Z0-9][a-zA-Z0-9.,&'’() -]*"
-    restriction = r"(?i)\b(?:commercial|prohibited|forbidden|restricted|restriction|only|disallowed|redistribution|banned|resale|allowed)\b"
+    copyright_line = r"(?i:copyright(?: \(c\)| ©)?) +[0-9]{4}(?: *[-,] *[0-9]{4})* +(?P<holder>[a-zA-Z0-9][a-zA-Z0-9.,&'’() -]{0,119}?)\.?"
+    restriction = r"(?i)\b(?:licen[cs]e|permission|permitted|prohibit\w*|restrict\w*|except\w*|only|not|no|non-commercial|commercial|compet\w*|shall|may|must|copying|forbidden|disallowed|redistribution|banned|resale|allowed)\b"
+    def valid_copyright(line: str) -> bool:
+        line = re.sub(r"(?i)\.? +all rights reserved\.{1,2}$", "", line)
+        match = re.fullmatch(copyright_line, line)
+        if not match:
+            return False
+        holder = match.group("holder")
+        holder_without_suffixes = re.sub(r"(?i)\b(?:inc|ltd|co|corp)\.", "", holder)
+        return not re.search(restriction, holder) and not re.search(r"[.;:]|\s-\s", holder_without_suffixes)
+
     return bool(header) and all(
-        re.fullmatch(title, line) or (
-            re.fullmatch(copyright_line, re.sub(r"(?i)\.? +all rights reserved\.*$", "", line))
-            and not re.search(restriction, line)
-            and not re.search(r"\s-\s", line)
-            and not re.search(r"\.(?!\s*$)(?!\s*\d{4}\s*$)", re.sub(r"(?i)\.? +all rights reserved\.*$", "", line))
-        ) for line in header
+        re.fullmatch(title, line) or valid_copyright(line) for line in header
     )
 
 
