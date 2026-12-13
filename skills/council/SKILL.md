@@ -19,10 +19,9 @@ Report requested, started, and completed workers separately. Include missing wor
 for each result. Record unknown costs and unavailable routes without guessing.
 
 
-Before an audit, address outstanding PR comments, fix known issues, and run
-relevant checks. Give council the updated implementation; do not defer known
-fixes until reviews return. If the user wants to discard the implementation
-and explore new ideas, skip fixes to code being replaced.
+Audit the requested implementation and report known issues and relevant check
+results. Do not edit files or address comments before or after an audit unless
+the task authorises those changes. An audit-only request stays read-only.
 
 Bring in three delegates to help with the user's request, usually for review
 or feedback. Use one strong model from each of three different providers, at
@@ -68,12 +67,11 @@ Rounds: 2
 ```
 
 If a delegate gives no score, write `no score`. Do not invent one.
-If the PR is open, edit the description. Do not post a comment for this.
-If there is no PR, put the same results in the final reply only.
+If the task authorises a PR description update, put the results there. Do not post a comment for this.
+Otherwise put the results in the final reply only.
 
-If you agree with their recommendations, make the changes and request a fresh
-review after. Continue this process until all delegates are satisfied with the
-outcome.
+If the task authorises fixes and you agree with their recommendations, make the
+changes and request a fresh review. Otherwise report the recommendations.
 
 Do not let repeated reviews result in scope creep. It is your job to fight to
 keep scope limited. Never add tests or extract helpers solely to satisfy

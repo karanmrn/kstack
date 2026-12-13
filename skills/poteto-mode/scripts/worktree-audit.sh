@@ -4,7 +4,8 @@
 # operated in it. Emits a table sorted by size with a suggested bucket. Never
 # deletes anything; deletion stays a human-gated step in the playbook.
 #
-# Usage: worktree-audit.sh [-b|--base <ref>] [repo-path]
+# Usage: worktree-audit.sh [--remote] [-b|--base <ref>] [repo-path]
+# --remote permits network fetches and PR lookup. Default is offline.
 #   repo-path defaults to the current repo.
 #   -b sets the ref the MERGED column checks against (e.g. origin/integration).
 #   Without it the base is origin/HEAD, then origin/main, then origin/master.
@@ -13,8 +14,10 @@
 set -u
 
 base=""
+remote_lookup=0
 while [ $# -gt 0 ]; do
 	case "$1" in
+	--remote) remote_lookup=1; shift ;;
 	-b|--base) [ $# -ge 2 ] || { echo "error: $1 needs a ref" >&2; exit 2; }; base="$2"; shift 2 ;;
 	-h|--help) sed -n '2,/^set -u/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
 	-*) echo "error: unknown option: $1" >&2; exit 2 ;;
@@ -42,7 +45,7 @@ fi
 # a first pass) and runs before the check, since -b may name a branch not
 # fetched yet. The explicit refspec creates it even in a single-branch clone.
 case "$base" in
-origin/*) git fetch origin "+refs/heads/${base#origin/}:refs/remotes/$base" --quiet 2>/dev/null \
+origin/*) [ "$remote_lookup" -eq 0 ] || git fetch origin "+refs/heads/${base#origin/}:refs/remotes/$base" --quiet 2>/dev/null \
 	|| echo "warn: could not fetch $base; merged column may be stale" >&2 ;;
 esac
 git rev-parse --verify --quiet "$base^{commit}" >/dev/null 2>&1 || { echo "error: base ref not found: $base" >&2; exit 1; }
@@ -59,11 +62,11 @@ fi
 # state. Origin when its CLI can read this repo's PRs, otherwise gh. Empty when
 # neither can.
 prs=$(mktemp)
-if command -v origin >/dev/null 2>&1 \
+if [ "$remote_lookup" -eq 1 ] && command -v origin >/dev/null 2>&1 \
 	&& raw=$(origin pr list --author "@me" --state all --limit 1000 \
 		--json number,status,headRef 2>/dev/null); then
 	printf '%s' "$raw" | jq '[.[] | {number, state: .status, head: .headRef}]' > "$prs" 2>/dev/null
-elif raw=$(gh pr list --author "@me" --state all --limit 1000 \
+elif [ "$remote_lookup" -eq 1 ] && raw=$(gh pr list --author "@me" --state all --limit 1000 \
 	--json number,state,headRefName 2>/dev/null); then
 	printf '%s' "$raw" | jq '[.[] | {number, state: (.state | ascii_downcase), head: .headRefName}]' > "$prs" 2>/dev/null
 fi
@@ -114,7 +117,7 @@ git worktree list --porcelain | awk '/^worktree /{print substr($0,10)}' | while 
 
 	pr=$([ -n "$branch" ] && jq -r --arg b "$branch" \
 		'.[] | select(.head==$b) | "#\(.number)/\(.state)"' "$prs" 2>/dev/null | head -1)
-	[ -z "$pr" ] && pr="-"
+	[ -z "$pr" ] && pr="unknown"
 
 	# Most recent chat whose transcript operated in this worktree. Match path
 	# followed by "/" or a quote so glint-482 does not match glint-482-r37.

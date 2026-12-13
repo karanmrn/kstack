@@ -18,20 +18,26 @@ Audit unstructured agent-facing text in scope, replace enforceable rules with ex
 
 Scope defaults to the repository root, or to the directories and files the caller names.
 
+Respect the requested scope and write permissions. An audit-only request permits no edits or deletions.
+Before trials, check which material each recipient may receive and whether each run and its cost are authorised.
+Do not send material to an unapproved recipient or run a paid trial without authority.
+Use an authorised free local check when available. Otherwise report the trial as unavailable.
+An incomplete trial is not evidence for pruning. Preserve the existing files until the required trials finish.
+
 ## 1. Inventory and classify
 
 List every unstructured agent-facing file in scope, including `AGENTS.md`, `CLAUDE.md`, your harness's rules and skills folders (`.cursor/rules/**` and `.cursor/skills/**` in Cursor, `.claude/rules/**` and `.claude/skills/**` in Claude Code, `.agents/skills/**` in Codex, OpenCode, and others), and architecture or spec docs. For multi-file audits, record each file's byte size and total bytes before and after edits. Classify each individual claim, not just whole files, into restates code or types, mechanically enforceable, or irreducible judgment call.
 
-## 2. Enforce first and delete dead prose
+## 2. Plan enforcement and deletion
 
-Apply the **principle-encode-lessons-in-structure** skill before ablating any prose.
+Identify candidate changes using the **principle-encode-lessons-in-structure** skill. Do not edit or delete yet.
 
-1. Delete claims that restate code, types, package scripts, or rules an existing linter or compiler check already enforces.
-2. Convert remaining mechanically enforceable claims in scope into types, typed APIs, lints whose error messages name the replacement, or tests. Verify each new check fails on a real violation, then delete the replaced prose completely. Never leave duplicate prose beside the check.
+1. Identify claims that restate code, types, package scripts, or rules an existing linter or compiler check already enforces.
+2. Plan to convert remaining mechanically enforceable claims in scope into types, typed APIs, lints whose error messages name the replacement, or tests. After trials, verify each new check fails on a real violation before deleting the replaced prose. Never leave duplicate prose beside the check.
 3. Never delete an operational, runtime, or security rule based on a speculative sketch for code you did not inspect or edit. Keep operational, risk, and policy guardrails until real enforcing code exists and passes verification.
-4. Shrink always-on root files such as `AGENTS.md` and `CLAUDE.md` to concise survivors that checks cannot catch. Keep task-specific judgment calls in on-demand skills or path-scoped rules instead of moving them into always-on root files.
+4. Plan concise survivors in always-on root files such as `AGENTS.md` and `CLAUDE.md`. Keep task-specific judgment calls in on-demand skills or path-scoped rules instead of moving them into always-on root files.
 
-If zero prose survives Step 2, or if you are reviewing a single short file whose only survivors are concise unencodable operational or policy guardrails, stop here and reply concisely without adding an ablation section or byte-count ceremony. When the caller only asked for an audit and pruned files across multiple docs, close with a brief next-step pointer to Step 3 for the surviving prose instead of padding the reply with an unrun plan.
+If no prose needs ablation, or a single short file contains only concise unencodable guardrails, report the plan. Apply authorised changes only. An audit-only request stops without edits. Otherwise complete Step 3 before editing or deleting any scoped file.
 
 ## 3. Run a blinded ablation eval on surviving prose
 
@@ -43,12 +49,14 @@ Follow the Eval playbook in the installed `poteto-mode` skill that passed the de
    - Condition A has the full current instructions and skills.
    - Condition B has domain-only instructions.
    - Condition C has minimal root instructions only, with zero skills and zero extra docs.
+   Prepare trial variants only in authorised isolated copies. Preserve the scoped source files until the trials finish.
 4. Audit every run's raw transcript for actual file opens and leaks. Distinguish files the agent actually opened from files merely sitting in the system prompt, and flag any cross-condition read of git history, sibling branches, or other runs.
 5. Grade blinded diffs and built artifacts only. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests plus a separate judge model from another vendor, counterbalancing order for pairwise comparisons.
 
 ## 4. Report, prune by the rule, and encode failures
 
-1. Report the scorecard across Conditions A, B, and C with medians, replicate spreads, probe pass rates, and byte sizes before and after.
+1. Report the scorecard across Conditions A, B, and C with medians, replicate spreads, and probe pass rates.
 2. List every doc and skill that was never opened, every leak or blinding defect found in transcripts or artifacts, and every case where extra text helped or hurt.
-3. Delete every doc, rule, or skill that fails the pre-registered prune rule. Never rationalize keeping prose that missed the bar.
-4. Convert every recurring failure mode seen across replicates into a test, type, or lint instead of adding new prose.
+3. Only when edits and deletion are authorised and all required trials are complete, apply the Step 2 changes and the pre-registered prune rule. Preserve files when authority or trial results are missing.
+4. When edits are authorised, convert recurring failure modes into a test, type, or lint instead of adding new prose.
+5. Report byte sizes before and after any authorised changes.

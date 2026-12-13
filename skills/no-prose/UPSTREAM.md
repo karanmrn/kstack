@@ -7,6 +7,7 @@ Report problems with the skill upstream.
 ## kstack adaptations
 
 - Declare sibling requirements and use accessible links for sibling references.
+- Preserve audit-only scope, check recipients and trial costs, and complete required trials before editing or pruning files.
 
 ## Licence: MIT
 
