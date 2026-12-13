@@ -170,6 +170,11 @@
       "license": "MIT"
     },
     {
+      "name": "ci-failure-attribution",
+      "source": "karanmrn/kstack",
+      "path": "skills/ci-failure-attribution"
+    },
+    {
       "name": "claude-handoff",
       "source": "mattpocock/skills",
       "path": "skills/in-progress/claude-handoff",
