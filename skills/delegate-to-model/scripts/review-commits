@@ -3,10 +3,18 @@ set -eu
 repo=$1
 target_ref=$2
 review_base=$(git -C "$repo" merge-base "$target_ref" HEAD)
-diff=$(git -C "$repo" diff "$review_base" HEAD)
+review_head=$(git -C "$repo" rev-parse HEAD)
+diff=$(git -C "$repo" diff "$review_base" "$review_head")
 if [ -z "$diff" ]; then
     echo "No committed changes to review" >&2
     exit 1
 fi
 printf '%s\n' "$diff"
+printf 'Review these committed changes? Type yes to continue: ' >&2
+read -r answer || exit 1
+[ "$answer" = yes ] || exit 1
+if [ "$(git -C "$repo" rev-parse HEAD)" != "$review_head" ]; then
+    echo "HEAD changed after preview; run the review again" >&2
+    exit 1
+fi
 codex exec -C "$repo" review --base "$review_base"

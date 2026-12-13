@@ -38,8 +38,14 @@ class DelegatedReviewBase(unittest.TestCase):
             args_file = root / "args"
             env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}", CODEX_ARGS=str(args_file))
 
-            result = subprocess.run([str(REVIEW), str(repo), "target"], env=env,
-                                    capture_output=True, text=True)
+            process = subprocess.Popen([str(REVIEW), str(repo), "target"], env=env,
+                                       stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                       stderr=subprocess.PIPE, text=True)
+            prompt = process.stderr.read(len("Review these committed changes? Type yes to continue: "))
+            self.assertIn("Type yes", prompt)
+            self.assertFalse(args_file.exists())
+            stdout, stderr = process.communicate("yes\n")
+            result = subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("+committed change", result.stdout)
             self.assertEqual(args_file.read_text().splitlines(),
@@ -47,6 +53,21 @@ class DelegatedReviewBase(unittest.TestCase):
             self.assertIn("+committed change", git("diff", earlier_commit, "HEAD"))
 
             args_file.unlink()
+            rejected = subprocess.run([str(REVIEW), str(repo), "target"], env=env,
+                                      input="no\n", capture_output=True, text=True)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertFalse(args_file.exists())
+
+            process = subprocess.Popen([str(REVIEW), str(repo), "target"], env=env,
+                                       stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                       stderr=subprocess.PIPE, text=True)
+            process.stderr.read(len("Review these committed changes? Type yes to continue: "))
+            (repo / "example.txt").write_text("later change\n")
+            git("commit", "-qam", "later change")
+            process.communicate("yes\n")
+            self.assertNotEqual(process.returncode, 0)
+            self.assertFalse(args_file.exists())
+
             empty = subprocess.run([str(REVIEW), str(repo), "HEAD"], env=env,
                                    capture_output=True, text=True)
             self.assertNotEqual(empty.returncode, 0)
