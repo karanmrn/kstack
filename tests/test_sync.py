@@ -1,5 +1,5 @@
 import json
-import shutil
+import os
 import subprocess
 import sys
 import tempfile
@@ -524,10 +524,32 @@ class SyncCommandTest(UpstreamFixture):
         subprocess.run(["git", "clone", "-q", str(self.origin), str(checkout)], check=True)
         git(checkout, "checkout", "-q", "--detach", reviewed)
 
-        def fake_installer(source: Path, destination: Path) -> None:
-            shutil.copytree(source / "skills" / "gamma", destination / "gamma")
+        bin_dir = Path(self.temp.name) / "bin"
+        fake_npx = bin_dir / "npx"
+        write(fake_npx, """#!/usr/bin/env python3
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
 
-        fake_installer(checkout, self.home / "skills")
+if sys.argv[1:] != ["skills", "add", "."]:
+    raise SystemExit("Unexpected installer arguments")
+source = Path.cwd()
+revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+Path(os.environ["INSTALL_REVISION"]).write_text(revision)
+shutil.copytree(source / "skills" / "gamma", Path(os.environ["INSTALL_TARGET"]) / "gamma")
+""")
+        fake_npx.chmod(0o755)
+        revision_file = Path(self.temp.name) / "installed-revision"
+        env = os.environ.copy()
+        env.update({
+            "PATH": str(bin_dir) + os.pathsep + env["PATH"],
+            "INSTALL_REVISION": str(revision_file),
+            "INSTALL_TARGET": str(self.home / "skills"),
+        })
+        subprocess.run(["npx", "skills", "add", "."], cwd=checkout, env=env, check=True)
+        self.assertEqual(revision_file.read_text(), reviewed)
         self.assertEqual(
             (self.home / "skills" / "gamma" / "SKILL.md").read_text(),
             "---\nname: gamma\ndescription: The gamma skill.\n---\nBody.\n",
