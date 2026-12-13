@@ -63,6 +63,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [grilling](../skills/grilling/SKILL.md) | Stress-test design decisions. | [interview-me](../skills/interview-me/SKILL.md) |
 | [handoff](../skills/handoff/SKILL.md) | Prepare a continuation note. | [claude-handoff](../skills/claude-handoff/SKILL.md) |
 | [hill-climb](../skills/hill-climb/SKILL.md) | Run measured four-model rounds. | [astra-loop](../skills/astra-loop/SKILL.md) |
+| [host-policy-diagnosis](../skills/host-policy-diagnosis/SKILL.md) | Use when a skill appears installed but the host hides its command, selects a different copy or never invokes it automatically. | - |
 | [how](../skills/how/SKILL.md) | Explain runtime structure. | [why](../skills/why/SKILL.md) |
 | [idea-refine](../skills/idea-refine/SKILL.md) | Refine a rough idea. | [interview-me](../skills/interview-me/SKILL.md) |
 | [implement](../skills/implement/SKILL.md) | Implement one ticket. | [implement-spec](../skills/implement-spec/SKILL.md) |
@@ -70,6 +71,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [improve-codebase-architecture](../skills/improve-codebase-architecture/SKILL.md) | Find architectural improvements. | [codebase-design](../skills/codebase-design/SKILL.md) |
 | [in-your-own-words](../skills/in-your-own-words/SKILL.md) | Restate the user's goal. | [bro](../skills/bro/SKILL.md) |
 | [incremental-implementation](../skills/incremental-implementation/SKILL.md) | Deliver verifiable slices. | [planning-and-task-breakdown](../skills/planning-and-task-breakdown/SKILL.md) |
+| [integration-rehearsal](../skills/integration-rehearsal/SKILL.md) | Use when two or more changes pass separately and you need to check them together before merge. | - |
 | [interrogate](../skills/interrogate/SKILL.md) | Attack a specific design or diff. | [council](../skills/council/SKILL.md) |
 | [interview-me](../skills/interview-me/SKILL.md) | Discover unclear requirements. | [grilling](../skills/grilling/SKILL.md) |
 | [ketchup](../skills/ketchup/SKILL.md) | Summarise changes and open calls. | [ahoy](../skills/ahoy/SKILL.md) |
@@ -137,6 +139,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [show-me-your-work](../skills/show-me-your-work/SKILL.md) | Keep a verifiable decision log. | [hill-climb](../skills/hill-climb/SKILL.md) |
 | [skill-evaluation](../skills/skill-evaluation/SKILL.md) | Evaluate skill behaviour with cases and evidence. | - |
 | [skill-install-verification](../skills/skill-install-verification/SKILL.md) | Verify skill installation and upgrades. | - |
+| [skill-update-review](../skills/skill-update-review/SKILL.md) | Use when an upstream skill changes and a maintained local adaptation may be lost during a vendor refresh or sync. | - |
 | [sol-loop](../skills/sol-loop/SKILL.md) | Repeat independent Sol review. | [astra-loop](../skills/astra-loop/SKILL.md) |
 | [source-driven-development](../skills/source-driven-development/SKILL.md) | Ground implementation in current docs. | [research](../skills/research/SKILL.md) |
 | [spec-driven-development](../skills/spec-driven-development/SKILL.md) | Specify requirements before implementation. | [to-spec](../skills/to-spec/SKILL.md) |
