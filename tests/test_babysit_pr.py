@@ -197,7 +197,7 @@ class WatcherTest(unittest.TestCase):
                 self.assertNotIn('ready on', output)
 
     def test_actionable_merge_states_stop_before_checks_or_review(self):
-        for state in ('DIRTY', 'BEHIND', 'BLOCKED', 'DRAFT', 'UNSTABLE', 'HAS_HOOKS'):
+        for state in ('DIRTY', 'BEHIND', 'DRAFT', 'UNSTABLE', 'HAS_HOOKS'):
             with self.subTest(state=state):
                 data = pr()
                 data['mergeStateStatus'] = state
@@ -206,6 +206,24 @@ class WatcherTest(unittest.TestCase):
                 code, output = self.outcome(watcher)
                 self.assertEqual(code, 1, output)
                 self.assertIn('merge state is ' + state, output)
+
+    def test_blocked_waits_for_required_checks_then_rechecks_merge_state(self):
+        comment = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
+                   'id': 's', 'body': 'Reviewed revision ' + HEAD, 'url': 'current'}
+        for initial in ({}, {'unit': {'bucket': 'pending'}}):
+            for final_state, expected in (('CLEAN', 0), ('BLOCKED', 1)):
+                with self.subTest(initial=initial, final_state=final_state):
+                    data = pr(comments=[comment])
+                    data['mergeStateStatus'] = 'BLOCKED'
+                    watcher = self.watcher(data, None)
+                    watcher.fetch_checks = lambda: initial
+                    code, output = self.outcome(watcher)
+                    self.assertIsNone(code, output)
+                    data['mergeStateStatus'] = final_state
+                    watcher.fetch_checks = lambda: {'unit': {'bucket': 'pass'}}
+                    code, output = self.outcome(watcher)
+                    self.assertEqual(code, expected, output)
+                    self.assertEqual('ready on' in output, expected == 0, output)
 
     def test_only_current_summary_edits_produce_current_head_events(self):
         for bot in ('greptile', 'macroscope'):
@@ -248,12 +266,15 @@ class WatcherTest(unittest.TestCase):
         self.assertNotIn('ready on', output)
 
     def test_summary_with_conflicting_revisions_is_not_ready(self):
-        comment = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
-                   'id': 's', 'body': 'Reviewed revision ' + HEAD + '\nReviewed revision ' + 'b' * 40,
-                   'url': 'ambiguous'}
-        code, output = self.outcome(self.watcher(pr(comments=[comment]), 'pass'))
-        self.assertIsNone(code, output)
-        self.assertNotIn('ready on', output)
+        for bot in ('greptile', 'macroscope'):
+            for length in (4, 6, 7, 40):
+                with self.subTest(bot=bot, length=length):
+                    comment = {'author': {'login': bot + '[bot]', '__typename': 'Bot'},
+                               'id': 's', 'body': 'Reviewed revision ' + HEAD + '\nReviewed revision ' + 'b' * length,
+                               'url': 'ambiguous'}
+                    code, output = self.outcome(self.watcher(pr(comments=[comment]), 'pass'))
+                    self.assertIsNone(code, output)
+                    self.assertNotIn('ready on', output)
 
     def test_changed_head_cannot_be_reported_ready(self):
         summary = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
