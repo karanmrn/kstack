@@ -6,7 +6,7 @@ license: MIT
 
 # OpenRouter
 
-Set `router` to the absolute path of `scripts/openrouter` in this skill's folder. Never substitute a command from PATH. The script needs only Python 3 and calls `https://openrouter.ai/api/v1`.
+Set `router` to `scripts/openrouter` inside the loaded skill's base directory. Claude shows that directory when the skill loads. Use its absolute path, followed by `/scripts/openrouter`. Never guess a home-directory path, choose another installed copy, or substitute a command from PATH. If the loaded skill's base directory is unknown, report the path as unknown. The script needs only Python 3 and calls `https://openrouter.ai/api/v1`.
 
 ## Key
 
