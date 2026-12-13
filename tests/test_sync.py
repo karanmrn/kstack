@@ -63,7 +63,7 @@ class OverrideTest(unittest.TestCase):
         names = ("gh-axi", "benchmark-checklist", "technical-writing")
         for name in names:
             shutil.copytree(REPO_ROOT / "skills" / name, home / "skills" / name)
-        installed = kstack_sync.installed_kstack_skills(manifest, home)
+        installed = kstack_sync.installed_kstack_skills(manifest, home, REPO_ROOT)
         catalog = kstack.render_catalog(REPO_ROOT, manifest)
         self.assertIn("| [`gh-axi`](skills/gh-axi/) | auto (background) | auto | explicit-only |", catalog)
         self.assertIn("| [`benchmark-checklist`](skills/benchmark-checklist/) | explicit-only | explicit-only | explicit-only |", catalog)
@@ -144,17 +144,22 @@ class OverrideTest(unittest.TestCase):
 
     def test_installed_kstack_skills_follow_lock_aliases(self):
         home = Path(self.temp.name) / "agents"
+        root = Path(self.temp.name) / "repo"
         for folder in ("alpha", "ahoy", "vision.md-x", "stranger"):
-            (home / "skills" / folder).mkdir(parents=True)
+            write(home / "skills" / folder / "SKILL.md", folder)
+        for name, folder in (("alpha", "alpha"), ("ahoy", "ahoy"), ("vision-md-x", "vision.md-x")):
+            write(root / "skills" / name / "SKILL.md", folder)
         lock = {
             "skills": {
-                "Ahoy": {"source": "o/r", "skillPath": "skills/ahoy/SKILL.md"},
-                "VISION.md x": {"source": "o/r", "skillPath": "skills/vision-md-x/SKILL.md"},
+                "alpha": {"source": "me/kstack", "skillPath": "skills/alpha/SKILL.md"},
+                "Ahoy": {"source": "me/kstack", "skillPath": "skills/ahoy/SKILL.md"},
+                "VISION.md x": {"source": "me/kstack", "skillPath": "skills/vision-md-x/SKILL.md"},
                 "stranger": {"source": "x/y", "skillPath": "skills/stranger/SKILL.md"},
             }
         }
         write(home / ".skill-lock.json", json.dumps(lock))
         manifest = {
+            "repository": "me/kstack",
             "skills": [
                 {"name": "alpha", "source": "o/r", "path": "skills/alpha"},
                 {"name": "ahoy", "source": "o/r", "path": "skills/ahoy"},
@@ -164,8 +169,13 @@ class OverrideTest(unittest.TestCase):
             "optional": [],
         }
         self.assertEqual(
-            kstack_sync.installed_kstack_skills(manifest, home),
+            kstack_sync.installed_kstack_skills(manifest, home, root),
             {"alpha": "alpha", "ahoy": "ahoy", "vision.md-x": "vision-md-x"},
+        )
+        write(home / "skills" / "ahoy" / "SKILL.md", "custom")
+        self.assertEqual(
+            kstack_sync.installed_kstack_skills(manifest, home, root),
+            {"alpha": "alpha", "vision.md-x": "vision-md-x"},
         )
 
 
@@ -533,11 +543,11 @@ class SyncCommandTest(UpstreamFixture):
         subprocess.run(["git", "clone", "-q", "--bare", str(self.root), str(self.origin)], check=True)
         git(self.root, "remote", "add", "origin", str(self.origin))
         self.home = base / "agents"
-        (self.home / "skills" / "alpha").mkdir(parents=True)
+        shutil.copytree(self.root / "skills" / "alpha", self.home / "skills" / "alpha")
         (self.home / "skills" / "steady").mkdir(parents=True)
         write(
             self.home / ".skill-lock.json",
-            json.dumps({"skills": {"alpha": {"source": "example/skills", "skillPath": "skills/alpha/SKILL.md"}}}),
+            json.dumps({"skills": {"alpha": {"source": "me/kstack", "skillPath": "skills/alpha/SKILL.md"}}}),
         )
         self.settings = base / "settings.json"
         write(self.settings, json.dumps({"theme": "dark", "skillOverrides": {"x:y": "off"}}, indent=2) + "\n")
@@ -634,6 +644,94 @@ shutil.copytree(source / "skills" / "gamma", Path(os.environ["INSTALL_TARGET"]) 
         self.assertFalse(any(c[:3] == ["gh", "pr", "create"] for c in self.calls))
         overrides = json.loads(self.settings.read_text())["skillOverrides"]
         self.assertEqual(overrides, {"x:y": "off", "alpha": "user-invocable-only"})
+
+    def test_custom_same_name_has_unknown_owner_and_is_untouched(self):
+        (self.home / ".skill-lock.json").unlink()
+        custom = self.home / "skills" / "alpha" / "SKILL.md"
+        write(custom, "private fixture\n")
+        before_skill = custom.read_bytes()
+        before_settings = self.settings.read_bytes()
+        for dry_run in (True, False):
+            output = "\n".join(self.sync(dry_run=dry_run, install=False))
+            self.assertIn("Unknown owner: alpha", output)
+            self.assertNotIn("  + alpha", output)
+            self.assertEqual(custom.read_bytes(), before_skill)
+            self.assertEqual(self.settings.read_bytes(), before_settings)
+
+    def test_matching_pin_is_accepted_but_wrong_pin_is_unknown(self):
+        manifest = kstack.load_manifest(self.root)
+        alpha = next(entry for entry in manifest["skills"] if entry["name"] == "alpha")
+        shutil.copy2(self.root / "skills" / "alpha" / "UPSTREAM.md", self.home / "skills" / "alpha" / "UPSTREAM.md")
+        (self.home / ".skill-lock.json").unlink()
+        output = "\n".join(self.sync(dry_run=True, install=False))
+        self.assertIn("  + alpha", output)
+        note = self.home / "skills" / "alpha" / "UPSTREAM.md"
+        note.write_text(note.read_text().replace(alpha["commit"], "0" * 40))
+        output = "\n".join(self.sync(dry_run=True, install=False))
+        self.assertIn("Unknown owner: alpha", output)
+        self.assertNotIn("  + alpha", output)
+
+    def test_modified_receipt_and_note_are_unknown_and_existing_settings_survive(self):
+        write(self.home / "skills" / "alpha" / "SKILL.md", "custom content\n")
+        shutil.copytree(self.root / "skills" / "beta", self.home / "skills" / "beta")
+        write(self.settings, '{\n    "skillOverrides": {"alpha": "\\u006fff", "other": "off"},\n    "theme": "dark"\n}\n')
+        before = (self.home / "skills" / "alpha" / "SKILL.md").read_bytes()
+        output = "\n".join(self.sync(install=False))
+        self.assertIn("Unknown owner: alpha", output)
+        self.assertNotIn("  + alpha", output)
+        self.assertIn("  + beta", output)
+        self.assertEqual((self.home / "skills" / "alpha" / "SKILL.md").read_bytes(), before)
+        data = json.loads(self.settings.read_text())
+        self.assertEqual(list(data), ["skillOverrides", "theme"])
+        self.assertEqual(data["skillOverrides"], {"alpha": "off", "other": "off", "beta": "user-invocable-only"})
+        self.assertIn('"alpha": "\\u006fff"', self.settings.read_text())
+        self.assertTrue(self.settings.read_text().startswith('{\n    "skillOverrides"'))
+
+    def test_optional_generated_note_must_match_for_note_and_receipt(self):
+        entry = kstack.load_manifest(self.root)["optional"][0]
+        folder = self.home / "skills" / "animate"
+        shutil.copytree(self.design / entry["path"], folder)
+        license_id, license_text = kstack.skill_license(self.design, self.design / entry["path"])
+        note = kstack.upstream_note(entry, entry["commit"], license_id, license_text, [])
+        write(folder / "UPSTREAM.md", note)
+        for receipt in (False, True):
+            with self.subTest(receipt=receipt):
+                lock = {"skills": {"animate": {"source": "me/kstack", "skillPath": "skills/animate/SKILL.md"}}} if receipt else {"skills": {}}
+                write(self.home / ".skill-lock.json", json.dumps(lock))
+                write(folder / "UPSTREAM.md", note)
+                self.assertIn("  + animate", self.sync(dry_run=True, install=False))
+                write(folder / "UPSTREAM.md", note + "Custom note.\n")
+                output = self.sync(dry_run=True, install=False)
+                self.assertIn("Unknown owner: animate", output)
+                self.assertNotIn("  + animate", output)
+
+    def test_customised_lock_alias_is_reported(self):
+        shutil.copytree(self.root / "skills" / "beta", self.home / "skills" / "beta.alias")
+        write(self.home / "skills" / "beta.alias" / "SKILL.md", "custom\n")
+        write(self.home / ".skill-lock.json", json.dumps({"skills": {
+            "Beta.Alias": {"source": "me/kstack", "skillPath": "skills/beta/SKILL.md"}
+        }}))
+        output = self.sync(dry_run=True, install=False)
+        self.assertIn("Unknown owner: beta.alias", output)
+        self.assertNotIn("  + beta.alias", output)
+
+    def test_direct_upstream_receipts_match_pinned_core_and_optional(self):
+        shutil.rmtree(self.home / "skills" / "alpha")
+        for repo, name in ((self.upstream, "alpha"), (self.design, "animate")):
+            shutil.copytree(repo / "skills" / name, self.home / "skills" / name)
+        write(self.home / ".skill-lock.json", json.dumps({"skills": {
+            "alpha": {"source": "example/skills", "skillPath": "skills/alpha/SKILL.md"},
+            "animate": {"source": "artist/skills", "skillPath": "skills/animate/SKILL.md"},
+        }}))
+        output = self.sync(dry_run=True, install=False)
+        self.assertIn("  + alpha", output)
+        self.assertIn("  + animate", output)
+        for name in ("alpha", "animate"):
+            write(self.home / "skills" / name / "SKILL.md", "custom\n")
+        output = self.sync(dry_run=True, install=False)
+        for name in ("alpha", "animate"):
+            self.assertIn(f"Unknown owner: {name}", output)
+            self.assertNotIn(f"  + {name}", output)
 
     def test_change_opens_one_pr_without_installing_discoveries(self):
         self.advance_upstream()

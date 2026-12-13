@@ -172,7 +172,7 @@ Each vendored folder has an `UPSTREAM.md` with its source commit and licence.
 ## Invocation modes
 
 These modes describe installed core skills with clean host settings. Auto means the host may invoke a skill, but it may still decline a matching prompt.
-Explicit-only policies and sync overrides prevent automatic invocation. Claude after sync assumes sync found the skill, it has no existing override and it is not exempt.
+Explicit-only policies and sync overrides prevent automatic invocation. Claude after sync assumes sync verified the installed skill, it has no existing override and it is not exempt. See [Daily sync](INSTALL.md#daily-sync) for ownership checks.
 Sync scans `~/.agents/skills` by default, not project-only installations. Existing settings can change these modes.
 Claude background means the skill is hidden from direct user invocation. Overrides can change visibility. Codex reads `agents/openai.yaml`.
 Link-only skills have unknown policy. Other hosts and optional skills are not evaluated here.
