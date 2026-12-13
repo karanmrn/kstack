@@ -12,6 +12,8 @@ This folder is a copy of `skills/babysit-pr` from [t3dotgg/tstack](https://githu
 - Report dismissed and change-requesting reviews separately, and reject adverse current review outcomes.
 - Report skipped required checks, reject unknown check states, and stop after bounded CI discovery.
 - Report failed review-bot checks before claiming readiness.
+- Block skipped required checks unless explicitly allowed. Keep CodeRabbit reviews advisory.
+- Block current trusted bot change requests even when rerun evidence is newer.
 - Keep these changes when updating from upstream. Review upstream changes before syncing.
 
 ## Licence: MIT

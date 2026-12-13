@@ -74,15 +74,83 @@ class WatcherTest(unittest.TestCase):
         self.assertNotEqual(code, 0, output)
         self.assertIn('adverse-url', output)
 
-    def test_required_skip_is_not_called_green(self):
+    def test_required_skip_needs_explicit_allowance(self):
         comment = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
                    'id': 's', 'body': 'Reviewed revision ' + HEAD, 'url': 'summary'}
-        w = self.watcher(pr(comments=[comment]), None)
-        w.fetch_checks = lambda: {'unit': {'bucket': 'skipping'}}
+        for until in ('green', 'ready'):
+            for allow in (False, True):
+                with self.subTest(until=until, allow=allow):
+                    w = self.watcher(pr(comments=[comment]), None)
+                    w.until = until
+                    w.allow_skipped = allow
+                    w.fetch_checks = lambda: {'unit': {'bucket': 'skipping'}}
+                    code, output = self.outcome(w)
+                    self.assertEqual(code, 0 if allow else 1, output)
+                    self.assertIn('1 skipped' if allow else 'required check skipped', output)
+                    self.assertNotIn('1/1 green', output)
+
+    def test_allow_skipped_flag_reaches_watcher(self):
+        calls = []
+        class FakeWatcher:
+            def __init__(self, *args):
+                calls.append(args)
+            def run(self):
+                pass
+        main = MODULE['main']
+        with patch('sys.argv', ['pr-wait', '1', '--allow-skipped']):
+            with patch.dict(main.__globals__, {'Watcher': FakeWatcher,
+                            'parse_target': lambda *args: ('fixture/project', 1),
+                            'lock': lambda *args: None}):
+                main()
+        self.assertIs(calls[0][-1], True)
+
+    def test_old_current_trusted_change_request_blocks_fresh_summary(self):
+        author = {'login': 'greptile[bot]', '__typename': 'Bot'}
+        review = {'author': author, 'commit': {'oid': HEAD}, 'id': 'r',
+                  'body': '', 'state': 'CHANGES_REQUESTED', 'url': 'change-request',
+                  'submittedAt': '2026-01-01T11:00:00Z'}
+        summary = {'author': author, 'id': 's', 'body': 'Reviewed revision ' + HEAD,
+                   'url': 'summary', 'updatedAt': '2026-01-01T12:00:01Z'}
+        w = self.watcher_with_rerun(pr(reviews=[review], comments=[summary]), 'greptile')
         code, output = self.outcome(w)
+        self.assertEqual(code, 1, output)
+        self.assertIn('change-request', output)
+
+    def test_advisory_change_request_reports_but_does_not_stop_waiting_or_ready(self):
+        review = {'author': {'login': 'coderabbitai[bot]', '__typename': 'Bot'},
+                  'commit': {'oid': HEAD}, 'id': 'c', 'body': '',
+                  'state': 'CHANGES_REQUESTED', 'url': 'advisory-url'}
+        summary = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
+                   'id': 's', 'body': 'Reviewed revision ' + HEAD, 'url': 'summary'}
+        for comments, expected in (([], None), ([summary], 0)):
+            with self.subTest(expected=expected):
+                w = self.watcher(pr(reviews=[review], comments=comments), 'pass')
+                w.baseline = False
+                code, output = self.outcome(w)
+                self.assertEqual(code, expected, output)
+                self.assertIn('advisory-url', output)
+
+    def test_advisory_failure_is_reported_but_required_failure_blocks(self):
+        summary = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
+                   'id': 's', 'body': 'Reviewed revision ' + HEAD, 'url': 'summary'}
+        for required, expected in (({'unit'}, 0), ({'unit', 'CodeRabbit'}, 1)):
+            w = self.watcher(pr(comments=[summary]), None)
+            w.required = required
+            w.fetch_checks = lambda: {'unit': {'bucket': 'pass'},
+                                      'CodeRabbit': {'bucket': 'fail', 'link': 'bot-check',
+                                                     'description': 'failed'}}
+            code, output = self.outcome(w)
+            self.assertEqual(code, expected, output)
+            self.assertIn('CodeRabbit' if expected else 'coderabbit failed', output)
+
+    def test_approval_supersedes_trusted_change_request(self):
+        author = {'login': 'greptile[bot]', '__typename': 'Bot'}
+        reviews = [{'author': author, 'commit': {'oid': HEAD}, 'id': state,
+                    'body': '', 'state': state, 'url': state}
+                   for state in ('CHANGES_REQUESTED', 'APPROVED')]
+        code, output = self.outcome(self.watcher(pr(reviews=reviews), 'pass'))
         self.assertEqual(code, 0, output)
-        self.assertIn('1 skipped', output)
-        self.assertNotIn('1/1 green', output)
+        self.assertIn('ready on', output)
 
     def test_unknown_check_bucket_is_rejected_even_with_current_summary(self):
         comment = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
