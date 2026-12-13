@@ -6,7 +6,7 @@ Report problems with the skill upstream.
 
 ## kstack adaptations
 
-`SKILL.md` pins dependency-cruiser 18.9.1 and its supported TypeScript range, and requires a nonzero module count for every boundary check. `check-boundaries.cjs` enforces the module count on recurring checks. Setup preserves existing supported TypeScript dependencies. Sync must retain these adaptations.
+`SKILL.md` pins dependency-cruiser 18.9.1 and its supported TypeScript range, and requires a nonzero module count for every boundary check. `check-boundaries.cjs` enforces the module count and TypeScript version on recurring checks. Setup preserves existing supported TypeScript dependencies. Sync must retain these adaptations.
 
 ## Licence: MIT
 

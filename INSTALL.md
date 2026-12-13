@@ -115,7 +115,8 @@ The following steps select and copy core skills, then generate documentation for
 
    ```bash
    npm install --prefix <npm-prefix> --ignore-scripts --no-audit --no-fund dependency-cruiser@18.9.1 'typescript@>=2.0.0 <7.0.0 || >=7.1.0 <8.0.0'
-   python3 tests/template_checks.py --tools <npm-prefix>
+   npm install --prefix <unsupported-prefix> --ignore-scripts --no-audit --no-fund dependency-cruiser@18.9.1 typescript@7.0.2
+   python3 tests/template_checks.py --tools <npm-prefix> --unsupported-tools <unsupported-prefix>
    ```
 
    The TypeScript range excludes 7.0.x, which dependency-cruiser 18.9.1 does not support.

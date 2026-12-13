@@ -18,6 +18,7 @@ def run(command, cwd):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--tools', required=True, type=Path, help='npm prefix with dependency-cruiser and typescript')
+    parser.add_argument('--unsupported-tools', required=True, type=Path, help='npm prefix with dependency-cruiser and TypeScript 7.0.x')
     args = parser.parse_args()
     tools = args.tools.resolve()
     cruiser = tools / 'node_modules/.bin/depcruise'
@@ -42,13 +43,13 @@ def main():
         public = 'import { value } from "../index";\nconsole.log(value);\n'
         test.write_text(public)
 
-        def check(label, expected, rule=None):
+        def check(label, expected, message=None):
             result = run(['npm', 'run', 'lint:boundaries'], project)
             print(f'{label}: exit={result.returncode}', flush=True)
             if result.returncode != expected:
                 raise RuntimeError(f'{label}: expected exit {expected}.\n{result.stderr}\n{result.stdout}')
-            if rule and rule not in result.stderr:
-                raise RuntimeError(f'{label}: missing {rule} violation')
+            if message and message not in result.stderr:
+                raise RuntimeError(f'{label}: missing {message}:\n{result.stderr}\n{result.stdout}')
 
         check('clean', 0)
         test.write_text('import { value } from "../lib/impl";\nconsole.log(value);\n')
@@ -56,7 +57,19 @@ def main():
         test.write_text(public)
         check('restored', 0)
         shutil.rmtree(package)
-        check('zero modules', 1)
+        empty = project / 'src/packages/empty'
+        empty.mkdir()
+        (empty / 'README.txt').write_text('No modules here.\n')
+        (project / 'outside.ts').write_text('export const value = 1;\n')
+        raw = run([str(cruiser), '--output-type', 'json', 'src/packages'], project)
+        if raw.returncode != 0 or json.loads(raw.stdout)['summary']['totalCruised'] != 0:
+            raise RuntimeError(f'Expected a successful zero-module report:\n{raw.stderr}\n{raw.stdout}')
+        check('zero modules', 1, 'dependency-cruiser reported no modules')
+        (empty / 'index.js').write_text('export const value = 1;\n')
+        (empty / 'index.ts').write_text('export const value = 1;\n')
+        (project / 'node_modules').unlink()
+        os.symlink(args.unsupported_tools.resolve() / 'node_modules', project / 'node_modules', target_is_directory=True)
+        check('unsupported TypeScript with JavaScript', 1, 'Unsupported TypeScript version: 7.0.')
     wizard = ROOT / 'skills/wizard/template.sh'
     for command in (['bash', '-n', str(wizard)], ['shellcheck', str(wizard)]):
         result = run(command, ROOT)
