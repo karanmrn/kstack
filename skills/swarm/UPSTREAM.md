@@ -1,7 +1,7 @@
 # Upstream
 
 This folder is a copy of `skills/swarm` from [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/a9eca6cadf8a4f78eae1e8979bee5570e3ed89fd/skills/swarm) at commit `a9eca6c`.
-kstack preserves requested models, records worker gaps, and adds route preflight and cost and concurrency limits.
+kstack preserves requested models, records worker gaps, and adds route preflight and cost and concurrency limits. It checks export permissions and offers local serial coverage when cloud export is forbidden.
 Keep these adaptations when syncing upstream. Report upstream problems to the source project.
 
 ## Licence: MIT

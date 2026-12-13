@@ -38,6 +38,8 @@ Open a todolist with one entry per phase before launching anything.
 
 ## Phase B: Fan out
 
+Check the allowed recipients and material for every route before dispatch. A cloud route may export the brief and repository content. Do not use it without permission for both. If cloud export is forbidden, perform the slices locally in serial when the task and available local tools permit, then proceed to Phase C. Do not send them to an external provider. Report the serial work as local coverage, not completed independent cloud reviews. If a requested fixed panel cannot run, report it incomplete.
+
 Spawn all N workers in one message with `subagent_type: generalPurpose`, `environment: "cloud"`, `run_in_background: true`, and the step 3 model, left unset for `auto` or `inherit-parent`. Use `environment: "local"` only when the worker needs access to something on the user's computer.
 
 When a worker must start from a non-default pushed branch, pass `cloud_base_branch`.

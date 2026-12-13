@@ -1,7 +1,7 @@
 # Upstream
 
 This folder is a copy of `skills/council` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/1a1d7b076a633d31a33b2f3b984b7f9a9351246d/skills/council) at commit `1a1d7b0`.
-kstack adds route preflight, cost and concurrency limits, and incomplete-review reporting.
+kstack adds route and sharing preflight, cost and concurrency limits, and incomplete-review reporting. It keeps audits read-only unless fixes are authorised.
 Keep these adaptations when syncing upstream. Report upstream problems to the source project.
 
 ## Licence: MIT

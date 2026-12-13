@@ -1,7 +1,7 @@
 # Upstream
 
 This folder is a copy of `skills/poteto-mode` from [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/0ee0b4e6e8f38209605c4c01c94259304b45fd5d/skills/poteto-mode) at commit `0ee0b4e`.
-kstack adapts `scripts/worktree-audit.sh` and `playbooks/worktree-cleanup.md` to hold uncertain local state for review and require ownership, backup evidence, and approval before removal. It adapts `SKILL.md` to restrict external actions and paid evaluations to the task scope, with local alternatives and unavailable results. Sync must retain these adaptations.
+kstack adapts `scripts/worktree-audit.sh` and `playbooks/worktree-cleanup.md` to hold uncertain local state for review and require ownership, backup evidence, and approval before removal. The audit defaults to offline and requires explicit opt-in for remote lookups. The cleanup playbook routes simulator and storage decisions to `mac-disk-cleanup` and prohibits bulk simulator deletion. It adapts `SKILL.md` to restrict external actions and paid evaluations to the task scope, with local alternatives and unavailable results. Sync must retain these adaptations.
 Report problems with the skill upstream.
 
 ## Licence: MIT
