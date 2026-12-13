@@ -245,11 +245,12 @@ class ChangeDetectionTest(UpstreamFixture):
     def test_shared_optional_discoveries_keep_both_families(self):
         manifest = kstack.load_manifest(self.root)
         write(self.design / 'skills/shared/SKILL.md', skill_md('shared'))
+        head = commit_all(self.design, 'Add shared skill')
         results = []
         for family in ('design', 'workflows'):
             source = kstack_sync.Source('artist/skills', family, family, [])
             entry = {'name': 'shared', 'family': family, 'source': source.name, 'path': 'skills/shared'}
-            results.append(kstack_sync.SourceResult(source, head=self.design_first, new=[entry], repo=self.design))
+            results.append(kstack_sync.SourceResult(source, head=head, new=[entry], repo=self.design))
         kstack_sync.apply_results(self.root, manifest, results)
         shared = [entry for entry in kstack.load_manifest(self.root)['optional'] if entry['name'] == 'shared']
         self.assertEqual(len(shared), 1)
@@ -264,12 +265,13 @@ class ChangeDetectionTest(UpstreamFixture):
                 write(self.design / 'skills/other/SKILL.md', skill_md('shared'))
                 if restricted:
                     write(self.design / 'skills/shared/LICENSE', 'Restricted licence')
+                head = commit_all(self.design, 'Add discovered skills')
                 results = []
                 for source_name, family, path in (('artist/skills', 'design', 'skills/shared'),
                                                    ('artist/skills', 'workflows', 'skills/other')):
                     source = kstack_sync.Source(source_name, family, family, [])
                     entry = {'name': 'shared', 'family': family, 'source': source_name, 'path': path}
-                    results.append(kstack_sync.SourceResult(source, head=self.first, new=[entry], repo=self.design))
+                    results.append(kstack_sync.SourceResult(source, head=head, new=[entry], repo=self.design))
                 if restricted:
                     kstack_sync.apply_results(self.root, manifest, results)
                     shared = [entry for entry in kstack.load_manifest(self.root)['optional'] if entry['name'] == 'shared']
