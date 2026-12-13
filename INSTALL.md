@@ -110,6 +110,13 @@ The following steps select and copy core skills, then generate documentation for
    It installs test dependencies in a temporary directory.
    Run it with each supported Node version on the PATH when checking runtime compatibility.
 
+   To check the TypeScript boundary and wizard templates against installed tool versions,
+   install ShellCheck and install `dependency-cruiser` and `typescript` in a temporary npm prefix.
+   Run `python3 tests/template_checks.py --tools <npm-prefix>`.
+   The check requires a nonzero module count, a rejected private import, a clean rerun,
+   and a ShellCheck-clean wizard. It fails when the installed TypeScript version is unsupported.
+   Check `depcruise --info` in that prefix and rerun with a supported TypeScript version.
+
 ## Daily sync
 
 One command keeps kstack in step with its upstream authors:

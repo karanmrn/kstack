@@ -1,8 +1,12 @@
 # Upstream
 
 This folder is a copy of `skills/in-progress/setup-ts-deep-modules` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/9169c92c5e536f285f006f878095963b4afc675e/skills/in-progress/setup-ts-deep-modules) at commit `9169c92`.
-kstack adds only this file.
+kstack maintains the adaptation described below.
 Report problems with the skill upstream.
+
+## kstack adaptations
+
+`SKILL.md` requires a nonzero module count for every boundary check. Sync must retain this adaptation.
 
 ## Licence: MIT
 

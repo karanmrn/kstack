@@ -1,8 +1,12 @@
 # Upstream
 
 This folder is a copy of `skills/engineering/wizard` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/wizard) at commit `f72828b`.
-kstack adds only this file.
+kstack maintains the adaptation described below.
 Report problems with the skill upstream.
+
+## kstack adaptations
+
+`template.sh` braces the prompt expansion and marks stage helpers for ShellCheck. Sync must retain this adaptation.
 
 ## Licence: MIT
 
