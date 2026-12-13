@@ -242,6 +242,26 @@ class ChangeDetectionTest(UpstreamFixture):
         self.assertFalse((self.root / 'skills/adapted').exists())
         self.assertEqual(optional.updated[0]['license'], 'unknown')
 
+    def test_moved_ancestor_licence_refreshes_core_and_optional(self):
+        for repo in (self.upstream, self.design):
+            write(repo / 'skills/LICENSE', MIT_TEXT)
+            write(repo / 'LICENSE', 'Restricted licence')
+            commit_all(repo, 'Add governing licence')
+        manifest = kstack.load_manifest(self.root)
+        for entry in manifest['skills']:
+            if entry['source'] == 'example/skills':
+                entry['commit'] = git(self.upstream, 'rev-parse', 'HEAD')
+        manifest['optional'][0]['commit'] = git(self.design, 'rev-parse', 'HEAD')
+        for repo in (self.upstream, self.design):
+            (repo / 'skills/LICENSE').rename(repo / 'moved-LICENSE')
+            commit_all(repo, 'Move governing licence')
+        sources, _ = kstack_sync.collect_sources(manifest)
+        core, optional = [kstack_sync.check_source(self.root, manifest, source, self.workspace, self.urls.get)
+                          for source in sources]
+        kstack_sync.apply_results(self.root, manifest, [core, optional])
+        self.assertFalse((self.root / 'skills/alpha').exists())
+        self.assertEqual(optional.updated[0]['license'], 'unknown')
+
     def test_unchanged_upstream_reports_nothing_and_fetches_nothing(self):
         results = self.check()
         self.assertEqual([r.changed or bool(r.held or r.gone) for r in results], [False, False])

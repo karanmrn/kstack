@@ -159,8 +159,7 @@ def detect_license(text: str) -> str:
     prefix, marker, body = text.partition("Permission is hereby granted, free of charge")
     header = [line.strip() for line in prefix.splitlines() if line.strip()]
     if (marker and header and all(re.fullmatch(r"(?i)(?:the )?MIT licen[cs]e(?: \(MIT\))?", line)
-                                  or (re.fullmatch(r"(?i)(?:copyright(?: \(c\)| ©)?|\(c\)|©) +[0-9, ]+ +[\w .,&]+", line)
-                                      and not re.search(r"(?i)\b(?:noncommercial|non commercial|use only|restricted)\b", line)) for line in header)
+                                  or re.fullmatch(r"(?i:copyright(?: \(c\)| ©)?|\(c\)|©) +[0-9]{4}(?: *[-,] *[0-9]{4})* +[A-Z][a-zA-Z]*(?: +[A-Z][a-zA-Z]*)?", line) for line in header)
             and " ".join((marker + body).split()) == " ".join(MIT_BODY.split())):
         return "MIT"
     if marker:

@@ -77,6 +77,8 @@ class KstackTest(unittest.TestCase):
     def test_mit_copyright_notice_rejects_restrictions(self):
         restricted = MIT_TEXT.replace('Example', 'Example - non-commercial use only')
         self.assertEqual(kstack.detect_license(restricted), 'unknown')
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'Example no commercial distribution')), 'unknown')
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('2026 Example', '2020-2026 Example')), 'MIT')
         self.assertEqual(kstack.detect_license(MIT_TEXT), 'MIT')
 
     def test_vendor_rejects_restricted_descendant(self):

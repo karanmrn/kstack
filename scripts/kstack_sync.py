@@ -211,7 +211,7 @@ def check_source(
         licence_changed = False
         if old_commit and old_commit not in failed:
             ancestors = {str(parent) for parent in Path(entry["path"]).parents}
-            paths = kstack.git("-C", str(repo), "diff", "--name-only", old_commit, result.head).splitlines()
+            paths = kstack.git("-C", str(repo), "diff", "--no-renames", "--name-only", old_commit, result.head).splitlines()
             licence_changed = any(
                 str(Path(path).parent) in ancestors
                 and re.match(r"(?i)^(licen[cs]e|copying)(\.|$)", Path(path).name)
