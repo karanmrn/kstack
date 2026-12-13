@@ -4,6 +4,13 @@ description: "Apply before you measure, and before you trust, report, or act on 
 disable-model-invocation: true
 ---
 
+## Sibling dependencies
+
+Before starting work, check that the required skills for this task are available to your agent.
+- If the task includes a performance number, require `benchmark-checklist`. If it is missing, stop and report: `npx skills add karanmrn/kstack --skill benchmark-checklist`.
+Restart the agent if required to load an installed skill.
+
+
 # Explain the Number
 
 - **Write the decision before you run.** Name the result that would change it, and the noise floor. Stop when the run-to-run spread is larger than the effect.
@@ -11,4 +18,4 @@ disable-model-invocation: true
 - **List what else the number could be measuring** (errors, skipped or cached work, code that never ran, an untuned side, noise, a piece too small to matter) and rule out each one with evidence.
 - **Keep the run count, the spread, and the limiter with the number.**
 
-For a performance number, run the [benchmark-checklist](../benchmark-checklist/SKILL.md) skill. For an eval result, ask whether every run did the task, whether the gap holds across trials and models, and whether the scenario matters.
+For a performance number, run the installed `benchmark-checklist` skill that passed the dependency check. The [public reference](https://github.com/karanmrn/kstack/blob/master/skills/benchmark-checklist/SKILL.md) is optional. For an eval result, ask whether every run did the task, whether the gap holds across trials and models, and whether the scenario matters.

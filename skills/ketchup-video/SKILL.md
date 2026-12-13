@@ -4,9 +4,16 @@ description: "Catch the user up like /ketchup, with a short subtitled video of s
 disable-model-invocation: true
 ---
 
+## Sibling dependencies
+
+Before starting work, check that the required skills for this task are available to your agent.
+- Required `ketchup`. If it is missing, stop and report: `npx skills add karanmrn/kstack --skill ketchup`.
+Restart the agent if required to load an installed skill.
+
+
 # Ketchup video
 
-Follow [`/ketchup`](../ketchup/SKILL.md), but show what happened in a short subtitled video instead of its summary and visuals. Its window starts at the last message the user wrote before `/ketchup-video`, not before any earlier `/ketchup`. Writing and rendering the video, outside the repo, is the one exception to its read-only rule. The reply is ketchup's opening sentence, the embedded video, one line naming any work left that you can do yourself, and the action items. When the video shows a call's options, call each option by the name the video gives it. If the render fails, say so in one line and give only the calls.
+Follow the installed `ketchup` skill that passed the dependency check. Show what happened in a short subtitled video instead of its summary and visuals. The [public reference](https://github.com/karanmrn/kstack/blob/master/skills/ketchup/SKILL.md) is optional. Its window starts at the last message the user wrote before `/ketchup-video`, not before any earlier `/ketchup`. Writing and rendering the video, outside the repo, is the one exception to its read-only rule. The reply is ketchup's opening sentence, the embedded video, one line naming any work left that you can do yourself, and the action items. When the video shows a call's options, call each option by the name the video gives it. If the render fails, say so in one line and give only the calls.
 
 ## Slides
 

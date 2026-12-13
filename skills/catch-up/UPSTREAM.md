@@ -1,7 +1,7 @@
 # Upstream
 
 This folder is a copy of `skills/catch-up` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/2b470e969b7a34a56a1c602d30539fcecba0efa5/skills/catch-up) at commit `2b470e9`.
-kstack adds only this file.
+kstack adapts SKILL.md to require an explicit workflow request and stated permissions for actions.
 Report problems with the skill upstream.
 
 ## Licence: MIT

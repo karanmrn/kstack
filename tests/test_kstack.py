@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
@@ -269,6 +270,112 @@ class KstackTest(unittest.TestCase):
 
         self.assertEqual(self.select_from(lock), ["own", "quota-axi"])
         self.assertEqual({skill["name"] for skill in self.manifest()["skills"]}, {"own", "quota-axi"})
+
+    def test_vendor_missing_payload_preserves_existing_skill_and_entry(self):
+        repo = self.upstream / "example__skills"
+        make_repo(repo, {"LICENSE": MIT_TEXT})
+        target = self.root / "skills" / "alpha"
+        write(target / "SKILL.md", "old skill\n")
+        write(target / "UPSTREAM.md", "old notice\n")
+        skill = {"name": "alpha", "source": "example/skills", "path": "skills/alpha",
+                 "commit": "old commit", "license": "old licence"}
+        before = skill.copy()
+
+        with self.assertRaises(SystemExit):
+            kstack.vendor_skill(self.root / "skills", skill, repo)
+
+        self.assertEqual((target / "SKILL.md").read_text(), "old skill\n")
+        self.assertEqual((target / "UPSTREAM.md").read_text(), "old notice\n")
+        self.assertEqual(skill, before)
+
+    def test_bulk_vendor_failure_preserves_all_skills_and_manifest(self):
+        make_repo(self.upstream / "example__skills", {
+            "LICENSE": MIT_TEXT, "skills/alpha/SKILL.md": "new alpha\n",
+        })
+        self.select_from({
+            "alpha": {"source": "example/skills", "skillPath": "skills/alpha/SKILL.md"},
+            "beta": {"source": "example/skills", "skillPath": "skills/beta/SKILL.md"},
+        })
+        for name in ("alpha", "beta"):
+            write(self.root / "skills" / name / "SKILL.md", f"old {name}\n")
+        before = (self.root / "kstack.json").read_bytes()
+
+        with self.assertRaises(SystemExit):
+            kstack.vendor(self.root, self.upstream)
+
+        for name in ("alpha", "beta"):
+            self.assertEqual((self.root / "skills" / name / "SKILL.md").read_text(), f"old {name}\n")
+        self.assertEqual((self.root / "kstack.json").read_bytes(), before)
+
+    def test_missing_payload_without_licence_preserves_existing_skill(self):
+        repo = self.upstream / "example__skills"
+        make_repo(repo, {"other/SKILL.md": "other\n"})
+        target = self.root / "skills" / "alpha"
+        write(target / "SKILL.md", "old skill\n")
+        skill = {"name": "alpha", "source": "example/skills", "path": "skills/alpha"}
+        before = skill.copy()
+
+        with self.assertRaises(SystemExit):
+            kstack.vendor_skill(self.root / "skills", skill, repo)
+
+        self.assertEqual((target / "SKILL.md").read_text(), "old skill\n")
+        self.assertEqual(skill, before)
+
+    def test_failed_restore_keeps_backup(self):
+        repo = self.upstream / "example__skills"
+        make_repo(repo, {"LICENSE": MIT_TEXT, "skills/alpha/SKILL.md": "new\n"})
+        target = self.root / "skills" / "alpha"
+        write(target / "SKILL.md", "old\n")
+        skill = {"name": "alpha", "source": "example/skills", "path": "skills/alpha"}
+        rename = Path.rename
+
+        def fail_install_and_restore(path, destination):
+            if path.name in ("new", "old"):
+                raise OSError("rename failed")
+            return rename(path, destination)
+
+        with patch.object(Path, "rename", fail_install_and_restore):
+            with self.assertRaisesRegex(RuntimeError, "backup retained at") as caught:
+                kstack.vendor_skill(self.root / "skills", skill, repo)
+
+        backup = Path(str(caught.exception).split("backup retained at ", 1)[1])
+        self.assertEqual((backup / "SKILL.md").read_text(), "old\n")
+
+    def test_vendor_copy_failure_preserves_existing_skill_and_manifest(self):
+        repo = self.upstream / "example__skills"
+        make_repo(repo, {"LICENSE": MIT_TEXT, "skills/alpha/SKILL.md": "new skill\n"})
+        self.select_from({"alpha": {"source": "example/skills", "skillPath": "skills/alpha/SKILL.md"}})
+        target = self.root / "skills" / "alpha"
+        write(target / "SKILL.md", "old skill\n")
+        write(target / "UPSTREAM.md", "old notice\n")
+        manifest_before = (self.root / "kstack.json").read_bytes()
+        copytree = shutil.copytree
+
+        def fail_copy(source, destination, *args, **kwargs):
+            if Path(source) == repo / "skills" / "alpha":
+                write(destination / "SKILL.md", "partial copy\n")
+                raise OSError("upstream copy failed")
+            return copytree(source, destination, *args, **kwargs)
+
+        with patch.object(kstack.shutil, "copytree", side_effect=fail_copy):
+            with self.assertRaisesRegex(OSError, "upstream copy failed"):
+                kstack.vendor(self.root, self.upstream)
+
+        self.assertEqual((target / "SKILL.md").read_text(), "old skill\n")
+        self.assertEqual((target / "UPSTREAM.md").read_text(), "old notice\n")
+        self.assertEqual((self.root / "kstack.json").read_bytes(), manifest_before)
+        self.assertEqual(sorted(p.name for p in (self.root / "skills").iterdir()), ["alpha", "own"])
+
+    def test_vendor_withdraws_existing_skill_with_restricted_licence(self):
+        repo = self.upstream / "example__skills"
+        make_repo(repo, {"LICENSE": "Restricted licence", "skills/alpha/SKILL.md": "new skill\n"})
+        target = self.root / "skills" / "alpha"
+        write(target / "SKILL.md", "old skill\n")
+        skill = {"name": "alpha", "source": "example/skills", "path": "skills/alpha"}
+
+        self.assertFalse(kstack.vendor_skill(self.root / "skills", skill, repo))
+        self.assertFalse(target.exists())
+        self.assertEqual(skill["license"], "unknown")
 
     def test_vendor_copies_licensed_skills_links_unlicensed_and_prunes(self):
         make_repo(

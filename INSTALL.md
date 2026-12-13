@@ -16,6 +16,8 @@ npx skills add karanmrn/kstack --skill <name>
 
 Add `-g` to install for your user instead of the current project. Add `-y` to skip the prompts.
 
+Single-skill installs do not include sibling skills. When a skill identifies a required sibling, install it in the appropriate project or user scope. Restart your agent if needed. Optional references do not require installation.
+
 For an upstream skill, you can also install it from its own repository. Then updates come straight from the author:
 
 ```bash
@@ -54,14 +56,8 @@ It stops if a selected skill fails the licence check described under [Maintain t
 
 ## Update
 
-Update skills installed through `npx skills`:
-
-```bash
-npx skills update
-```
-
+For reviewed kstack updates, follow [Daily sync](#daily-sync).
 Then restart your agent so it loads the new skill files.
-For optional skills, see [Optional skills](#optional-skills).
 
 ## Maintain this repository
 
@@ -85,7 +81,8 @@ The following steps select and copy core skills, then generate documentation for
 
    The command uses one checkout per source. It cannot reproduce different revisions from the same source in one pass.
    Before a bulk refresh, check the [historical revision retained in this refresh](docs/refresh-2026-11-16.md#restored-approved-skill).
-   An upstream checkout that lacks a listed skill causes `vendor` to stop after it deletes that skill's existing folder.
+   If a listed skill is missing or a copy fails, `vendor` keeps the existing skills tree and manifest.
+   A skill with a non-redistributable licence is removed when the refresh succeeds.
    Preserve historical entries and their `UPSTREAM.md` files separately when refreshing the remaining skills.
    Before refreshing, inspect each skill's `UPSTREAM.md` for kstack adaptations.
    The vendor command overwrites these adaptations. Restore them before rendering the catalogue.
@@ -103,15 +100,20 @@ The following steps select and copy core skills, then generate documentation for
 4. Run the tests:
 
    ```bash
-   python3 -m unittest discover -s tests
+   ./scripts/test-all.sh
    ```
+
+   This runs the Python suite, the statechart suite, and the pstack watcher tests and typecheck.
+   It needs Python 3.10 or later, Node 22.18 to 22.x or 23.6 or later, and Bun.
+   It installs test dependencies in a temporary directory.
+   Run it with each supported Node version on the PATH when checking runtime compatibility.
 
 ## Daily sync
 
 One command keeps kstack in step with its upstream authors:
 
 ```bash
-python3 scripts/kstack.py sync             # check, update, open a PR, install, set overrides
+python3 scripts/kstack.py sync             # check, update, open a PR, set overrides
 python3 scripts/kstack.py sync --dry-run   # report only; change nothing
 ```
 
@@ -124,6 +126,8 @@ The command does these steps:
    Sync does not count a `SKILL.md` inside another skill folder. In a family source with no tracked skill, each skill is new.
    Sync never adds a source or a family. It cannot list the repositories of a wildcard source such as `kunchenguid/*`, so it checks only the matching sources that already have a skill.
 2. It copies updated and new core skills into `skills/` and moves the pins of optional skills.
+   If a copy fails during the refresh, sync keeps the existing skills tree and manifest.
+   Sync reports missing upstream skills and retains their existing copies while applying other updates.
    Then it writes `CATALOG.md` and the README skill table.
    A core skill with a recognised redistributable licence is held if its `UPSTREAM.md` records kstack adaptations.
    Sync does not overwrite a held skill.
@@ -136,15 +140,23 @@ The command does these steps:
    It includes a comparison link when a prior pin is available. Skill reports warn when history or comparisons are unavailable.
    If there is no commit, or you use `--no-pr`, sync prints any report to the terminal.
    It never pushes to the default branch.
-4. It installs each new skill with `npx skills add <source> --skill <name> -g -y`, if you already have a skill from that source.
-5. It writes `"user-invocable-only"` into `skillOverrides` in `~/.claude/settings.json` for each installed kstack skill.
+4. It writes `"user-invocable-only"` into `skillOverrides` in `~/.claude/settings.json` for each installed kstack skill.
    The `agent_invocable` list in `kstack.json` exempts skills from new overrides.
    The list is empty, so sync adds this override for each installed skill without an existing choice.
    Sync preserves existing overrides, including choices for exempt skills. Remove an override yourself to restore its source policy.
    Sync does not change other keys or other skills. See `CATALOG.md` for host policies and their limits.
-6. It prints one line for each author, for example `Matt Pocock: 2 updated, 1 new`.
+5. It prints one line for each author, for example `Matt Pocock: 2 updated, 1 new`.
 
-Use `--no-pr` to change the files in place without a commit, and `--no-install` to skip installation.
+Sync never installs discoveries. Review and merge the sync pull request before installing its skills.
+To install core skills from the reviewed revision, check out its exact commit in a kstack clone.
+Move existing core skill folders out of the target agent's skill directories before reinstalling them.
+For a project install, run `npx skills add /path/to/reviewed/kstack` from the target project.
+Replace `/path/to/reviewed/kstack` with the absolute path to the reviewed checkout.
+For a global install, run `npx skills add . -g` from the reviewed checkout.
+Select the same agents as the existing installation. This installs the reviewed files instead of a moving branch.
+Optional skills remain opt-in. To update existing optional skills, move their folders out of `~/.agents/skills` first.
+Run the pinned optional installer above from the same reviewed checkout for the families you want.
+Use `--no-pr` to change the files in place without a commit. The deprecated `--no-install` flag has no effect.
 The command needs Python 3, Git, network access and an authenticated `gh` CLI.
 
 To add a skill of your own, create `skills/<name>/SKILL.md`, add an entry with `"source": "karanmrn/kstack"` to `kstack.json`, and run `render`.

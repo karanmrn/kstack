@@ -16,7 +16,7 @@ Commands:
   render   Write CATALOG.md and the skill table in README.md.
   sync     Daily: check every tracked upstream source for changed and new
            skills, refresh skills/ and the docs, open or update one sync
-           pull request, install new skills, and write user-invocable-only
+           pull request and write user-invocable-only
            skillOverrides. See scripts/kstack_sync.py.
 """
 
@@ -30,6 +30,8 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -551,57 +553,99 @@ def upstream_note(skill: dict, commit: str, license_id: str, license_text: str, 
     )
 
 
-def vendor_skill(skills_dir: Path, skill: dict, repo: Path) -> bool:
-    """Copy one skill from the checked-out upstream repo into skills_dir.
+def replace_tree(staged: Path, target: Path, finish=None) -> None:
+    backup_dir = Path(tempfile.mkdtemp(prefix=".kstack-backup-", dir=target.parent))
+    backup = backup_dir / "old"
+    had_target = target.exists()
+    try:
+        if had_target:
+            target.rename(backup)
+        try:
+            staged.rename(target)
+            if finish is not None:
+                finish()
+        except BaseException:
+            if had_target:
+                try:
+                    if target.exists():
+                        shutil.rmtree(target)
+                    backup.rename(target)
+                except BaseException as error:
+                    raise RuntimeError(f"error: restore failed; backup retained at {backup}") from error
+            elif target.exists():
+                shutil.rmtree(target)
+            raise
+    finally:
+        if not backup.exists():
+            shutil.rmtree(backup_dir)
+    if backup.exists():
+        shutil.rmtree(backup_dir)
 
-    Record the checkout's HEAD commit and licence on the skill entry. Return
-    False when the licence does not allow redistribution: the skill is then
-    link-only and has no folder.
-    """
-    license_id, license_text = skill_license(repo, repo / skill["path"])
-    skill["commit"] = git("-C", str(repo), "rev-parse", "HEAD")
-    skill["license"] = license_id
-    target = skills_dir / skill["name"]
-    if target.exists():
-        shutil.rmtree(target)
-    if license_id not in REDISTRIBUTABLE:
-        return False
+
+def vendor_skill(skills_dir: Path, skill: dict, repo: Path) -> bool:
+    """Copy one skill and record its checkout and redistribution licence."""
     source_dir = repo / skill["path"]
     if not (source_dir / "SKILL.md").is_file():
         raise SystemExit(f"error: {skill['source']} has no SKILL.md under {skill['path']}")
-    shutil.copytree(source_dir, target, symlinks=False, ignore=ignore_entries)
-    quoted = quote_plain_scalars(target / "SKILL.md")
-    note = upstream_note(skill, skill["commit"], license_id, license_text, quoted)
-    (target / UPSTREAM_NOTE).write_text(note, encoding="utf-8")
+    license_id, license_text = skill_license(repo, source_dir)
+    commit = git("-C", str(repo), "rev-parse", "HEAD")
+    target = skills_dir / skill["name"]
+    if license_id not in REDISTRIBUTABLE:
+        if target.exists():
+            shutil.rmtree(target)
+        skill.update(commit=commit, license=license_id)
+        return False
+
+    with tempfile.TemporaryDirectory(prefix=".kstack-vendor-", dir=skills_dir) as temp:
+        staged = Path(temp) / "new"
+        shutil.copytree(source_dir, staged, symlinks=False, ignore=ignore_entries)
+        quoted = quote_plain_scalars(staged / "SKILL.md")
+        note = upstream_note(skill, commit, license_id, license_text, quoted)
+        (staged / UPSTREAM_NOTE).write_text(note, encoding="utf-8")
+        replace_tree(staged, target)
+    skill.update(commit=commit, license=license_id)
     return True
+
+
+@contextmanager
+def staged_refresh(root: Path, manifest: dict):
+    skills_dir = root / "skills"
+    with tempfile.TemporaryDirectory(prefix=".kstack-refresh-", dir=root) as temp:
+        staging_root = Path(temp)
+        staged_skills = staging_root / "skills"
+        if skills_dir.exists():
+            shutil.copytree(skills_dir, staged_skills, symlinks=True)
+        else:
+            staged_skills.mkdir()
+        yield staged_skills
+        save_manifest(staging_root, manifest)
+        replace_tree(staged_skills, skills_dir, lambda: (staging_root / "kstack.json").replace(root / "kstack.json"))
 
 
 def vendor(root: Path, upstream_root: Path) -> tuple[int, list[str], list[str]]:
     manifest = load_manifest(root)
-    skills_dir = root / "skills"
-    skills_dir.mkdir(exist_ok=True)
     cache: dict[str, Path] = {}
     copied = 0
     link_only: list[str] = []
-    for skill in manifest["skills"]:
-        if skill["source"] == manifest["repository"]:
-            continue
-        repo = checkout(upstream_root, skill["source"], cache)
-        if vendor_skill(skills_dir, skill, repo):
-            copied += 1
-        else:
-            link_only.append(skill["name"])
+    with staged_refresh(root, manifest) as staged_skills:
+        for skill in manifest["skills"]:
+            if skill["source"] == manifest["repository"]:
+                continue
+            repo = checkout(upstream_root, skill["source"], cache)
+            if vendor_skill(staged_skills, skill, repo):
+                copied += 1
+            else:
+                link_only.append(skill["name"])
 
-    shipped = {skill["name"] for skill in manifest["skills"] if skill["name"] not in link_only}
-    removed: list[str] = []
-    for entry in sorted(skills_dir.iterdir()):
-        if entry.name not in shipped:
-            removed.append(entry.name)
-            shutil.rmtree(entry) if entry.is_dir() else entry.unlink()
-    for name in sorted(shipped):
-        if not (skills_dir / name / "SKILL.md").is_file():
-            raise SystemExit(f"error: skills/{name}/SKILL.md is missing")
-    save_manifest(root, manifest)
+        shipped = {skill["name"] for skill in manifest["skills"] if skill["name"] not in link_only}
+        removed: list[str] = []
+        for entry in sorted(staged_skills.iterdir()):
+            if entry.name not in shipped:
+                removed.append(entry.name)
+                shutil.rmtree(entry) if entry.is_dir() else entry.unlink()
+        for name in sorted(shipped):
+            if not (staged_skills / name / "SKILL.md").is_file():
+                raise SystemExit(f"error: skills/{name}/SKILL.md is missing")
     return copied, link_only, removed
 
 
@@ -784,7 +828,7 @@ def main(argv: list[str] | None = None) -> int:
     sync_parser.add_argument(
         "--no-pr", action="store_true", help="change the files under --root in place; do not commit or open a PR"
     )
-    sync_parser.add_argument("--no-install", action="store_true", help="do not install new skills")
+    sync_parser.add_argument("--no-install", action="store_true", help="deprecated; sync never installs skills")
     sync_parser.add_argument("--settings", type=Path, default=Path("~/.claude/settings.json"))
     sync_parser.add_argument("--agents-home", type=Path, default=Path("~/.agents"))
     args = parser.parse_args(argv)
