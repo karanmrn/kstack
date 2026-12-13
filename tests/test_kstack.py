@@ -12,7 +12,7 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 import kstack  # noqa: E402
 
-MIT_TEXT = "MIT License\n\nCopyright (c) 2026 Example\n\nPermission is hereby granted, free of charge, to any person\n"
+MIT_TEXT = (REPO_ROOT / "LICENSE").read_text().replace("Karan Manoharan", "Example")
 FAMILIES = [
     {"name": "Upstream", "sources": ["example/skills", "other/*"]},
     {"name": "kstack", "sources": ["me/kstack"]},
@@ -63,6 +63,170 @@ class KstackTest(unittest.TestCase):
         lock = Path(self.temp.name) / "lock.json"
         lock.write_text(json.dumps({"skills": skills}), encoding="utf-8")
         return kstack.select(self.root, lock)
+
+    def test_restrictive_licence_with_mit_opening_is_not_mit(self):
+        shield = 'PolyForm Shield License 1.0.0\nPermission is hereby granted, free of charge, to any person.\nYou may not compete with the licensor.\n'
+        self.assertEqual(kstack.detect_license(shield), 'unknown')
+        self.assertEqual(kstack.detect_license(MIT_TEXT), 'MIT')
+        self.assertEqual(kstack.detect_license(MIT_TEXT + '\nAdditional restriction: no commercial use.\n'), 'unknown')
+
+    def test_mit_heading_must_be_complete(self):
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('MIT License', 'The MIT License (MIT)', 1)), 'MIT')
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('MIT License', 'MIT License - non-commercial use only', 1)), 'unknown')
+
+    def test_mit_copyright_notice_rejects_restrictions(self):
+        restricted = MIT_TEXT.replace('Example', 'Example - non-commercial use only')
+        self.assertEqual(kstack.detect_license(restricted), 'unknown')
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'Example no commercial distribution')), 'unknown')
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('2026 Example', '2020-2026 Example')), 'MIT')
+        self.assertEqual(kstack.detect_license(MIT_TEXT), 'MIT')
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'kunchenguid')), 'MIT')
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'Example Software Ltd')), 'MIT')
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'Example, Inc. 2026')), 'MIT')
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'Example and Contributors')), 'MIT')
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'Example No Commercial Distribution')), 'unknown')
+
+    def test_complete_spdx_licences_and_restrictions(self):
+        for license_id in ('Apache-2.0', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause'):
+            with self.subTest(license_id=license_id):
+                text = (REPO_ROOT / 'tests/fixtures/licenses' / (license_id + '.txt')).read_text()
+                if license_id != 'Apache-2.0':
+                    text = text.replace('<year>', '2026').replace('<owner>', 'Example')
+                self.assertEqual(kstack.detect_license(text), license_id)
+                self.assertEqual(kstack.detect_license(text + '\nNo commercial distribution.\n'), 'unknown')
+
+    def test_rejects_prohibited_redistribution_in_copyright(self):
+        text = MIT_TEXT.replace('Example', 'Example - redistribution prohibited')
+        self.assertEqual(kstack.detect_license(text), 'unknown')
+
+    def test_copyright_restrictions_are_rejected_for_all_short_licences(self):
+        texts = {'MIT': MIT_TEXT}
+        for license_id in ('ISC', 'BSD-2-Clause', 'BSD-3-Clause'):
+            texts[license_id] = (REPO_ROOT / 'tests/fixtures/licenses' / (license_id + '.txt')).read_text().replace('<year>', '2026').replace('<owner>', 'Example')
+        for license_id, text in texts.items():
+            with self.subTest(license_id=license_id):
+                self.assertEqual(kstack.detect_license(text.replace('Example', 'Example - redistribution disallowed')), 'unknown')
+                self.assertEqual(kstack.detect_license(text), license_id)
+
+    def test_copyright_headers_accept_reservation_and_reject_bans(self):
+        texts = {'MIT': MIT_TEXT}
+        for license_id in ('ISC', 'BSD-2-Clause', 'BSD-3-Clause'):
+            texts[license_id] = (REPO_ROOT / 'tests/fixtures/licenses' / (license_id + '.txt')).read_text().replace('<year>', '2026').replace('<owner>', 'Example')
+        for license_id, text in texts.items():
+            with self.subTest(license_id=license_id):
+                self.assertEqual(kstack.detect_license(text.replace('Example', 'Example. All rights reserved.')), license_id)
+                self.assertEqual(kstack.detect_license(text.replace('Example', 'Example - commercial use banned')), 'unknown')
+
+    def test_apache_appendix_accepts_owner_but_rejects_restrictions(self):
+        text = (REPO_ROOT / 'tests/fixtures/licenses/Apache-2.0.txt').read_text()
+        text = text.replace('Copyright [yyyy] [name of copyright owner]', 'Copyright 2026 Example')
+        self.assertEqual(kstack.detect_license(text), 'Apache-2.0')
+        self.assertEqual(kstack.detect_license(text.replace('Example', 'Example - commercial use banned')), 'unknown')
+        self.assertEqual(kstack.detect_license(text + '\nCommercial use banned.\n'), 'unknown')
+
+    def test_copyright_header_grammar_across_licences(self):
+        texts = {'MIT': MIT_TEXT}
+        for license_id in ('ISC', 'BSD-2-Clause', 'BSD-3-Clause', 'Apache-2.0'):
+            text = (REPO_ROOT / 'tests/fixtures/licenses' / (license_id + '.txt')).read_text()
+            texts[license_id] = (text.replace('<year>', '2026').replace('<owner>', 'Example')
+                                 .replace('Copyright [yyyy] [name of copyright owner]', 'Copyright 2026 Example'))
+        for license_id, text in texts.items():
+            with self.subTest(license_id=license_id):
+                for holder in ('Example no copying', 'Example permission withheld',
+                               'Example; no copying', 'A' * 121):
+                    self.assertEqual(kstack.detect_license(text.replace('Example', holder, 1)), 'unknown')
+                self.assertEqual(kstack.detect_license(text.replace('Example', 'Example, Inc. and Other Ltd.', 1)), license_id)
+                if license_id != 'Apache-2.0':
+                    self.assertEqual(kstack.detect_license(text.replace('Example', 'Example\nCopyright 2024 Other Person', 1)), license_id)
+
+    def test_restrictions_in_copyright_and_wrapped_body_markers(self):
+        texts = {'MIT': MIT_TEXT}
+        for license_id in ('ISC', 'BSD-2-Clause', 'BSD-3-Clause', 'Apache-2.0'):
+            text = (REPO_ROOT / 'tests/fixtures/licenses' / (license_id + '.txt')).read_text()
+            texts[license_id] = (text.replace('<year>', '2026').replace('<owner>', 'Example')
+                                 .replace('Copyright [yyyy] [name of copyright owner]', 'Copyright 2026 Example'))
+        markers = {'MIT': 'Permission is hereby', 'ISC': 'Permission to use',
+                   'BSD-2-Clause': 'Redistribution and use', 'BSD-3-Clause': 'Redistribution and use',
+                   'Apache-2.0': 'Licensed under the Apache License'}
+        for license_id, text in texts.items():
+            with self.subTest(license_id=license_id):
+                self.assertEqual(kstack.detect_license(text.replace('Example', 'Example. No resale allowed.', 1)), 'unknown')
+                marker = markers[license_id]
+                wrapped = marker.lower().replace(' ', '\n', 1)
+                self.assertEqual(kstack.detect_license(text.replace(marker, wrapped, 1)), license_id)
+
+    def test_bsd_three_clause_accepts_named_copyright_holder(self):
+        text = (REPO_ROOT / 'tests/fixtures/licenses/BSD-3-Clause.txt').read_text().replace('<year>', '2026').replace('<owner>', 'Example organisation')
+        named = text.replace('the copyright holder', 'Example organisation', 1)
+        self.assertEqual(kstack.detect_license(named), 'BSD-3-Clause')
+        self.assertEqual(kstack.detect_license(named + '\nRedistribution disallowed.\n'), 'unknown')
+
+    def test_vendor_rejects_incomplete_permissive_licences(self):
+        for marker in ('Permission to use, copy, modify, and/or distribute',
+                       'Redistribution and use in source and binary forms',
+                       'Apache License\nVersion 2.0'):
+            for location in ('LICENSE', 'skills/alpha/references/LICENSE'):
+                with self.subTest(marker=marker, location=location):
+                    repo = self.upstream / str(hash((marker, location)))
+                    files = {'LICENSE': MIT_TEXT, 'skills/alpha/SKILL.md': 'alpha'}
+                    files[location] = marker + '\nNo commercial distribution\n'
+                    make_repo(repo, files)
+                    skill = {'name': 'alpha', 'source': 'example/skills', 'path': 'skills/alpha'}
+                    self.assertFalse(kstack.vendor_skill(self.root / 'skills', skill, repo))
+
+    def test_vendor_checks_suffixed_licences_at_all_levels(self):
+        for location in ('skills/LICENSE-RESTRICTED', 'skills/alpha/LICENSE-RESTRICTED',
+                         'skills/alpha/references/LICENSE-RESTRICTED'):
+            with self.subTest(location=location):
+                repo = self.upstream / location.replace('/', '_')
+                make_repo(repo, {'LICENSE': MIT_TEXT, location: 'Restricted licence',
+                                 'skills/alpha/SKILL.md': 'alpha'})
+                skill = {'name': 'alpha', 'source': 'example/skills', 'path': 'skills/alpha'}
+                self.assertFalse(kstack.vendor_skill(self.root / 'skills', skill, repo))
+
+    def test_vendor_checks_all_nearest_ancestor_licences(self):
+        for ancestor in ('', 'skills/group', 'skills/group/alpha'):
+            with self.subTest(ancestor=ancestor):
+                repo = self.upstream / ('example__' + (ancestor.replace('/', '_') or 'root'))
+                prefix = ancestor + '/' if ancestor else ''
+                make_repo(repo, {prefix + 'LICENSE': MIT_TEXT,
+                                 prefix + 'LICENSE.txt': 'Restricted licence',
+                                 'skills/group/alpha/SKILL.md': 'alpha'})
+                skill = {'name': 'alpha', 'source': 'example/skills', 'path': 'skills/group/alpha'}
+                self.assertFalse(kstack.vendor_skill(self.root / 'skills', skill, repo))
+                self.assertEqual(skill['license'], 'unknown')
+
+    def test_vendor_rejects_restricted_descendant(self):
+        repo = self.upstream / 'example__skills'
+        make_repo(repo, {'LICENSE': MIT_TEXT, 'skills/alpha/SKILL.md': 'alpha',
+                         'skills/alpha/references/LICENSE': 'Restricted licence'})
+        skill = {'name': 'alpha', 'source': 'example/skills', 'path': 'skills/alpha'}
+        self.assertFalse(kstack.vendor_skill(self.root / 'skills', skill, repo))
+        self.assertFalse((self.root / 'skills/alpha').exists())
+
+    def test_vendor_prefers_intermediate_licence_to_root(self):
+        repo = self.upstream / 'example__skills'
+        make_repo(repo, {'LICENSE': MIT_TEXT, 'skills/group/LICENSE': 'Restricted licence', 'skills/group/alpha/SKILL.md': 'alpha'})
+        skill = {'name': 'alpha', 'source': 'example/skills', 'path': 'skills/group/alpha'}
+        self.assertFalse(kstack.vendor_skill(self.root / 'skills', skill, repo))
+        self.assertEqual(skill['license'], 'unknown')
+        self.assertFalse((self.root / 'skills/alpha').exists())
+
+    def test_vendor_prefers_skill_licence_to_root(self):
+        repo = self.upstream / 'example__skills'
+        make_repo(repo, {'LICENSE': MIT_TEXT, 'skills/alpha/LICENSE': 'PolyForm Shield License 1.0.0\nPermission is hereby granted, free of charge.\n', 'skills/alpha/SKILL.md': 'alpha'})
+        skill = {'name': 'alpha', 'source': 'example/skills', 'path': 'skills/alpha'}
+        self.assertFalse(kstack.vendor_skill(self.root / 'skills', skill, repo))
+        self.assertEqual(skill['license'], 'unknown')
+        self.assertFalse((self.root / 'skills/alpha').exists())
+
+    def test_vendor_finds_skill_licence_without_root_licence(self):
+        repo = self.upstream / 'example__skills'
+        make_repo(repo, {'skills/alpha/LICENSE': MIT_TEXT, 'skills/alpha/SKILL.md': 'alpha'})
+        skill = {'name': 'alpha', 'source': 'example/skills', 'path': 'skills/alpha'}
+        self.assertTrue(kstack.vendor_skill(self.root / 'skills', skill, repo))
+        self.assertEqual(skill['license'], 'MIT')
+        self.assertIn(MIT_TEXT, (self.root / 'skills/alpha/UPSTREAM.md').read_text())
 
     def test_select_keeps_only_family_skills_and_own_skills(self):
         names = self.select_from(
@@ -181,6 +345,16 @@ class RepositoryTest(unittest.TestCase):
             hashlib.sha256(payload).hexdigest(),
             "c7c9ba81362a786aac05d2223123bf1bd2f8a99c3243a72882ede9c68bedfb24",
         )
+
+    def test_recorded_vendored_licences_keep_their_classification(self):
+        manifest = kstack.load_manifest(REPO_ROOT)
+        for skill in manifest['skills']:
+            if skill['source'] == manifest['repository'] or skill.get('license') == 'none':
+                continue
+            with self.subTest(skill=skill['name']):
+                note = (REPO_ROOT / 'skills' / skill['name'] / 'UPSTREAM.md').read_text()
+                text = note.split('```text\n', 1)[1].split('\n```', 1)[0]
+                self.assertEqual(kstack.detect_license(text), skill['license'])
 
     def test_skills_folder_matches_manifest(self):
         manifest = kstack.load_manifest(REPO_ROOT)

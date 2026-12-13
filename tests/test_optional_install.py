@@ -13,7 +13,7 @@ sys.path.insert(0, str(SCRIPT.parent))
 
 import install as optional_install
 
-MIT_TEXT = 'MIT License\n\nCopyright (c) 2026 Example\n\nPermission is hereby granted, free of charge, to any person\n'
+MIT_TEXT = (SCRIPT.parent.parent / 'LICENSE').read_text().replace('Karan Manoharan', 'Example')
 
 
 class OptionalInstallTest(unittest.TestCase):
@@ -38,7 +38,7 @@ class OptionalInstallTest(unittest.TestCase):
             (source / 'SKILL.md').write_text(name)
             self.skills.append({'name': name, 'family': family, 'source': str(self.upstream), 'path': path, 'license': 'MIT'})
         (self.upstream / 'LICENSE').write_text(MIT_TEXT)
-        (self.upstream / 'skills/animate/LICENSE').write_text('Skill-specific notice\n')
+        (self.upstream / 'skills/animate/LICENSE').write_text(MIT_TEXT)
         subprocess.run(['git', 'init', '-q', str(self.upstream)], check=True)
         self.commit()
         self.revision = subprocess.check_output(['git', '-C', str(self.upstream), 'rev-parse', 'HEAD'], text=True).strip()
@@ -89,7 +89,7 @@ class OptionalInstallTest(unittest.TestCase):
                     skill = next(s for s in self.skills if s['name'] == name)
                     self.assertIn(skill['path'], note)
                 if 'animate' in names:
-                    self.assertEqual((target / 'animate/LICENSE').read_text(), 'Skill-specific notice\n')
+                    self.assertEqual((target / 'animate/LICENSE').read_text(), MIT_TEXT)
 
     def test_root_licence_and_provenance_survive_clone_cleanup(self):
         result = self.run_installer('--optional', 'all')
@@ -104,6 +104,7 @@ class OptionalInstallTest(unittest.TestCase):
 
     def test_unlicensed_upstream_is_not_copied(self):
         (self.upstream / 'LICENSE').unlink()
+        (self.upstream / 'skills/animate/LICENSE').unlink()
         self.commit()
         revision = subprocess.check_output(['git', '-C', str(self.upstream), 'rev-parse', 'HEAD'], text=True).strip()
         for skill in self.skills:
@@ -113,6 +114,33 @@ class OptionalInstallTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         for skill in self.skills:
             self.assertFalse((self.target / skill['name']).exists())
+
+    def test_restrictive_skill_licence_overrides_mit_root(self):
+        (self.upstream / 'LICENSE').write_text(MIT_TEXT)
+        (self.upstream / 'skills/animate/LICENSE').write_text(
+            'PolyForm Shield License 1.0.0\nPermission is hereby granted, free of charge.\n'
+        )
+        self.commit()
+        self.skills[0]['commit'] = subprocess.check_output(
+            ['git', '-C', str(self.upstream), 'rev-parse', 'HEAD'], text=True
+        ).strip()
+        self.write_manifest()
+        result = self.run_installer('--optional', 'design')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.target / 'animate').exists())
+
+    def test_restrictive_descendant_is_not_installed(self):
+        nested = self.upstream / 'skills/animate/references/LICENSE'
+        nested.parent.mkdir()
+        nested.write_text('Restricted licence')
+        self.commit()
+        self.skills[0]['commit'] = subprocess.check_output(
+            ['git', '-C', str(self.upstream), 'rev-parse', 'HEAD'], text=True
+        ).strip()
+        self.write_manifest()
+        result = self.run_installer('--optional', 'design')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.target / 'animate').exists())
 
     def test_existing_destinations_need_no_upstream(self):
         self.target.mkdir(parents=True)

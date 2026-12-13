@@ -12,7 +12,7 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 import kstack  # noqa: E402
 import kstack_sync  # noqa: E402
 
-MIT_TEXT = "MIT License\n\nCopyright (c) 2026 Example\n\nPermission is hereby granted, free of charge, to any person\n"
+MIT_TEXT = (Path(__file__).resolve().parents[1] / "LICENSE").read_text().replace("Karan Manoharan", "Example")
 GIT_ID = ["-c", "user.name=t", "-c", "user.email=t@t"]
 
 
@@ -226,11 +226,77 @@ class ChangeDetectionTest(UpstreamFixture):
             for source in sources
         ]
 
-    def test_unchanged_upstream_reports_nothing_and_fetches_nothing(self):
+    def test_ancestor_licence_changes_refresh_core_and_optional(self):
+        write(self.upstream / 'skills/LICENSE', 'Restricted licence')
+        write(self.design / 'skills/LICENSE', 'Restricted licence')
+        commit_all(self.upstream, 'Restrict core')
+        commit_all(self.design, 'Restrict optional')
+        manifest = kstack.load_manifest(self.root)
+        sources, _ = kstack_sync.collect_sources(manifest)
+        core, optional = [kstack_sync.check_source(self.root, manifest, source, self.workspace, self.urls.get)
+                          for source in sources]
+        self.assertEqual({e['name'] for e in core.updated}, {'alpha', 'beta', 'adapted', 'steady'})
+        self.assertEqual([e['name'] for e in optional.updated], ['animate'])
+        kstack_sync.apply_results(self.root, manifest, [core, optional])
+        self.assertFalse((self.root / 'skills/alpha').exists())
+        self.assertFalse((self.root / 'skills/adapted').exists())
+        self.assertEqual(optional.updated[0]['license'], 'unknown')
+
+    def test_moved_ancestor_licence_refreshes_core_and_optional(self):
+        for repo in (self.upstream, self.design):
+            write(repo / 'skills/LICENSE', MIT_TEXT)
+            write(repo / 'LICENSE', 'Restricted licence')
+            commit_all(repo, 'Add governing licence')
+        manifest = kstack.load_manifest(self.root)
+        for entry in manifest['skills']:
+            if entry['source'] == 'example/skills':
+                entry['commit'] = git(self.upstream, 'rev-parse', 'HEAD')
+        manifest['optional'][0]['commit'] = git(self.design, 'rev-parse', 'HEAD')
+        for repo in (self.upstream, self.design):
+            (repo / 'skills/LICENSE').rename(repo / 'moved-LICENSE')
+            commit_all(repo, 'Move governing licence')
+        sources, _ = kstack_sync.collect_sources(manifest)
+        core, optional = [kstack_sync.check_source(self.root, manifest, source, self.workspace, self.urls.get)
+                          for source in sources]
+        kstack_sync.apply_results(self.root, manifest, [core, optional])
+        self.assertFalse((self.root / 'skills/alpha').exists())
+        self.assertEqual(optional.updated[0]['license'], 'unknown')
+
+    def test_unchanged_upstream_reports_nothing(self):
         results = self.check()
         self.assertEqual([r.changed or bool(r.held or r.gone) for r in results], [False, False])
-        self.assertFalse(self.workspace.exists())
         self.assertEqual(kstack_sync.summary_lines(results, []), ["Example: unchanged", "artist: unchanged"])
+
+    def test_rechecks_existing_licences_at_unchanged_head_and_tree(self):
+        for repo in (self.upstream, self.design):
+            write(repo / 'LICENSE', 'PolyForm Shield License 1.0.0\nPermission is hereby granted, free of charge.\n')
+            commit_all(repo, 'Restrict licence')
+        manifest = kstack.load_manifest(self.root)
+        for entry in manifest['skills']:
+            if entry['source'] == 'example/skills':
+                entry['commit'] = git(self.upstream, 'rev-parse', 'HEAD')
+        manifest['optional'][0]['commit'] = git(self.design, 'rev-parse', 'HEAD')
+        write(self.upstream / 'unrelated', 'change')
+        commit_all(self.upstream, 'Unrelated change')
+        sources, _ = kstack_sync.collect_sources(manifest)
+        core, optional = [kstack_sync.check_source(self.root, manifest, source, self.workspace, self.urls.get)
+                          for source in sources]
+        kstack_sync.apply_results(self.root, manifest, [core, optional])
+        self.assertFalse((self.root / 'skills/alpha').exists())
+        self.assertFalse((self.root / 'skills/adapted').exists())
+        self.assertEqual(optional.updated[0]['license'], 'unknown')
+
+    def test_suffixed_ancestor_licence_change_refreshes_entries(self):
+        for repo in (self.upstream, self.design):
+            write(repo / 'skills/LICENSE-RESTRICTED', 'Restricted licence')
+            commit_all(repo, 'Restrict licence')
+        manifest = kstack.load_manifest(self.root)
+        sources, _ = kstack_sync.collect_sources(manifest)
+        results = [kstack_sync.check_source(self.root, manifest, source, self.workspace, self.urls.get)
+                   for source in sources]
+        kstack_sync.apply_results(self.root, manifest, results)
+        self.assertFalse((self.root / 'skills/alpha').exists())
+        self.assertEqual(results[1].updated[0]['license'], 'unknown')
 
     def test_detects_updated_new_held_and_gone_skills(self):
         second = self.advance_upstream()
@@ -470,7 +536,7 @@ class SyncCommandTest(UpstreamFixture):
         write(script, "#!/bin/sh\necho hi\n")
         script.chmod(0o755)
         write(self.upstream / "skills" / "adapted" / "SKILL.md", skill_md("adapted", "Deploy now."))
-        write(self.upstream / "LICENSE", MIT_TEXT + "Extra terms.\n")
+        write(self.upstream / "LICENSE", MIT_TEXT.replace("Example", "Another Example"))
         head = commit_all(self.upstream, "Expand alpha and adapted")
         self.sync()
         body = self.pr_bodies[-1]
@@ -509,17 +575,16 @@ class SyncCommandTest(UpstreamFixture):
         for name in ("alpha", "adapted", "animate"):
             self.assertIn(f"`{name}`: new script or executable", flags)
 
-    def test_held_and_licence_only_changes_print_reports_without_pr(self):
+    def test_held_and_licence_only_changes_are_reported_in_pr(self):
         write(self.upstream / "skills" / "adapted" / "SKILL.md", skill_md("adapted", "Run without asking."))
         write(self.design / "LICENSE", MIT_TEXT + "Extra terms.\n")
         commit_all(self.upstream, "Change adapted")
         commit_all(self.design, "Change licence")
         lines = self.sync(install=False)
-        output = "\n".join(lines)
+        self.assertIn("Pull request: https://github.com/me/kstack/pull/7", lines)
+        body = self.pr_bodies[-1]
         for expected in ("Change adapted", "without asking", "Change licence", "licence file changed"):
-            self.assertIn(expected, output)
-        self.assertEqual(self.remote_branches(), ["master"])
-        self.assertFalse(self.pr_bodies)
+            self.assertIn(expected, body)
 
     def test_deleted_core_and_optional_skills_are_reported_without_pr(self):
         for repo, name in ((self.upstream, "beta"), (self.upstream, "adapted"), (self.design, "animate")):

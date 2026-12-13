@@ -190,9 +190,6 @@ def check_source(
         result.error = "upstream has no HEAD"
         return result
     commits = {entry["commit"] for entry in source.entries if entry.get("commit")}
-    if commits == {result.head}:
-        return result
-
     repo = workspace / source.name.replace("/", "__")
     try:
         failed = fetch_source(repo, url, result.head, commits)
@@ -208,9 +205,19 @@ def check_source(
             continue
         old_commit = entry.get("commit")
         old_tree = tree_id(repo, old_commit, entry["path"]) if old_commit and old_commit not in failed else None
-        if new_tree == old_tree:
+        licence_changed = False
+        if old_commit and old_commit not in failed:
+            ancestors = {str(parent) for parent in Path(entry["path"]).parents}
+            paths = kstack.git("-C", str(repo), "diff", "--no-renames", "--name-only", old_commit, result.head).splitlines()
+            licence_changed = any(
+                str(Path(path).parent) in ancestors
+                and kstack.is_license_name(Path(path).name)
+                for path in paths
+            )
+        license_id, _ = kstack.skill_license(repo, repo / entry["path"])
+        if new_tree == old_tree and not licence_changed and license_id == entry.get("license"):
             continue
-        if not source.optional and is_adapted(root, entry["name"]):
+        if not source.optional and license_id in kstack.REDISTRIBUTABLE and is_adapted(root, entry["name"]):
             result.held.append(entry["name"])
         else:
             result.updated.append(entry)
@@ -307,7 +314,7 @@ def report_changes(result: SourceResult, failed: set[str], baseline: str | None)
                        for record in raw[::2] if (fields := record.split()) and len(fields) >= 2):
                     report["flags"].append("new script or executable")
             changed_paths = git("diff", "--no-renames", "--name-only", old, head).splitlines()
-            if any(re.match(r"^(licen[cs]e|copying)(?:[._-].*)?$", Path(p).name, re.IGNORECASE) for p in changed_paths):
+            if any(kstack.is_license_name(Path(p).name) for p in changed_paths):
                 report["flags"].append("licence file changed")
         except (subprocess.CalledProcessError, ValueError, IndexError):
             report["error"] = "Upstream changes could not be fully checked."
@@ -315,7 +322,7 @@ def report_changes(result: SourceResult, failed: set[str], baseline: str | None)
     for old in sorted({e.get("commit") for e in result.source.entries if e.get("commit")} - failed):
         try:
             paths = kstack.git("-C", str(repo), "diff", "--no-renames", "--name-only", old, head).splitlines()
-            licences = [p for p in paths if re.match(r"^(licen[cs]e|copying)(?:[._-].*)?$", Path(p).name, re.IGNORECASE)]
+            licences = [p for p in paths if kstack.is_license_name(Path(p).name)]
             if licences:
                 subjects = kstack.git("-C", str(repo), "log", "--format=%s", f"{old}..{head}", "--", *licences).splitlines()
                 result.reports.append({"name": "licence files", "old": old, "head": head, "flags": ["licence file changed"], "subjects": subjects, "size": f"{len(licences)} files"})
@@ -351,13 +358,13 @@ def apply_results(root: Path, manifest: dict, results: list[SourceResult]) -> No
         if not result.changed or result.repo is None:
             continue
         if result.source.optional:
-            found = kstack.license_file(result.repo)
-            license_id = kstack.detect_license(found.read_text(encoding="utf-8")) if found else "none"
             for entry in result.updated:
+                license_id, _ = kstack.skill_license(result.repo, result.repo / entry["path"])
                 entry["commit"] = result.head
                 entry["license"] = license_id
             accepted = []
             for entry in result.new:
+                license_id, _ = kstack.skill_license(result.repo, result.repo / entry["path"])
                 if license_id not in kstack.REDISTRIBUTABLE:
                     result.skipped.append(f"{entry['name']} (licence {license_id} does not allow redistribution)")
                     continue

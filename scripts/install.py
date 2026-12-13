@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from kstack import REDISTRIBUTABLE, UPSTREAM_NOTE, detect_license, license_file, upstream_note
+from kstack import REDISTRIBUTABLE, UPSTREAM_NOTE, skill_license, upstream_note
 
 
 def main():
@@ -45,9 +45,7 @@ def main():
             source = repos[key] / skill['path']
             if not (source / 'SKILL.md').is_file():
                 raise SystemExit('Missing upstream skill: ' + skill['name'])
-            found = license_file(repos[key])
-            license_text = found.read_text(encoding='utf-8') if found else ''
-            license_id = detect_license(license_text)
+            license_id, license_text = skill_license(repos[key], source)
             if license_id not in REDISTRIBUTABLE:
                 raise SystemExit('Missing redistributable upstream licence: ' + skill['name'])
             note = upstream_note(skill, skill['commit'], license_id, license_text, [])
