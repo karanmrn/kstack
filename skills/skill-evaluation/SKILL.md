@@ -5,13 +5,13 @@ description: Use when testing whether a new or changed agent skill improves task
 
 # Evaluate a skill change
 
-Use the baseline rules in [working-agreement](../working-agreement/SKILL.md). This procedure turns them into a recorded experiment. Use [hill-climb](../hill-climb/SKILL.md) when the user authorises its multi-model review. Follow its delegation, cost, and round limits. Do not claim model improvement from a static description check.
+Use the baseline rules in [working-agreement](https://github.com/karanmrn/kstack/blob/master/skills/working-agreement/SKILL.md). This procedure turns them into a recorded experiment. Use [hill-climb](https://github.com/karanmrn/kstack/blob/master/skills/hill-climb/SKILL.md) when the user authorises its multi-model review. Follow its delegation, cost, and round limits. Do not claim model improvement from a static description check.
 
 ## Freeze the experiment
 
 1. Identify the candidate and the current skill by source, revision, path, and content hash. Record when no current skill exists.
 2. Record the host, model, version, settings, available tools, and effective invocation policy. Include explicit-only restrictions and settings overrides.
-3. Select the audit's positive and negative prompts for the skill when available. Add representative tasks with observable results.
+3. Build the regression set from the skill's recorded prompt list, such as an `evals/` file beside the skill under test. Include its positive and negative test scenarios from the GPT-6.3 Astra audit. If the list or audit scenarios are missing, report the evaluation as inconclusive and do not claim a pass. Add representative tasks with observable results.
 4. Before changing a description, reserve new prompts as a holdout. Do not use those prompts for editing or piloting.
 5. Freeze each task's inputs, expected actions, forbidden actions, expected outcome, and evidence checks. Include positive and negative trigger cases.
 6. Freeze the comparison, exclusion rules, trial count, and improvement threshold. Use deterministic checks first. Define a rubric only for subjective outcomes.
@@ -39,7 +39,7 @@ The candidate must produce every positive expected outcome, trigger on every pos
 
 Record each task, arm, trial, prompt, source, host, policy, observed trigger, actions, outcome, evidence, and contamination result. Report the frozen measure, raw results, baseline differences, uncertainty, and verdict. Retain the holdout results separately from development prompts. Do not claim a pass when a required condition could not run.
 
-The optional `verdict.py` checks a single binary outcome per task and arm. It does not run agents, verify transcripts, calculate noise, or replace the frozen rubric. Assign a unique task ID to each trial. Supply reviewed results as JSON:
+The optional `verdict.py` checks a single binary outcome per task and arm. It does not check the regression prompt list, run agents, verify transcripts, calculate noise, or replace the frozen rubric. Assign a unique task ID to each trial. Supply reviewed results as JSON:
 
 ```json
 {
@@ -56,4 +56,4 @@ The optional `verdict.py` checks a single binary outcome per task and arm. It do
 
 Set `expected` to true only when all expected actions and outcomes pass. Set `adherent` to true only after checking the transcript and isolation. Add one `current` run per task when `current_exists` is true. Run `python3 <skill-directory>/verdict.py <results.json>`. Exit 0 means the supplied binary checks pass. Exit 1 means failure or incomplete evidence. Apply the frozen noise threshold and all other checks separately before claiming improvement.
 
-The blinding and contamination checks build on the [poteto-mode evaluation playbook](../poteto-mode/playbooks/eval.md).
+The blinding and contamination checks build on the [poteto-mode evaluation playbook](https://github.com/karanmrn/kstack/blob/master/skills/poteto-mode/playbooks/eval.md).
