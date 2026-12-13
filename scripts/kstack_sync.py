@@ -190,9 +190,6 @@ def check_source(
         result.error = "upstream has no HEAD"
         return result
     commits = {entry["commit"] for entry in source.entries if entry.get("commit")}
-    if commits == {result.head}:
-        return result
-
     repo = workspace / source.name.replace("/", "__")
     try:
         failed = fetch_source(repo, url, result.head, commits)
@@ -214,12 +211,12 @@ def check_source(
             paths = kstack.git("-C", str(repo), "diff", "--no-renames", "--name-only", old_commit, result.head).splitlines()
             licence_changed = any(
                 str(Path(path).parent) in ancestors
-                and re.match(r"(?i)^(licen[cs]e|copying)(\.|$)", Path(path).name)
+                and kstack.is_license_name(Path(path).name)
                 for path in paths
             )
-        if new_tree == old_tree and not licence_changed:
-            continue
         license_id, _ = kstack.skill_license(repo, repo / entry["path"])
+        if new_tree == old_tree and not licence_changed and license_id == entry.get("license"):
+            continue
         if not source.optional and license_id in kstack.REDISTRIBUTABLE and is_adapted(root, entry["name"]):
             result.held.append(entry["name"])
         else:
@@ -317,7 +314,7 @@ def report_changes(result: SourceResult, failed: set[str], baseline: str | None)
                        for record in raw[::2] if (fields := record.split()) and len(fields) >= 2):
                     report["flags"].append("new script or executable")
             changed_paths = git("diff", "--no-renames", "--name-only", old, head).splitlines()
-            if any(re.match(r"^(licen[cs]e|copying)(?:[._-].*)?$", Path(p).name, re.IGNORECASE) for p in changed_paths):
+            if any(kstack.is_license_name(Path(p).name) for p in changed_paths):
                 report["flags"].append("licence file changed")
         except (subprocess.CalledProcessError, ValueError, IndexError):
             report["error"] = "Upstream changes could not be fully checked."
@@ -325,7 +322,7 @@ def report_changes(result: SourceResult, failed: set[str], baseline: str | None)
     for old in sorted({e.get("commit") for e in result.source.entries if e.get("commit")} - failed):
         try:
             paths = kstack.git("-C", str(repo), "diff", "--no-renames", "--name-only", old, head).splitlines()
-            licences = [p for p in paths if re.match(r"^(licen[cs]e|copying)(?:[._-].*)?$", Path(p).name, re.IGNORECASE)]
+            licences = [p for p in paths if kstack.is_license_name(Path(p).name)]
             if licences:
                 subjects = kstack.git("-C", str(repo), "log", "--format=%s", f"{old}..{head}", "--", *licences).splitlines()
                 result.reports.append({"name": "licence files", "old": old, "head": head, "flags": ["licence file changed"], "subjects": subjects, "size": f"{len(licences)} files"})

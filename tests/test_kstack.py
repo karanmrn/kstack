@@ -81,6 +81,18 @@ class KstackTest(unittest.TestCase):
         self.assertEqual(kstack.detect_license(MIT_TEXT.replace('2026 Example', '2020-2026 Example')), 'MIT')
         self.assertEqual(kstack.detect_license(MIT_TEXT), 'MIT')
         self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'kunchenguid')), 'MIT')
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'Example Software Ltd')), 'MIT')
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'Example, Inc. 2026')), 'MIT')
+
+    def test_vendor_checks_suffixed_licences_at_all_levels(self):
+        for location in ('skills/LICENSE-RESTRICTED', 'skills/alpha/LICENSE-RESTRICTED',
+                         'skills/alpha/references/LICENSE-RESTRICTED'):
+            with self.subTest(location=location):
+                repo = self.upstream / location.replace('/', '_')
+                make_repo(repo, {'LICENSE': MIT_TEXT, location: 'Restricted licence',
+                                 'skills/alpha/SKILL.md': 'alpha'})
+                skill = {'name': 'alpha', 'source': 'example/skills', 'path': 'skills/alpha'}
+                self.assertFalse(kstack.vendor_skill(self.root / 'skills', skill, repo))
 
     def test_vendor_checks_all_nearest_ancestor_licences(self):
         for ancestor in ('', 'skills/group', 'skills/group/alpha'):

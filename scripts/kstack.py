@@ -121,6 +121,10 @@ def checkout(upstream_root: Path, source: str, cache: dict[str, Path]) -> Path:
     return target
 
 
+def is_license_name(name: str) -> bool:
+    return bool(re.fullmatch(r"(?i)(?:licen[cs]e|copying)(?:[._-].*)?", name))
+
+
 def license_files(repo: Path, skill_dir: Path | None = None) -> list[Path]:
     directory = skill_dir if skill_dir is not None else repo
     while directory == repo or repo in directory.parents:
@@ -128,7 +132,7 @@ def license_files(repo: Path, skill_dir: Path | None = None) -> list[Path]:
             directory = directory.parent
             continue
         candidates = [candidate for candidate in sorted(directory.iterdir())
-                      if candidate.is_file() and re.match(r"(?i)^(licen[cs]e|copying)(\.|$)", candidate.name)]
+                      if candidate.is_file() and is_license_name(candidate.name)]
         if candidates:
             return candidates
         if directory == repo:
@@ -160,7 +164,7 @@ def detect_license(text: str) -> str:
     prefix, marker, body = text.partition("Permission is hereby granted, free of charge")
     header = [line.strip() for line in prefix.splitlines() if line.strip()]
     if (marker and header and all(re.fullmatch(r"(?i)(?:the )?MIT licen[cs]e(?: \(MIT\))?", line)
-                                  or re.fullmatch(r"(?i:copyright(?: \(c\)| ©)?|\(c\)|©) +[0-9]{4}(?: *[-,] *[0-9]{4})* +[a-zA-Z]+(?: +[A-Z][a-zA-Z]*)?", line) for line in header)
+                                  or re.fullmatch(r"(?i:copyright(?: \(c\)| ©)?|\(c\)|©) +[0-9]{4}(?: *[-,] *[0-9]{4})* +[a-zA-Z0-9][a-zA-Z0-9.,&'’()-]*(?: +[A-Z0-9][a-zA-Z0-9.,&'’()-]*)*", line) for line in header)
             and " ".join((marker + body).split()) == " ".join(MIT_BODY.split())):
         return "MIT"
     if marker:
@@ -187,7 +191,7 @@ def skill_license(repo: Path, skill_dir: Path) -> tuple[str, str]:
             return item_id, text
     for directory, _, files in os.walk(skill_dir, followlinks=True):
         for name in files:
-            if not re.match(r"(?i)^(licen[cs]e|copying)(\.|$)", name):
+            if not is_license_name(name):
                 continue
             nested = Path(directory) / name
             nested_id = detect_license(nested.read_text(encoding="utf-8"))

@@ -262,11 +262,41 @@ class ChangeDetectionTest(UpstreamFixture):
         self.assertFalse((self.root / 'skills/alpha').exists())
         self.assertEqual(optional.updated[0]['license'], 'unknown')
 
-    def test_unchanged_upstream_reports_nothing_and_fetches_nothing(self):
+    def test_unchanged_upstream_reports_nothing(self):
         results = self.check()
         self.assertEqual([r.changed or bool(r.held or r.gone) for r in results], [False, False])
-        self.assertFalse(self.workspace.exists())
         self.assertEqual(kstack_sync.summary_lines(results, []), ["Example: unchanged", "artist: unchanged"])
+
+    def test_rechecks_existing_licences_at_unchanged_head_and_tree(self):
+        for repo in (self.upstream, self.design):
+            write(repo / 'LICENSE', 'PolyForm Shield License 1.0.0\nPermission is hereby granted, free of charge.\n')
+            commit_all(repo, 'Restrict licence')
+        manifest = kstack.load_manifest(self.root)
+        for entry in manifest['skills']:
+            if entry['source'] == 'example/skills':
+                entry['commit'] = git(self.upstream, 'rev-parse', 'HEAD')
+        manifest['optional'][0]['commit'] = git(self.design, 'rev-parse', 'HEAD')
+        write(self.upstream / 'unrelated', 'change')
+        commit_all(self.upstream, 'Unrelated change')
+        sources, _ = kstack_sync.collect_sources(manifest)
+        core, optional = [kstack_sync.check_source(self.root, manifest, source, self.workspace, self.urls.get)
+                          for source in sources]
+        kstack_sync.apply_results(self.root, manifest, [core, optional])
+        self.assertFalse((self.root / 'skills/alpha').exists())
+        self.assertFalse((self.root / 'skills/adapted').exists())
+        self.assertEqual(optional.updated[0]['license'], 'unknown')
+
+    def test_suffixed_ancestor_licence_change_refreshes_entries(self):
+        for repo in (self.upstream, self.design):
+            write(repo / 'skills/LICENSE-RESTRICTED', 'Restricted licence')
+            commit_all(repo, 'Restrict licence')
+        manifest = kstack.load_manifest(self.root)
+        sources, _ = kstack_sync.collect_sources(manifest)
+        results = [kstack_sync.check_source(self.root, manifest, source, self.workspace, self.urls.get)
+                   for source in sources]
+        kstack_sync.apply_results(self.root, manifest, results)
+        self.assertFalse((self.root / 'skills/alpha').exists())
+        self.assertEqual(results[1].updated[0]['license'], 'unknown')
 
     def test_detects_updated_new_held_and_gone_skills(self):
         second = self.advance_upstream()
