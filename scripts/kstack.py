@@ -30,6 +30,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -559,20 +560,34 @@ def vendor_skill(skills_dir: Path, skill: dict, repo: Path) -> bool:
     link-only and has no folder.
     """
     license_id, license_text = skill_license(repo, repo / skill["path"])
-    skill["commit"] = git("-C", str(repo), "rev-parse", "HEAD")
-    skill["license"] = license_id
+    commit = git("-C", str(repo), "rev-parse", "HEAD")
     target = skills_dir / skill["name"]
-    if target.exists():
-        shutil.rmtree(target)
     if license_id not in REDISTRIBUTABLE:
+        if target.exists():
+            shutil.rmtree(target)
+        skill.update(commit=commit, license=license_id)
         return False
     source_dir = repo / skill["path"]
     if not (source_dir / "SKILL.md").is_file():
         raise SystemExit(f"error: {skill['source']} has no SKILL.md under {skill['path']}")
-    shutil.copytree(source_dir, target, symlinks=False, ignore=ignore_entries)
-    quoted = quote_plain_scalars(target / "SKILL.md")
-    note = upstream_note(skill, skill["commit"], license_id, license_text, quoted)
-    (target / UPSTREAM_NOTE).write_text(note, encoding="utf-8")
+
+    with tempfile.TemporaryDirectory(prefix=".kstack-vendor-", dir=skills_dir) as temp:
+        staged = Path(temp) / "new"
+        backup = Path(temp) / "old"
+        shutil.copytree(source_dir, staged, symlinks=False, ignore=ignore_entries)
+        quoted = quote_plain_scalars(staged / "SKILL.md")
+        note = upstream_note(skill, commit, license_id, license_text, quoted)
+        (staged / UPSTREAM_NOTE).write_text(note, encoding="utf-8")
+        had_target = target.exists()
+        if had_target:
+            target.rename(backup)
+        try:
+            staged.rename(target)
+        except BaseException:
+            if had_target:
+                backup.rename(target)
+            raise
+    skill.update(commit=commit, license=license_id)
     return True
 
 
