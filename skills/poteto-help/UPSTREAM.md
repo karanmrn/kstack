@@ -4,6 +4,10 @@ This folder is a copy of `skills/poteto-help` from [backnotprop/pstack](https://
 kstack links to the upstream pstack guides because they are not bundled.
 Report problems with the skill upstream.
 
+## kstack adaptations
+
+- Declare sibling requirements and use accessible links for sibling references.
+
 ## Licence: MIT
 
 The upstream licence text follows without change.

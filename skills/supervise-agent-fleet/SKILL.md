@@ -3,6 +3,9 @@ name: supervise-agent-fleet
 description: Use when assigned to supervise multiple coding workers, review their pull requests or coordinate an approved merge wave.
 ---
 
+If the task includes old-worktree cleanup, check for `audit-agent-worktrees` before starting work. If it is unavailable, stop and report: `npx skills add karanmrn/kstack --skill audit-agent-worktrees`. Restart the agent if required to load it. Other sibling links are references.
+
+
 # Supervise an agent fleet
 
 Assign one writer per task, branch and worktree.
@@ -47,7 +50,7 @@ Repeat this review after every push or rebase.
 1. Read the PR on the forge. Record its full head SHA as `$reviewed`. Check that it matches the agent's latest commit.
 2. Compare the full diff with the brief. Check for missing or extra changes, removed tests and weaker checks.
 3. Require passing forge checks for that SHA. Hold the PR if expected checks are missing, stale or failing. Report failures and flaky checks. If the repository has no forge checks by design, run its documented local test command on the exact reviewed SHA. Record the SHA and result. Require the local test to pass. An empty check list alone does not prove that no checks are expected.
-4. Check the body for repeatable before and after evidence. For visible changes, check that each expected image loads exactly once. Keep or return the PR to draft if proof fails. See [`pr-proof-images`](../pr-proof-images/SKILL.md).
+4. Check the body for repeatable before and after evidence. For visible changes, check that each expected image loads exactly once. Keep or return the PR to draft if proof fails. See [`pr-proof-images`](https://github.com/karanmrn/kstack/blob/master/skills/pr-proof-images/SKILL.md).
 5. Return each finding to the agent as one concrete instruction. Require a matching diff, verified proof, passing checks or the passing local test above, and no unresolved comments before marking the PR ready.
 
 ## 4. Land a merge wave
@@ -63,7 +66,7 @@ Merge each PR or return it with a reason. Finish only when the default branch is
 
 ## 5. Clean up
 
-After a PR merges, check the worker copy for uncommitted changes, stashes, and unlanded work. Remove an idle copy only when its work is safe and the responsible tool permits removal. Preserve copies with unresolved work or active owners. Use [`audit-agent-worktrees`](../audit-agent-worktrees/SKILL.md) for old worktrees.
+After a PR merges, check the worker copy for uncommitted changes, stashes, and unlanded work. Remove an idle copy only when its work is safe and the responsible tool permits removal. Preserve copies with unresolved work or active owners. Use the installed `audit-agent-worktrees` skill that passed the dependency check for old worktrees. The [public reference](https://github.com/karanmrn/kstack/blob/master/skills/audit-agent-worktrees/SKILL.md) is optional.
 
 ## Rules
 

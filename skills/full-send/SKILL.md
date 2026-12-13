@@ -1,45 +1,19 @@
 ---
 name: full-send
-description: Trigger this if the user says 'full send'.
+description: Use when the user explicitly requests the full-send delivery workflow for a named change.
 ---
 
 # Full Send
 
-If the user triggered this, it's because they are not watching this thread, and
-they want you to complete the work end-to-end autonomously. Your updates and
-your final message go unread until long after you stop. You own the work from
-its current state to a merged PR.
+Require an explicit workflow request naming the change and each permitted action.
+A workflow name alone grants no writes, merge, force-push, or test permissions.
+Check the current head and the applicable project and higher-priority rules.
+Only perform actions the user permitted. If a required action lacks permission,
+report it and stop before that action. This applies to every step below and to
+any delegated skill. Do not override project or harness restrictions.
 
-If the user did not explicitly request "full send" in some clear way, do not
-assume full autonomy. If they did, everything below applies.
-
-The user grants you permission to:
-
-- Merge the PR once the merge gate passes.
-- Force-push the PR's own branch with `--force-with-lease` after a rebase.
-- Use the test methods that Proof needs, without asking first.
-
-## Testing permission
-
-A "full send" request is the permission. If a project file or other
-instruction says to ask before a test method, or to leave testing to the
-user, this request replaces that rule for this task.
-
-That includes ask-first rules for computer use, browser automation,
-simulators and devices, running the app or a dev server, screenshots, and
-visual checks. Use the method that gives direct proof. List it in the
-report.
-
-Rules about how to test still apply. Follow rules that name the correct
-command, fixture, or check. This permission only removes the ask-first or
-leave-it-to-the-user step. It does not override a repo's keep bar for
-permanent CI tests. If a preferred method cannot prove the change, use a
-gated method under this permission.
-
-It covers only the tests needed for this task. It does not add permission
-for the steps under "Asking the user", such as production changes or data
-deletion. It also does not bypass a harness or system approval prompt if
-one appears.
+For "Explain what full send means" and "Prepare a draft only", do zero writes
+through this workflow. Follow the actual request instead.
 
 ## Steps
 
@@ -57,7 +31,7 @@ one appears.
 7. **Report** in your final message: the PR link, the merge commit, your proof,
    and each decision you made for the user.
 
-Stay active from step 1 to step 7. If you end your turn while checks or bots are
+Stay active through the permitted steps. If you end your turn while checks or bots are
 pending, the work stops, because nobody will prompt you again. Wait with the
 watcher from `babysit-pr`, so something wakes you when the PR changes. In T3
 Code that is `watch_pull_request`. If you stop before the merge, call
