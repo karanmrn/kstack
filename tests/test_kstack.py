@@ -86,6 +86,19 @@ class KstackTest(unittest.TestCase):
         self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'Example and Contributors')), 'MIT')
         self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'Example No Commercial Distribution')), 'unknown')
 
+    def test_complete_spdx_licences_and_restrictions(self):
+        for license_id in ('Apache-2.0', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause'):
+            with self.subTest(license_id=license_id):
+                text = (REPO_ROOT / 'tests/fixtures/licenses' / (license_id + '.txt')).read_text()
+                if license_id != 'Apache-2.0':
+                    text = text.replace('<year>', '2026').replace('<owner>', 'Example')
+                self.assertEqual(kstack.detect_license(text), license_id)
+                self.assertEqual(kstack.detect_license(text + '\nNo commercial distribution.\n'), 'unknown')
+
+    def test_rejects_prohibited_redistribution_in_copyright(self):
+        text = MIT_TEXT.replace('Example', 'Example - redistribution prohibited')
+        self.assertEqual(kstack.detect_license(text), 'unknown')
+
     def test_vendor_rejects_incomplete_permissive_licences(self):
         for marker in ('Permission to use, copy, modify, and/or distribute',
                        'Redistribution and use in source and binary forms',
@@ -270,6 +283,16 @@ class RepositoryTest(unittest.TestCase):
             hashlib.sha256(payload).hexdigest(),
             "c7c9ba81362a786aac05d2223123bf1bd2f8a99c3243a72882ede9c68bedfb24",
         )
+
+    def test_recorded_vendored_licences_keep_their_classification(self):
+        manifest = kstack.load_manifest(REPO_ROOT)
+        for skill in manifest['skills']:
+            if skill['source'] == manifest['repository'] or skill.get('license') == 'none':
+                continue
+            with self.subTest(skill=skill['name']):
+                note = (REPO_ROOT / 'skills' / skill['name'] / 'UPSTREAM.md').read_text()
+                text = note.split('```text\n', 1)[1].split('\n```', 1)[0]
+                self.assertEqual(kstack.detect_license(text), skill['license'])
 
     def test_skills_folder_matches_manifest(self):
         manifest = kstack.load_manifest(REPO_ROOT)
