@@ -173,6 +173,54 @@ class WatcherTest(unittest.TestCase):
                 self.assertIn('https://example.com/review', output)
                 self.assertIn('Verdict: findings', output)
 
+    def test_ready_rejects_blocked_merge_state(self):
+        comment = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
+                   'id': 's', 'body': 'Reviewed revision ' + HEAD, 'url': 'current'}
+        for state in ('BLOCKED', 'DRAFT', 'UNSTABLE', 'HAS_HOOKS', 'UNKNOWN', 'BEHIND', 'DIRTY'):
+            with self.subTest(state=state):
+                data = pr(comments=[comment])
+                data['mergeStateStatus'] = state
+                code, output = self.outcome(self.watcher(data, 'pass'))
+                self.assertNotEqual(code, 0, output)
+                self.assertNotIn('ready on', output)
+
+    def test_green_reports_checks_only_even_when_merge_is_blocked(self):
+        for state in ('DIRTY', 'BLOCKED', 'BEHIND'):
+            with self.subTest(state=state):
+                data = pr(threads=[thread()])
+                data['mergeStateStatus'] = state
+                watcher = self.watcher(data, 'pass')
+                watcher.until = 'green'
+                code, output = self.outcome(watcher)
+                self.assertEqual(code, 0, output)
+                self.assertIn('green on', output)
+                self.assertNotIn('ready on', output)
+
+    def test_ready_excludes_stale_summaries(self):
+        author = {'login': 'greptile[bot]', '__typename': 'Bot'}
+        comments = [{'author': author, 'id': rev[0],
+                     'body': 'Reviewed revision ' + rev, 'url': url}
+                    for rev, url in [(HEAD, 'current-summary'), ('b' * 40, 'stale-summary')]]
+        code, output = self.outcome(self.watcher(pr(comments=comments), 'pass'))
+        self.assertEqual(code, 0, output)
+        self.assertIn('current-summary', output)
+        self.assertNotIn('stale-summary', output)
+
+    def test_short_revision_does_not_prove_current_head(self):
+        comment = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
+                   'id': 's', 'body': 'Reviewed revision ' + HEAD[:7], 'url': 'short'}
+        code, output = self.outcome(self.watcher(pr(comments=[comment]), 'pass'))
+        self.assertIsNone(code, output)
+        self.assertNotIn('ready on', output)
+
+    def test_summary_with_conflicting_revisions_is_not_ready(self):
+        comment = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
+                   'id': 's', 'body': 'Reviewed revision ' + HEAD + '\nReviewed revision ' + 'b' * 40,
+                   'url': 'ambiguous'}
+        code, output = self.outcome(self.watcher(pr(comments=[comment]), 'pass'))
+        self.assertIsNone(code, output)
+        self.assertNotIn('ready on', output)
+
     def test_changed_head_cannot_be_reported_ready(self):
         summary = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
                    'id': 's', 'body': 'Reviewed revision ' + HEAD, 'url': 'summary'}

@@ -52,11 +52,12 @@ pr-wait <pr> [--repo owner/name] [--until ready|green|any-change] [--since ISO-8
 ```
 
 It prints one line per real event. It exits 0 when the `--until` condition is
-met or the PR merges, 1 when it needs you (a required check failed, conflicts,
-unresolved threads, PR closed), and 2 on bad input.
+met or the PR merges. It exits 1 when it needs action, such as a failed check
+or a closed PR. In `ready` mode, conflicts and unresolved threads also require
+action. It exits 2 on bad input.
 
 - `ready` (default): required checks green, Greptile or Macroscope reviewed the
-  head, and no unresolved threads. Use this to babysit.
+  head, no unresolved threads, and a CLEAN merge state. Use this to babysit.
 - `green`: required checks only. Use it when the repo has no Greptile or
   Macroscope.
 - `any-change`: exit on the first event.
@@ -123,9 +124,11 @@ If an overlapping PR makes this one obsolete, stop monitoring, report it to the
 user, and ask before closing the PR unless closure was explicitly authorized.
 
 If nothing has changed, stay quiet rather than posting filler comments. Stop
-when `pr-wait` exits 0, or in T3 Code when the merge gate passes on the latest
-head. Merge only when the user explicitly requested it;
-otherwise report that the PR is ready. Right before a merge, run `git fetch` and
-check the PR again. Never merge when it is BEHIND or DIRTY, or when base commits
+when the selected `pr-wait` condition passes, or in T3 Code when the merge gate
+passes on the latest head. A `green` result confirms checks only. Check review
+evidence, unresolved threads, and merge eligibility before reporting readiness.
+Merge only when the user explicitly requested it. Otherwise report readiness
+only after those checks pass. Right before a merge, run `git fetch` and check
+the PR again. Never merge when it is BEHIND or DIRTY, or when base commits
 that landed after the last green run touch this PR's files. Rebase, push, and
 wait for green again.
