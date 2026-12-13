@@ -27,7 +27,7 @@ Keep the model, task inputs, environment, and other instructions comparable acro
 Ensure the no-skill baseline cannot load the skill under test.
 Record results for each task and condition, including missed triggers, incorrect triggers, regressions, and uncertainty.
 If a comparison cannot run, report the missing evidence and do not claim an improvement.
-For an authorised iterative experiment, use [hill-climb](../hill-climb/SKILL.md) for its measurement and regression process.
+For multi-model measurement, you may use [hill-climb](../hill-climb/SKILL.md).
 
 ## Respect release authority
 
