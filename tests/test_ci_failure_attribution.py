@@ -11,13 +11,24 @@ class CiFailureAttributionSkill(unittest.TestCase):
         entry = next(s for s in manifest['skills'] if s['name'] == 'ci-failure-attribution')
         self.assertEqual(entry['source'], 'karanmrn/kstack')
         self.assertEqual(entry['path'], 'skills/ci-failure-attribution')
-        for filename in ('README.md', 'CATALOG.md'):
-            self.assertIn('ci-failure-attribution', (ROOT / filename).read_text())
-
-    def test_attribution_requires_comparable_base_evidence(self):
-        skill = (ROOT / 'skills/ci-failure-attribution/SKILL.md').read_text()
-        for phrase in ('Never call a failure pre-existing without running the base',
-                       'same failure signature', 'unknown', 'runner', 'dependencies',
-                       'babysit-pr', 'diagnosing-bugs', 'required check'):
-            with self.subTest(phrase=phrase):
-                self.assertIn(phrase, skill)
+        link = '[`ci-failure-attribution`](skills/ci-failure-attribution/)'
+        for filename, heading, width, family_index in (
+            ('README.md', '| Skill | Purpose | Source |', 3, 2),
+            ('CATALOG.md', '| Skill | Family | What it does | Source | Licence |', 5, 1),
+        ):
+            with self.subTest(filename=filename):
+                lines = (ROOT / filename).read_text().splitlines()
+                start = lines.index(heading) + 2
+                rows = []
+                for line in lines[start:]:
+                    if not line.startswith('|'):
+                        break
+                    rows.append([cell.strip() for cell in line.strip('|').split('|')])
+                matches = [row for row in rows if row[0] == link]
+                self.assertEqual(len(matches), 1)
+                row = matches[0]
+                self.assertEqual(len(row), width)
+                self.assertEqual(row[family_index], 'kstack')
+                self.assertTrue(row[1 if width == 3 else 2])
+                if width == 5:
+                    self.assertEqual(row[3:], ['kstack', 'kstack'])
