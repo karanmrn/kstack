@@ -19,6 +19,8 @@ Optional design, research and workflow skills use the [optional installer](INSTA
 See the [routing index](docs/routing-index.md) to find skills by task.
 See the [working agreement](docs/working-agreement.md) for general model, review and writing defaults.
 
+Read the [trial results for 17 kstack skills](docs/results.md) or [contribute a skill](CONTRIBUTING.md) with the [skill template](docs/skill-template.md).
+
 ## Start with a task
 
 Install the skills above, then give one of these prompts to your agent. Replace the placeholders with your evidence. The skills are automatic on a clean Claude or Codex install. Claude sync makes them explicit-only by default. See [invocation modes](CATALOG.md#invocation-modes).
