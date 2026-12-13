@@ -56,13 +56,16 @@ def main():
                 return 1
         combined = output(['git', 'rev-parse', 'HEAD'], checkout)
         print(f'Combined commit: {combined}', flush=True)
-        rendered = run(['python3', 'scripts/kstack.py', 'render'], checkout, check=False)
-        changes = output(['git', 'status', '--porcelain', '--untracked-files=all'], checkout)
+        tests = run(['sh', 'scripts/test-all.sh'], checkout, check=False)
+        render_checkout = Path(temp) / 'render-checkout'
+        run(['git', 'clone', '--no-local', '--quiet', '--no-checkout', str(checkout), str(render_checkout)], checkout)
+        run(['git', 'checkout', '--detach', combined], render_checkout)
+        rendered = run(['python3', 'scripts/kstack.py', 'render'], render_checkout, check=False)
+        changes = output(['git', 'status', '--porcelain', '--untracked-files=all'], render_checkout)
         if changes:
             print('Generated files are stale or rendering changed the checkout:\n' + changes, flush=True)
         else:
             print('Generated files are current.', flush=True)
-        tests = run(['sh', 'scripts/test-all.sh'], checkout, check=False)
         print(f'Results: render={rendered.returncode} freshness={"failed" if changes else "passed"} tests={tests.returncode}', flush=True)
         return int(bool(rendered.returncode or changes or tests.returncode))
 

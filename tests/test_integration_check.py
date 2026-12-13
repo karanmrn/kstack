@@ -45,7 +45,18 @@ class IntegrationCheckTest(unittest.TestCase):
         combined = self.check('one', 'two')
         self.assertNotEqual(combined.returncode, 0, combined.stdout)
         self.assertIn('generated', combined.stdout + combined.stderr)
+        self.assertIn('freshness=failed tests=0', combined.stdout)
         self.assertEqual(self.git('status', '--porcelain').stdout, '')
+
+    def test_stale_generated_file_is_not_repaired_before_tests(self):
+        self.git('checkout', '-b', 'stale', 'master')
+        (self.repo / 'generated').write_text('bad')
+        self.git('add', 'generated')
+        self.git('commit', '-m', 'stale generated file')
+        self.git('checkout', 'master')
+        result = self.check('stale')
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('freshness=failed tests=1', result.stdout)
 
     def test_conflict_reports_the_file(self):
         self.git('checkout', '-b', 'conflict', 'master')
@@ -70,10 +81,11 @@ class IntegrationCheckTest(unittest.TestCase):
 
     def test_pull_request_number_fetches_head_from_origin(self):
         self.git('update-ref', 'refs/pull/17/head', 'one')
+        expected_head = self.git('rev-parse', 'one').stdout.strip()
         self.git('remote', 'add', 'origin', str(self.repo))
         result = self.check('17')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn('Input 17:', result.stdout)
+        self.assertIn(f'Input 17: {expected_head}\n', result.stdout)
 
     def test_missing_ref_fails(self):
         result = self.check('missing-branch')
