@@ -49,6 +49,7 @@ See [CATALOG.md](CATALOG.md) for the optional skills, sources and licences.
 To reinstall an optional skill, move its existing folder outside `~/.agents/skills`.
 Then rerun the optional installer for its family.
 The installer uses the commit in `kstack.json`, which may differ from the latest upstream version.
+It stops if the selected skill fails the licence check described under [Maintain this repository](#maintain-this-repository).
 
 ## Update
 
@@ -75,6 +76,11 @@ The following steps select and copy core skills, then generate documentation for
    ```
 
 2. Copy each upstream skill from its checkout's current `HEAD`. The script clones missing repositories into the directory that you give. It does not fetch existing checkouts or use the manifest's recorded commits. It writes `UPSTREAM.md` and skips skills without a redistributable licence. It also removes each folder in `skills/` that `kstack.json` does not list.
+
+   The licence check uses all licence files in the nearest directory containing them, from the skill folder to the repository root.
+   It also checks licence files inside the skill folder.
+   The check accepts recognised MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause and ISC texts.
+   It rejects missing or unrecognised licence texts.
 
    The command uses one checkout per source. It cannot reproduce different revisions from the same source in one pass.
    Before a bulk refresh, check the [historical revision retained in this refresh](docs/refresh-2026-11-16.md#restored-approved-skill).
@@ -111,13 +117,15 @@ python3 scripts/kstack.py sync --dry-run   # report only; change nothing
 The command does these steps:
 
 1. It checks each source of each family in `kstack.json`, and each source of the optional skills.
-   A skill is updated when its upstream folder at `HEAD` differs from its folder at the recorded commit.
+   A skill is updated when its upstream folder or an ancestor licence file changes.
+   Sync also rechecks each skill's effective licence, even when its recorded commit matches `HEAD`.
    A skill is new when its folder holds a `SKILL.md`, is anywhere in the source, and was not there at the recorded commit.
    Sync does not count a `SKILL.md` inside another skill folder. In a family source with no tracked skill, each skill is new.
    Sync never adds a source or a family. It cannot list the repositories of a wildcard source such as `kunchenguid/*`, so it checks only the matching sources that already have a skill.
 2. It copies updated and new core skills into `skills/` and moves the pins of optional skills.
    Then it writes `CATALOG.md` and the README skill table.
-   A core skill whose `UPSTREAM.md` records kstack adaptations is held. Sync does not overwrite it.
+   A core skill with a recognised redistributable licence is held if its `UPSTREAM.md` records kstack adaptations.
+   Sync does not overwrite a held skill.
    The summary names each held skill whose upstream changed, so that you can refresh it manually.
 3. It commits in a temporary clone and opens one pull request from a `kstack-sync/` branch.
    If a sync pull request is open, it adds a commit and a comment to that pull request.
