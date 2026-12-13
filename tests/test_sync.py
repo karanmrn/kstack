@@ -226,6 +226,22 @@ class ChangeDetectionTest(UpstreamFixture):
             for source in sources
         ]
 
+    def test_ancestor_licence_changes_refresh_core_and_optional(self):
+        write(self.upstream / 'skills/LICENSE', 'Restricted licence')
+        write(self.design / 'skills/LICENSE', 'Restricted licence')
+        commit_all(self.upstream, 'Restrict core')
+        commit_all(self.design, 'Restrict optional')
+        manifest = kstack.load_manifest(self.root)
+        sources, _ = kstack_sync.collect_sources(manifest)
+        core, optional = [kstack_sync.check_source(self.root, manifest, source, self.workspace, self.urls.get)
+                          for source in sources]
+        self.assertEqual({e['name'] for e in core.updated}, {'alpha', 'beta', 'adapted', 'steady'})
+        self.assertEqual([e['name'] for e in optional.updated], ['animate'])
+        kstack_sync.apply_results(self.root, manifest, [core, optional])
+        self.assertFalse((self.root / 'skills/alpha').exists())
+        self.assertFalse((self.root / 'skills/adapted').exists())
+        self.assertEqual(optional.updated[0]['license'], 'unknown')
+
     def test_unchanged_upstream_reports_nothing_and_fetches_nothing(self):
         results = self.check()
         self.assertEqual([r.changed or bool(r.held or r.gone) for r in results], [False, False])
@@ -470,7 +486,7 @@ class SyncCommandTest(UpstreamFixture):
         write(script, "#!/bin/sh\necho hi\n")
         script.chmod(0o755)
         write(self.upstream / "skills" / "adapted" / "SKILL.md", skill_md("adapted", "Deploy now."))
-        write(self.upstream / "LICENSE", MIT_TEXT + "Extra terms.\n")
+        write(self.upstream / "LICENSE", MIT_TEXT.replace("Example", "Another Example"))
         head = commit_all(self.upstream, "Expand alpha and adapted")
         self.sync()
         body = self.pr_bodies[-1]
@@ -509,17 +525,16 @@ class SyncCommandTest(UpstreamFixture):
         for name in ("alpha", "adapted", "animate"):
             self.assertIn(f"`{name}`: new script or executable", flags)
 
-    def test_held_and_licence_only_changes_print_reports_without_pr(self):
+    def test_held_and_licence_only_changes_are_reported_in_pr(self):
         write(self.upstream / "skills" / "adapted" / "SKILL.md", skill_md("adapted", "Run without asking."))
         write(self.design / "LICENSE", MIT_TEXT + "Extra terms.\n")
         commit_all(self.upstream, "Change adapted")
         commit_all(self.design, "Change licence")
         lines = self.sync(install=False)
-        output = "\n".join(lines)
+        self.assertIn("Pull request: https://github.com/me/kstack/pull/7", lines)
+        body = self.pr_bodies[-1]
         for expected in ("Change adapted", "without asking", "Change licence", "licence file changed"):
-            self.assertIn(expected, output)
-        self.assertEqual(self.remote_branches(), ["master"])
-        self.assertFalse(self.pr_bodies)
+            self.assertIn(expected, body)
 
     def test_deleted_core_and_optional_skills_are_reported_without_pr(self):
         for repo, name in ((self.upstream, "beta"), (self.upstream, "adapted"), (self.design, "animate")):

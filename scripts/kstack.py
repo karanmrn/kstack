@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -158,7 +159,8 @@ def detect_license(text: str) -> str:
     prefix, marker, body = text.partition("Permission is hereby granted, free of charge")
     header = [line.strip() for line in prefix.splitlines() if line.strip()]
     if (marker and header and all(re.fullmatch(r"(?i)(?:the )?MIT licen[cs]e(?: \(MIT\))?", line)
-                                  or re.match(r"(?i)^(?:copyright\b|\(c\)|©)", line) for line in header)
+                                  or (re.fullmatch(r"(?i)(?:copyright(?: \(c\)| ©)?|\(c\)|©) +[0-9, ]+ +[\w .,&]+", line)
+                                      and not re.search(r"(?i)\b(?:noncommercial|non commercial|use only|restricted)\b", line)) for line in header)
             and " ".join((marker + body).split()) == " ".join(MIT_BODY.split())):
         return "MIT"
     if marker:
@@ -170,6 +172,23 @@ def detect_license(text: str) -> str:
     if "Redistribution and use in source and binary forms" in text:
         return "BSD-3-Clause" if "Neither the name" in text else "BSD-2-Clause"
     return "unknown"
+
+
+def skill_license(repo: Path, skill_dir: Path) -> tuple[str, str]:
+    found = license_file(repo, skill_dir)
+    text = found.read_text(encoding="utf-8") if found else ""
+    license_id = detect_license(text) if found else "none"
+    if license_id not in REDISTRIBUTABLE:
+        return license_id, text
+    for directory, _, files in os.walk(skill_dir, followlinks=True):
+        for name in files:
+            if not re.match(r"(?i)^(licen[cs]e|copying)(\.|$)", name):
+                continue
+            nested = Path(directory) / name
+            nested_id = detect_license(nested.read_text(encoding="utf-8"))
+            if nested_id not in REDISTRIBUTABLE:
+                return nested_id, text
+    return license_id, text
 
 
 def ignore_entries(_directory: str, names: list[str]) -> set[str]:
@@ -236,9 +255,7 @@ def vendor_skill(skills_dir: Path, skill: dict, repo: Path) -> bool:
     False when the licence does not allow redistribution: the skill is then
     link-only and has no folder.
     """
-    found = license_file(repo, repo / skill["path"])
-    license_text = found.read_text(encoding="utf-8") if found else ""
-    license_id = detect_license(license_text) if found else "none"
+    license_id, license_text = skill_license(repo, repo / skill["path"])
     skill["commit"] = git("-C", str(repo), "rev-parse", "HEAD")
     skill["license"] = license_id
     target = skills_dir / skill["name"]

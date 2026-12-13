@@ -74,6 +74,19 @@ class KstackTest(unittest.TestCase):
         self.assertEqual(kstack.detect_license(MIT_TEXT.replace('MIT License', 'The MIT License (MIT)', 1)), 'MIT')
         self.assertEqual(kstack.detect_license(MIT_TEXT.replace('MIT License', 'MIT License - non-commercial use only', 1)), 'unknown')
 
+    def test_mit_copyright_notice_rejects_restrictions(self):
+        restricted = MIT_TEXT.replace('Example', 'Example - non-commercial use only')
+        self.assertEqual(kstack.detect_license(restricted), 'unknown')
+        self.assertEqual(kstack.detect_license(MIT_TEXT), 'MIT')
+
+    def test_vendor_rejects_restricted_descendant(self):
+        repo = self.upstream / 'example__skills'
+        make_repo(repo, {'LICENSE': MIT_TEXT, 'skills/alpha/SKILL.md': 'alpha',
+                         'skills/alpha/references/LICENSE': 'Restricted licence'})
+        skill = {'name': 'alpha', 'source': 'example/skills', 'path': 'skills/alpha'}
+        self.assertFalse(kstack.vendor_skill(self.root / 'skills', skill, repo))
+        self.assertFalse((self.root / 'skills/alpha').exists())
+
     def test_vendor_prefers_intermediate_licence_to_root(self):
         repo = self.upstream / 'example__skills'
         make_repo(repo, {'LICENSE': MIT_TEXT, 'skills/group/LICENSE': 'Restricted licence', 'skills/group/alpha/SKILL.md': 'alpha'})

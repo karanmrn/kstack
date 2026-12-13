@@ -129,6 +129,19 @@ class OptionalInstallTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.target / 'animate').exists())
 
+    def test_restrictive_descendant_is_not_installed(self):
+        nested = self.upstream / 'skills/animate/references/LICENSE'
+        nested.parent.mkdir()
+        nested.write_text('Restricted licence')
+        self.commit()
+        self.skills[0]['commit'] = subprocess.check_output(
+            ['git', '-C', str(self.upstream), 'rev-parse', 'HEAD'], text=True
+        ).strip()
+        self.write_manifest()
+        result = self.run_installer('--optional', 'design')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.target / 'animate').exists())
+
     def test_existing_destinations_need_no_upstream(self):
         self.target.mkdir(parents=True)
         (self.target / 'animate').mkdir()
