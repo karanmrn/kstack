@@ -127,8 +127,6 @@ git worktree list --porcelain | awk '/^worktree /{print substr($0,10)}' | while 
 		if [ -n "$f" ]; then last_ts=$(echo "$f" | awk '{print $1}')
 			last=$(fmt_day "$last_ts" 2>/dev/null); fi
 	fi
-	recent=$([ "$last_ts" -gt 0 ] 2>/dev/null && [ $(( (now - last_ts) / 86400 )) -le 4 ] && echo yes || echo no)
-
 	# This helper cannot establish pool ownership or verify a backup. A clean
 	# status, cached remote ref, or merged PR alone cannot prove removability.
 	case "$dirty" in
