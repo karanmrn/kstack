@@ -465,6 +465,7 @@ class ChangeDetectionTest(UpstreamFixture):
                 "path": "skills/polish",
                 "commit": second,
                 "license": "MIT",
+                "summary": "The polish skill.",
             },
         )
         self.assertFalse((self.root / "skills" / "polish").exists())
