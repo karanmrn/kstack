@@ -25,6 +25,41 @@ esac
 
 
 class ReviewLaunch(unittest.TestCase):
+    def test_each_panel_exit_controls_the_result(self):
+        for shell in ('bash', 'zsh'):
+            binary = shutil.which(shell)
+            if not binary:
+                self.skipTest(f'{shell} unavailable')
+            for failed in ('none', 'sol', 'astra', 'fable', 'opus'):
+                with self.subTest(shell=shell, failed=failed), tempfile.TemporaryDirectory() as folder:
+                    root = Path(folder)
+                    (root / 'prompt.txt').write_text('Review')
+                    stub = '''#!/bin/sh
+case "$*" in
+  *gpt-6.2-sol*) name=sol ;;
+  *gpt-6.3-astra*) name=astra ;;
+  *claude-fable-5-2*) name=fable ;;
+  *claude-opus-5-5*) name=opus ;;
+  *) exit 90 ;;
+esac
+printf '%s\\n' "$name" > "$REVIEW_OUTPUT_DIR/$name.started"
+[ "$name" != "$FAIL_SEAT" ] || exit 42
+printf 'review with score\\n'
+'''
+                    for tool in ('codex', 'claude'):
+                        path = root / tool
+                        path.write_text(stub)
+                        path.chmod(0o700)
+                    result = subprocess.run(
+                        [binary, '-f' if shell == 'zsh' else '--norc', '-c', 'PATH="$STUBS"\n' + LAUNCH],
+                        cwd=root, capture_output=True, text=True, timeout=15,
+                        env={'STUBS': str(root), 'REVIEW_OUTPUT_DIR': str(root), 'FAIL_SEAT': failed},
+                    )
+                    self.assertEqual(result.returncode, 0 if failed == 'none' else 1, result.stderr)
+                    for seat in ('sol', 'astra', 'fable', 'opus'):
+                        self.assertTrue((root / f'{seat}.started').exists())
+                        self.assertIn(f'{seat} {42 if seat == failed else 0}', result.stdout)
+
     def launch(self, shell, prompt, limited):
         binary = shutil.which(shell)
         if not binary:
