@@ -1,9 +1,9 @@
 #!/bin/sh
 set -eu
 
-root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/kstack-tests.XXXXXXXX")
-scratch=$(CDPATH= cd -- "$scratch" && pwd -P)
+scratch=$(CDPATH='' cd -- "$scratch" && pwd -P)
 trap 'rm -rf "$scratch"' EXIT HUP INT TERM
 mkdir "$scratch/tmp"
 export TMPDIR="$scratch/tmp"
