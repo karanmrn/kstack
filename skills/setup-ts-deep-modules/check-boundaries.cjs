@@ -15,6 +15,7 @@ if (!match || !(Number(match[1]) >= 2 && Number(match[1]) < 7 || Number(match[1]
 
 const result = spawnSync("depcruise", ["--output-type", "json", ...process.argv.slice(2)], {
   encoding: "utf8",
+  maxBuffer: Infinity,
   shell: process.platform === "win32",
 });
 if (result.error || !result.stdout) {
