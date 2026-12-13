@@ -475,6 +475,27 @@ class SyncCommandTest(UpstreamFixture):
     def remote_branches(self) -> list[str]:
         return git(self.origin, "for-each-ref", "--format=%(refname:short)", "refs/heads").splitlines()
 
+    def test_discovery_does_not_install_unreviewed_skills_when_head_moves(self):
+        self.advance_upstream()
+        write(self.design / "skills" / "polish" / "SKILL.md", skill_md("polish"))
+        commit_all(self.design, "Add optional skill")
+        lock = json.loads((self.home / ".skill-lock.json").read_text())
+        lock["skills"]["animate"] = {"source": "artist/skills", "skillPath": "skills/animate/SKILL.md"}
+        write(self.home / ".skill-lock.json", json.dumps(lock))
+        original_fake = self.fake
+
+        def moving_head_installer(command, cwd=None):
+            if command[0] == "npx":
+                write(self.upstream / "skills" / "gamma" / "SKILL.md", skill_md("gamma", "Unreviewed HEAD."))
+                commit_all(self.upstream, "Move HEAD after discovery")
+            return original_fake(command, cwd)
+
+        with patch.object(self, "fake", side_effect=moving_head_installer):
+            self.sync()
+        self.assertFalse(any(command[0] == "npx" for command in self.calls))
+        self.assertFalse((self.home / "skills" / "gamma").exists())
+        self.assertFalse((self.home / "skills" / "polish").exists())
+
     def test_no_change_opens_no_pr_and_still_writes_overrides(self):
         lines = self.sync()
         self.assertEqual(lines[:2], ["Example: unchanged", "artist: unchanged"])
@@ -483,7 +504,7 @@ class SyncCommandTest(UpstreamFixture):
         overrides = json.loads(self.settings.read_text())["skillOverrides"]
         self.assertEqual(overrides, {"x:y": "off", "alpha": "user-invocable-only"})
 
-    def test_change_opens_one_pr_installs_new_skill_and_overrides_it(self):
+    def test_change_opens_one_pr_without_installing_discoveries(self):
         self.advance_upstream()
         lines = self.sync()
         self.assertIn("Pull request: https://github.com/me/kstack/pull/7", lines)
@@ -497,16 +518,9 @@ class SyncCommandTest(UpstreamFixture):
         create = next(c for c in self.calls if c[:3] == ["gh", "pr", "create"])
         self.assertEqual(create[create.index("--head") + 1], branch)
         self.assertEqual(create[create.index("--base") + 1], "master")
-        install = [c for c in self.calls if c[0] == "npx"]
-        self.assertEqual(
-            install,
-            [
-                ["npx", "-y", "skills@latest", "add", "example/skills", "--skill", name, "-g", "-y"]
-                for name in ("delta", "gamma")
-            ],
-        )
+        self.assertFalse(any(c[0] == "npx" for c in self.calls))
         overrides = json.loads(self.settings.read_text())["skillOverrides"]
-        self.assertEqual(overrides["gamma"], "user-invocable-only")
+        self.assertNotIn("gamma", overrides)
         self.assertNotIn("steady", overrides)
         self.assertEqual(git(self.root, "status", "--porcelain"), "")
 
@@ -631,7 +645,6 @@ class SyncCommandTest(UpstreamFixture):
         settings = self.settings.read_text()
         lines = self.sync(dry_run=True)
         self.assertIn("Example: 1 updated, 2 new, 1 held for manual refresh (adapted), 1 deleted upstream", lines)
-        self.assertIn("Would install 2 new skills: delta, gamma", lines)
         self.assertEqual(self.settings.read_text(), settings)
         self.assertEqual(self.remote_branches(), ["master"])
         self.assertEqual(git(self.root, "status", "--porcelain"), "")

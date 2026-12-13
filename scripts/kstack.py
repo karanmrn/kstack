@@ -16,7 +16,7 @@ Commands:
   render   Write CATALOG.md and the skill table in README.md.
   sync     Daily: check every tracked upstream source for changed and new
            skills, refresh skills/ and the docs, open or update one sync
-           pull request, install new skills, and write user-invocable-only
+           pull request and write user-invocable-only
            skillOverrides. See scripts/kstack_sync.py.
 """
 
@@ -757,7 +757,7 @@ def main(argv: list[str] | None = None) -> int:
     sync_parser.add_argument(
         "--no-pr", action="store_true", help="change the files under --root in place; do not commit or open a PR"
     )
-    sync_parser.add_argument("--no-install", action="store_true", help="do not install new skills")
+    sync_parser.add_argument("--no-install", action="store_true", help="deprecated; sync never installs skills")
     sync_parser.add_argument("--settings", type=Path, default=Path("~/.claude/settings.json"))
     sync_parser.add_argument("--agents-home", type=Path, default=Path("~/.agents"))
     args = parser.parse_args(argv)

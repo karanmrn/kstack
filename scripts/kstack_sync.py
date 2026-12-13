@@ -460,32 +460,6 @@ def pr_body(results: list[SourceResult], untracked: list[str]) -> str:
 # Install and overrides ----------------------------------------------------------
 
 
-def install_new(results: list[SourceResult], agents_home: Path, runner: Runner, dry_run: bool) -> list[str]:
-    """Install new skills from sources that the user already installs from."""
-    lock_path = agents_home / ".skill-lock.json"
-    lock = json.loads(lock_path.read_text(encoding="utf-8")).get("skills", {}) if lock_path.is_file() else {}
-    used_sources = {item.get("source") for item in lock.values()}
-    installed: list[str] = []
-    for result in results:
-        if result.source.name not in used_sources or result.repo is None:
-            continue
-        for entry in result.new:
-            skill_file = result.repo / entry["path"] / "SKILL.md"
-            text = skill_file.read_text(encoding="utf-8", errors="replace") if skill_file.is_file() else ""
-            name = kstack.frontmatter_value(text, "name") or entry["name"]
-            if (agents_home / "skills" / installed_name(name)).exists():
-                continue
-            if not dry_run:
-                command = ["npx", "-y", "skills@latest", "add", entry["source"], "--skill", name, "-g", "-y"]
-                try:
-                    runner(command, None)
-                except subprocess.CalledProcessError as error:
-                    result.skipped.append(f"{entry['name']} (install failed: {(error.stderr or '').strip()[:200]})")
-                    continue
-            installed.append(entry["name"])
-    return installed
-
-
 def installed_kstack_skills(manifest: dict, agents_home: Path) -> dict[str, str]:
     """Map each installed kstack skill's folder name to its kstack name."""
     skills_dir = agents_home / "skills"
@@ -664,11 +638,6 @@ def sync(
             echo(pr_body(results, untracked))
         elif any(result.reports for result in results):
             echo(pr_body(results, untracked))
-
-        if install:
-            installed = install_new(results, agents_home, runner, dry_run)
-            verb = "Would install" if dry_run else "Installed"
-            echo(f"{verb} {len(installed)} new skills{': ' + ', '.join(installed) if installed else '.'}")
 
         exempt = set(manifest.get(EXEMPT_KEY, []))
         added, removed = apply_overrides(
