@@ -1569,14 +1569,7 @@
     {
       "name": "viewport-audit",
       "family": "design",
-      "source": "jakubkrehel/skills",
-      "path": "skills/viewport-audit",
-      "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
-      "license": "MIT"
-    },
-    {
-      "name": "viewport-audit",
-      "family": "workflows",
+      "additional_families": ["workflows"],
       "source": "jakubkrehel/skills",
       "path": "skills/viewport-audit",
       "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",

@@ -333,6 +333,30 @@ def new_skill_paths(repo: Path, head: str, baseline: str | None, tracked: list[s
 
 
 def apply_results(root: Path, manifest: dict, results: list[SourceResult]) -> None:
+    pending = dict(manifest, skills=list(manifest['skills']), optional=list(manifest.get('optional', [])))
+    discoveries = {}
+    for result in results:
+        if result.changed and result.repo is not None:
+            accepted = []
+            for entry in result.new:
+                if result.source.optional:
+                    license_id, _ = kstack.skill_license(result.repo, result.repo / entry['path'])
+                    if license_id not in kstack.REDISTRIBUTABLE:
+                        result.skipped.append(f"{entry['name']} (licence {license_id} does not allow redistribution)")
+                        continue
+                    key = (entry['name'], entry['source'], entry['path'], result.head)
+                    if key in discoveries:
+                        shared = discoveries[key]
+                        family = entry['family']
+                        if family not in kstack.optional_families(shared):
+                            shared.setdefault('additional_families', []).append(family)
+                        continue
+                    entry.update({'commit': result.head, 'license': license_id})
+                    discoveries[key] = entry
+                accepted.append(entry)
+            result.new = accepted
+            pending['optional' if result.source.optional else 'skills'].extend(accepted)
+    kstack.validate_optional_destinations(pending)
     with kstack.staged_refresh(root, manifest) as skills_dir:
         for result in results:
             if not result.changed or result.repo is None:
@@ -342,17 +366,8 @@ def apply_results(root: Path, manifest: dict, results: list[SourceResult]) -> No
                     license_id, _ = kstack.skill_license(result.repo, result.repo / entry["path"])
                     entry["commit"] = result.head
                     entry["license"] = license_id
-                accepted = []
-                for entry in result.new:
-                    license_id, _ = kstack.skill_license(result.repo, result.repo / entry["path"])
-                    if license_id not in kstack.REDISTRIBUTABLE:
-                        result.skipped.append(f"{entry['name']} (licence {license_id} does not allow redistribution)")
-                        continue
-                    entry.update({"commit": result.head, "license": license_id})
-                    accepted.append(entry)
-                result.new = accepted
                 optional = manifest["optional"]
-                for entry in accepted:
+                for entry in result.new:
                     last = max(i for i, skill in enumerate(optional) if skill["source"] == entry["source"])
                     optional.insert(last + 1, entry)
             else:
