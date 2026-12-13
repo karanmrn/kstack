@@ -30,6 +30,8 @@ def main():
         project = Path(tmp)
         os.symlink(tools / 'node_modules', project / 'node_modules', target_is_directory=True)
         shutil.copy(ROOT / 'skills/setup-ts-deep-modules/dependency-cruiser.config.cjs', project / '.dependency-cruiser.cjs')
+        shutil.copy(ROOT / 'skills/setup-ts-deep-modules/check-boundaries.cjs', project / 'check-boundaries.cjs')
+        (project / 'package.json').write_text(json.dumps({'scripts': {'lint:boundaries': 'node check-boundaries.cjs src/packages'}}))
         (project / 'tsconfig.json').write_text('{"compilerOptions":{"module":"NodeNext","moduleResolution":"NodeNext"}}\n')
         package = project / 'src/packages/example'
         (package / 'lib').mkdir(parents=True)
@@ -41,21 +43,11 @@ def main():
         test.write_text(public)
 
         def check(label, expected, rule=None):
-            result = run([str(cruiser), 'src/packages'], project)
-            json_result = run([str(cruiser), '--output-type', 'json', 'src/packages'], project)
-            if json_result.returncode:
-                raise RuntimeError(f'{label}: JSON scan failed: {json_result.stderr}')
-            try:
-                report = json.loads(json_result.stdout)
-                count = report['summary']['totalCruised']
-            except (ValueError, KeyError, TypeError) as exc:
-                raise RuntimeError(f'{label}: invalid cruiser output: {result.stderr}') from exc
-            print(f'{label}: exit={result.returncode}, modules={count}', flush=True)
-            if not count:
-                raise RuntimeError(f'{label}: zero modules cruised. Check TypeScript support with depcruise --info.\n{result.stderr}')
+            result = run(['npm', 'run', 'lint:boundaries'], project)
+            print(f'{label}: exit={result.returncode}', flush=True)
             if result.returncode != expected:
                 raise RuntimeError(f'{label}: expected exit {expected}.\n{result.stderr}\n{result.stdout}')
-            if rule and not any(v.get('rule', {}).get('name') == rule for v in report['summary']['violations']):
+            if rule and rule not in result.stderr:
                 raise RuntimeError(f'{label}: missing {rule} violation')
 
         check('clean', 0)
@@ -63,6 +55,8 @@ def main():
         check('private import', 1, 'tests-through-entrypoints')
         test.write_text(public)
         check('restored', 0)
+        shutil.rmtree(package)
+        check('zero modules', 1)
     wizard = ROOT / 'skills/wizard/template.sh'
     for command in (['bash', '-n', str(wizard)], ['shellcheck', str(wizard)]):
         result = run(command, ROOT)

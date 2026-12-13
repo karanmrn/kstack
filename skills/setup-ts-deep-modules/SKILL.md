@@ -46,16 +46,11 @@ Layering (which packages may depend on which) is a *different* concern and is le
 
 ### 2. Install dependency-cruiser
 
-Install `dependency-cruiser@18.9.1` and a supported TypeScript range as devDependencies.
-For npm, run:
+Inspect the project's TypeScript dependency requirement and installed version before installing anything. The supported range is `>=2.0.0 <7.0.0 || >=7.1.0 <8.0.0`. If the existing requirement permits unsupported versions, or the installed version is unsupported, report the incompatibility and stop. Do not change an existing TypeScript requirement, including one that requires 7.0.x.
 
-```bash
-npm install --save-dev dependency-cruiser@18.9.1 'typescript@>=2.0.0 <7.0.0 || >=7.1.0 <8.0.0'
-```
+Install `dependency-cruiser@18.9.1` as a devDependency with the detected package manager. If the project has no TypeScript dependency, also install `typescript@>=2.0.0 <7.0.0 || >=7.1.0 <8.0.0` as a devDependency. Preserve an existing supported TypeScript dependency and its installed version. Check `depcruise --info` before updating either dependency.
 
-Use the equivalent command for the detected package manager. This range excludes TypeScript 7.0.x, which dependency-cruiser 18.9.1 cannot parse. If the project requires 7.0.x, report the incompatibility instead of changing its required version. Check `depcruise --info` before updating either dependency.
-
-**Done when:** both dependencies are in `devDependencies`, and the installed TypeScript version is supported.
+**Done when:** dependency-cruiser is installed and the existing or newly installed TypeScript dependency is supported.
 
 ### 3. Write the config
 
@@ -65,7 +60,7 @@ Copy [`dependency-cruiser.config.cjs`](./dependency-cruiser.config.cjs) to the r
 
 ### 4. Wire it into the checks
 
-- Add a `lint:boundaries` script: `depcruise <packages-root>` (or `depcruise src`).
+- Copy [`check-boundaries.cjs`](./check-boundaries.cjs) to the repo root. Add a `lint:boundaries` script: `node check-boundaries.cjs <packages-root>` (or `node check-boundaries.cjs src`). The script fails if the scan reports zero modules or rule violations.
 - Fold it into the repo's umbrella check command, the one that already runs typecheck (e.g. a `check` / `ci` / `validate` script). Do **not** touch `tsconfig` or add path aliases.
 - If there is no umbrella script, add `lint:boundaries` and tell the user to include it in CI.
 
