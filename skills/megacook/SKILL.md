@@ -59,5 +59,4 @@ Report a ledger with task, difficulty, subscription, model, outcome, and evidenc
 Include route substitutions, unavailable routes, and unresolved work. Do not claim a
 worker completed work without evidence.
 
-Use `astra-loop` for deep creative exploration of a single hard problem. Use
-`sol-loop` for iterative code review.
+See also: `astra-loop` and `sol-loop`.
