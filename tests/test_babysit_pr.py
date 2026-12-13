@@ -173,6 +173,109 @@ class WatcherTest(unittest.TestCase):
                 self.assertIn('https://example.com/review', output)
                 self.assertIn('Verdict: findings', output)
 
+    def test_ready_rejects_blocked_merge_state(self):
+        comment = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
+                   'id': 's', 'body': 'Reviewed revision ' + HEAD, 'url': 'current'}
+        for state in ('BLOCKED', 'DRAFT', 'UNSTABLE', 'HAS_HOOKS', 'UNKNOWN', 'BEHIND', 'DIRTY'):
+            with self.subTest(state=state):
+                data = pr(comments=[comment])
+                data['mergeStateStatus'] = state
+                code, output = self.outcome(self.watcher(data, 'pass'))
+                self.assertNotEqual(code, 0, output)
+                self.assertNotIn('ready on', output)
+
+    def test_green_reports_checks_only_even_when_merge_is_blocked(self):
+        for state in ('DIRTY', 'BLOCKED', 'BEHIND'):
+            with self.subTest(state=state):
+                data = pr(threads=[thread()])
+                data['mergeStateStatus'] = state
+                watcher = self.watcher(data, 'pass')
+                watcher.until = 'green'
+                code, output = self.outcome(watcher)
+                self.assertEqual(code, 0, output)
+                self.assertIn('green on', output)
+                self.assertNotIn('ready on', output)
+
+    def test_actionable_merge_states_stop_before_checks_or_review(self):
+        for state in ('DIRTY', 'BEHIND', 'DRAFT', 'UNSTABLE', 'HAS_HOOKS'):
+            with self.subTest(state=state):
+                data = pr()
+                data['mergeStateStatus'] = state
+                watcher = self.watcher(data, None)
+                watcher.fetch_checks = lambda: {'unit': {'bucket': 'pending'}}
+                code, output = self.outcome(watcher)
+                self.assertEqual(code, 1, output)
+                self.assertIn('merge state is ' + state, output)
+
+    def test_blocked_waits_for_required_checks_then_rechecks_merge_state(self):
+        comment = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
+                   'id': 's', 'body': 'Reviewed revision ' + HEAD, 'url': 'current'}
+        for initial in ({}, {'unit': {'bucket': 'pending'}}):
+            for final_state, expected in (('CLEAN', 0), ('BLOCKED', 1)):
+                with self.subTest(initial=initial, final_state=final_state):
+                    data = pr(comments=[comment])
+                    data['mergeStateStatus'] = 'BLOCKED'
+                    watcher = self.watcher(data, None)
+                    watcher.fetch_checks = lambda: initial
+                    code, output = self.outcome(watcher)
+                    self.assertIsNone(code, output)
+                    data['mergeStateStatus'] = final_state
+                    watcher.fetch_checks = lambda: {'unit': {'bucket': 'pass'}}
+                    code, output = self.outcome(watcher)
+                    self.assertEqual(code, expected, output)
+                    self.assertEqual('ready on' in output, expected == 0, output)
+
+    def test_only_current_summary_edits_produce_current_head_events(self):
+        for bot in ('greptile', 'macroscope'):
+            with self.subTest(bot=bot):
+                author = {'login': bot + '[bot]', '__typename': 'Bot'}
+                current = {'author': author, 'id': 'current',
+                           'body': 'Reviewed revision ' + HEAD + '\nVerdict: initial', 'url': 'current-url'}
+                stale = {'author': author, 'id': 'stale',
+                         'body': 'Reviewed revision ' + 'b' * 40 + '\nVerdict: initial', 'url': 'stale-url'}
+                watcher = self.watcher(pr(comments=[current, stale]), None)
+                watcher.until = 'green'
+                watcher.fetch_checks = lambda: {'unit': {'bucket': 'pending'}}
+                watcher.baseline = False
+                with contextlib.redirect_stdout(io.StringIO()):
+                    watcher.poll()
+                current['body'] += '\nUpdated current'
+                stale['body'] += '\nUpdated stale'
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    watcher.poll()
+                self.assertIn('summary changed on', out.getvalue())
+                self.assertIn('current-url', out.getvalue())
+                self.assertNotIn('stale-url', out.getvalue())
+
+    def test_ready_excludes_stale_summaries(self):
+        author = {'login': 'greptile[bot]', '__typename': 'Bot'}
+        comments = [{'author': author, 'id': rev[0],
+                     'body': 'Reviewed revision ' + rev, 'url': url}
+                    for rev, url in [(HEAD, 'current-summary'), ('b' * 40, 'stale-summary')]]
+        code, output = self.outcome(self.watcher(pr(comments=comments), 'pass'))
+        self.assertEqual(code, 0, output)
+        self.assertIn('current-summary', output)
+        self.assertNotIn('stale-summary', output)
+
+    def test_short_revision_does_not_prove_current_head(self):
+        comment = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
+                   'id': 's', 'body': 'Reviewed revision ' + HEAD[:7], 'url': 'short'}
+        code, output = self.outcome(self.watcher(pr(comments=[comment]), 'pass'))
+        self.assertIsNone(code, output)
+        self.assertNotIn('ready on', output)
+
+    def test_summary_with_conflicting_revisions_is_not_ready(self):
+        for bot in ('greptile', 'macroscope'):
+            for length in (1, 2, 3, 4, 6, 7, 40):
+                with self.subTest(bot=bot, length=length):
+                    comment = {'author': {'login': bot + '[bot]', '__typename': 'Bot'},
+                               'id': 's', 'body': 'Reviewed revision ' + HEAD + '\nReviewed revision ' + 'b' * length,
+                               'url': 'ambiguous'}
+                    code, output = self.outcome(self.watcher(pr(comments=[comment]), 'pass'))
+                    self.assertIsNone(code, output)
+                    self.assertNotIn('ready on', output)
+
     def test_changed_head_cannot_be_reported_ready(self):
         summary = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
                    'id': 's', 'body': 'Reviewed revision ' + HEAD, 'url': 'summary'}
