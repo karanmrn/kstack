@@ -333,6 +333,11 @@ def new_skill_paths(repo: Path, head: str, baseline: str | None, tracked: list[s
 
 
 def apply_results(root: Path, manifest: dict, results: list[SourceResult]) -> None:
+    pending = dict(manifest, skills=list(manifest['skills']), optional=list(manifest.get('optional', [])))
+    for result in results:
+        if result.changed and result.repo is not None:
+            pending['optional' if result.source.optional else 'skills'].extend(result.new)
+    kstack.validate_optional_destinations(pending)
     with kstack.staged_refresh(root, manifest) as skills_dir:
         for result in results:
             if not result.changed or result.repo is None:

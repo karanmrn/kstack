@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from kstack import REDISTRIBUTABLE, UPSTREAM_NOTE, skill_license, upstream_note
+from kstack import REDISTRIBUTABLE, UPSTREAM_NOTE, optional_families, skill_license, upstream_note, validate_optional_destinations
 
 
 def main():
@@ -18,10 +18,11 @@ def main():
     root = args.root.resolve()
     manifest = json.loads((root / 'kstack.json').read_text())
     optional = manifest.get('optional', [])
-    families = {s['family'] for s in optional}
+    validate_optional_destinations(manifest)
+    families = {family for s in optional for family in optional_families(s)}
     if args.optional != 'all' and args.optional not in families:
         parser.error('unknown optional family: ' + args.optional)
-    selected = [s for s in optional if s['license'] in REDISTRIBUTABLE and (args.optional == 'all' or s['family'] == args.optional)]
+    selected = [s for s in optional if s['license'] in REDISTRIBUTABLE and (args.optional == 'all' or args.optional in optional_families(s))]
     target = Path.home() / '.agents' / 'skills'
     target.mkdir(parents=True, exist_ok=True)
     installed = 0

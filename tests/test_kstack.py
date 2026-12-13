@@ -67,6 +67,22 @@ class KstackTest(unittest.TestCase):
         self.assertIn("| Claude (clean) | Codex (clean) | Claude (after sync) |", catalog)
         self.assertIn("| explicit-only | explicit-only | explicit-only |", catalog)
 
+    def test_catalog_counts_included_and_link_only_skills_separately(self):
+        manifest = self.manifest()
+        manifest["skills"].append({"name": "linked", "source": "example/skills", "path": "skills/linked", "license": "none"})
+        catalog = kstack.render_catalog(self.root, manifest)
+        self.assertIn("1 included skill and 1 link-only skill", catalog)
+
+    def test_render_rejects_duplicate_optional_destinations(self):
+        manifest = self.manifest()
+        manifest["optional"] = [
+            {"name": "same", "family": family, "source": "example/skills", "path": "skills/same", "license": "MIT"}
+            for family in ("design", "workflows")
+        ]
+        write(self.root / "kstack.json", json.dumps(manifest))
+        with self.assertRaisesRegex(SystemExit, "duplicate optional destination.*same"):
+            kstack.render(self.root)
+
     def select_from(self, skills: dict) -> list[str]:
         lock = Path(self.temp.name) / "lock.json"
         lock.write_text(json.dumps({"skills": skills}), encoding="utf-8")
@@ -424,7 +440,7 @@ class KstackTest(unittest.TestCase):
 
         kstack.render(self.root)
         catalog = (self.root / "CATALOG.md").read_text(encoding="utf-8")
-        self.assertIn("kstack ships 4 skills.", catalog)
+        self.assertIn("3 included skills and 1 link-only skill", catalog)
         self.assertIn('| [`alpha`](skills/alpha/) | Upstream | Say "hi" \\| wave. |', catalog)
         self.assertIn("| `beta` (link-only) | Upstream |", catalog)
         self.assertIn("| [`own`](skills/own/) | kstack | Own skill. | kstack | kstack |", catalog)

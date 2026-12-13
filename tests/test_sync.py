@@ -242,6 +242,18 @@ class UpstreamFixture(unittest.TestCase):
 
 
 class ChangeDetectionTest(UpstreamFixture):
+    def test_duplicate_pending_optional_discoveries_stop_before_refresh(self):
+        manifest = kstack.load_manifest(self.root)
+        before = (self.root / 'kstack.json').read_bytes()
+        results = []
+        for family in ('design', 'workflows'):
+            source = kstack_sync.Source('example/shared', family, family, [])
+            entry = {'name': 'shared', 'family': family, 'source': source.name, 'path': 'skills/shared'}
+            results.append(kstack_sync.SourceResult(source, new=[entry], repo=self.design))
+        with self.assertRaisesRegex(SystemExit, 'duplicate optional destination: shared'):
+            kstack_sync.apply_results(self.root, manifest, results)
+        self.assertEqual((self.root / 'kstack.json').read_bytes(), before)
+
     def check(self) -> list[kstack_sync.SourceResult]:
         manifest = kstack.load_manifest(self.root)
         sources, untracked = kstack_sync.collect_sources(manifest)
