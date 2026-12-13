@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+repo=$1
+target_ref=$2
+review_base=$(git -C "$repo" merge-base "$target_ref" HEAD)
+diff=$(git -C "$repo" diff "$review_base" HEAD)
+if [ -z "$diff" ]; then
+    echo "No committed changes to review" >&2
+    exit 1
+fi
+printf '%s\n' "$diff"
+codex exec -C "$repo" review --base "$review_base"

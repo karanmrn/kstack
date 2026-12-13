@@ -45,7 +45,7 @@ Use `read-only` for analysis. Use `workspace-write` only for authorised edits.
 codex exec -C "$repo" -s read-only -m "$model" --json -o "$result" - < "$handoff" > "$events"
 ```
 
-Record `thread_id` from the `thread.started` event in `$events`. For pending changes, run `codex exec -C "$repo" review --uncommitted`. For committed changes, set `review_base` to the target branch merge base or an explicit earlier commit. Check `git -C "$repo" diff "$review_base" HEAD` covers the intended changes. Then run `codex exec -C "$repo" review --base "$review_base"`. An empty diff does not prove a clean review. Keep `starting_head` for detecting worker commits.
+Record `thread_id` from the `thread.started` event in `$events`. For pending changes, run `codex exec -C "$repo" review --uncommitted`. For committed changes, resolve this skill's installed directory as `skill_dir`. Run `"$skill_dir/scripts/review-commits" "$repo" "$target_ref"` with the target branch or an explicit earlier commit. Check the displayed diff covers the intended changes. The command stops on an empty diff. Keep `starting_head` for detecting worker commits.
 
 ### Cursor
 
