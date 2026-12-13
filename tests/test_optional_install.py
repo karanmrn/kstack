@@ -96,13 +96,14 @@ class OptionalInstallTest(unittest.TestCase):
     def test_shared_skill_installs_for_each_family_and_once_for_all(self):
         self.skills[0]['additional_families'] = ['workflows']
         self.write_manifest()
-        for family in ('design', 'workflows', 'all'):
+        for family, count in (('design', 1), ('workflows', 2), ('all', 3)):
             with self.subTest(family=family):
                 home = self.home / family
                 result = self.run_installer('--optional', family, home=home)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual((home / '.agents/skills/animate/SKILL.md').read_text(), 'animate')
-                self.assertNotIn('preserved', result.stdout)
+                self.assertIn(f'Installed {count} skills', result.stdout)
+                self.assertIn('Preserved 0 existing folders.', result.stdout)
 
     def test_root_licence_and_provenance_survive_clone_cleanup(self):
         result = self.run_installer('--optional', 'all')

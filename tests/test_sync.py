@@ -242,17 +242,44 @@ class UpstreamFixture(unittest.TestCase):
 
 
 class ChangeDetectionTest(UpstreamFixture):
-    def test_duplicate_pending_optional_discoveries_stop_before_refresh(self):
+    def test_shared_optional_discoveries_keep_both_families(self):
         manifest = kstack.load_manifest(self.root)
-        before = (self.root / 'kstack.json').read_bytes()
+        write(self.design / 'skills/shared/SKILL.md', skill_md('shared'))
         results = []
         for family in ('design', 'workflows'):
-            source = kstack_sync.Source('example/shared', family, family, [])
+            source = kstack_sync.Source('artist/skills', family, family, [])
             entry = {'name': 'shared', 'family': family, 'source': source.name, 'path': 'skills/shared'}
-            results.append(kstack_sync.SourceResult(source, new=[entry], repo=self.design))
-        with self.assertRaisesRegex(SystemExit, 'duplicate optional destination: shared'):
-            kstack_sync.apply_results(self.root, manifest, results)
-        self.assertEqual((self.root / 'kstack.json').read_bytes(), before)
+            results.append(kstack_sync.SourceResult(source, head=self.design_first, new=[entry], repo=self.design))
+        kstack_sync.apply_results(self.root, manifest, results)
+        shared = [entry for entry in kstack.load_manifest(self.root)['optional'] if entry['name'] == 'shared']
+        self.assertEqual(len(shared), 1)
+        self.assertEqual(kstack.optional_families(shared[0]), ['design', 'workflows'])
+
+    def test_only_accepted_discoveries_can_conflict(self):
+        for restricted in (True, False):
+            with self.subTest(restricted=restricted):
+                manifest = kstack.load_manifest(self.root)
+                before = (self.root / 'kstack.json').read_bytes()
+                write(self.design / 'skills/shared/SKILL.md', skill_md('shared'))
+                write(self.design / 'skills/other/SKILL.md', skill_md('shared'))
+                if restricted:
+                    write(self.design / 'skills/shared/LICENSE', 'Restricted licence')
+                results = []
+                for source_name, family, path in (('artist/skills', 'design', 'skills/shared'),
+                                                   ('artist/skills', 'workflows', 'skills/other')):
+                    source = kstack_sync.Source(source_name, family, family, [])
+                    entry = {'name': 'shared', 'family': family, 'source': source_name, 'path': path}
+                    results.append(kstack_sync.SourceResult(source, head=self.first, new=[entry], repo=self.design))
+                if restricted:
+                    kstack_sync.apply_results(self.root, manifest, results)
+                    shared = [entry for entry in kstack.load_manifest(self.root)['optional'] if entry['name'] == 'shared']
+                    self.assertEqual([entry['path'] for entry in shared], ['skills/other'])
+                    (self.design / 'skills/shared/LICENSE').unlink()
+                    kstack.save_manifest(self.root, json.loads(before))
+                else:
+                    with self.assertRaisesRegex(SystemExit, 'duplicate optional destination: shared'):
+                        kstack_sync.apply_results(self.root, manifest, results)
+                    self.assertEqual((self.root / 'kstack.json').read_bytes(), before)
 
     def check(self) -> list[kstack_sync.SourceResult]:
         manifest = kstack.load_manifest(self.root)
