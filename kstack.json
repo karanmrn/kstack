@@ -914,6 +914,11 @@
       "license": "MIT"
     },
     {
+      "name": "skill-evaluation",
+      "source": "karanmrn/kstack",
+      "path": "skills/skill-evaluation"
+    },
+    {
       "name": "skill-install-verification",
       "source": "karanmrn/kstack",
       "path": "skills/skill-install-verification"
