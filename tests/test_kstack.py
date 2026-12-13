@@ -12,7 +12,7 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 import kstack  # noqa: E402
 
-MIT_TEXT = "MIT License\n\nCopyright (c) 2026 Example\n\nPermission is hereby granted, free of charge, to any person\n"
+MIT_TEXT = (REPO_ROOT / "LICENSE").read_text().replace("Karan Manoharan", "Example")
 FAMILIES = [
     {"name": "Upstream", "sources": ["example/skills", "other/*"]},
     {"name": "kstack", "sources": ["me/kstack"]},
@@ -63,6 +63,28 @@ class KstackTest(unittest.TestCase):
         lock = Path(self.temp.name) / "lock.json"
         lock.write_text(json.dumps({"skills": skills}), encoding="utf-8")
         return kstack.select(self.root, lock)
+
+    def test_restrictive_licence_with_mit_opening_is_not_mit(self):
+        shield = 'PolyForm Shield License 1.0.0\nPermission is hereby granted, free of charge, to any person.\nYou may not compete with the licensor.\n'
+        self.assertEqual(kstack.detect_license(shield), 'unknown')
+        self.assertEqual(kstack.detect_license(MIT_TEXT), 'MIT')
+        self.assertEqual(kstack.detect_license(MIT_TEXT + '\nAdditional restriction: no commercial use.\n'), 'unknown')
+
+    def test_vendor_prefers_skill_licence_to_root(self):
+        repo = self.upstream / 'example__skills'
+        make_repo(repo, {'LICENSE': MIT_TEXT, 'skills/alpha/LICENSE': 'PolyForm Shield License 1.0.0\nPermission is hereby granted, free of charge.\n', 'skills/alpha/SKILL.md': 'alpha'})
+        skill = {'name': 'alpha', 'source': 'example/skills', 'path': 'skills/alpha'}
+        self.assertFalse(kstack.vendor_skill(self.root / 'skills', skill, repo))
+        self.assertEqual(skill['license'], 'unknown')
+        self.assertFalse((self.root / 'skills/alpha').exists())
+
+    def test_vendor_finds_skill_licence_without_root_licence(self):
+        repo = self.upstream / 'example__skills'
+        make_repo(repo, {'skills/alpha/LICENSE': MIT_TEXT, 'skills/alpha/SKILL.md': 'alpha'})
+        skill = {'name': 'alpha', 'source': 'example/skills', 'path': 'skills/alpha'}
+        self.assertTrue(kstack.vendor_skill(self.root / 'skills', skill, repo))
+        self.assertEqual(skill['license'], 'MIT')
+        self.assertIn(MIT_TEXT, (self.root / 'skills/alpha/UPSTREAM.md').read_text())
 
     def test_select_keeps_only_family_skills_and_own_skills(self):
         names = self.select_from(

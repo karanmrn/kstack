@@ -120,16 +120,43 @@ def checkout(upstream_root: Path, source: str, cache: dict[str, Path]) -> Path:
     return target
 
 
-def license_file(repo: Path) -> Path | None:
-    for candidate in sorted(repo.iterdir()):
-        if candidate.is_file() and re.match(r"(?i)^(licen[cs]e|copying)(\.|$)", candidate.name):
-            return candidate
+def license_file(repo: Path, skill_dir: Path | None = None) -> Path | None:
+    for directory in dict.fromkeys((skill_dir, repo)):
+        if directory is None or not directory.is_dir():
+            continue
+        for candidate in sorted(directory.iterdir()):
+            if candidate.is_file() and re.match(r"(?i)^(licen[cs]e|copying)(\.|$)", candidate.name):
+                return candidate
     return None
 
 
+MIT_BODY = '''Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.'''
+
+
 def detect_license(text: str) -> str:
-    if "Permission is hereby granted, free of charge" in text:
+    prefix, marker, body = text.partition("Permission is hereby granted, free of charge")
+    header = [line.strip() for line in prefix.splitlines() if line.strip()]
+    if (marker and header and all(re.match(r"(?i)^(?:MIT licen[cs]e|copyright\b|\(c\)|©)", line) for line in header)
+            and " ".join((marker + body).split()) == " ".join(MIT_BODY.split())):
         return "MIT"
+    if marker:
+        return "unknown"
     if "Apache License" in text and "Version 2.0" in text:
         return "Apache-2.0"
     if "Permission to use, copy, modify, and/or distribute" in text:
@@ -203,7 +230,7 @@ def vendor_skill(skills_dir: Path, skill: dict, repo: Path) -> bool:
     False when the licence does not allow redistribution: the skill is then
     link-only and has no folder.
     """
-    found = license_file(repo)
+    found = license_file(repo, repo / skill["path"])
     license_text = found.read_text(encoding="utf-8") if found else ""
     license_id = detect_license(license_text) if found else "none"
     skill["commit"] = git("-C", str(repo), "rev-parse", "HEAD")

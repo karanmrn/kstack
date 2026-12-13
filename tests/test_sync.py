@@ -12,7 +12,7 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 import kstack  # noqa: E402
 import kstack_sync  # noqa: E402
 
-MIT_TEXT = "MIT License\n\nCopyright (c) 2026 Example\n\nPermission is hereby granted, free of charge, to any person\n"
+MIT_TEXT = (Path(__file__).resolve().parents[1] / "LICENSE").read_text().replace("Karan Manoharan", "Example")
 GIT_ID = ["-c", "user.name=t", "-c", "user.email=t@t"]
 
 

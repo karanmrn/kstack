@@ -351,13 +351,15 @@ def apply_results(root: Path, manifest: dict, results: list[SourceResult]) -> No
         if not result.changed or result.repo is None:
             continue
         if result.source.optional:
-            found = kstack.license_file(result.repo)
-            license_id = kstack.detect_license(found.read_text(encoding="utf-8")) if found else "none"
             for entry in result.updated:
+                found = kstack.license_file(result.repo, result.repo / entry["path"])
+                license_id = kstack.detect_license(found.read_text(encoding="utf-8")) if found else "none"
                 entry["commit"] = result.head
                 entry["license"] = license_id
             accepted = []
             for entry in result.new:
+                found = kstack.license_file(result.repo, result.repo / entry["path"])
+                license_id = kstack.detect_license(found.read_text(encoding="utf-8")) if found else "none"
                 if license_id not in kstack.REDISTRIBUTABLE:
                     result.skipped.append(f"{entry['name']} (licence {license_id} does not allow redistribution)")
                     continue

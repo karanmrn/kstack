@@ -45,7 +45,7 @@ def main():
             source = repos[key] / skill['path']
             if not (source / 'SKILL.md').is_file():
                 raise SystemExit('Missing upstream skill: ' + skill['name'])
-            found = license_file(repos[key])
+            found = license_file(repos[key], source)
             license_text = found.read_text(encoding='utf-8') if found else ''
             license_id = detect_license(license_text)
             if license_id not in REDISTRIBUTABLE:
