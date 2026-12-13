@@ -1,26 +1,6 @@
 """Daily sync of kstack with its upstream authors.
 
-`python3 scripts/kstack.py sync` runs these steps:
-
-1. Check each family source and optional source in kstack.json for
-   changes since the recorded commit. A skill changes when its folder tree
-   at the upstream HEAD differs from its folder tree at its recorded
-   commit. A skill is new when its folder holds a SKILL.md anywhere in the
-   source, is not inside another skill folder, is not in kstack.json, and
-   did not exist at the source's baseline commit. Sync never adds a source.
-2. Copy changed and new core skills into skills/, move the pins of
-   changed and new optional skills, and render CATALOG.md and README.md.
-   A core skill whose UPSTREAM.md records kstack adaptations is held: sync
-   does not overwrite it and reports it for a manual refresh.
-3. Commit the result on a fresh branch and open one pull request, or add
-   a commit to the open sync pull request. Sync never pushes to the
-   default branch.
-4. Install each new skill globally with `npx skills add`, when the user
-   already has a skill from that source installed.
-5. Write "user-invocable-only" skillOverrides into ~/.claude/settings.json
-   for each installed kstack skill, except the skills in the
-   `agent_invocable` list of kstack.json.
-6. Print one summary line for each author.
+See INSTALL.md for the sync and reviewed installation workflow.
 """
 
 from __future__ import annotations

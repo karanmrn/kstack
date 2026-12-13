@@ -54,14 +54,8 @@ It stops if a selected skill fails the licence check described under [Maintain t
 
 ## Update
 
-Update skills installed through `npx skills`:
-
-```bash
-npx skills update
-```
-
+For reviewed kstack updates, follow [Daily sync](#daily-sync).
 Then restart your agent so it loads the new skill files.
-For optional skills, see [Optional skills](#optional-skills).
 
 ## Maintain this repository
 
