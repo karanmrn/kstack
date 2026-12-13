@@ -748,6 +748,34 @@ def render_catalog(root: Path, manifest: dict) -> str:
             f"| {skill_link(root, skill)} | {family['name']} | {describe(root, skill, manifest)} "
             f"| {source_link(skill, manifest)} | {license_id} |"
         )
+    lines.extend([
+        "", "## Invocation modes", "",
+        "These modes describe installed core skills with clean host settings. Auto means the host may invoke a skill, but it may still decline a matching prompt.",
+        "Explicit-only policies and sync overrides prevent automatic invocation. Claude after sync assumes sync found the skill, it has no existing override and it is not exempt.",
+        "Sync scans `~/.agents/skills` by default, not project-only installations. Existing settings can change these modes.",
+        "Claude background means the skill is hidden from direct user invocation. Overrides can change visibility. Codex reads `agents/openai.yaml`.",
+        "Link-only skills have unknown policy. Other hosts and optional skills are not evaluated here.", "",
+        "| Skill | Claude (clean) | Codex (clean) | Claude (after sync) |",
+        "|---|---|---|---|",
+    ])
+    for _, skill in ordered(manifest):
+        folder = root / "skills" / skill["name"]
+        skill_file = folder / "SKILL.md"
+        if not skill_file.is_file():
+            modes = ("unknown", "unknown", "unknown")
+        else:
+            body = skill_file.read_text(encoding="utf-8", errors="replace")
+            manual = frontmatter_value(body, "disable-model-invocation") == "true"
+            hidden = frontmatter_value(body, "user-invocable") == "false"
+            claude = "explicit-only" if manual else "auto"
+            if hidden:
+                claude += " (background)"
+            policy = folder / "agents" / "openai.yaml"
+            yaml = policy.read_text(encoding="utf-8", errors="replace") if policy.is_file() else ""
+            codex = "explicit-only" if re.search(r"^\s+allow_implicit_invocation:\s*false\s*(?:#.*)?$", yaml, re.MULTILINE) else "auto"
+            after = claude if skill["name"] in manifest.get("agent_invocable", []) else "explicit-only"
+            modes = (claude, codex, after)
+        lines.append(f"| {skill_link(root, skill)} | {' | '.join(modes)} |")
     optional = manifest.get("optional", [])
     if optional:
         lines.extend(["", "## Optional skills", "", "These upstream skills are installed only when requested. Link-only skills lack a recognised redistributable licence at the pinned commit. A licence of `none` means no applicable licence file was found.", "", "| Skill | Family | Source | Licence |", "|---|---|---|---|"])

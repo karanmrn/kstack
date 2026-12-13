@@ -14,7 +14,7 @@ Each copied skill keeps an `UPSTREAM.md` with its source commit and licence. Sta
 npx skills add karanmrn/kstack
 ```
 
-See [INSTALL.md](INSTALL.md) for installation and updates, and [CATALOG.md](CATALOG.md) for skill descriptions, sources and licences.
+See [INSTALL.md](INSTALL.md) for installation and updates, and [CATALOG.md](CATALOG.md) for skill descriptions, sources, licences and invocation modes.
 Optional design, research and workflow skills use the [optional installer](INSTALL.md#optional-skills).
 See the [working agreement](docs/working-agreement.md) for general model, review and writing defaults.
 
