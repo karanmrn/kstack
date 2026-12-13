@@ -54,14 +54,8 @@ It stops if a selected skill fails the licence check described under [Maintain t
 
 ## Update
 
-Update skills installed through `npx skills`:
-
-```bash
-npx skills update
-```
-
+For reviewed kstack updates, follow [Daily sync](#daily-sync).
 Then restart your agent so it loads the new skill files.
-For optional skills, see [Optional skills](#optional-skills).
 
 ## Maintain this repository
 
@@ -85,7 +79,8 @@ The following steps select and copy core skills, then generate documentation for
 
    The command uses one checkout per source. It cannot reproduce different revisions from the same source in one pass.
    Before a bulk refresh, check the [historical revision retained in this refresh](docs/refresh-2026-11-16.md#restored-approved-skill).
-   An upstream checkout that lacks a listed skill causes `vendor` to stop after it deletes that skill's existing folder.
+   If a listed skill is missing or a copy fails, `vendor` keeps the existing skills tree and manifest.
+   A skill with a non-redistributable licence is removed when the refresh succeeds.
    Preserve historical entries and their `UPSTREAM.md` files separately when refreshing the remaining skills.
    Before refreshing, inspect each skill's `UPSTREAM.md` for kstack adaptations.
    The vendor command overwrites these adaptations. Restore them before rendering the catalogue.
@@ -124,6 +119,8 @@ The command does these steps:
    Sync does not count a `SKILL.md` inside another skill folder. In a family source with no tracked skill, each skill is new.
    Sync never adds a source or a family. It cannot list the repositories of a wildcard source such as `kunchenguid/*`, so it checks only the matching sources that already have a skill.
 2. It copies updated and new core skills into `skills/` and moves the pins of optional skills.
+   If a copy fails during the refresh, sync keeps the existing skills tree and manifest.
+   Sync reports missing upstream skills and retains their existing copies while applying other updates.
    Then it writes `CATALOG.md` and the README skill table.
    A core skill with a recognised redistributable licence is held if its `UPSTREAM.md` records kstack adaptations.
    Sync does not overwrite a held skill.
@@ -144,8 +141,11 @@ The command does these steps:
 
 Sync never installs discoveries. Review and merge the sync pull request before installing its skills.
 To install core skills from the reviewed revision, check out its exact commit in a kstack clone.
-Run `npx skills add .` from that checkout. This installs the reviewed files instead of a moving branch.
-Optional skills remain opt-in through the pinned optional installer above. Run it from the same reviewed checkout.
+Move existing core skill folders out of the target agent's skill directories before reinstalling them.
+Run `npx skills add .` from that checkout for a project install, or `npx skills add . -g` for a global install.
+Select the same agents as the existing installation. This installs the reviewed files instead of a moving branch.
+Optional skills remain opt-in. To update existing optional skills, move their folders out of `~/.agents/skills` first.
+Run the pinned optional installer above from the same reviewed checkout for the families you want.
 Use `--no-pr` to change the files in place without a commit. The deprecated `--no-install` flag has no effect.
 The command needs Python 3, Git, network access and an authenticated `gh` CLI.
 

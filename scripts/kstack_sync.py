@@ -1,26 +1,6 @@
 """Daily sync of kstack with its upstream authors.
 
-`python3 scripts/kstack.py sync` runs these steps:
-
-1. Check each family source and optional source in kstack.json for
-   changes since the recorded commit. A skill changes when its folder tree
-   at the upstream HEAD differs from its folder tree at its recorded
-   commit. A skill is new when its folder holds a SKILL.md anywhere in the
-   source, is not inside another skill folder, is not in kstack.json, and
-   did not exist at the source's baseline commit. Sync never adds a source.
-2. Copy changed and new core skills into skills/, move the pins of
-   changed and new optional skills, and render CATALOG.md and README.md.
-   A core skill whose UPSTREAM.md records kstack adaptations is held: sync
-   does not overwrite it and reports it for a manual refresh.
-3. Commit the result on a fresh branch and open one pull request, or add
-   a commit to the open sync pull request. Sync never pushes to the
-   default branch.
-4. Install each new skill globally with `npx skills add`, when the user
-   already has a skill from that source installed.
-5. Write "user-invocable-only" skillOverrides into ~/.claude/settings.json
-   for each installed kstack skill, except the skills in the
-   `agent_invocable` list of kstack.json.
-6. Print one summary line for each author.
+See INSTALL.md for the sync and reviewed installation workflow.
 """
 
 from __future__ import annotations
@@ -353,35 +333,34 @@ def new_skill_paths(repo: Path, head: str, baseline: str | None, tracked: list[s
 
 
 def apply_results(root: Path, manifest: dict, results: list[SourceResult]) -> None:
-    skills_dir = root / "skills"
-    for result in results:
-        if not result.changed or result.repo is None:
-            continue
-        if result.source.optional:
-            for entry in result.updated:
-                license_id, _ = kstack.skill_license(result.repo, result.repo / entry["path"])
-                entry["commit"] = result.head
-                entry["license"] = license_id
-            accepted = []
-            for entry in result.new:
-                license_id, _ = kstack.skill_license(result.repo, result.repo / entry["path"])
-                if license_id not in kstack.REDISTRIBUTABLE:
-                    result.skipped.append(f"{entry['name']} (licence {license_id} does not allow redistribution)")
-                    continue
-                entry.update({"commit": result.head, "license": license_id})
-                accepted.append(entry)
-            result.new = accepted
-            optional = manifest["optional"]
-            for entry in accepted:
-                last = max(i for i, skill in enumerate(optional) if skill["source"] == entry["source"])
-                optional.insert(last + 1, entry)
-        else:
-            for entry in result.updated:
-                kstack.vendor_skill(skills_dir, entry, result.repo)
-            for entry in result.new:
-                kstack.vendor_skill(skills_dir, entry, result.repo)
-                manifest["skills"].append(entry)
-    kstack.save_manifest(root, manifest)
+    with kstack.staged_refresh(root, manifest) as skills_dir:
+        for result in results:
+            if not result.changed or result.repo is None:
+                continue
+            if result.source.optional:
+                for entry in result.updated:
+                    license_id, _ = kstack.skill_license(result.repo, result.repo / entry["path"])
+                    entry["commit"] = result.head
+                    entry["license"] = license_id
+                accepted = []
+                for entry in result.new:
+                    license_id, _ = kstack.skill_license(result.repo, result.repo / entry["path"])
+                    if license_id not in kstack.REDISTRIBUTABLE:
+                        result.skipped.append(f"{entry['name']} (licence {license_id} does not allow redistribution)")
+                        continue
+                    entry.update({"commit": result.head, "license": license_id})
+                    accepted.append(entry)
+                result.new = accepted
+                optional = manifest["optional"]
+                for entry in accepted:
+                    last = max(i for i, skill in enumerate(optional) if skill["source"] == entry["source"])
+                    optional.insert(last + 1, entry)
+            else:
+                for entry in result.updated:
+                    kstack.vendor_skill(skills_dir, entry, result.repo)
+                for entry in result.new:
+                    kstack.vendor_skill(skills_dir, entry, result.repo)
+                    manifest["skills"].append(entry)
     kstack.render(root)
 
 

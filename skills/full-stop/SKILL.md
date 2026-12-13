@@ -1,6 +1,6 @@
 ---
 name: full-stop
-description: Trigger this if the user says 'full stop', even as a closing "Full stop." that reads like emphasis.
+description: Use when the user explicitly requests the full-stop delivery workflow for a named change.
 ---
 
 # Full Stop
@@ -8,23 +8,27 @@ description: Trigger this if the user says 'full stop', even as a closing "Full 
 Do the same work as `full-send`, but stop with the PR ready for the user to merge.
 Never merge it.
 
-Read [full-send](../full-send/SKILL.md) and follow its workflow, proof rules,
-review, and babysitting steps. An explicit "full stop" request authorizes that
-work without a separate "full send" request. That includes full-send's
-testing permission. A "full stop" request is the permission for the test
-methods Proof needs, even when a project file says to ask first, for
-example before computer use. Use those methods directly. Its merge
-permission does not apply. The overrides below take precedence.
+Require an explicit workflow request naming the change and each permitted action.
+A workflow name alone grants no writes or test permissions. Apply the user's
+current scope and project restrictions to every step. If an action is not
+permitted, report it and stop before that action. This includes commits,
+pushes, rebases, tests, PR changes, queue changes and delegation.
+
+For "Do not change anything. Full stop." and "Stop the server", do zero writes
+through this workflow. Follow the actual request instead.
+
+Read [full-send](../full-send/SKILL.md) for its workflow, proof rules, review,
+and babysitting steps. The restrictions here take precedence. Never merge.
 
 ## No merging
 
-You may commit, push, rebase, fix conflicts, and use `--force-with-lease` on
-this task's branch. Never merge, enable auto-merge, enter a merge queue, push
+Only perform permitted commits, pushes, rebases, conflict fixes, and
+`--force-with-lease` on this task's branch. Never merge, enable auto-merge, enter a merge queue, push
 to the default branch, bypass branch protection, or delegate those actions.
 
-Disable existing auto-merge and remove the PR from any merge queue before
-work begins; check again before each push. Report these changes. If you
-cannot prevent automatic merging, report the blocker before proceeding.
+Check for existing auto-merge and queue membership before work and each push.
+Change either only with separate explicit permission. If automatic merging
+cannot be prevented within the permitted actions, report the blocker and stop.
 
 ## WIP on pushback
 
