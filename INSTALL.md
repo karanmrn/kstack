@@ -56,14 +56,8 @@ It stops if a selected skill fails the licence check described under [Maintain t
 
 ## Update
 
-Update skills installed through `npx skills`:
-
-```bash
-npx skills update
-```
-
+For reviewed kstack updates, follow [Daily sync](#daily-sync).
 Then restart your agent so it loads the new skill files.
-For optional skills, see [Optional skills](#optional-skills).
 
 ## Maintain this repository
 
@@ -119,7 +113,7 @@ The following steps select and copy core skills, then generate documentation for
 One command keeps kstack in step with its upstream authors:
 
 ```bash
-python3 scripts/kstack.py sync             # check, update, open a PR, install, set overrides
+python3 scripts/kstack.py sync             # check, update, open a PR, set overrides
 python3 scripts/kstack.py sync --dry-run   # report only; change nothing
 ```
 
@@ -146,14 +140,22 @@ The command does these steps:
    It includes a comparison link when a prior pin is available. Skill reports warn when history or comparisons are unavailable.
    If there is no commit, or you use `--no-pr`, sync prints any report to the terminal.
    It never pushes to the default branch.
-4. It installs each new skill with `npx skills add <source> --skill <name> -g -y`, if you already have a skill from that source.
-5. It writes `"user-invocable-only"` into `skillOverrides` in `~/.claude/settings.json` for each installed kstack skill.
+4. It writes `"user-invocable-only"` into `skillOverrides` in `~/.claude/settings.json` for each installed kstack skill.
    The `agent_invocable` list in `kstack.json` names the skills that agents must load themselves. Sync removes the override from those skills.
    The list is empty, so every kstack skill runs only when you type its command.
    Sync does not change other keys, other skills or an override value that you set.
-6. It prints one line for each author, for example `Matt Pocock: 2 updated, 1 new`.
+5. It prints one line for each author, for example `Matt Pocock: 2 updated, 1 new`.
 
-Use `--no-pr` to change the files in place without a commit, and `--no-install` to skip installation.
+Sync never installs discoveries. Review and merge the sync pull request before installing its skills.
+To install core skills from the reviewed revision, check out its exact commit in a kstack clone.
+Move existing core skill folders out of the target agent's skill directories before reinstalling them.
+For a project install, run `npx skills add /path/to/reviewed/kstack` from the target project.
+Replace `/path/to/reviewed/kstack` with the absolute path to the reviewed checkout.
+For a global install, run `npx skills add . -g` from the reviewed checkout.
+Select the same agents as the existing installation. This installs the reviewed files instead of a moving branch.
+Optional skills remain opt-in. To update existing optional skills, move their folders out of `~/.agents/skills` first.
+Run the pinned optional installer above from the same reviewed checkout for the families you want.
+Use `--no-pr` to change the files in place without a commit. The deprecated `--no-install` flag has no effect.
 The command needs Python 3, Git, network access and an authenticated `gh` CLI.
 
 To add a skill of your own, create `skills/<name>/SKILL.md`, add an entry with `"source": "karanmrn/kstack"` to `kstack.json`, and run `render`.
