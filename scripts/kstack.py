@@ -31,6 +31,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -606,12 +607,9 @@ def vendor_skill(skills_dir: Path, skill: dict, repo: Path) -> bool:
     return True
 
 
-def vendor(root: Path, upstream_root: Path) -> tuple[int, list[str], list[str]]:
-    manifest = load_manifest(root)
+@contextmanager
+def staged_refresh(root: Path, manifest: dict):
     skills_dir = root / "skills"
-    cache: dict[str, Path] = {}
-    copied = 0
-    link_only: list[str] = []
     with tempfile.TemporaryDirectory(prefix=".kstack-refresh-", dir=root) as temp:
         staging_root = Path(temp)
         staged_skills = staging_root / "skills"
@@ -619,6 +617,17 @@ def vendor(root: Path, upstream_root: Path) -> tuple[int, list[str], list[str]]:
             shutil.copytree(skills_dir, staged_skills, symlinks=True)
         else:
             staged_skills.mkdir()
+        yield staged_skills
+        save_manifest(staging_root, manifest)
+        replace_tree(staged_skills, skills_dir, lambda: (staging_root / "kstack.json").replace(root / "kstack.json"))
+
+
+def vendor(root: Path, upstream_root: Path) -> tuple[int, list[str], list[str]]:
+    manifest = load_manifest(root)
+    cache: dict[str, Path] = {}
+    copied = 0
+    link_only: list[str] = []
+    with staged_refresh(root, manifest) as staged_skills:
         for skill in manifest["skills"]:
             if skill["source"] == manifest["repository"]:
                 continue
@@ -637,8 +646,6 @@ def vendor(root: Path, upstream_root: Path) -> tuple[int, list[str], list[str]]:
         for name in sorted(shipped):
             if not (staged_skills / name / "SKILL.md").is_file():
                 raise SystemExit(f"error: skills/{name}/SKILL.md is missing")
-        save_manifest(staging_root, manifest)
-        replace_tree(staged_skills, skills_dir, lambda: (staging_root / "kstack.json").replace(root / "kstack.json"))
     return copied, link_only, removed
 
 

@@ -353,35 +353,34 @@ def new_skill_paths(repo: Path, head: str, baseline: str | None, tracked: list[s
 
 
 def apply_results(root: Path, manifest: dict, results: list[SourceResult]) -> None:
-    skills_dir = root / "skills"
-    for result in results:
-        if not result.changed or result.repo is None:
-            continue
-        if result.source.optional:
-            for entry in result.updated:
-                license_id, _ = kstack.skill_license(result.repo, result.repo / entry["path"])
-                entry["commit"] = result.head
-                entry["license"] = license_id
-            accepted = []
-            for entry in result.new:
-                license_id, _ = kstack.skill_license(result.repo, result.repo / entry["path"])
-                if license_id not in kstack.REDISTRIBUTABLE:
-                    result.skipped.append(f"{entry['name']} (licence {license_id} does not allow redistribution)")
-                    continue
-                entry.update({"commit": result.head, "license": license_id})
-                accepted.append(entry)
-            result.new = accepted
-            optional = manifest["optional"]
-            for entry in accepted:
-                last = max(i for i, skill in enumerate(optional) if skill["source"] == entry["source"])
-                optional.insert(last + 1, entry)
-        else:
-            for entry in result.updated:
-                kstack.vendor_skill(skills_dir, entry, result.repo)
-            for entry in result.new:
-                kstack.vendor_skill(skills_dir, entry, result.repo)
-                manifest["skills"].append(entry)
-    kstack.save_manifest(root, manifest)
+    with kstack.staged_refresh(root, manifest) as skills_dir:
+        for result in results:
+            if not result.changed or result.repo is None:
+                continue
+            if result.source.optional:
+                for entry in result.updated:
+                    license_id, _ = kstack.skill_license(result.repo, result.repo / entry["path"])
+                    entry["commit"] = result.head
+                    entry["license"] = license_id
+                accepted = []
+                for entry in result.new:
+                    license_id, _ = kstack.skill_license(result.repo, result.repo / entry["path"])
+                    if license_id not in kstack.REDISTRIBUTABLE:
+                        result.skipped.append(f"{entry['name']} (licence {license_id} does not allow redistribution)")
+                        continue
+                    entry.update({"commit": result.head, "license": license_id})
+                    accepted.append(entry)
+                result.new = accepted
+                optional = manifest["optional"]
+                for entry in accepted:
+                    last = max(i for i, skill in enumerate(optional) if skill["source"] == entry["source"])
+                    optional.insert(last + 1, entry)
+            else:
+                for entry in result.updated:
+                    kstack.vendor_skill(skills_dir, entry, result.repo)
+                for entry in result.new:
+                    kstack.vendor_skill(skills_dir, entry, result.repo)
+                    manifest["skills"].append(entry)
     kstack.render(root)
 
 
