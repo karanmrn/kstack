@@ -454,18 +454,52 @@ def pr_body(results: list[SourceResult], untracked: list[str]) -> str:
 # Install and overrides ----------------------------------------------------------
 
 
-def installed_kstack_skills(manifest: dict, agents_home: Path) -> dict[str, str]:
+def installed_kstack_skills(manifest: dict, agents_home: Path, root: Path, results: list[SourceResult] = ()) -> dict[str, str]:
     """Map installed folders with a matching receipt or upstream pin."""
     skills_dir = agents_home / "skills"
     entries = manifest["skills"] + manifest.get("optional", [])
     found = {}
+    repos = {result.source.name: result.repo for result in results if result.repo}
+
+    def matches(folder: Path, entry: dict) -> bool:
+        if not folder.is_dir() or folder.is_symlink():
+            return False
+        files = {str(p.relative_to(folder)): p.read_bytes() for p in folder.rglob("*") if p.is_file() and not p.is_symlink()}
+        if any(p.is_symlink() for p in folder.rglob("*")):
+            return False
+        reference = root / "skills" / entry["name"]
+        if reference.is_dir():
+            expected = {str(p.relative_to(reference)): p.read_bytes() for p in reference.rglob("*") if p.is_file() and not p.is_symlink()}
+            return files == expected and not any(p.is_symlink() for p in reference.rglob("*"))
+        repo = repos.get(entry["source"])
+        if not repo or not entry.get("commit"):
+            return False
+        result = subprocess.run(["git", "-C", str(repo), "ls-tree", "-rz", entry["commit"], "--", entry["path"]], capture_output=True)
+        if result.returncode:
+            return False
+        expected = {}
+        prefix = (entry["path"] + "/").encode()
+        for record in result.stdout.split(b"\0"):
+            if not record:
+                continue
+            metadata, path = record.split(b"\t", 1)
+            mode, kind, oid = metadata.split()
+            if kind != b"blob" or mode not in (b"100644", b"100755") or not path.startswith(prefix):
+                return False
+            blob = subprocess.run(["git", "-C", str(repo), "cat-file", "blob", oid.decode()], capture_output=True)
+            if blob.returncode:
+                return False
+            expected[os.fsdecode(path[len(prefix):])] = blob.stdout
+        files.pop(kstack.UPSTREAM_NOTE, None)
+        expected.pop(kstack.UPSTREAM_NOTE, None)
+        return bool(expected) and files == expected
     for entry in entries:
         folder = skills_dir / entry["name"]
         note = folder / kstack.UPSTREAM_NOTE
         commit = entry.get("commit")
         if commit and note.is_file():
             expected = f"from [{entry['source']}](https://github.com/{entry['source']}/tree/{commit}/{entry['path']})"
-            if expected in note.read_text(encoding="utf-8"):
+            if expected in note.read_text(encoding="utf-8") and matches(folder, entry):
                 found[entry["name"]] = entry["name"]
     by_path = {(entry["source"], entry["path"]): entry for entry in entries}
     by_name = {entry["name"]: entry for entry in entries}
@@ -481,7 +515,7 @@ def installed_kstack_skills(manifest: dict, agents_home: Path) -> dict[str, str]
         elif entry and (not entry.get("commit") or item.get("commit") != entry["commit"]):
             entry = None
         folder = installed_name(key)
-        if entry and (skills_dir / folder).is_dir():
+        if entry and matches(skills_dir / folder, entry):
             found[folder] = entry["name"]
     return found
 
@@ -496,7 +530,8 @@ def apply_overrides(
     Keep every other key and value. Return the added and removed names.
     """
     path = settings_path.resolve()
-    data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    original = path.read_text(encoding="utf-8") if path.is_file() else ""
+    data = json.loads(original) if path.is_file() else {}
     if not isinstance(data, dict):
         raise SystemExit(f"error: {path} does not hold a JSON object")
     overrides = data.setdefault("skillOverrides", {})
@@ -509,7 +544,8 @@ def apply_overrides(
             overrides[folder] = OVERRIDE
             added.append(folder)
     if (added or removed) and not dry_run:
-        text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+        indentation = re.search(r'\n([ \t]+)"', original)
+        text = json.dumps(data, indent=indentation.group(1) if indentation else 2, ensure_ascii=False) + "\n"
         json.loads(text)
         path.parent.mkdir(parents=True, exist_ok=True)
         handle, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
@@ -622,6 +658,7 @@ def sync(
         sources, untracked = collect_sources(manifest)
         upstream = workspace / "upstream"
         results = [check_source(work, manifest, source, upstream, url_for) for source in sources]
+        installed = installed_kstack_skills(manifest, agents_home, work, results)
         changed = any(result.changed for result in results)
         if changed:
             apply_results(work, manifest, results)
@@ -647,7 +684,6 @@ def sync(
             echo(pr_body(results, untracked))
 
         exempt = set(manifest.get(EXEMPT_KEY, []))
-        installed = installed_kstack_skills(manifest, agents_home)
         candidates = {entry["name"] for entry in manifest["skills"] + manifest.get("optional", [])
                       if (agents_home / "skills" / entry["name"]).is_dir()}
         for name in sorted(candidates - installed.keys()):

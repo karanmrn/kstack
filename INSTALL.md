@@ -163,6 +163,7 @@ The command does these steps:
    The `agent_invocable` list in `kstack.json` exempts skills from new overrides.
    The list is empty, so sync adds this override for each verified skill without an existing choice.
    Sync preserves existing overrides, including choices for exempt skills. Remove an override yourself to restore its source policy.
+   Sync preserves existing settings values and key order, but may change whitespace and escape sequences when it adds overrides.
    Sync does not change other keys or other skills. See `CATALOG.md` for host policies and their limits.
 5. It prints one line for each author, for example `Matt Pocock: 2 updated, 1 new`.
 

@@ -63,7 +63,7 @@ class OverrideTest(unittest.TestCase):
         names = ("gh-axi", "benchmark-checklist", "technical-writing")
         for name in names:
             shutil.copytree(REPO_ROOT / "skills" / name, home / "skills" / name)
-        installed = kstack_sync.installed_kstack_skills(manifest, home)
+        installed = kstack_sync.installed_kstack_skills(manifest, home, REPO_ROOT)
         catalog = kstack.render_catalog(REPO_ROOT, manifest)
         self.assertIn("| [`gh-axi`](skills/gh-axi/) | auto (background) | auto | explicit-only |", catalog)
         self.assertIn("| [`benchmark-checklist`](skills/benchmark-checklist/) | explicit-only | explicit-only | explicit-only |", catalog)
@@ -144,8 +144,11 @@ class OverrideTest(unittest.TestCase):
 
     def test_installed_kstack_skills_follow_lock_aliases(self):
         home = Path(self.temp.name) / "agents"
+        root = Path(self.temp.name) / "repo"
         for folder in ("alpha", "ahoy", "vision.md-x", "stranger"):
-            (home / "skills" / folder).mkdir(parents=True)
+            write(home / "skills" / folder / "SKILL.md", folder)
+        for name, folder in (("alpha", "alpha"), ("ahoy", "ahoy"), ("vision-md-x", "vision.md-x")):
+            write(root / "skills" / name / "SKILL.md", folder)
         lock = {
             "skills": {
                 "alpha": {"source": "me/kstack", "skillPath": "skills/alpha/SKILL.md"},
@@ -166,8 +169,13 @@ class OverrideTest(unittest.TestCase):
             "optional": [],
         }
         self.assertEqual(
-            kstack_sync.installed_kstack_skills(manifest, home),
+            kstack_sync.installed_kstack_skills(manifest, home, root),
             {"alpha": "alpha", "ahoy": "ahoy", "vision.md-x": "vision-md-x"},
+        )
+        write(home / "skills" / "ahoy" / "SKILL.md", "custom")
+        self.assertEqual(
+            kstack_sync.installed_kstack_skills(manifest, home, root),
+            {"alpha": "alpha", "vision.md-x": "vision-md-x"},
         )
 
 
@@ -527,7 +535,7 @@ class SyncCommandTest(UpstreamFixture):
         subprocess.run(["git", "clone", "-q", "--bare", str(self.root), str(self.origin)], check=True)
         git(self.root, "remote", "add", "origin", str(self.origin))
         self.home = base / "agents"
-        (self.home / "skills" / "alpha").mkdir(parents=True)
+        shutil.copytree(self.root / "skills" / "alpha", self.home / "skills" / "alpha")
         (self.home / "skills" / "steady").mkdir(parents=True)
         write(
             self.home / ".skill-lock.json",
@@ -654,6 +662,21 @@ shutil.copytree(source / "skills" / "gamma", Path(os.environ["INSTALL_TARGET"]) 
         output = "\n".join(self.sync(dry_run=True, install=False))
         self.assertIn("Unknown owner: alpha", output)
         self.assertNotIn("  + alpha", output)
+
+    def test_modified_receipt_and_note_are_unknown_and_existing_settings_survive(self):
+        write(self.home / "skills" / "alpha" / "SKILL.md", "custom content\n")
+        shutil.copytree(self.root / "skills" / "beta", self.home / "skills" / "beta")
+        write(self.settings, '{\n    "skillOverrides": {"alpha": "\\u006fff", "other": "off"},\n    "theme": "dark"\n}\n')
+        before = (self.home / "skills" / "alpha" / "SKILL.md").read_bytes()
+        output = "\n".join(self.sync(install=False))
+        self.assertIn("Unknown owner: alpha", output)
+        self.assertNotIn("  + alpha", output)
+        self.assertIn("  + beta", output)
+        self.assertEqual((self.home / "skills" / "alpha" / "SKILL.md").read_bytes(), before)
+        data = json.loads(self.settings.read_text())
+        self.assertEqual(list(data), ["skillOverrides", "theme"])
+        self.assertEqual(data["skillOverrides"], {"alpha": "off", "other": "off", "beta": "user-invocable-only"})
+        self.assertTrue(self.settings.read_text().startswith('{\n    "skillOverrides"'))
 
     def test_change_opens_one_pr_without_installing_discoveries(self):
         self.advance_upstream()
