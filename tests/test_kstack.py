@@ -83,6 +83,21 @@ class KstackTest(unittest.TestCase):
         self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'kunchenguid')), 'MIT')
         self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'Example Software Ltd')), 'MIT')
         self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'Example, Inc. 2026')), 'MIT')
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'Example and Contributors')), 'MIT')
+        self.assertEqual(kstack.detect_license(MIT_TEXT.replace('Example', 'Example No Commercial Distribution')), 'unknown')
+
+    def test_vendor_rejects_incomplete_permissive_licences(self):
+        for marker in ('Permission to use, copy, modify, and/or distribute',
+                       'Redistribution and use in source and binary forms',
+                       'Apache License\nVersion 2.0'):
+            for location in ('LICENSE', 'skills/alpha/references/LICENSE'):
+                with self.subTest(marker=marker, location=location):
+                    repo = self.upstream / str(hash((marker, location)))
+                    files = {'LICENSE': MIT_TEXT, 'skills/alpha/SKILL.md': 'alpha'}
+                    files[location] = marker + '\nNo commercial distribution\n'
+                    make_repo(repo, files)
+                    skill = {'name': 'alpha', 'source': 'example/skills', 'path': 'skills/alpha'}
+                    self.assertFalse(kstack.vendor_skill(self.root / 'skills', skill, repo))
 
     def test_vendor_checks_suffixed_licences_at_all_levels(self):
         for location in ('skills/LICENSE-RESTRICTED', 'skills/alpha/LICENSE-RESTRICTED',

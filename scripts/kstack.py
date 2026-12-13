@@ -164,17 +164,10 @@ def detect_license(text: str) -> str:
     prefix, marker, body = text.partition("Permission is hereby granted, free of charge")
     header = [line.strip() for line in prefix.splitlines() if line.strip()]
     if (marker and header and all(re.fullmatch(r"(?i)(?:the )?MIT licen[cs]e(?: \(MIT\))?", line)
-                                  or re.fullmatch(r"(?i:copyright(?: \(c\)| ©)?|\(c\)|©) +[0-9]{4}(?: *[-,] *[0-9]{4})* +[a-zA-Z0-9][a-zA-Z0-9.,&'’()-]*(?: +[A-Z0-9][a-zA-Z0-9.,&'’()-]*)*", line) for line in header)
+                                  or (re.fullmatch(r"(?i:copyright(?: \(c\)| ©)?|\(c\)|©) +[0-9]{4}(?: *[-,] *[0-9]{4})* +[a-zA-Z0-9][a-zA-Z0-9.,&'’() -]*", line)
+                                      and not re.search(r"(?i)\b(?:no[ -]+commercial|non[ -]+commercial)\b", line)) for line in header)
             and " ".join((marker + body).split()) == " ".join(MIT_BODY.split())):
         return "MIT"
-    if marker:
-        return "unknown"
-    if "Apache License" in text and "Version 2.0" in text:
-        return "Apache-2.0"
-    if "Permission to use, copy, modify, and/or distribute" in text:
-        return "ISC"
-    if "Redistribution and use in source and binary forms" in text:
-        return "BSD-3-Clause" if "Neither the name" in text else "BSD-2-Clause"
     return "unknown"
 
 
