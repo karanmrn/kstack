@@ -3,6 +3,13 @@ name: delegate-to-model
 description: Use when requesting a second opinion or handing one bounded task to another authorised model and checking its result.
 ---
 
+## Sibling dependencies
+
+Before starting work, check that the required skills for this task are available to your agent.
+- If the task uses OpenRouter, require `openrouter`. If it is missing, stop and report: `npx skills add karanmrn/kstack --skill openrouter`.
+Restart the agent if required to load an installed skill.
+
+
 # Delegate to another model
 
 You own the task. Check the worker's result before you use it.
@@ -54,7 +61,7 @@ cursor-agent -p --resume "$chat_id" --mode plan --workspace "$repo" --model "$mo
 
 ### OpenRouter
 
-Set `skills` to the absolute parent of this skill's directory. Use only the sibling [OpenRouter script](../openrouter/scripts/openrouter). Never search PATH. Stop if the script is missing or its help lacks `--max-tokens`.
+Set `skills` to the absolute parent of this skill's directory. Use only the sibling [OpenRouter script](https://github.com/karanmrn/kstack/blob/master/skills/openrouter/scripts/openrouter). Never search PATH. Stop if the script is missing or its help lacks `--max-tokens`.
 
 ```bash
 router="$skills/openrouter/scripts/openrouter"

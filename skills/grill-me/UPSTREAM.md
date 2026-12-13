@@ -1,8 +1,12 @@
 # Upstream
 
 This folder is a copy of `skills/productivity/grill-me` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/productivity/grill-me) at commit `fe3b143`.
-kstack adds only this file.
+kstack adapts the skill as described below.
 Report problems with the skill upstream.
+
+## kstack adaptations
+
+- Declare sibling requirements and use accessible links for sibling references.
 
 ## Licence: MIT
 
