@@ -3,7 +3,7 @@
 Use this index to find candidate skills by task. Read each candidate description and instructions before use.
 A candidate is not permission to act. Follow explicit requests, project rules, host invocation settings, and any skill prerequisites.
 Family guides remain useful for choosing within their own families. Use them alongside this pack-wide index.
-The index describes the core pack. Optional skills remain opt-in and are listed in [CATALOG.md](../CATALOG.md).
+Optional skills remain opt-in. Their install families and upstream links appear below.
 
 | Skill | Task | Compare |
 |---|---|---|
@@ -169,6 +169,77 @@ The index describes the core pack. Optional skills remain opt-in and are listed 
 | [writing-for-agents](../skills/writing-for-agents/SKILL.md) | Write instructions for agents. | [technical-writing](../skills/technical-writing/SKILL.md) |
 | [writing-fragments](../skills/writing-fragments/SKILL.md) | Gather raw writing material. | [writing-shape](../skills/writing-shape/SKILL.md) |
 | [writing-shape](../skills/writing-shape/SKILL.md) | Shape an article paragraph by paragraph. | [writing-beats](../skills/writing-beats/SKILL.md) |
+
+<!-- optional-skills:start -->
+## Core link-only skills
+
+These skills are available upstream.
+
+| Skill | Task | Compare |
+|---|---|---|
+| [kun](https://github.com/kunchenguid/kun/tree/5596ebf4d1dc9e33c9b45ed54a2371eb96f0dcec/skills/kun) | Read the upstream skill. | - |
+
+## Optional skills
+
+These skills are opt-in. Install a family with `python3 scripts/install.py --optional FAMILY`. Link-only skills are not installed by the optional installer.
+
+| Skill | Install family | Availability |
+|---|---|---|
+| [animate](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/animate) | design | Installable |
+| [animate-expo](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/animate-expo) | design | Installable |
+| [animation-performance](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/animation-performance) | design | Installable |
+| [animation-vocabulary](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/animation-vocabulary) | design | Installable |
+| [apple-design](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/apple-design) | design | Installable |
+| [ask-sonner](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/ask-sonner) | design | Installable |
+| [better-accessibility](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/better-accessibility) | design | Installable |
+| [better-colors](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/better-colors) | design | Installable |
+| [better-interface](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/better-interface) | design | Installable |
+| [better-layout](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/better-layout) | design | Installable |
+| [better-motion](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/better-motion) | design | Installable |
+| [better-typography](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/better-typography) | design | Installable |
+| [better-ui](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/better-ui) | design | Installable |
+| [better-writing](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/better-writing) | design | Installable |
+| [break](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/break) | design | Installable |
+| [break-ui](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/break-ui) | design | Installable |
+| [build-design](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/build-design) | design | Installable |
+| [build-iterated-agentic-loop](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/build-iterated-agentic-loop/skills/build-iterated-agentic-loop) | workflows | Installable |
+| [choreograph](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/choreograph) | design | Installable |
+| [design-control-loop](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/design-control-loop/skills/design-control-loop) | workflows | Installable |
+| [design-taste-frontend](https://github.com/Leonxlnx/taste-skill/tree/952435f63acece7d2fcb4b4d3c1786c1c43603e0/skills/taste-skill) | design | Installable |
+| [emil-design-eng](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/emil-design-eng) | design | Installable |
+| [explain-interface](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/explain-interface) | design | Installable |
+| [find-animation-opportunities](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/find-animation-opportunities) | design | Installable |
+| [fix-layout-shift](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/fix-layout-shift) | design | Installable |
+| [gestures](https://github.com/emilkowalski/skills/tree/cdc447ac47ade70daa931b5134a56f9ba0b26e95/skills/gestures) | design | Installable |
+| [icon-set-audit](https://github.com/shadcn-labs/skills/tree/5316082202ab6a7e0779b16b5c58b846c006a460/skills/icon-set-audit) | design | Installable |
+| [icon-set-extend](https://github.com/shadcn-labs/skills/tree/5316082202ab6a7e0779b16b5c58b846c006a460/skills/icon-set-extend) | design | Installable |
+| [icon-set-generator](https://github.com/shadcn-labs/skills/tree/5316082202ab6a7e0779b16b5c58b846c006a460/skills/icon-set-generator) | design | Installable |
+| [improve-animations](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/improve-animations) | design | Installable |
+| [improve-claude-md](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/improve-claude-md/skills/improve-claude-md) | workflows | Installable |
+| [interface-review](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/interface-review) | design | Installable |
+| [interrupt-ui](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/interrupt-ui) | design | Installable |
+| [last30days](https://github.com/mvanhorn/last30days-skill/tree/3c8e96b510eff2d42de2b87468ea3210670a10b9/skills/last30days) | research | Installable |
+| [learn-taste](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/learn-taste) | design | Installable |
+| [mobile-native](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/mobile-native) | design | Installable |
+| [narrow-react-prop-types](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/narrow-react-prop-types/skills/narrow-react-prop-types) | workflows | Installable |
+| [pick-ui-library](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/pick-ui-library) | design | Installable |
+| [prototype](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/prototype) | design | Installable |
+| [remove-animations](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/remove-animations) | design | Installable |
+| [review-animations](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/review-animations) | design | Installable |
+| [rpi](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/rpi/skills/rpi) | workflows | Installable |
+| [security-threat-model](https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/security-threat-model) | workflows | Installable |
+| [show-me](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/show-me/skills/show-me) | workflows | Installable |
+| [state-machine](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/state-machine) | design | Installable |
+| [typesafe-ai](https://github.com/typesafe-ai/skills/tree/302eea662c54bca6730873fe245bec1d69ebc23d/skills/typesafe-ai) | research | Installable |
+| [upskill](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/upskill) | workflows | Installable |
+| [variant](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/variant) | design | Installable |
+| [vercel-composition-patterns](https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/composition-patterns) | design | Link-only |
+| [vercel-react-best-practices](https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/react-best-practices) | design | Link-only |
+| [viewport-audit](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/viewport-audit) | design | Installable |
+| [viewport-audit](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/viewport-audit) | workflows | Installable |
+| [visual-pr](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/visual-pr/skills/visual-pr) | workflows | Installable |
+| [write-swift](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/write-swift) | design | Installable |
+<!-- optional-skills:end -->
 
 ## Common boundaries
 

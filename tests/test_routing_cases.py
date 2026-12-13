@@ -1,4 +1,5 @@
 import json
+import re
 from collections import Counter
 import subprocess
 import sys
@@ -39,9 +40,11 @@ class RoutingCasesTest(unittest.TestCase):
         holdout = json.loads((ROOT / 'tests/fixtures/routing/holdout.json').read_text())
         self.assertEqual(len(audit), 636)
         self.assertEqual(len({c['skill'] for c in audit}), 159)
-        self.assertEqual(sum(c['match'] for c in audit), 318)
+        self.assertEqual(sum(c['match'] for c in audit), 319)
         labels = Counter((c['skill'], c['match']) for c in audit)
-        self.assertTrue(all(count == 2 for count in labels.values()))
+        self.assertEqual(labels[('tdd', True)], 3)
+        self.assertEqual(labels[('tdd', False)], 1)
+        self.assertTrue(all(count == 2 for key, count in labels.items() if key[0] != 'tdd'))
         self.assertEqual(len(labels), 318)
         self.assertGreaterEqual(len(holdout), 20)
         self.assertEqual(len({c['prompt'] for c in holdout}), len(holdout))
@@ -52,10 +55,28 @@ class RoutingCasesTest(unittest.TestCase):
             self.assertIs(type(case['match']), bool)
 
     def test_index_covers_pack(self):
+        manifest = json.loads((ROOT / 'kstack.json').read_text())
         index = (ROOT / 'docs/routing-index.md').read_text()
-        for skill in (ROOT / 'skills').iterdir():
-            if (skill / 'SKILL.md').is_file():
-                self.assertIn(f'| [{skill.name}](../skills/{skill.name}/SKILL.md) |', index, skill.name)
+        index = re.sub(r'<!--.*?-->', '', index, flags=re.S)
+        index = re.sub(r'```.*?```', '', index, flags=re.S)
+        rows = [line.split('|') for line in index.splitlines() if line.lstrip().startswith('|')]
+        links = {}
+        for row in rows:
+            if len(row) < 4:
+                continue
+            match = re.fullmatch(r'\s*\[([^]]+)\]\(([^)]+)\)\s*', row[1])
+            if match:
+                links.setdefault(match.group(1), set()).add((match.group(2), row[2].strip(), row[3].strip()))
+        for skill in manifest['skills']:
+            if (ROOT / 'skills' / skill['name'] / 'SKILL.md').is_file():
+                url = f"../skills/{skill['name']}/SKILL.md"
+            else:
+                url = f"https://github.com/{skill['source']}/tree/{skill['commit']}/{skill['path']}"
+            self.assertIn(url, {entry[0] for entry in links[skill['name']]})
+        for skill in manifest['optional']:
+            url = f"https://github.com/{skill['source']}/tree/{skill['commit']}/{skill['path']}"
+            self.assertIn((url, skill['family']), {entry[:2] for entry in links[skill['name']]})
+
 
 
 if __name__ == '__main__':

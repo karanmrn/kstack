@@ -3231,7 +3231,7 @@
     "id": "audit-135-negative-1",
     "prompt": "Develop a new feature with TDD",
     "skill": "tdd",
-    "match": false
+    "match": true
   },
   {
     "id": "audit-135-negative-2",
