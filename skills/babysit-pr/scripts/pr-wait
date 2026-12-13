@@ -56,11 +56,14 @@ import subprocess
 import sys
 import time
 from collections.abc import Sequence
+from datetime import datetime
 from pathlib import Path
 from typing import Any, NoReturn
 
 GATING_BOTS = ("greptile", "macroscope")
 ADVISORY_BOTS = ("coderabbit",)
+TRUSTED_BOTS = {"greptile": "greptile[bot]", "macroscope": "macroscope[bot]",
+                "coderabbit": "coderabbitai[bot]"}
 # CI and deploy bots report through checks. Their PR comments are status reports.
 STATUS_BOTS = ("github-actions", "vercel", "netlify", "railway", "cloudflare")
 STATE_DIR = Path.home() / ".local" / "state" / "pr-wait"
@@ -86,9 +89,9 @@ query($owner: String!, $name: String!, $number: Int!, $cursor: String) {
       url state headRefOid baseRefName mergeStateStatus
       author { login }
       baseRef { target { oid } }
-      comments(last: 100) { nodes { id url body author { login __typename } } }
+      comments(last: 100) { nodes { id url body createdAt updatedAt author { login __typename } } }
       reviews(last: 100) {
-        nodes { id url state body commit { oid } author { login __typename } }
+        nodes { id url state body submittedAt commit { oid } author { login __typename } }
       }
       reviewThreads(first: 100, after: $cursor) {
         pageInfo { hasNextPage endCursor }
@@ -152,6 +155,13 @@ def bot_name(text: str | None) -> str | None:
 def who(node: Json) -> tuple[str, bool]:
     author = node.get("author") or {}
     return author.get("login") or "ghost", author.get("__typename") == "Bot"
+
+
+def timestamp(value: str) -> datetime:
+    result = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if result.utcoffset() is None:
+        raise ValueError("timestamp must include a timezone")
+    return result
 
 
 def plain(body: str) -> str:
@@ -247,8 +257,9 @@ def required_checks(repo: str, base: str) -> set[str]:
 
 
 class Watcher:
-    def __init__(self, repo: str, pr: int, until: str, interval: int) -> None:
+    def __init__(self, repo: str, pr: int, until: str, interval: int, since: datetime | None = None) -> None:
         self.repo, self.pr, self.until, self.interval = repo, pr, until, interval
+        self.since = since
         self.owner, self.name = repo.split("/")
         self.path = STATE_DIR / f"{repo.replace('/', '__')}__{pr}.json"
         state = self.load()
@@ -448,18 +459,29 @@ class Watcher:
         # Require a review or a summary naming the revision as well.
         bot_status: dict[str, str] = {}
         reviewed: list[str] = []
+        ready_summaries: list[Json] = []
         for bot in GATING_BOTS + ADVISORY_BOTS:
             own_checks = {name: c for name, c in checks.items() if bot_name(name) == bot}
-            summaries = [c for c in comments if bot_name(who(c)[0]) == bot]
-            own_reviews = [r for r in reviews if bot_name(who(r)[0]) == bot]
-            on_head = any((r.get("commit") or {}).get("oid") == head for r in own_reviews)
-            revision = re.compile(r"(?<![0-9a-fA-F])" + re.escape(head[:7]) +
-                                  r"[0-9a-fA-F]{0,33}(?![0-9a-fA-F])")
-            summary_on_head = any(
-                any(head.startswith(match.group().lower()) for match in revision.finditer(s["body"]))
-                for s in summaries
-            )
-            done = (on_head or summary_on_head) and all(c["bucket"] != "pending" for c in own_checks.values())
+            def trusted(node: Json) -> bool:
+                login, is_bot = who(node)
+                return is_bot and login.lower() == TRUSTED_BOTS[bot]
+
+            def fresh(node: Json, field: str) -> bool:
+                if self.since is None:
+                    return True
+                try:
+                    return timestamp(node[field]) > self.since
+                except (KeyError, TypeError, ValueError):
+                    return False
+
+            summaries = [c for c in comments if trusted(c)]
+            own_reviews = [r for r in reviews if trusted(r)]
+            on_head = any((r.get("commit") or {}).get("oid") == head and fresh(r, "submittedAt")
+                          for r in own_reviews)
+            revision = re.compile(r"(?im)^\s*(?:\*\*)?reviewed revision(?:\*\*)?\s*:?\s*`?([0-9a-f]{7,40})`?\s*$")
+            matching_summaries = [s for s in summaries if fresh(s, "updatedAt") and any(
+                head.lower().startswith(match.group(1).lower()) for match in revision.finditer(plain(s["body"]))) ]
+            done = (on_head or bool(matching_summaries)) and all(c["bucket"] != "pending" for c in own_checks.values())
             seen = bool(own_checks or summaries or own_reviews)
             if bot in ADVISORY_BOTS and own_checks:
                 desc = next(iter(own_checks.values()))
@@ -471,6 +493,7 @@ class Watcher:
             if done:
                 if bot in GATING_BOTS:
                     reviewed.append(bot)
+                    ready_summaries.extend(summaries)
                 failed = [name for name, c in own_checks.items() if c["bucket"] in FAILED]
                 detail = "; ".join(filter(None, [
                     next((v for v in map(verdict, (s["body"] for s in summaries)) if v), ""),
@@ -546,7 +569,9 @@ class Watcher:
                 if merge_state == "BEHIND":
                     self.finish(1, [behind_line])
                 self.reported.add(checks_key)
-                self.finish(0, [f"ready on {short}: {summary}{self.behind(base, base_oid, head)}"])
+                summary_lines = [f"read {bot_name(who(s)[0])} summary: {verdict(s['body']) or 'no verdict provided'} {s['url']}"
+                                 for s in ready_summaries]
+                self.finish(0, [*summary_lines, f"ready on {short}: {summary}{self.behind(base, base_oid, head)}"])
         if all_done and (stable or self.baseline):
             self.emit(checks_key, f"checks finished on {short}: {summary}")
         if self.until == "any-change" and self.events:
@@ -579,10 +604,15 @@ def main() -> None:
     parser.add_argument("--repo", help="owner/name (default: from the URL or the current checkout)")
     parser.add_argument("--until", choices=("green", "ready", "any-change"), default="ready")
     parser.add_argument("--interval", type=int, default=20, help="seconds between polls (default 20, min 5)")
+    parser.add_argument("--since", help="rerun trigger time in ISO 8601 with timezone")
     args = parser.parse_args()
+    try:
+        since = timestamp(args.since) if args.since else None
+    except ValueError:
+        parser.error("--since must be an ISO 8601 timestamp with timezone")
     repo, pr = parse_target(args.pr, args.repo)
     _lock = lock(repo, pr)
-    Watcher(repo, pr, args.until, max(args.interval, 5)).run()
+    Watcher(repo, pr, args.until, max(args.interval, 5), since).run()
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ This folder is a copy of `skills/babysit-pr` from [t3dotgg/tstack](https://githu
 ## kstack adaptations
 
 - Require a review of the current head or a summary naming its revision before reporting ready.
+- Require trusted, fresh rerun evidence and print matching summary links.
 - Read every review thread page and reassess unresolved findings regardless of age.
 - Keep these changes when updating from upstream. Review upstream changes before syncing.
 

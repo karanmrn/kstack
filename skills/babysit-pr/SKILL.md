@@ -41,7 +41,7 @@ Wait with `scripts/pr-wait` from this skill's directory (use its absolute
 path).
 
 ```bash
-pr-wait <pr> [--repo owner/name] [--until ready|green|any-change]
+pr-wait <pr> [--repo owner/name] [--until ready|green|any-change] [--since ISO-8601-time]
 ```
 
 It prints one line per real event. It exits 0 when the `--until` condition is
@@ -53,6 +53,10 @@ unresolved threads, PR closed), and 2 on bad input.
 - `green`: required checks only. Use it when the repo has no Greptile or
   Macroscope.
 - `any-change`: exit on the first event.
+
+Before requesting a review rerun, record the current UTC time. Pass that time with
+`--since` when starting or restarting the watcher after the request. Read every
+summary URL that the watcher prints before reporting readiness.
 
 In Claude Code, run it with the Monitor tool (`timeout_ms: 3600000`), so each
 line wakes you. Without a monitor, run it as one long command. It ends on its

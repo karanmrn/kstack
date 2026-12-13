@@ -76,6 +76,51 @@ class WatcherTest(unittest.TestCase):
             self.assertEqual(code, 0, output)
             self.assertIn('ready on', output)
 
+    def test_only_exact_bot_identities_count_for_both_evidence_types(self):
+        for login, kind in [('greptile-fan', 'Bot'), ('greptile[bot]', 'User'),
+                            ('macroscope-fan', 'Bot'), ('macroscope[bot]', 'User')]:
+            for evidence in ('review', 'summary'):
+                with self.subTest(login=login, kind=kind, evidence=evidence):
+                    author = {'login': login, '__typename': kind}
+                    review = {'author': author, 'commit': {'oid': HEAD}, 'id': 'r',
+                              'body': '', 'state': 'COMMENTED', 'url': 'review'}
+                    comment = {'author': author, 'id': 's',
+                               'body': 'Reviewed revision ' + HEAD, 'url': 'summary'}
+                    data = pr(reviews=[review]) if evidence == 'review' else pr(comments=[comment])
+                    self.assertIsNone(self.outcome(self.watcher(data, 'pass'))[0])
+
+    def test_rerun_requires_new_evidence_for_reviews_and_summaries(self):
+        author = {'login': 'greptile[bot]', '__typename': 'Bot'}
+        for evidence in ('review', 'summary'):
+            for when, expected in [('2026-01-01T12:00:00Z', None),
+                                   ('2026-01-01T12:00:01Z', 0)]:
+                with self.subTest(evidence=evidence, when=when):
+                    review = {'author': author, 'commit': {'oid': HEAD}, 'id': 'r',
+                              'body': '', 'state': 'COMMENTED', 'url': 'review', 'submittedAt': when}
+                    comment = {'author': author, 'id': 's', 'body': 'Reviewed revision ' + HEAD,
+                               'url': 'summary', 'updatedAt': when}
+                    data = pr(reviews=[review]) if evidence == 'review' else pr(comments=[comment])
+                    w = self.watcher(data, 'pass')
+                    w.since = MODULE['timestamp']('2026-01-01T12:00:00Z')
+                    self.assertEqual(self.outcome(w)[0], expected)
+
+    def test_summary_requires_explicit_reviewed_revision(self):
+        author = {'login': 'greptile[bot]', '__typename': 'Bot'}
+        for body in ('See https://example.com/' + HEAD, 'Not reviewed: ' + HEAD,
+                     'Reviewed revision ' + 'b' * 40):
+            with self.subTest(body=body):
+                comment = {'author': author, 'id': 's', 'body': body, 'url': 'summary'}
+                self.assertIsNone(self.outcome(self.watcher(pr(comments=[comment]), 'pass'))[0])
+
+    def test_ready_prints_matching_summary_url_and_verdict(self):
+        comment = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
+                   'id': 's', 'body': 'Reviewed revision ' + HEAD + '\nVerdict: findings',
+                   'url': 'https://example.com/summary'}
+        code, output = self.outcome(self.watcher(pr(comments=[comment]), 'pass'))
+        self.assertEqual(code, 0, output)
+        self.assertIn('https://example.com/summary', output)
+        self.assertIn('Verdict: findings', output)
+
     def test_changed_head_cannot_be_reported_ready(self):
         summary = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
                    'id': 's', 'body': 'Reviewed revision ' + HEAD, 'url': 'summary'}
