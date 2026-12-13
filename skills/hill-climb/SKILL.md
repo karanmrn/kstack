@@ -5,6 +5,20 @@ description: Use when the user asks for hill climb or an iterative four-model re
 
 # Hill climb
 
+## Route safety
+
+Before dispatch, discover the available tools and exact model routes. Do not call an unlisted tool.
+Do not substitute a user-requested model. Do not dispatch when cost is unknown or not authorised.
+Do not dispatch when delegation is prohibited. Respect the session and per-provider concurrency limits.
+Check that each required route is available before starting a fixed panel. If a required route or
+capacity is unavailable, report the gap and keep the panel incomplete. A binary or requested model
+is not proof that a worker started or returned a review.
+
+A failed or timed-out worker is not a completed result. Report failed integration and do not claim completion.
+Report requested, started, and completed workers separately. Include missing workers and evidence
+for each result. Record unknown costs and unavailable routes without guessing.
+
+
 Improve one scoped outcome through measured experiments and independent reviews.
 The driver owns the scope, measurements, decisions, and edits.
 Reviewers are read-only and must not edit the checkout.
@@ -44,6 +58,9 @@ Ask reviewers to flag uncertainty and avoid recommendations outside the agreed s
 Do not share other reviewers' findings until the round is complete.
 Do not edit the checkout until every reviewer has finished.
 
+Before the block, verify each exact model route, permitted cost, and provider capacity.
+If any check is unknown or fails, do not start the panel.
+
 Set `REVIEW_OUTPUT_DIR` to the absolute path of a fresh writable directory outside the checkout for each round.
 Save the complete request as `$REVIEW_OUTPUT_DIR/prompt.txt`.
 Run this block from the target checkout in Bash or zsh.
@@ -52,6 +69,12 @@ The `--strict-mcp-config` option stops Claude loading connected services that ca
 ```bash
 (
   dir=${REVIEW_OUTPUT_DIR:?}
+  for tool in codex claude; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+      printf 'Required tool unavailable: %s\n' "$tool" >&2
+      exit 1
+    fi
+  done
   review() {
     name=$1
     shift

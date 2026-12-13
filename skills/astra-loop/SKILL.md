@@ -5,6 +5,20 @@ description: Use when the user says "astra loop", "boil the ocean", "100x", "ext
 
 # astra-loop
 
+## Route safety
+
+Before dispatch, discover the available tools and exact model routes. Do not call an unlisted tool.
+Do not substitute a user-requested model. Do not dispatch when cost is unknown or not authorised.
+Do not dispatch when delegation is prohibited. Respect the session and per-provider concurrency limits.
+Check that each required route is available before starting a fixed panel. If a required route or
+capacity is unavailable, report the gap and keep the panel incomplete. A binary or requested model
+is not proof that a worker started or returned a review.
+
+A failed or timed-out worker is not a completed result. Report failed integration and do not claim completion.
+Report requested, started, and completed workers separately. Include missing workers and evidence
+for each result. Record unknown costs and unavailable routes without guessing.
+
+
 Use GPT Astra for the hardest analysis. Keep the cheaper work with the calling agent.
 Astra proposes and ranks ideas. It does not edit files.
 
@@ -26,13 +40,13 @@ Give Astra the hardest question and enough context to investigate it independent
 
 ## 2. Start Astra
 
-In T3, call `orchestrator_capabilities`. Pick the latest Astra unless the user named a
+In T3, call `orchestrator_capabilities` only if it is listed. Pick the latest Astra unless the user named a
 version. Do not hardcode an ID. Record provider, model, and effort only if exposed.
 Use `delegate_task` every round (`role: "review"`, `mode: "async"`). Save `taskId`.
 Use a new `clientRequestId` per round. `childThreadId` is storage, not the next target.
 Do not use `t3_thread_send`, `create_threads`, or `t3_thread_launch` for review.
 
-If T3 tools are not listed, try one direct capability call. Outside T3, use a native Astra
+If T3 tools are not listed, report them unavailable. Outside T3, use a native Astra
 route, such as Codex configured with an available Astra model, and keep its task ID.
 In Claude Code, use a custom subagent only if it is set up to run Astra. If no route runs
 Astra, report the blocker. Do not substitute a model.

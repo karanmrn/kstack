@@ -1,8 +1,8 @@
 # Upstream
 
 This folder is a copy of `skills/sol-loop` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/1a1d7b076a633d31a33b2f3b984b7f9a9351246d/skills/sol-loop) at commit `1a1d7b0`.
-kstack adds only this file.
-Report problems with the skill upstream.
+kstack avoids unlisted T3 calls and adds route preflight, cost and concurrency limits, and incomplete-review reporting.
+Keep these adaptations when syncing upstream. Report upstream problems to the source project.
 
 ## Licence: MIT
 
