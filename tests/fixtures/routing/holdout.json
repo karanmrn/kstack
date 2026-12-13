@@ -74,7 +74,7 @@
   {
     "id": "holdout-013",
     "skill": "user-guides",
-    "prompt": "Write a guide based on the steps we took during this session.",
+    "prompt": "Review my earlier agent exchange and suggest how to improve my prompt.",
     "match": true
   },
   {
