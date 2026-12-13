@@ -407,7 +407,7 @@ LICENSE_TEXTS = {'Apache-2.0': 'Apache License\n'
 def valid_license_header(header: list[str], license_id: str) -> bool:
     title = rf"(?i)(?:the )?{re.escape(license_id)} licen[cs]e(?: \({re.escape(license_id)}\))?"
     copyright_line = r"(?i:copyright(?: \(c\)| ©)?|\(c\)|©) +[0-9]{4}(?: *[-,] *[0-9]{4})* +[a-zA-Z0-9][a-zA-Z0-9.,&'’() -]*"
-    restriction = r"(?i)\b(?:no[ -]+commercial|non[ -]+commercial|prohibited|forbidden|restricted|restriction|reserved|only)\b"
+    restriction = r"(?i)\b(?:no[ -]+commercial|non[ -]+commercial|prohibited|forbidden|restricted|restriction|reserved|only|disallowed|redistribution)\b"
     return bool(header) and all(re.fullmatch(title, line) or (re.fullmatch(copyright_line, line) and not re.search(restriction, line)) for line in header)
 
 
@@ -425,6 +425,11 @@ def detect_license(text: str) -> str:
         prefix, marker, body = text.partition(body_marker)
         template_body = template.partition(body_marker)[1] + template.partition(body_marker)[2]
         header = [line.strip() for line in prefix.splitlines() if line.strip()]
+        if license_id == "BSD-3-Clause" and valid_license_header(header, license_id):
+            for line in header:
+                match = re.fullmatch(r"(?i:copyright(?: \(c\)| ©)?|\(c\)|©) +[0-9]{4}(?: *[-,] *[0-9]{4})* +(.+?)\.?", line)
+                if match:
+                    body = body.replace("Neither the name of " + match.group(1) + " nor", "Neither the name of the copyright holder nor", 1)
         if marker and valid_license_header(header, license_id) and " ".join((marker + body).split()) == " ".join(template_body.split()):
             return license_id
     prefix, marker, body = text.partition("Permission is hereby granted, free of charge")

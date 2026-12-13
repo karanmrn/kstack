@@ -99,6 +99,21 @@ class KstackTest(unittest.TestCase):
         text = MIT_TEXT.replace('Example', 'Example - redistribution prohibited')
         self.assertEqual(kstack.detect_license(text), 'unknown')
 
+    def test_copyright_restrictions_are_rejected_for_all_short_licences(self):
+        texts = {'MIT': MIT_TEXT}
+        for license_id in ('ISC', 'BSD-2-Clause', 'BSD-3-Clause'):
+            texts[license_id] = (REPO_ROOT / 'tests/fixtures/licenses' / (license_id + '.txt')).read_text().replace('<year>', '2026').replace('<owner>', 'Example')
+        for license_id, text in texts.items():
+            with self.subTest(license_id=license_id):
+                self.assertEqual(kstack.detect_license(text.replace('Example', 'Example - redistribution disallowed')), 'unknown')
+                self.assertEqual(kstack.detect_license(text), license_id)
+
+    def test_bsd_three_clause_accepts_named_copyright_holder(self):
+        text = (REPO_ROOT / 'tests/fixtures/licenses/BSD-3-Clause.txt').read_text().replace('<year>', '2026').replace('<owner>', 'Example organisation')
+        named = text.replace('the copyright holder', 'Example organisation', 1)
+        self.assertEqual(kstack.detect_license(named), 'BSD-3-Clause')
+        self.assertEqual(kstack.detect_license(named + '\nRedistribution disallowed.\n'), 'unknown')
+
     def test_vendor_rejects_incomplete_permissive_licences(self):
         for marker in ('Permission to use, copy, modify, and/or distribute',
                        'Redistribution and use in source and binary forms',
