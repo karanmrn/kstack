@@ -56,3 +56,21 @@ class EvidenceCapture(unittest.TestCase):
         after = self.capture()
         self.assertNotEqual(before, after)
         self.assertEqual(updated_commit, after.splitlines()[0])
+
+    def test_capture_reports_submodule_changes_despite_ignore_config(self):
+        sub = self.root / "module"
+        sub.mkdir()
+        subprocess.run(["git", "init", "-q", str(sub)], check=True)
+        subprocess.run(["git", "-C", str(sub), "config", "user.email", "test@example.invalid"], check=True)
+        subprocess.run(["git", "-C", str(sub), "config", "user.name", "Test"], check=True)
+        (sub / "input.txt").write_text("original\n")
+        subprocess.run(["git", "-C", str(sub), "add", "input.txt"], check=True)
+        subprocess.run(["git", "-C", str(sub), "commit", "-qm", "initial"], check=True)
+        self.git("submodule", "add", "-q", "./module", "module")
+        self.git("config", "submodule.module.ignore", "all")
+        (sub / "input.txt").write_text("changed\n")
+        (sub / "new.txt").write_text("new\n")
+        result = self.capture()
+        self.assertIn("module", result)
+        self.assertIn("input.txt", result)
+        self.assertIn("new.txt", result)
