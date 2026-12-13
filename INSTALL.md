@@ -45,11 +45,12 @@ python3 scripts/install.py --optional workflows
 
 Run the script from a checkout of kstack.
 See [CATALOG.md](CATALOG.md) for the optional skills, sources and licences.
+The installer skips link-only skills. Use their catalogue links to access them upstream.
 
 To reinstall an optional skill, move its existing folder outside `~/.agents/skills`.
 Then rerun the optional installer for its family.
 The installer uses the commit in `kstack.json`, which may differ from the latest upstream version.
-It stops if the selected skill fails the licence check described under [Maintain this repository](#maintain-this-repository).
+It stops if a selected skill fails the licence check described under [Maintain this repository](#maintain-this-repository).
 
 ## Update
 
