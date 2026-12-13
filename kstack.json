@@ -264,6 +264,11 @@
       "path": "skills/delegate-to-model"
     },
     {
+      "name": "delivery-verification",
+      "source": "karanmrn/kstack",
+      "path": "skills/delivery-verification"
+    },
+    {
       "name": "deprecation-and-migration",
       "source": "addyosmani/agent-skills",
       "path": "skills/deprecation-and-migration",
@@ -907,6 +912,11 @@
       "path": "skills/show-me-your-work",
       "commit": "a9eca6cadf8a4f78eae1e8979bee5570e3ed89fd",
       "license": "MIT"
+    },
+    {
+      "name": "skill-install-verification",
+      "source": "karanmrn/kstack",
+      "path": "skills/skill-install-verification"
     },
     {
       "name": "sol-loop",
