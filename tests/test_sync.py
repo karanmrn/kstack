@@ -57,7 +57,7 @@ class OverrideTest(unittest.TestCase):
         self.assertEqual(kstack_sync.apply_overrides(self.settings, {"exempt": "exempt"}, {"exempt"}), ([], []))
         self.assertEqual(self.read_settings()["skillOverrides"]["exempt"], "user-invocable-only")
 
-    def test_clean_install_and_post_sync_modes(self):
+    def test_post_sync_modes(self):
         home = Path(self.temp.name) / "agents"
         manifest = kstack.load_manifest(REPO_ROOT)
         names = ("gh-axi", "benchmark-checklist", "technical-writing")

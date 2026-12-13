@@ -40,6 +40,22 @@ class InstalledSkills(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return home / '.agents' / 'skills'
 
+    def test_clean_install_preserves_host_policy_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            installed = self.install(Path(temp), '*')
+            policies = {
+                'gh-axi': ('SKILL.md',),
+                'benchmark-checklist': ('SKILL.md', 'agents/openai.yaml'),
+                'technical-writing': ('SKILL.md', 'agents/openai.yaml'),
+            }
+            for name, paths in policies.items():
+                with self.subTest(skill=name):
+                    for relative in paths:
+                        source = ROOT / 'skills' / name / relative
+                        target = installed / name / relative
+                        self.assertTrue(target.is_file(), str(target))
+                        self.assertEqual(target.read_bytes(), source.read_bytes())
+
     def test_full_pack_installs_declared_core_skills(self):
         with tempfile.TemporaryDirectory() as temp:
             installed = self.install(Path(temp), '*')
