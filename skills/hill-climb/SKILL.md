@@ -47,6 +47,7 @@ Do not edit the checkout until every reviewer has finished.
 Set `REVIEW_OUTPUT_DIR` to the absolute path of a fresh writable directory outside the checkout for each round.
 Save the complete request as `$REVIEW_OUTPUT_DIR/prompt.txt`.
 Run this block from the target checkout in Bash or zsh.
+The `--strict-mcp-config` option stops Claude loading connected services that can exhaust its context.
 
 ```bash
 (
@@ -58,8 +59,8 @@ Run this block from the target checkout in Bash or zsh.
   }
   review sol codex exec -m gpt-6.2-sol -c 'model_reasoning_effort="high"' -s read-only - & sol=$!
   review astra codex exec -m gpt-6.3-astra -c 'model_reasoning_effort="high"' -s read-only - & astra=$!
-  review fable claude -p --model claude-fable-5-2 --effort high --tools 'Read,Grep,Glob' & fable=$!
-  review opus claude -p --model claude-opus-5-5 --effort high --tools 'Read,Grep,Glob' & opus=$!
+  review fable claude -p --model claude-fable-5-2 --effort high --tools 'Read,Grep,Glob' --strict-mcp-config & fable=$!
+  review opus claude -p --model claude-opus-5-5 --effort high --tools 'Read,Grep,Glob' --strict-mcp-config & opus=$!
   failed=0
   for job in "sol:$sol" "astra:$astra" "fable:$fable" "opus:$opus"; do
     rc=0

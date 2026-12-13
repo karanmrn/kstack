@@ -8,6 +8,13 @@ SKILL = Path(__file__).resolve().parents[1] / "skills/hill-climb/SKILL.md"
 LAUNCH = SKILL.read_text().split("```bash\n", 1)[1].split("```", 1)[0]
 STUB = """#!/bin/sh
 case "$*" in
+    *claude-fable-5-2*|*claude-opus-5-5*)
+        case " $* " in
+            *' --strict-mcp-config '*) ;;
+            *) echo 'Missing --strict-mcp-config' >&2; exit 43 ;;
+        esac ;;
+esac
+case "$*" in
     *claude-opus-5-5*) if [ "$LIMITED" = yes ]; then
         echo 'Allowance exhausted' >&2
         exit 42
