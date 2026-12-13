@@ -1,7 +1,7 @@
 # Upstream
 
 This folder is a copy of `skills/recall` from [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/a9eca6cadf8a4f78eae1e8979bee5570e3ed89fd/skills/recall) at commit `a9eca6c`.
-kstack adds only this file.
+kstack adapts `SKILL.md` to review approved records locally by default, restrict delegation and transcript sharing to task scope, and report unavailable sources. Sync must retain this adaptation.
 Report problems with the skill upstream.
 
 ## Licence: MIT
