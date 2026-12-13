@@ -460,6 +460,7 @@ class Watcher:
         bot_status: dict[str, str] = {}
         reviewed: list[str] = []
         ready_summaries: list[Json] = []
+        ready_reviews: list[Json] = []
         for bot in GATING_BOTS + ADVISORY_BOTS:
             own_checks = {name: c for name, c in checks.items() if bot_name(name) == bot}
             def trusted(node: Json) -> bool:
@@ -476,8 +477,7 @@ class Watcher:
 
             summaries = [c for c in comments if trusted(c)]
             own_reviews = [r for r in reviews if trusted(r)]
-            on_head = any((r.get("commit") or {}).get("oid") == head and fresh(r, "submittedAt")
-                          for r in own_reviews)
+            on_head = [r for r in own_reviews if (r.get("commit") or {}).get("oid") == head and fresh(r, "submittedAt")]
             revision = re.compile(r"(?im)^\s*(?:\*\*)?reviewed revision(?:\*\*)?\s*:?\s*`?([0-9a-f]{7,40})`?\s*$")
             matching_summaries = [s for s in summaries if fresh(s, "updatedAt") and any(
                 head.lower().startswith(match.group(1).lower()) for match in revision.finditer(plain(s["body"]))) ]
@@ -494,6 +494,7 @@ class Watcher:
                 if bot in GATING_BOTS and (self.reviewer is None or bot == self.reviewer):
                     reviewed.append(bot)
                     ready_summaries.extend(summaries)
+                    ready_reviews.extend(on_head)
                 failed = [name for name, c in own_checks.items() if c["bucket"] in FAILED]
                 detail = "; ".join(filter(None, [
                     next((v for v in map(verdict, (s["body"] for s in summaries)) if v), ""),
@@ -571,6 +572,7 @@ class Watcher:
                 self.reported.add(checks_key)
                 summary_lines = [f"read {bot_name(who(s)[0])} summary: {verdict(s['body']) or 'no verdict provided'} {s['url']}"
                                  for s in ready_summaries]
+                summary_lines += [f"read {bot_name(who(r)[0])} review: {verdict(r['body']) or 'no verdict provided'} {r['url']}" for r in ready_reviews]
                 self.finish(0, [*summary_lines, f"ready on {short}: {summary}{self.behind(base, base_oid, head)}"])
         if all_done and (stable or self.baseline):
             self.emit(checks_key, f"checks finished on {short}: {summary}")

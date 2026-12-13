@@ -162,6 +162,17 @@ class WatcherTest(unittest.TestCase):
         self.assertIn('https://example.com/summary', output)
         self.assertIn('Verdict: findings', output)
 
+    def test_ready_prints_qualifying_review_url_and_verdict(self):
+        for bot in ('greptile', 'macroscope'):
+            with self.subTest(bot=bot):
+                review = {'author': {'login': bot + '[bot]', '__typename': 'Bot'},
+                          'commit': {'oid': HEAD}, 'id': 'r', 'state': 'COMMENTED',
+                          'body': 'Verdict: findings', 'url': 'https://example.com/review'}
+                code, output = self.outcome(self.watcher(pr(reviews=[review]), 'pass'))
+                self.assertEqual(code, 0, output)
+                self.assertIn('https://example.com/review', output)
+                self.assertIn('Verdict: findings', output)
+
     def test_changed_head_cannot_be_reported_ready(self):
         summary = {'author': {'login': 'greptile[bot]', '__typename': 'Bot'},
                    'id': 's', 'body': 'Reviewed revision ' + HEAD, 'url': 'summary'}
@@ -177,11 +188,10 @@ class WatcherTest(unittest.TestCase):
         first['reviewThreads']['pageInfo'] = {'hasNextPage': True, 'endCursor': 'next'}
         second = {'headRefOid': HEAD, 'reviewThreads': {'nodes': [thread(True)] * 100,
                                     'pageInfo': {'hasNextPage': False, 'endCursor': None}}}
-        payloads = [first, second]
         calls = []
         def fake_gh(args, **kwargs):
             calls.append(args)
-            payload = payloads[len(calls) - 1]
+            payload = second if 'cursor=next' in args else first
             return subprocess.CompletedProcess(args, 0, json.dumps({'data': {
                 'viewer': {'login': 'me'}, 'repository': {'pullRequest': payload}}}))
         with patch.dict(Watcher.fetch_pr.__globals__, {'gh': fake_gh}):
