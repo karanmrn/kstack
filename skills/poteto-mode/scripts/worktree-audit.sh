@@ -41,9 +41,8 @@ if [ -z "$base" ]; then
 	echo "warn: no -b given; MERGED checks against $base" >&2
 fi
 
-# The base drives the merge check. The fetch is best-effort (stale is fine for
-# a first pass) and runs before the check, since -b may name a branch not
-# fetched yet. The explicit refspec creates it even in a single-branch clone.
+# The base drives the merge check. With --remote, fetch it before the check.
+# The best-effort fetch uses an explicit refspec for single-branch clones.
 case "$base" in
 origin/*) [ "$remote_lookup" -eq 0 ] || git fetch origin "+refs/heads/${base#origin/}:refs/remotes/$base" --quiet 2>/dev/null \
 	|| echo "warn: could not fetch $base; merged column may be stale" >&2 ;;
