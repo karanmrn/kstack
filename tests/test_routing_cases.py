@@ -38,21 +38,28 @@ class RoutingCasesTest(unittest.TestCase):
     def test_audit_and_holdout_fixtures(self):
         audit = json.loads((ROOT / 'tests/fixtures/routing/audit.json').read_text())
         holdout = json.loads((ROOT / 'tests/fixtures/routing/holdout.json').read_text())
+        audit_labels = json.loads((ROOT / 'tests/fixtures/routing/audit-labels.json').read_text())
+        holdout_labels = json.loads((ROOT / 'tests/fixtures/routing/holdout-labels.json').read_text())
         self.assertEqual(len(audit), 636)
         self.assertEqual(len({c['skill'] for c in audit}), 159)
-        self.assertEqual(sum(c['match'] for c in audit), 319)
-        labels = Counter((c['skill'], c['match']) for c in audit)
-        self.assertEqual(labels[('tdd', True)], 3)
-        self.assertEqual(labels[('tdd', False)], 1)
-        self.assertTrue(all(count == 2 for key, count in labels.items() if key[0] != 'tdd'))
+        self.assertEqual(sum(c['match'] for c in audit_labels), 318)
+        labels_by_id = {c['id']: c['match'] for c in audit_labels}
+        labels = Counter((c['skill'], labels_by_id[c['id']]) for c in audit)
         self.assertEqual(len(labels), 318)
+        self.assertTrue(all(count == 2 for count in labels.values()))
+        tdd = next(c for c in audit if c['skill'] == 'tdd' and c['prompt'] == 'Develop a new feature with TDD')
+        self.assertFalse(labels_by_id[tdd['id']])
+        alternate = json.loads((ROOT / 'tests/fixtures/routing/audit-alternate-labels.json').read_text())
+        self.assertEqual(alternate, [{'id': tdd['id'], 'match': True}])
         self.assertGreaterEqual(len(holdout), 20)
         self.assertEqual(len({c['prompt'] for c in holdout}), len(holdout))
         self.assertFalse({c['prompt'] for c in audit} & {c['prompt'] for c in holdout})
         self.assertEqual(len({c['id'] for c in audit + holdout}), len(audit + holdout))
-        for case in audit + holdout:
-            self.assertTrue((ROOT / 'skills' / case['skill'] / 'SKILL.md').is_file())
-            self.assertIs(type(case['match']), bool)
+        for cases, expected in ((audit, audit_labels), (holdout, holdout_labels)):
+            self.assertEqual({c['id'] for c in cases}, {c['id'] for c in expected})
+            self.assertEqual(len(cases), len(expected))
+            self.assertTrue(all(set(c) == {'id', 'skill', 'prompt'} for c in cases))
+            self.assertTrue(all(type(c['match']) is bool for c in expected))
 
     def test_render_updates_routing_index_for_pack_changes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -64,14 +71,15 @@ class RoutingCasesTest(unittest.TestCase):
             (root / 'README.md').write_text('<!-- kstack:skills:start -->\n<!-- kstack:skills:end -->\n')
             (root / 'docs' / 'routing-index.md').write_text(
                 '<!-- core-skills:start -->\n<!-- core-skills:end -->\n'
-                '<!-- optional-skills:start -->\n<!-- optional-skills:end -->\n')
+                '<!-- optional-skills:start -->\n<!-- optional-skills:end -->\n'
+                'Compare [alpha](../skills/alpha/SKILL.md).\n')
             manifest = {'repository': 'owner/repo',
                         'families': [{'name': 'Test', 'sources': ['owner/repo']}],
                         'skills': [{'name': 'alpha', 'source': 'owner/repo', 'path': 'alpha'},
                                    {'name': 'remote', 'source': 'owner/repo', 'path': 'remote',
                                     'commit': 'abc', 'summary': 'Review remote work.'}],
                         'optional': [{'name': 'icons', 'family': 'design', 'source': 'owner/repo',
-                                      'path': 'icons', 'commit': 'abc', 'license': 'MIT',
+                                      'path': 'icons', 'commit': 'abc', 'license': 'MIT', 'additional_families': ['workflows'],
                                       'summary': 'Audit an icon set.'}]}
             def render():
                 (root / 'kstack.json').write_text(json.dumps(manifest))
@@ -81,10 +89,11 @@ class RoutingCasesTest(unittest.TestCase):
             index = render()
             self.assertIn('| [alpha](../skills/alpha/SKILL.md) | Inspect the alpha system. |', index)
             self.assertIn('| Review remote work. |', index)
-            self.assertIn('| design | Installable | Audit an icon set. |', index)
+            self.assertIn('| design, workflows | Installable | Audit an icon set. |', index)
             manifest['skills'] = [manifest['skills'][1]]
             index = render()
-            self.assertNotIn('[alpha]', index)
+            self.assertNotIn('[alpha](', index)
+            self.assertIn('Compare alpha.', index)
             self.assertIn('[remote]', index)
 
     def test_index_covers_pack(self):

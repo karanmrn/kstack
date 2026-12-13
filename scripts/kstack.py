@@ -849,7 +849,16 @@ def render(root: Path) -> int:
         index = head + "<!-- core-skills:start -->\n" + render_routing_core(root, manifest, core) + "\n<!-- core-skills:end -->" + rest
         start, rest = index.split("<!-- optional-skills:start -->", 1)
         _, end = rest.split("<!-- optional-skills:end -->", 1)
-        index_path.write_text(start + "<!-- optional-skills:start -->\n" + render_routing_optional(root, manifest) + "\n<!-- optional-skills:end -->" + end, encoding="utf-8")
+        index = start + "<!-- optional-skills:start -->\n" + render_routing_optional(root, manifest) + "\n<!-- optional-skills:end -->" + end
+        skills = {skill["name"]: skill for skill in manifest["skills"]}
+        def resolve_reference(match):
+            label, name = match.group(1), match.group(2)
+            skill = skills.get(name)
+            if skill and (root / "skills" / name / "SKILL.md").is_file():
+                return match.group(0)
+            return label
+        index = re.sub(r"\[([^]]+)\]\(\.\./skills/([^/]+)/SKILL\.md\)", resolve_reference, index)
+        index_path.write_text(index, encoding="utf-8")
     (root / "CATALOG.md").write_text(render_catalog(root, manifest), encoding="utf-8")
     readme_path = root / "README.md"
     readme = readme_path.read_text(encoding="utf-8")

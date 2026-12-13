@@ -1,3818 +1,3182 @@
 [
   {
-    "id": "audit-001-positive-1",
-    "prompt": "Close stale author-waiting contributions after 14 days",
-    "skill": "14-day-stale-pr-close",
-    "match": true
-  },
-  {
-    "id": "audit-001-positive-2",
-    "prompt": "Retire abandoned patches with no author activity",
-    "skill": "14-day-stale-pr-close",
-    "match": true
-  },
-  {
-    "id": "audit-001-negative-1",
-    "prompt": "List stale contributions only",
-    "skill": "14-day-stale-pr-close",
-    "match": false
-  },
-  {
-    "id": "audit-001-negative-2",
-    "prompt": "Close a bot update",
-    "skill": "14-day-stale-pr-close",
-    "match": false
-  },
-  {
-    "id": "audit-002-positive-1",
-    "prompt": "Ahoy",
-    "skill": "ahoy",
-    "match": true
-  },
-  {
-    "id": "audit-002-positive-2",
-    "prompt": "What happened here since I last spoke and what do I owe?",
-    "skill": "ahoy",
-    "match": true
-  },
-  {
-    "id": "audit-002-negative-1",
-    "prompt": "Check the live queue",
-    "skill": "ahoy",
-    "match": false
-  },
-  {
-    "id": "audit-002-negative-2",
-    "prompt": "Recover last week's chats",
-    "skill": "ahoy",
-    "match": false
-  },
-  {
-    "id": "audit-003-positive-1",
-    "prompt": "Design a REST endpoint",
-    "skill": "api-and-interface-design",
-    "match": true
-  },
-  {
-    "id": "audit-003-positive-2",
-    "prompt": "Define compatibility for the SDK contract",
-    "skill": "api-and-interface-design",
-    "match": true
-  },
-  {
-    "id": "audit-003-negative-1",
-    "prompt": "Pick where to split a private module",
-    "skill": "api-and-interface-design",
-    "match": false
-  },
-  {
-    "id": "audit-003-negative-2",
-    "prompt": "Restyle a button",
-    "skill": "api-and-interface-design",
-    "match": false
-  },
-  {
-    "id": "audit-004-positive-1",
-    "prompt": "Architect this new cache",
-    "skill": "architect",
-    "match": true
-  },
-  {
-    "id": "audit-004-positive-2",
-    "prompt": "Design the ownership of retry state before coding",
-    "skill": "architect",
-    "match": true
-  },
-  {
-    "id": "audit-004-negative-1",
-    "prompt": "Design this banner",
-    "skill": "architect",
-    "match": false
-  },
-  {
-    "id": "audit-004-negative-2",
-    "prompt": "Explain existing retries",
-    "skill": "architect",
-    "match": false
-  },
-  {
-    "id": "audit-005-positive-1",
-    "prompt": "Run an arena for the parser",
-    "skill": "arena",
-    "match": true
-  },
-  {
-    "id": "audit-005-positive-2",
-    "prompt": "Have three agents build competing parsers",
-    "skill": "arena",
-    "match": true
-  },
-  {
-    "id": "audit-005-negative-1",
-    "prompt": "Split unrelated chores",
-    "skill": "arena",
-    "match": false
-  },
-  {
-    "id": "audit-005-negative-2",
-    "prompt": "Get one code review",
-    "skill": "arena",
-    "match": false
-  },
-  {
-    "id": "audit-006-positive-1",
-    "prompt": "Which Matt skill fits a vague idea?",
-    "skill": "ask-matt",
-    "match": true
-  },
-  {
-    "id": "audit-006-positive-2",
-    "prompt": "How do I get from an idea to tickets here?",
-    "skill": "ask-matt",
-    "match": true
-  },
-  {
-    "id": "audit-006-negative-1",
-    "prompt": "Which skill in kstack tests a browser?",
-    "skill": "ask-matt",
-    "match": false
-  },
-  {
-    "id": "audit-006-negative-2",
-    "prompt": "Implement this ticket",
-    "skill": "ask-matt",
-    "match": false
-  },
-  {
-    "id": "audit-007-positive-1",
-    "prompt": "Run an Astra loop on caching",
-    "skill": "astra-loop",
-    "match": true
-  },
-  {
-    "id": "audit-007-positive-2",
-    "prompt": "Think of every possibility for improving this query",
-    "skill": "astra-loop",
-    "match": true
-  },
-  {
-    "id": "audit-007-negative-1",
-    "prompt": "Scale the sample by 100x",
-    "skill": "astra-loop",
-    "match": false
-  },
-  {
-    "id": "audit-007-negative-2",
-    "prompt": "Explain how a loop works",
-    "skill": "astra-loop",
-    "match": false
-  },
-  {
-    "id": "audit-008-positive-1",
-    "prompt": "Audit old agent worktrees",
-    "skill": "audit-agent-worktrees",
-    "match": true
-  },
-  {
-    "id": "audit-008-positive-2",
-    "prompt": "Which loose clones contain unpublished work?",
-    "skill": "audit-agent-worktrees",
-    "match": true
-  },
-  {
-    "id": "audit-008-negative-1",
-    "prompt": "Delete build caches",
-    "skill": "audit-agent-worktrees",
-    "match": false
-  },
-  {
-    "id": "audit-008-negative-2",
-    "prompt": "Create a clean branch",
-    "skill": "audit-agent-worktrees",
-    "match": false
-  },
-  {
-    "id": "audit-009-positive-1",
-    "prompt": "Turn my preferences into a mode skill",
-    "skill": "automate-me",
-    "match": true
-  },
-  {
-    "id": "audit-009-positive-2",
-    "prompt": "Refresh the way my agents work from my past sessions",
-    "skill": "automate-me",
-    "match": true
-  },
-  {
-    "id": "audit-009-negative-1",
-    "prompt": "Automate my CI",
-    "skill": "automate-me",
-    "match": false
-  },
-  {
-    "id": "audit-009-negative-2",
-    "prompt": "Review this one bad reply",
-    "skill": "automate-me",
-    "match": false
-  },
-  {
-    "id": "audit-010-positive-1",
-    "prompt": "Review this CLI for agents",
-    "skill": "axi",
-    "match": true
-  },
-  {
-    "id": "audit-010-positive-2",
-    "prompt": "Make these command results easy for a model to parse",
-    "skill": "axi",
-    "match": true
-  },
-  {
-    "id": "audit-010-negative-1",
-    "prompt": "Review a command for human usability",
-    "skill": "axi",
-    "match": false
-  },
-  {
-    "id": "audit-010-negative-2",
-    "prompt": "Run an existing CLI",
-    "skill": "axi",
-    "match": false
-  },
-  {
-    "id": "audit-011-positive-1",
-    "prompt": "Babysit my pull request",
-    "skill": "babysit-pr",
-    "match": true
-  },
-  {
-    "id": "audit-011-positive-2",
-    "prompt": "Watch the checks and reviews until ready",
-    "skill": "babysit-pr",
-    "match": true
-  },
-  {
-    "id": "audit-011-negative-1",
-    "prompt": "Check once now",
-    "skill": "babysit-pr",
-    "match": false
-  },
-  {
-    "id": "audit-011-negative-2",
-    "prompt": "Create a pull request",
-    "skill": "babysit-pr",
-    "match": false
-  },
-  {
-    "id": "audit-012-positive-1",
-    "prompt": "Vet this benchmark",
-    "skill": "benchmark-checklist",
-    "match": true
-  },
-  {
-    "id": "audit-012-positive-2",
-    "prompt": "Can we trust the reported speedup?",
-    "skill": "benchmark-checklist",
-    "match": true
-  },
-  {
-    "id": "audit-012-negative-1",
-    "prompt": "Find the slow SQL statement",
-    "skill": "benchmark-checklist",
-    "match": false
-  },
-  {
-    "id": "audit-012-negative-2",
-    "prompt": "Price these requests",
-    "skill": "benchmark-checklist",
-    "match": false
-  },
-  {
-    "id": "audit-013-positive-1",
-    "prompt": "Check the blast radius of this API change",
-    "skill": "blast-radius",
-    "match": true
-  },
-  {
-    "id": "audit-013-positive-2",
-    "prompt": "Prove this refactor cannot break other callers",
-    "skill": "blast-radius",
-    "match": true
-  },
-  {
-    "id": "audit-013-negative-1",
-    "prompt": "Review formatting only",
-    "skill": "blast-radius",
-    "match": false
-  },
-  {
-    "id": "audit-013-negative-2",
-    "prompt": "Write release notes",
-    "skill": "blast-radius",
-    "match": false
-  },
-  {
-    "id": "audit-014-positive-1",
-    "prompt": "Say that again plainly",
-    "skill": "bro",
-    "match": true
-  },
-  {
-    "id": "audit-014-positive-2",
-    "prompt": "Restate your last answer without jargon",
-    "skill": "bro",
-    "match": true
-  },
-  {
-    "id": "audit-014-negative-1",
-    "prompt": "Edit my blog post",
-    "skill": "bro",
-    "match": false
-  },
-  {
-    "id": "audit-014-negative-2",
-    "prompt": "Explain my goal back to me",
-    "skill": "bro",
-    "match": false
-  },
-  {
-    "id": "audit-015-positive-1",
-    "prompt": "Debug this page with Chrome DevTools MCP",
-    "skill": "browser-testing-with-devtools",
-    "match": true
-  },
-  {
-    "id": "audit-015-positive-2",
-    "prompt": "Inspect the DOM and console during login",
-    "skill": "browser-testing-with-devtools",
-    "match": true
-  },
-  {
-    "id": "audit-015-negative-1",
-    "prompt": "Write CSS without opening a browser",
-    "skill": "browser-testing-with-devtools",
-    "match": false
-  },
-  {
-    "id": "audit-015-negative-2",
-    "prompt": "Test a backend job",
-    "skill": "browser-testing-with-devtools",
-    "match": false
-  },
-  {
-    "id": "audit-016-positive-1",
-    "prompt": "Catch up on this abandoned branch",
-    "skill": "catch-up",
-    "match": true
-  },
-  {
-    "id": "audit-016-positive-2",
-    "prompt": "Resume and assess whether our patch is obsolete",
-    "skill": "catch-up",
-    "match": true
-  },
-  {
-    "id": "audit-016-negative-1",
-    "prompt": "Catch me up on this chat",
-    "skill": "catch-up",
-    "match": false
-  },
-  {
-    "id": "audit-016-negative-2",
-    "prompt": "Read the incident log",
-    "skill": "catch-up",
-    "match": false
-  },
-  {
-    "id": "audit-017-positive-1",
-    "prompt": "Delegate the work and keep a wiki",
-    "skill": "chief-of-staff",
-    "match": true
-  },
-  {
-    "id": "audit-017-positive-2",
-    "prompt": "Run a chief of staff across these tasks",
-    "skill": "chief-of-staff",
-    "match": true
-  },
-  {
-    "id": "audit-017-negative-1",
-    "prompt": "Summarise my notes",
-    "skill": "chief-of-staff",
-    "match": false
-  },
-  {
-    "id": "audit-017-negative-2",
-    "prompt": "Use just one reviewer",
-    "skill": "chief-of-staff",
-    "match": false
-  },
-  {
-    "id": "audit-018-positive-1",
-    "prompt": "Use chrome-devtools-axi to inspect the page",
-    "skill": "chrome-devtools-axi",
-    "match": true
-  },
-  {
-    "id": "audit-018-positive-2",
-    "prompt": "Take a Chrome screenshot from the terminal",
-    "skill": "chrome-devtools-axi",
-    "match": true
-  },
-  {
-    "id": "audit-018-negative-1",
-    "prompt": "Configure Chrome DevTools MCP only",
-    "skill": "chrome-devtools-axi",
-    "match": false
-  },
-  {
-    "id": "audit-018-negative-2",
-    "prompt": "Parse an HTML file offline",
-    "skill": "chrome-devtools-axi",
-    "match": false
-  },
-  {
-    "id": "audit-019-positive-1",
-    "prompt": "Add a CI quality gate",
-    "skill": "ci-cd-and-automation",
-    "match": true
-  },
-  {
-    "id": "audit-019-positive-2",
-    "prompt": "Configure GitHub Actions for test and deployment",
-    "skill": "ci-cd-and-automation",
-    "match": true
-  },
-  {
-    "id": "audit-019-negative-1",
-    "prompt": "Classify yesterday's red check",
-    "skill": "ci-cd-and-automation",
-    "match": false
-  },
-  {
-    "id": "audit-019-negative-2",
-    "prompt": "Deploy the current build now",
-    "skill": "ci-cd-and-automation",
-    "match": false
-  },
-  {
-    "id": "audit-020-positive-1",
-    "prompt": "Did this change break CI?",
-    "skill": "ci-failure-attribution",
-    "match": true
-  },
-  {
-    "id": "audit-020-positive-2",
-    "prompt": "Determine whether the base already failed",
-    "skill": "ci-failure-attribution",
-    "match": true
-  },
-  {
-    "id": "audit-020-negative-1",
-    "prompt": "Retry a flaky check until green",
-    "skill": "ci-failure-attribution",
-    "match": false
-  },
-  {
-    "id": "audit-020-negative-2",
-    "prompt": "Build a new CI job",
-    "skill": "ci-failure-attribution",
-    "match": false
-  },
-  {
-    "id": "audit-021-positive-1",
-    "prompt": "Hand off to a Claude background agent",
-    "skill": "claude-handoff",
-    "match": true
-  },
-  {
-    "id": "audit-021-positive-2",
-    "prompt": "Start a new Claude session with this task",
-    "skill": "claude-handoff",
-    "match": true
-  },
-  {
-    "id": "audit-021-negative-1",
-    "prompt": "Write a handoff without starting anything",
-    "skill": "claude-handoff",
-    "match": false
-  },
-  {
-    "id": "audit-021-negative-2",
-    "prompt": "Resume the existing worker",
-    "skill": "claude-handoff",
-    "match": false
-  },
-  {
-    "id": "audit-022-positive-1",
-    "prompt": "Review this diff since the release tag",
-    "skill": "code-review",
-    "match": true
-  },
-  {
-    "id": "audit-022-positive-2",
-    "prompt": "Check the branch against our spec and coding rules",
-    "skill": "code-review",
-    "match": true
-  },
-  {
-    "id": "audit-022-negative-1",
-    "prompt": "Review whole-system architecture",
-    "skill": "code-review",
-    "match": false
-  },
-  {
-    "id": "audit-022-negative-2",
-    "prompt": "Write review comments on GitHub",
-    "skill": "code-review",
-    "match": false
-  },
-  {
-    "id": "audit-023-positive-1",
-    "prompt": "Check correctness and maintainability",
-    "skill": "code-review-and-quality",
-    "match": true
-  },
-  {
-    "id": "audit-023-positive-2",
-    "prompt": "Review my unmerged code for quality",
-    "skill": "code-review-and-quality",
-    "match": true
-  },
-  {
-    "id": "audit-023-negative-1",
-    "prompt": "Merge a documentation typo",
-    "skill": "code-review-and-quality",
-    "match": false
-  },
-  {
-    "id": "audit-023-negative-2",
-    "prompt": "Prepare a database migration",
-    "skill": "code-review-and-quality",
-    "match": false
-  },
-  {
-    "id": "audit-024-positive-1",
-    "prompt": "Simplify this working code",
-    "skill": "code-simplification",
-    "match": true
-  },
-  {
-    "id": "audit-024-positive-2",
-    "prompt": "Reduce the complexity without changing behaviour",
-    "skill": "code-simplification",
-    "match": true
-  },
-  {
-    "id": "audit-024-negative-1",
-    "prompt": "Fix incorrect outputs",
-    "skill": "code-simplification",
-    "match": false
-  },
-  {
-    "id": "audit-024-negative-2",
-    "prompt": "Compress the release notes",
-    "skill": "code-simplification",
-    "match": false
-  },
-  {
-    "id": "audit-025-positive-1",
-    "prompt": "Help design a module interface",
-    "skill": "codebase-design",
-    "match": true
-  },
-  {
-    "id": "audit-025-positive-2",
-    "prompt": "Which seam should isolate this service?",
-    "skill": "codebase-design",
-    "match": true
-  },
-  {
-    "id": "audit-025-negative-1",
-    "prompt": "Version our public REST API",
-    "skill": "codebase-design",
-    "match": false
-  },
-  {
-    "id": "audit-025-negative-2",
-    "prompt": "Change the colour palette",
-    "skill": "codebase-design",
-    "match": false
-  },
-  {
-    "id": "audit-026-positive-1",
-    "prompt": "Set our project quality bar",
-    "skill": "constraint-driven-development",
-    "match": true
-  },
-  {
-    "id": "audit-026-positive-2",
-    "prompt": "Decide which checks should block merging",
-    "skill": "constraint-driven-development",
-    "match": true
-  },
-  {
-    "id": "audit-026-negative-1",
-    "prompt": "Run our existing quality checks",
-    "skill": "constraint-driven-development",
-    "match": false
-  },
-  {
-    "id": "audit-026-negative-2",
-    "prompt": "Review this one diff",
-    "skill": "constraint-driven-development",
-    "match": false
-  },
-  {
-    "id": "audit-027-positive-1",
-    "prompt": "Reduce context overload",
-    "skill": "context-engineering",
-    "match": true
-  },
-  {
-    "id": "audit-027-positive-2",
-    "prompt": "Set up project rules for our coding assistant",
-    "skill": "context-engineering",
-    "match": true
-  },
-  {
-    "id": "audit-027-negative-1",
-    "prompt": "Start a new session to answer a trivial question",
-    "skill": "context-engineering",
-    "match": false
-  },
-  {
-    "id": "audit-027-negative-2",
-    "prompt": "Shorten the product headline",
-    "skill": "context-engineering",
-    "match": false
-  },
-  {
-    "id": "audit-028-positive-1",
-    "prompt": "Make our recurring mistakes impossible",
-    "skill": "correct",
-    "match": true
-  },
-  {
-    "id": "audit-028-positive-2",
-    "prompt": "Turn repeated review corrections into checks",
-    "skill": "correct",
-    "match": true
-  },
-  {
-    "id": "audit-028-negative-1",
-    "prompt": "Correct a typo",
-    "skill": "correct",
-    "match": false
-  },
-  {
-    "id": "audit-028-negative-2",
-    "prompt": "Investigate one new crash",
-    "skill": "correct",
-    "match": false
-  },
-  {
-    "id": "audit-029-positive-1",
-    "prompt": "Run a council on this plan",
-    "skill": "council",
-    "match": true
-  },
-  {
-    "id": "audit-029-positive-2",
-    "prompt": "Get three independent provider reviews",
-    "skill": "council",
-    "match": true
-  },
-  {
-    "id": "audit-029-negative-1",
-    "prompt": "Explain a council tax bill",
-    "skill": "council",
-    "match": false
-  },
-  {
-    "id": "audit-029-negative-2",
-    "prompt": "Give your own view only",
-    "skill": "council",
-    "match": false
-  },
-  {
-    "id": "audit-030-positive-1",
-    "prompt": "Create a formal verification skill",
-    "skill": "create-formal-verification-skill",
-    "match": true
-  },
-  {
-    "id": "audit-030-positive-2",
-    "prompt": "Build a project checker for the retry invariant",
-    "skill": "create-formal-verification-skill",
-    "match": true
-  },
-  {
-    "id": "audit-030-negative-1",
-    "prompt": "Check this invariant once",
-    "skill": "create-formal-verification-skill",
-    "match": false
-  },
-  {
-    "id": "audit-030-negative-2",
-    "prompt": "Generate a browser smoke test",
-    "skill": "create-formal-verification-skill",
-    "match": false
-  },
-  {
-    "id": "audit-031-positive-1",
-    "prompt": "Create a verification skill",
-    "skill": "create-verification-skill",
-    "match": true
-  },
-  {
-    "id": "audit-031-positive-2",
-    "prompt": "Make a control CLI for my notes app",
-    "skill": "create-verification-skill",
-    "match": true
-  },
-  {
-    "id": "audit-031-negative-1",
-    "prompt": "Run the existing smoke test",
-    "skill": "create-verification-skill",
-    "match": false
-  },
-  {
-    "id": "audit-031-negative-2",
-    "prompt": "Prove a distributed invariant",
-    "skill": "create-verification-skill",
-    "match": false
-  },
-  {
-    "id": "audit-032-positive-1",
-    "prompt": "Diagnose a broken build",
-    "skill": "debugging-and-error-recovery",
-    "match": true
-  },
-  {
-    "id": "audit-032-positive-2",
-    "prompt": "Recover after a failing change",
-    "skill": "debugging-and-error-recovery",
-    "match": true
-  },
-  {
-    "id": "audit-032-negative-1",
-    "prompt": "Attribute a CI failure to base versus head",
-    "skill": "debugging-and-error-recovery",
-    "match": false
-  },
-  {
-    "id": "audit-032-negative-2",
-    "prompt": "Explain a design pattern",
-    "skill": "debugging-and-error-recovery",
-    "match": false
-  },
-  {
-    "id": "audit-033-positive-1",
-    "prompt": "Get a second opinion from another model",
-    "skill": "delegate-to-model",
-    "match": true
-  },
-  {
-    "id": "audit-033-positive-2",
-    "prompt": "Delegate this parser review to Codex",
-    "skill": "delegate-to-model",
-    "match": true
-  },
-  {
-    "id": "audit-033-negative-1",
-    "prompt": "Compare API prices",
-    "skill": "delegate-to-model",
-    "match": false
-  },
-  {
-    "id": "audit-033-negative-2",
-    "prompt": "Distribute a backlog to a team",
-    "skill": "delegate-to-model",
-    "match": false
-  },
-  {
-    "id": "audit-034-positive-1",
-    "prompt": "Migrate API users off v1",
-    "skill": "deprecation-and-migration",
-    "match": true
-  },
-  {
-    "id": "audit-034-positive-2",
-    "prompt": "Plan a database cutover",
-    "skill": "deprecation-and-migration",
-    "match": true
-  },
-  {
-    "id": "audit-034-negative-1",
-    "prompt": "Rename a private helper with no consumers",
-    "skill": "deprecation-and-migration",
-    "match": false
-  },
-  {
-    "id": "audit-034-negative-2",
-    "prompt": "Write new endpoint docs",
-    "skill": "deprecation-and-migration",
-    "match": false
-  },
-  {
-    "id": "audit-035-positive-1",
-    "prompt": "Diagnose a flaky export failure",
-    "skill": "diagnosing-bugs",
-    "match": true
-  },
-  {
-    "id": "audit-035-positive-2",
-    "prompt": "Debug a slow endpoint",
-    "skill": "diagnosing-bugs",
-    "match": true
-  },
-  {
-    "id": "audit-035-negative-1",
-    "prompt": "Investigate only whether CI broke on this branch",
-    "skill": "diagnosing-bugs",
-    "match": false
-  },
-  {
-    "id": "audit-035-negative-2",
-    "prompt": "Design a new endpoint",
-    "skill": "diagnosing-bugs",
-    "match": false
-  },
-  {
-    "id": "audit-036-positive-1",
-    "prompt": "Write an architecture decision record",
-    "skill": "documentation-and-adrs",
-    "match": true
-  },
-  {
-    "id": "audit-036-positive-2",
-    "prompt": "Compare our docs with the current implementation",
-    "skill": "documentation-and-adrs",
-    "match": true
-  },
-  {
-    "id": "audit-036-negative-1",
-    "prompt": "Define one term in our glossary",
-    "skill": "documentation-and-adrs",
-    "match": false
-  },
-  {
-    "id": "audit-036-negative-2",
-    "prompt": "Implement an API",
-    "skill": "documentation-and-adrs",
-    "match": false
-  },
-  {
-    "id": "audit-037-positive-1",
-    "prompt": "Define what an order means here",
-    "skill": "domain-modeling",
-    "match": true
-  },
-  {
-    "id": "audit-037-positive-2",
-    "prompt": "Reconcile two terms in the glossary",
-    "skill": "domain-modeling",
-    "match": true
-  },
-  {
-    "id": "audit-037-negative-1",
-    "prompt": "Record a tooling ADR unrelated to the domain",
-    "skill": "domain-modeling",
-    "match": false
-  },
-  {
-    "id": "audit-037-negative-2",
-    "prompt": "Generate code docs",
-    "skill": "domain-modeling",
-    "match": false
-  },
-  {
-    "id": "audit-038-positive-1",
-    "prompt": "Cross-examine an architectural assumption",
-    "skill": "doubt-driven-development",
-    "match": true
-  },
-  {
-    "id": "audit-038-positive-2",
-    "prompt": "Get a fresh review of this risky premise",
-    "skill": "doubt-driven-development",
-    "match": true
-  },
-  {
-    "id": "audit-038-negative-1",
-    "prompt": "Decide a minor variable name",
-    "skill": "doubt-driven-development",
-    "match": false
-  },
-  {
-    "id": "audit-038-negative-2",
-    "prompt": "Run our regular tests",
-    "skill": "doubt-driven-development",
-    "match": false
-  },
-  {
-    "id": "audit-039-positive-1",
-    "prompt": "Plan a large unattended migration with an audit trail",
-    "skill": "figure-it-out",
-    "match": true
-  },
-  {
-    "id": "audit-039-positive-2",
-    "prompt": "Create a playbook where none fits",
-    "skill": "figure-it-out",
-    "match": true
-  },
-  {
-    "id": "audit-039-negative-1",
+    "id": "6953d28f-27fb-4f95-8509-15fd44d24b28",
     "prompt": "Use the existing bug playbook",
-    "skill": "figure-it-out",
-    "match": false
+    "skill": "figure-it-out"
   },
   {
-    "id": "audit-039-negative-2",
-    "prompt": "Tell me the current version",
-    "skill": "figure-it-out",
-    "match": false
-  },
-  {
-    "id": "audit-040-positive-1",
-    "prompt": "File a pull request for this branch",
-    "skill": "file-pr",
-    "match": true
-  },
-  {
-    "id": "audit-040-positive-2",
-    "prompt": "Create a draft for my patch",
-    "skill": "file-pr",
-    "match": true
-  },
-  {
-    "id": "audit-040-negative-1",
-    "prompt": "Draft only the body text",
-    "skill": "file-pr",
-    "match": false
-  },
-  {
-    "id": "audit-040-negative-2",
-    "prompt": "Review my branch",
-    "skill": "file-pr",
-    "match": false
-  },
-  {
-    "id": "audit-041-positive-1",
-    "prompt": "This test sometimes times out",
-    "skill": "flaky-test-investigation",
-    "match": true
-  },
-  {
-    "id": "audit-041-positive-2",
-    "prompt": "It passes alone but fails on CI",
-    "skill": "flaky-test-investigation",
-    "match": true
-  },
-  {
-    "id": "audit-041-negative-1",
-    "prompt": "Explain a deterministic type error",
-    "skill": "flaky-test-investigation",
-    "match": false
-  },
-  {
-    "id": "audit-041-negative-2",
-    "prompt": "Increase the timeout",
-    "skill": "flaky-test-investigation",
-    "match": false
-  },
-  {
-    "id": "audit-042-positive-1",
-    "prompt": "Model-check this retry protocol",
-    "skill": "formal-verification",
-    "match": true
-  },
-  {
-    "id": "audit-042-positive-2",
-    "prompt": "Pick a verification method for concurrent writes",
-    "skill": "formal-verification",
-    "match": true
-  },
-  {
-    "id": "audit-042-negative-1",
-    "prompt": "Run one ordinary unit test",
-    "skill": "formal-verification",
-    "match": false
-  },
-  {
-    "id": "audit-042-negative-2",
-    "prompt": "Create a reusable proof skill",
-    "skill": "formal-verification",
-    "match": false
-  },
-  {
-    "id": "audit-043-positive-1",
-    "prompt": "Build a responsive settings page",
-    "skill": "frontend-ui-engineering",
-    "match": true
-  },
-  {
-    "id": "audit-043-positive-2",
-    "prompt": "Make the menu keyboard accessible",
-    "skill": "frontend-ui-engineering",
-    "match": true
-  },
-  {
-    "id": "audit-043-negative-1",
-    "prompt": "Profile a slow database",
-    "skill": "frontend-ui-engineering",
-    "match": false
-  },
-  {
-    "id": "audit-043-negative-2",
-    "prompt": "Write marketing copy",
-    "skill": "frontend-ui-engineering",
-    "match": false
-  },
-  {
-    "id": "audit-044-positive-1",
-    "prompt": "Full send this approved patch",
-    "skill": "full-send",
-    "match": true
-  },
-  {
-    "id": "audit-044-positive-2",
-    "prompt": "Take this change through merge once green",
-    "skill": "full-send",
-    "match": true
-  },
-  {
-    "id": "audit-044-negative-1",
-    "prompt": "Explain what full send means",
-    "skill": "full-send",
-    "match": false
-  },
-  {
-    "id": "audit-044-negative-2",
-    "prompt": "Prepare a draft only",
-    "skill": "full-send",
-    "match": false
-  },
-  {
-    "id": "audit-045-positive-1",
-    "prompt": "Full stop this patch at ready",
-    "skill": "full-stop",
-    "match": true
-  },
-  {
-    "id": "audit-045-positive-2",
-    "prompt": "Get this ready for my merge and stop",
-    "skill": "full-stop",
-    "match": true
-  },
-  {
-    "id": "audit-045-negative-1",
-    "prompt": "Do not change anything. Full stop.",
-    "skill": "full-stop",
-    "match": false
-  },
-  {
-    "id": "audit-045-negative-2",
-    "prompt": "Stop the server",
-    "skill": "full-stop",
-    "match": false
-  },
-  {
-    "id": "audit-046-positive-1",
-    "prompt": "Use gh-axi to read the review",
-    "skill": "gh-axi",
-    "match": true
-  },
-  {
-    "id": "audit-046-positive-2",
-    "prompt": "List repository checks on GitHub",
-    "skill": "gh-axi",
-    "match": true
-  },
-  {
-    "id": "audit-046-negative-1",
-    "prompt": "Use GitLab issues",
-    "skill": "gh-axi",
-    "match": false
-  },
-  {
-    "id": "audit-046-negative-2",
-    "prompt": "Review a local diff only",
-    "skill": "gh-axi",
-    "match": false
-  },
-  {
-    "id": "audit-047-positive-1",
-    "prompt": "Block destructive Git commands in Claude Code",
-    "skill": "git-guardrails-claude-code",
-    "match": true
-  },
-  {
-    "id": "audit-047-positive-2",
-    "prompt": "Prevent Claude from pushing",
-    "skill": "git-guardrails-claude-code",
-    "match": true
-  },
-  {
-    "id": "audit-047-negative-1",
-    "prompt": "Review Git history",
-    "skill": "git-guardrails-claude-code",
-    "match": false
-  },
-  {
-    "id": "audit-047-negative-2",
-    "prompt": "Reset a feature branch",
-    "skill": "git-guardrails-claude-code",
-    "match": false
-  },
-  {
-    "id": "audit-048-positive-1",
-    "prompt": "Split a mixed working tree into commits",
-    "skill": "git-workflow-and-versioning",
-    "match": true
-  },
-  {
-    "id": "audit-048-positive-2",
-    "prompt": "Choose a versioning workflow",
-    "skill": "git-workflow-and-versioning",
-    "match": true
-  },
-  {
-    "id": "audit-048-negative-1",
-    "prompt": "Fix a typo without touching Git",
-    "skill": "git-workflow-and-versioning",
-    "match": false
-  },
-  {
-    "id": "audit-048-negative-2",
-    "prompt": "Explain the running API",
-    "skill": "git-workflow-and-versioning",
-    "match": false
-  },
-  {
-    "id": "audit-049-positive-1",
-    "prompt": "Start GNHF for this approved task",
-    "skill": "gnhf",
-    "match": true
-  },
-  {
-    "id": "audit-049-positive-2",
-    "prompt": "Supervise an active GNHF run",
-    "skill": "gnhf",
-    "match": true
-  },
-  {
-    "id": "audit-049-negative-1",
-    "prompt": "I am going to sleep, stop work",
-    "skill": "gnhf",
-    "match": false
-  },
-  {
-    "id": "audit-049-negative-2",
-    "prompt": "Review a finished patch once",
-    "skill": "gnhf",
-    "match": false
-  },
-  {
-    "id": "audit-050-positive-1",
-    "prompt": "Grill me on this plan",
-    "skill": "grill-me",
-    "match": true
-  },
-  {
-    "id": "audit-050-positive-2",
-    "prompt": "Challenge the choices in my design",
-    "skill": "grill-me",
-    "match": true
-  },
-  {
-    "id": "audit-050-negative-1",
-    "prompt": "Write an ADR as we talk",
-    "skill": "grill-me",
-    "match": false
-  },
-  {
-    "id": "audit-050-negative-2",
-    "prompt": "Review only the implementation",
-    "skill": "grill-me",
-    "match": false
-  },
-  {
-    "id": "audit-051-positive-1",
-    "prompt": "Grill me and maintain the glossary",
-    "skill": "grill-with-docs",
-    "match": true
-  },
-  {
-    "id": "audit-051-positive-2",
-    "prompt": "Interrogate the design and save ADRs",
-    "skill": "grill-with-docs",
-    "match": true
-  },
-  {
-    "id": "audit-051-negative-1",
-    "prompt": "Question the plan without edits",
-    "skill": "grill-with-docs",
-    "match": false
-  },
-  {
-    "id": "audit-051-negative-2",
-    "prompt": "Review the existing ADR silently",
-    "skill": "grill-with-docs",
-    "match": false
-  },
-  {
-    "id": "audit-052-positive-1",
-    "prompt": "Grill me about the API design",
-    "skill": "grilling",
-    "match": true
-  },
-  {
-    "id": "audit-052-positive-2",
-    "prompt": "Challenge my assumptions before we build",
-    "skill": "grilling",
-    "match": true
-  },
-  {
-    "id": "audit-052-negative-1",
-    "prompt": "Suggest a barbecue grill",
-    "skill": "grilling",
-    "match": false
-  },
-  {
-    "id": "audit-052-negative-2",
-    "prompt": "Write a specification from settled answers",
-    "skill": "grilling",
-    "match": false
-  },
-  {
-    "id": "audit-053-positive-1",
-    "prompt": "Write a handoff for the next agent",
-    "skill": "handoff",
-    "match": true
-  },
-  {
-    "id": "audit-053-positive-2",
-    "prompt": "Summarise this chat so another session can continue",
-    "skill": "handoff",
-    "match": true
-  },
-  {
-    "id": "audit-053-negative-1",
-    "prompt": "Launch a new agent now",
-    "skill": "handoff",
-    "match": false
-  },
-  {
-    "id": "audit-053-negative-2",
-    "prompt": "Tell me today's progress",
-    "skill": "handoff",
-    "match": false
-  },
-  {
-    "id": "audit-054-positive-1",
-    "prompt": "Hill climb the query time",
-    "skill": "hill-climb",
-    "match": true
-  },
-  {
-    "id": "audit-054-positive-2",
-    "prompt": "Run four independent reviews against a latency target",
-    "skill": "hill-climb",
-    "match": true
-  },
-  {
-    "id": "audit-054-negative-1",
-    "prompt": "Plan a hill climb route",
-    "skill": "hill-climb",
-    "match": false
-  },
-  {
-    "id": "audit-054-negative-2",
-    "prompt": "Give one informal review",
-    "skill": "hill-climb",
-    "match": false
-  },
-  {
-    "id": "audit-055-positive-1",
-    "prompt": "How does sign-in work?",
-    "skill": "how",
-    "match": true
-  },
-  {
-    "id": "audit-055-positive-2",
-    "prompt": "Where does this validation belong?",
-    "skill": "how",
-    "match": true
-  },
-  {
-    "id": "audit-055-negative-1",
-    "prompt": "Why did the team choose this library?",
-    "skill": "how",
-    "match": false
-  },
-  {
-    "id": "audit-055-negative-2",
-    "prompt": "Rewrite the validator",
-    "skill": "how",
-    "match": false
-  },
-  {
-    "id": "audit-056-positive-1",
-    "prompt": "Help refine my vague product idea",
-    "skill": "idea-refine",
-    "match": true
-  },
-  {
-    "id": "audit-056-positive-2",
-    "prompt": "Explore several approaches then narrow them",
-    "skill": "idea-refine",
-    "match": true
-  },
-  {
-    "id": "audit-056-negative-1",
-    "prompt": "Implement an agreed spec",
-    "skill": "idea-refine",
-    "match": false
-  },
-  {
-    "id": "audit-056-negative-2",
-    "prompt": "Copyedit a press release",
-    "skill": "idea-refine",
-    "match": false
-  },
-  {
-    "id": "audit-057-positive-1",
-    "prompt": "Implement this ticket",
-    "skill": "implement",
-    "match": true
-  },
-  {
-    "id": "audit-057-positive-2",
-    "prompt": "Code the agreed spec directly",
-    "skill": "implement",
-    "match": true
-  },
-  {
-    "id": "audit-057-negative-1",
-    "prompt": "Coordinate parallel execution of a ticket graph",
-    "skill": "implement",
-    "match": false
-  },
-  {
-    "id": "audit-057-negative-2",
-    "prompt": "Write a spec",
-    "skill": "implement",
-    "match": false
-  },
-  {
-    "id": "audit-058-positive-1",
-    "prompt": "Implement the tickets from to-spec",
-    "skill": "implement-spec",
-    "match": true
-  },
-  {
-    "id": "audit-058-positive-2",
-    "prompt": "Coordinate dependent tickets into one integration branch",
-    "skill": "implement-spec",
-    "match": true
-  },
-  {
-    "id": "audit-058-negative-1",
-    "prompt": "Code this small standalone ticket",
-    "skill": "implement-spec",
-    "match": false
-  },
-  {
-    "id": "audit-058-negative-2",
-    "prompt": "Break the spec into tickets",
-    "skill": "implement-spec",
-    "match": false
-  },
-  {
-    "id": "audit-059-positive-1",
-    "prompt": "Find deeper modules in this repo",
-    "skill": "improve-codebase-architecture",
-    "match": true
-  },
-  {
-    "id": "audit-059-positive-2",
-    "prompt": "Produce an HTML architecture improvement report",
-    "skill": "improve-codebase-architecture",
-    "match": true
-  },
-  {
-    "id": "audit-059-negative-1",
-    "prompt": "Explain one function",
-    "skill": "improve-codebase-architecture",
-    "match": false
-  },
-  {
-    "id": "audit-059-negative-2",
-    "prompt": "Fix a layout bug",
-    "skill": "improve-codebase-architecture",
-    "match": false
-  },
-  {
-    "id": "audit-060-positive-1",
-    "prompt": "Tell me what you think I want",
-    "skill": "in-your-own-words",
-    "match": true
-  },
-  {
-    "id": "audit-060-positive-2",
-    "prompt": "Restate my problem in your own words",
-    "skill": "in-your-own-words",
-    "match": true
-  },
-  {
-    "id": "audit-060-negative-1",
-    "prompt": "Simplify your last technical answer",
-    "skill": "in-your-own-words",
-    "match": false
-  },
-  {
-    "id": "audit-060-negative-2",
-    "prompt": "Implement the proposal",
-    "skill": "in-your-own-words",
-    "match": false
-  },
-  {
-    "id": "audit-061-positive-1",
-    "prompt": "Implement this in thin slices",
-    "skill": "incremental-implementation",
-    "match": true
-  },
-  {
-    "id": "audit-061-positive-2",
-    "prompt": "Pick up the next task from the plan",
-    "skill": "incremental-implementation",
-    "match": true
-  },
-  {
-    "id": "audit-061-negative-1",
-    "prompt": "Change a spelling in two files",
-    "skill": "incremental-implementation",
-    "match": false
-  },
-  {
-    "id": "audit-061-negative-2",
-    "prompt": "Publish the backlog",
-    "skill": "incremental-implementation",
-    "match": false
-  },
-  {
-    "id": "audit-062-positive-1",
-    "prompt": "Interrogate this design",
-    "skill": "interrogate",
-    "match": true
-  },
-  {
-    "id": "audit-062-positive-2",
-    "prompt": "Try to disprove this patch with independent reviews",
-    "skill": "interrogate",
-    "match": true
-  },
-  {
-    "id": "audit-062-negative-1",
-    "prompt": "Explain a database interrogation tool",
-    "skill": "interrogate",
-    "match": false
-  },
-  {
-    "id": "audit-062-negative-2",
-    "prompt": "Generate competing implementations",
-    "skill": "interrogate",
-    "match": false
-  },
-  {
-    "id": "audit-063-positive-1",
-    "prompt": "Interview me about what I need",
-    "skill": "interview-me",
-    "match": true
-  },
-  {
-    "id": "audit-063-positive-2",
-    "prompt": "Ask one question at a time to clarify the feature",
-    "skill": "interview-me",
-    "match": true
-  },
-  {
-    "id": "audit-063-negative-1",
-    "prompt": "Challenge an already agreed architecture",
-    "skill": "interview-me",
-    "match": false
-  },
-  {
-    "id": "audit-063-negative-2",
-    "prompt": "Build the agreed feature",
-    "skill": "interview-me",
-    "match": false
-  },
-  {
-    "id": "audit-064-positive-1",
-    "prompt": "Catch me up on this chat",
-    "skill": "ketchup",
-    "match": true
-  },
-  {
-    "id": "audit-064-positive-2",
-    "prompt": "What changed since I last wrote and what needs me?",
-    "skill": "ketchup",
-    "match": true
-  },
-  {
-    "id": "audit-064-negative-1",
-    "prompt": "Check live repository status",
-    "skill": "ketchup",
-    "match": false
-  },
-  {
-    "id": "audit-064-negative-2",
-    "prompt": "Rebase the branch",
-    "skill": "ketchup",
-    "match": false
-  },
-  {
-    "id": "audit-065-positive-1",
-    "prompt": "Give me a ketchup video",
-    "skill": "ketchup-video",
-    "match": true
-  },
-  {
-    "id": "audit-065-positive-2",
-    "prompt": "Summarise this chat in subtitled slides",
-    "skill": "ketchup-video",
-    "match": true
-  },
-  {
-    "id": "audit-065-negative-1",
-    "prompt": "Give me a plain text recap",
-    "skill": "ketchup-video",
-    "match": false
-  },
-  {
-    "id": "audit-065-negative-2",
-    "prompt": "Edit a marketing film",
-    "skill": "ketchup-video",
-    "match": false
-  },
-  {
-    "id": "audit-066-positive-1",
-    "prompt": "Make an annotatable HTML review board",
-    "skill": "lavish",
-    "match": true
-  },
-  {
-    "id": "audit-066-positive-2",
-    "prompt": "Let me mark up the design in Lavish",
-    "skill": "lavish",
-    "match": true
-  },
-  {
-    "id": "audit-066-negative-1",
-    "prompt": "Give a complex answer in plain text",
-    "skill": "lavish",
-    "match": false
-  },
-  {
-    "id": "audit-066-negative-2",
-    "prompt": "Generate a static JSON report",
-    "skill": "lavish",
-    "match": false
-  },
-  {
-    "id": "audit-067-positive-1",
-    "prompt": "Reply to this reviewer on GitHub",
-    "skill": "leaving-pr-comments",
-    "match": true
-  },
-  {
-    "id": "audit-067-positive-2",
-    "prompt": "Leave an inline pull request comment",
-    "skill": "leaving-pr-comments",
-    "match": true
-  },
-  {
-    "id": "audit-067-negative-1",
-    "prompt": "Add a comment to a GitHub issue with a required template",
-    "skill": "leaving-pr-comments",
-    "match": false
-  },
-  {
-    "id": "audit-067-negative-2",
-    "prompt": "Write the pull request body",
-    "skill": "leaving-pr-comments",
-    "match": false
-  },
-  {
-    "id": "audit-068-positive-1",
-    "prompt": "Interview me about a weekly workflow",
-    "skill": "loop-me",
-    "match": true
-  },
-  {
-    "id": "audit-068-positive-2",
-    "prompt": "Design a recurring invoice review loop",
-    "skill": "loop-me",
-    "match": true
-  },
-  {
-    "id": "audit-068-negative-1",
-    "prompt": "Run the loop now",
-    "skill": "loop-me",
-    "match": false
-  },
-  {
-    "id": "audit-068-negative-2",
-    "prompt": "Decide an API name",
-    "skill": "loop-me",
-    "match": false
-  },
-  {
-    "id": "audit-069-positive-1",
-    "prompt": "Measure what is taking Mac storage",
-    "skill": "mac-disk-cleanup",
-    "match": true
-  },
-  {
-    "id": "audit-069-positive-2",
-    "prompt": "Help reclaim rebuildable caches",
-    "skill": "mac-disk-cleanup",
-    "match": true
-  },
-  {
-    "id": "audit-069-negative-1",
-    "prompt": "Remove old agent worktrees only",
-    "skill": "mac-disk-cleanup",
-    "match": false
-  },
-  {
-    "id": "audit-069-negative-2",
-    "prompt": "Clean a Linux server",
-    "skill": "mac-disk-cleanup",
-    "match": false
-  },
-  {
-    "id": "audit-070-positive-1",
-    "prompt": "Update our proof after a transaction change",
-    "skill": "maintain-formal-verification-skill",
-    "match": true
-  },
-  {
-    "id": "audit-070-positive-2",
-    "prompt": "Detect drift in the model and harness",
-    "skill": "maintain-formal-verification-skill",
-    "match": true
-  },
-  {
-    "id": "audit-070-negative-1",
-    "prompt": "Build the first checker",
-    "skill": "maintain-formal-verification-skill",
-    "match": false
-  },
-  {
-    "id": "audit-070-negative-2",
-    "prompt": "Change the product to make a proof pass",
-    "skill": "maintain-formal-verification-skill",
-    "match": false
-  },
-  {
-    "id": "audit-071-positive-1",
-    "prompt": "Audit our existing feature map",
-    "skill": "maintain-verification-skill",
-    "match": true
-  },
-  {
-    "id": "audit-071-positive-2",
-    "prompt": "Update the verification driver after a UI change",
-    "skill": "maintain-verification-skill",
-    "match": true
-  },
-  {
-    "id": "audit-071-negative-1",
-    "prompt": "Start a new verification skill",
-    "skill": "maintain-verification-skill",
-    "match": false
-  },
-  {
-    "id": "audit-071-negative-2",
-    "prompt": "Run one smoke test",
-    "skill": "maintain-verification-skill",
-    "match": false
-  },
-  {
-    "id": "audit-072-positive-1",
-    "prompt": "Build a Grok Bot webhook dashboard",
-    "skill": "make-bot-ui",
-    "match": true
-  },
-  {
-    "id": "audit-072-positive-2",
-    "prompt": "Expose our bot controls on the tailnet",
-    "skill": "make-bot-ui",
-    "match": true
-  },
-  {
-    "id": "audit-072-negative-1",
-    "prompt": "Make a static dashboard",
-    "skill": "make-bot-ui",
-    "match": false
-  },
-  {
-    "id": "audit-072-negative-2",
-    "prompt": "Send a Slack message",
-    "skill": "make-bot-ui",
-    "match": false
-  },
-  {
-    "id": "audit-073-positive-1",
-    "prompt": "Migrate test casts to Shoehorn",
-    "skill": "migrate-to-shoehorn",
-    "match": true
-  },
-  {
-    "id": "audit-073-positive-2",
-    "prompt": "Replace partial test objects cast with as",
-    "skill": "migrate-to-shoehorn",
-    "match": true
-  },
-  {
-    "id": "audit-073-negative-1",
-    "prompt": "Replace production casts",
-    "skill": "migrate-to-shoehorn",
-    "match": false
-  },
-  {
-    "id": "audit-073-negative-2",
-    "prompt": "Install a generic test runner",
-    "skill": "migrate-to-shoehorn",
-    "match": false
-  },
-  {
-    "id": "audit-074-positive-1",
-    "prompt": "Rebase this pull request",
-    "skill": "modernize",
-    "match": true
-  },
-  {
-    "id": "audit-074-positive-2",
-    "prompt": "Modernize the old patch for current main",
-    "skill": "modernize",
-    "match": true
-  },
-  {
-    "id": "audit-074-negative-1",
-    "prompt": "Modernize our CSS",
-    "skill": "modernize",
-    "match": false
-  },
-  {
-    "id": "audit-074-negative-2",
-    "prompt": "Resolve my current conflict only",
-    "skill": "modernize",
-    "match": false
-  },
-  {
-    "id": "audit-075-positive-1",
-    "prompt": "Run Comment Sicko on this branch",
-    "skill": "no-comments",
-    "match": true
-  },
-  {
-    "id": "audit-075-positive-2",
-    "prompt": "Find stale comments and encode real constraints",
-    "skill": "no-comments",
-    "match": true
-  },
-  {
-    "id": "audit-075-negative-1",
-    "prompt": "Add a design comment",
-    "skill": "no-comments",
-    "match": false
-  },
-  {
-    "id": "audit-075-negative-2",
-    "prompt": "Write a GitHub review reply",
-    "skill": "no-comments",
-    "match": false
-  },
-  {
-    "id": "audit-076-positive-1",
-    "prompt": "Run no-mistakes for this commit",
-    "skill": "no-mistakes",
-    "match": true
-  },
-  {
-    "id": "audit-076-positive-2",
-    "prompt": "Continue the existing pipeline at its gate",
-    "skill": "no-mistakes",
-    "match": true
-  },
-  {
-    "id": "audit-076-negative-1",
-    "prompt": "Run local tests only",
-    "skill": "no-mistakes",
-    "match": false
-  },
-  {
-    "id": "audit-076-negative-2",
-    "prompt": "Explain a Git conflict",
-    "skill": "no-mistakes",
-    "match": false
-  },
-  {
-    "id": "audit-077-positive-1",
-    "prompt": "Prune unnecessary agent rules by ablation",
-    "skill": "no-prose",
-    "match": true
-  },
-  {
-    "id": "audit-077-positive-2",
-    "prompt": "Replace enforceable instructions with lint checks",
-    "skill": "no-prose",
-    "match": true
-  },
-  {
-    "id": "audit-077-negative-1",
-    "prompt": "Copyedit a user guide",
-    "skill": "no-prose",
-    "match": false
-  },
-  {
-    "id": "audit-077-negative-2",
-    "prompt": "Remove source comments",
-    "skill": "no-prose",
-    "match": false
-  },
-  {
-    "id": "audit-078-positive-1",
-    "prompt": "Add traces to the payment queue",
-    "skill": "observability-and-instrumentation",
-    "match": true
-  },
-  {
-    "id": "audit-078-positive-2",
-    "prompt": "Design alerts for failed retries",
-    "skill": "observability-and-instrumentation",
-    "match": true
-  },
-  {
-    "id": "audit-078-negative-1",
-    "prompt": "Deploy an already instrumented service",
-    "skill": "observability-and-instrumentation",
-    "match": false
-  },
-  {
-    "id": "audit-078-negative-2",
-    "prompt": "Profile a slow function",
-    "skill": "observability-and-instrumentation",
-    "match": false
-  },
-  {
-    "id": "audit-079-positive-1",
-    "prompt": "List OpenRouter model prices",
-    "skill": "openrouter",
-    "match": true
-  },
-  {
-    "id": "audit-079-positive-2",
-    "prompt": "Compare two models via OpenRouter",
-    "skill": "openrouter",
-    "match": true
-  },
-  {
-    "id": "audit-079-negative-1",
-    "prompt": "Compare two local model files",
-    "skill": "openrouter",
-    "match": false
-  },
-  {
-    "id": "audit-079-negative-2",
-    "prompt": "Explain routing in Next.js",
-    "skill": "openrouter",
-    "match": false
-  },
-  {
-    "id": "audit-080-positive-1",
-    "prompt": "Improve our page load time",
-    "skill": "performance-optimization",
-    "match": true
-  },
-  {
-    "id": "audit-080-positive-2",
-    "prompt": "Find why SQL requests run slowly",
-    "skill": "performance-optimization",
-    "match": true
-  },
-  {
-    "id": "audit-080-negative-1",
-    "prompt": "Vet an existing benchmark report",
-    "skill": "performance-optimization",
-    "match": false
-  },
-  {
-    "id": "audit-080-negative-2",
-    "prompt": "Rewrite the UI copy",
-    "skill": "performance-optimization",
-    "match": false
-  },
-  {
-    "id": "audit-081-positive-1",
-    "prompt": "Break this spec into tasks",
-    "skill": "planning-and-task-breakdown",
-    "match": true
-  },
-  {
-    "id": "audit-081-positive-2",
-    "prompt": "Find dependencies and order the work",
-    "skill": "planning-and-task-breakdown",
-    "match": true
-  },
-  {
-    "id": "audit-081-negative-1",
-    "prompt": "Publish tickets to the issue tracker",
-    "skill": "planning-and-task-breakdown",
-    "match": false
-  },
-  {
-    "id": "audit-081-negative-2",
-    "prompt": "Implement a one-line fix",
-    "skill": "planning-and-task-breakdown",
-    "match": false
-  },
-  {
-    "id": "audit-082-positive-1",
-    "prompt": "Which pstack playbook fits a UI regression?",
-    "skill": "poteto-help",
-    "match": true
-  },
-  {
-    "id": "audit-082-positive-2",
-    "prompt": "Help me configure poteto-mode",
-    "skill": "poteto-help",
-    "match": true
-  },
-  {
-    "id": "audit-082-negative-1",
-    "prompt": "Which kstack tool checks GitHub quota?",
-    "skill": "poteto-help",
-    "match": false
-  },
-  {
-    "id": "audit-082-negative-2",
-    "prompt": "Write a test",
-    "skill": "poteto-help",
-    "match": false
-  },
-  {
-    "id": "audit-083-positive-1",
-    "prompt": "Use poteto-mode for this task",
-    "skill": "poteto-mode",
-    "match": true
-  },
-  {
-    "id": "audit-083-positive-2",
-    "prompt": "Follow the poteto style while coding",
-    "skill": "poteto-mode",
-    "match": true
-  },
-  {
-    "id": "audit-083-negative-1",
-    "prompt": "Explain a potato recipe",
-    "skill": "poteto-mode",
-    "match": false
-  },
-  {
-    "id": "audit-083-negative-2",
-    "prompt": "Apply one formatting rule",
-    "skill": "poteto-mode",
-    "match": false
-  },
-  {
-    "id": "audit-084-positive-1",
-    "prompt": "Write the pull request body",
-    "skill": "pr",
-    "match": true
-  },
-  {
-    "id": "audit-084-positive-2",
-    "prompt": "Draft the evidence and rollback-risk sections",
-    "skill": "pr",
-    "match": true
-  },
-  {
-    "id": "audit-084-negative-1",
-    "prompt": "Open the pull request",
-    "skill": "pr",
-    "match": false
-  },
-  {
-    "id": "audit-084-negative-2",
-    "prompt": "Reply to a reviewer",
-    "skill": "pr",
-    "match": false
-  },
-  {
-    "id": "audit-085-positive-1",
-    "prompt": "Attach UI proof to the pull request",
-    "skill": "pr-proof-images",
-    "match": true
-  },
-  {
-    "id": "audit-085-positive-2",
-    "prompt": "Recover a failed GitHub screenshot upload",
-    "skill": "pr-proof-images",
-    "match": true
-  },
-  {
-    "id": "audit-085-negative-1",
-    "prompt": "Record test output only",
-    "skill": "pr-proof-images",
-    "match": false
-  },
-  {
-    "id": "audit-085-negative-2",
-    "prompt": "Capture a personal photo",
-    "skill": "pr-proof-images",
-    "match": false
-  },
-  {
-    "id": "audit-086-positive-1",
-    "prompt": "Two fixes failed the same check. Test our premise",
-    "skill": "principle-attack-the-premise",
-    "match": true
-  },
-  {
-    "id": "audit-086-positive-2",
-    "prompt": "Challenge the assumption behind these failed retries",
-    "skill": "principle-attack-the-premise",
-    "match": true
-  },
-  {
-    "id": "audit-086-negative-1",
-    "prompt": "Run the first reproduction",
-    "skill": "principle-attack-the-premise",
-    "match": false
-  },
-  {
-    "id": "audit-086-negative-2",
-    "prompt": "Try a new colour",
-    "skill": "principle-attack-the-premise",
-    "match": false
-  },
-  {
-    "id": "audit-087-positive-1",
-    "prompt": "Place validation for an API adapter",
-    "skill": "principle-boundary-discipline",
-    "match": true
-  },
-  {
-    "id": "audit-087-positive-2",
-    "prompt": "Decide where to parse CLI input",
-    "skill": "principle-boundary-discipline",
-    "match": true
-  },
-  {
-    "id": "audit-087-negative-1",
-    "prompt": "Check an internal mutable invariant",
-    "skill": "principle-boundary-discipline",
-    "match": false
-  },
-  {
-    "id": "audit-087-negative-2",
-    "prompt": "Write a CSS adapter",
-    "skill": "principle-boundary-discipline",
-    "match": false
-  },
-  {
-    "id": "audit-088-positive-1",
-    "prompt": "Automate this repeated edit",
-    "skill": "principle-build-the-lever",
-    "match": true
-  },
-  {
-    "id": "audit-088-positive-2",
-    "prompt": "Make a rerunnable proof script for a sweep",
-    "skill": "principle-build-the-lever",
-    "match": true
-  },
-  {
-    "id": "audit-088-negative-1",
-    "prompt": "Handle one nontrivial but unique investigation",
-    "skill": "principle-build-the-lever",
-    "match": false
-  },
-  {
-    "id": "audit-088-negative-2",
-    "prompt": "Explain a method",
-    "skill": "principle-build-the-lever",
-    "match": false
-  },
-  {
-    "id": "audit-089-positive-1",
-    "prompt": "Turn repeated instructions into an enforced rule",
-    "skill": "principle-encode-lessons-in-structure",
-    "match": true
-  },
-  {
-    "id": "audit-089-positive-2",
-    "prompt": "Replace a recurring review warning with a lint",
-    "skill": "principle-encode-lessons-in-structure",
-    "match": true
-  },
-  {
-    "id": "audit-089-negative-1",
-    "prompt": "Explain an unfamiliar rule",
-    "skill": "principle-encode-lessons-in-structure",
-    "match": false
-  },
-  {
-    "id": "audit-089-negative-2",
-    "prompt": "Write product guidance",
-    "skill": "principle-encode-lessons-in-structure",
-    "match": false
-  },
-  {
-    "id": "audit-090-positive-1",
-    "prompt": "Prototype competing first-use interactions",
-    "skill": "principle-exhaust-the-design-space",
-    "match": true
-  },
-  {
-    "id": "audit-090-positive-2",
-    "prompt": "Compare designs for an unprecedented architecture",
-    "skill": "principle-exhaust-the-design-space",
-    "match": true
-  },
-  {
-    "id": "audit-090-negative-1",
-    "prompt": "Change one button label",
-    "skill": "principle-exhaust-the-design-space",
-    "match": false
-  },
-  {
-    "id": "audit-090-negative-2",
-    "prompt": "Review an existing benchmark",
-    "skill": "principle-exhaust-the-design-space",
-    "match": false
-  },
-  {
-    "id": "audit-091-positive-1",
-    "prompt": "Decide which controls to cut",
-    "skill": "principle-experience-first",
-    "match": true
-  },
-  {
-    "id": "audit-091-positive-2",
-    "prompt": "Trade feature breadth for a polished onboarding flow",
-    "skill": "principle-experience-first",
-    "match": true
-  },
-  {
-    "id": "audit-091-negative-1",
-    "prompt": "Fix an internal import cycle",
-    "skill": "principle-experience-first",
-    "match": false
-  },
-  {
-    "id": "audit-091-negative-2",
-    "prompt": "Benchmark the database",
-    "skill": "principle-experience-first",
-    "match": false
-  },
-  {
-    "id": "audit-092-positive-1",
-    "prompt": "Explain our evaluation score increase",
-    "skill": "principle-explain-the-number",
-    "match": true
-  },
-  {
-    "id": "audit-092-positive-2",
-    "prompt": "Check whether a latency gain is real",
-    "skill": "principle-explain-the-number",
-    "match": true
-  },
-  {
-    "id": "audit-092-negative-1",
-    "prompt": "Format a currency value",
-    "skill": "principle-explain-the-number",
-    "match": false
-  },
-  {
-    "id": "audit-092-negative-2",
-    "prompt": "Estimate a future budget",
-    "skill": "principle-explain-the-number",
-    "match": false
-  },
-  {
-    "id": "audit-093-positive-1",
-    "prompt": "Find the root cause of this crash",
-    "skill": "principle-fix-root-causes",
-    "match": true
-  },
-  {
-    "id": "audit-093-positive-2",
-    "prompt": "Decide whether a guard hides an invalid state",
-    "skill": "principle-fix-root-causes",
-    "match": true
-  },
-  {
-    "id": "audit-093-negative-1",
-    "prompt": "Debug a flaky assertion in detail",
-    "skill": "principle-fix-root-causes",
-    "match": false
-  },
-  {
-    "id": "audit-093-negative-2",
-    "prompt": "Write a new endpoint",
-    "skill": "principle-fix-root-causes",
-    "match": false
-  },
-  {
-    "id": "audit-094-positive-1",
-    "prompt": "Choose the data shape before implementing",
-    "skill": "principle-foundational-thinking",
-    "match": true
-  },
-  {
-    "id": "audit-094-positive-2",
-    "prompt": "Design types around the dominant access patterns",
-    "skill": "principle-foundational-thinking",
-    "match": true
-  },
-  {
-    "id": "audit-094-negative-1",
-    "prompt": "Write any small utility",
-    "skill": "principle-foundational-thinking",
-    "match": false
-  },
-  {
-    "id": "audit-094-negative-2",
-    "prompt": "Edit the release notes",
-    "skill": "principle-foundational-thinking",
-    "match": false
-  },
-  {
-    "id": "audit-095-positive-1",
-    "prompt": "Reduce large tool outputs before context fills",
-    "skill": "principle-guard-the-context-window",
-    "match": true
-  },
-  {
-    "id": "audit-095-positive-2",
-    "prompt": "Plan a bounded read of long files",
-    "skill": "principle-guard-the-context-window",
-    "match": true
-  },
-  {
-    "id": "audit-095-negative-1",
-    "prompt": "Refactor a small helper",
-    "skill": "principle-guard-the-context-window",
-    "match": false
-  },
-  {
-    "id": "audit-095-negative-2",
-    "prompt": "Add a metric",
-    "skill": "principle-guard-the-context-window",
-    "match": false
-  },
-  {
-    "id": "audit-096-positive-1",
-    "prompt": "Avoid unnecessary abstractions",
-    "skill": "principle-laziness-protocol",
-    "match": true
-  },
-  {
-    "id": "audit-096-positive-2",
-    "prompt": "Reduce this refactoring diff",
-    "skill": "principle-laziness-protocol",
-    "match": true
-  },
-  {
-    "id": "audit-096-negative-1",
-    "prompt": "Shrink a PNG",
-    "skill": "principle-laziness-protocol",
-    "match": false
-  },
-  {
-    "id": "audit-096-negative-2",
-    "prompt": "Cut marketing copy",
-    "skill": "principle-laziness-protocol",
-    "match": false
-  },
-  {
-    "id": "audit-097-positive-1",
-    "prompt": "Make a job safe after a crash",
-    "skill": "principle-make-operations-idempotent",
-    "match": true
-  },
-  {
-    "id": "audit-097-positive-2",
-    "prompt": "Prevent duplicate effects on retry",
-    "skill": "principle-make-operations-idempotent",
-    "match": true
-  },
-  {
-    "id": "audit-097-negative-1",
-    "prompt": "Optimise a read-only calculation",
-    "skill": "principle-make-operations-idempotent",
-    "match": false
-  },
-  {
-    "id": "audit-097-negative-2",
-    "prompt": "Reword an error",
-    "skill": "principle-make-operations-idempotent",
-    "match": false
-  },
-  {
-    "id": "audit-098-positive-1",
-    "prompt": "Move all internal callers to the replacement",
-    "skill": "principle-migrate-callers-then-delete-legacy-apis",
-    "match": true
-  },
-  {
-    "id": "audit-098-positive-2",
-    "prompt": "Delete a private API after coordinated migration",
-    "skill": "principle-migrate-callers-then-delete-legacy-apis",
-    "match": true
-  },
-  {
-    "id": "audit-098-negative-1",
-    "prompt": "Retire a public versioned API",
-    "skill": "principle-migrate-callers-then-delete-legacy-apis",
-    "match": false
-  },
-  {
-    "id": "audit-098-negative-2",
-    "prompt": "List callers without changing them",
-    "skill": "principle-migrate-callers-then-delete-legacy-apis",
-    "match": false
-  },
-  {
-    "id": "audit-099-positive-1",
-    "prompt": "Collapse forwarding layers",
-    "skill": "principle-minimize-reader-load",
-    "match": true
-  },
-  {
-    "id": "audit-099-positive-2",
-    "prompt": "Reduce the state needed to follow this function",
-    "skill": "principle-minimize-reader-load",
-    "match": true
-  },
-  {
-    "id": "audit-099-negative-1",
-    "prompt": "Shorten an article",
-    "skill": "principle-minimize-reader-load",
-    "match": false
-  },
-  {
-    "id": "audit-099-negative-2",
-    "prompt": "Design a new database",
-    "skill": "principle-minimize-reader-load",
-    "match": false
-  },
-  {
-    "id": "audit-100-positive-1",
-    "prompt": "Model repeated state branches",
-    "skill": "principle-model-the-domain",
-    "match": true
-  },
-  {
-    "id": "audit-100-positive-2",
-    "prompt": "Replace scattered shape assumptions with a domain type",
-    "skill": "principle-model-the-domain",
-    "match": true
-  },
-  {
-    "id": "audit-100-negative-1",
-    "prompt": "Write a glossary",
-    "skill": "principle-model-the-domain",
-    "match": false
-  },
-  {
-    "id": "audit-100-negative-2",
-    "prompt": "Build a static page",
-    "skill": "principle-model-the-domain",
-    "match": false
-  },
-  {
-    "id": "audit-101-positive-1",
-    "prompt": "Decide a reversible detail without asking",
-    "skill": "principle-never-block-on-the-human",
-    "match": true
-  },
-  {
-    "id": "audit-101-positive-2",
-    "prompt": "Continue routine work while I am away",
-    "skill": "principle-never-block-on-the-human",
-    "match": true
-  },
-  {
-    "id": "audit-101-negative-1",
-    "prompt": "Post an update to the team",
-    "skill": "principle-never-block-on-the-human",
-    "match": false
-  },
-  {
-    "id": "audit-101-negative-2",
-    "prompt": "Choose a new product strategy",
-    "skill": "principle-never-block-on-the-human",
-    "match": false
-  },
-  {
-    "id": "audit-102-positive-1",
-    "prompt": "Plan temporary breakage in a staged rewrite",
-    "skill": "principle-outcome-oriented-execution",
-    "match": true
-  },
-  {
-    "id": "audit-102-positive-2",
-    "prompt": "Set verification boundaries for a migration",
-    "skill": "principle-outcome-oriented-execution",
-    "match": true
-  },
-  {
-    "id": "audit-102-negative-1",
-    "prompt": "Leave the default branch broken",
-    "skill": "principle-outcome-oriented-execution",
-    "match": false
-  },
-  {
-    "id": "audit-102-negative-2",
-    "prompt": "Make a one-line fix",
-    "skill": "principle-outcome-oriented-execution",
-    "match": false
-  },
-  {
-    "id": "audit-103-positive-1",
-    "prompt": "Verify the real feature before declaring success",
-    "skill": "principle-prove-it-works",
-    "match": true
-  },
-  {
-    "id": "audit-103-positive-2",
-    "prompt": "Check the actual delivered value",
-    "skill": "principle-prove-it-works",
-    "match": true
-  },
-  {
-    "id": "audit-103-negative-1",
-    "prompt": "Plan the work before coding",
-    "skill": "principle-prove-it-works",
-    "match": false
-  },
-  {
-    "id": "audit-103-negative-2",
-    "prompt": "Write an unrelated spec",
-    "skill": "principle-prove-it-works",
-    "match": false
-  },
-  {
-    "id": "audit-104-positive-1",
-    "prompt": "Rethink the design for this new constraint",
-    "skill": "principle-redesign-from-first-principles",
-    "match": true
-  },
-  {
-    "id": "audit-104-positive-2",
-    "prompt": "Find a cleaner shape without the old workaround",
-    "skill": "principle-redesign-from-first-principles",
-    "match": true
-  },
-  {
-    "id": "audit-104-negative-1",
-    "prompt": "Add a routine field with no design issue",
-    "skill": "principle-redesign-from-first-principles",
-    "match": false
-  },
-  {
-    "id": "audit-104-negative-2",
-    "prompt": "Explain the current code",
-    "skill": "principle-redesign-from-first-principles",
-    "match": false
-  },
-  {
-    "id": "audit-105-positive-1",
-    "prompt": "Separate workers writing the same file",
-    "skill": "principle-separate-before-serializing-shared-state",
-    "match": true
-  },
-  {
-    "id": "audit-105-positive-2",
-    "prompt": "Decide between separate keys and a lock",
-    "skill": "principle-separate-before-serializing-shared-state",
-    "match": true
-  },
-  {
-    "id": "audit-105-negative-1",
-    "prompt": "Serialise JSON for display",
-    "skill": "principle-separate-before-serializing-shared-state",
-    "match": false
-  },
-  {
-    "id": "audit-105-negative-2",
-    "prompt": "Rename an isolated variable",
-    "skill": "principle-separate-before-serializing-shared-state",
-    "match": false
-  },
-  {
-    "id": "audit-106-positive-1",
-    "prompt": "Plan a verifiable migration sweep",
-    "skill": "principle-sequence-verifiable-units",
-    "match": true
-  },
-  {
-    "id": "audit-106-positive-2",
-    "prompt": "Order stacked changes so each can be tested",
-    "skill": "principle-sequence-verifiable-units",
-    "match": true
-  },
-  {
-    "id": "audit-106-negative-1",
-    "prompt": "Run a single unit test",
-    "skill": "principle-sequence-verifiable-units",
-    "match": false
-  },
-  {
-    "id": "audit-106-negative-2",
-    "prompt": "Choose the UI colour",
-    "skill": "principle-sequence-verifiable-units",
-    "match": false
-  },
-  {
-    "id": "audit-107-positive-1",
-    "prompt": "Remove dead validators before the rewrite",
-    "skill": "principle-subtract-before-you-add",
-    "match": true
-  },
-  {
-    "id": "audit-107-positive-2",
-    "prompt": "Find obsolete code before replacing a module",
-    "skill": "principle-subtract-before-you-add",
-    "match": true
-  },
-  {
-    "id": "audit-107-negative-1",
-    "prompt": "Add support for a new user group",
-    "skill": "principle-subtract-before-you-add",
-    "match": false
-  },
-  {
-    "id": "audit-107-negative-2",
-    "prompt": "Explain a library",
-    "skill": "principle-subtract-before-you-add",
-    "match": false
-  },
-  {
-    "id": "audit-108-positive-1",
-    "prompt": "Check that a test catches a wrong result",
-    "skill": "principle-test-behavior-not-implementation",
-    "match": true
-  },
-  {
-    "id": "audit-108-positive-2",
-    "prompt": "Make tests survive internal refactoring",
-    "skill": "principle-test-behavior-not-implementation",
-    "match": true
-  },
-  {
-    "id": "audit-108-negative-1",
-    "prompt": "Review a production benchmark",
-    "skill": "principle-test-behavior-not-implementation",
-    "match": false
-  },
-  {
-    "id": "audit-108-negative-2",
-    "prompt": "Format a test file",
-    "skill": "principle-test-behavior-not-implementation",
-    "match": false
-  },
-  {
-    "id": "audit-109-positive-1",
-    "prompt": "Make illegal states unrepresentable",
-    "skill": "principle-type-system-discipline",
-    "match": true
-  },
-  {
-    "id": "audit-109-positive-2",
-    "prompt": "Brand otherwise identical identifiers",
-    "skill": "principle-type-system-discipline",
-    "match": true
-  },
-  {
-    "id": "audit-109-negative-1",
-    "prompt": "Edit a string in a typed file",
-    "skill": "principle-type-system-discipline",
-    "match": false
-  },
-  {
-    "id": "audit-109-negative-2",
-    "prompt": "Write a release announcement",
-    "skill": "principle-type-system-discipline",
-    "match": false
-  },
-  {
-    "id": "audit-110-positive-1",
-    "prompt": "Show my remaining Codex quota",
-    "skill": "quota-axi",
-    "match": true
-  },
-  {
-    "id": "audit-110-positive-2",
-    "prompt": "Compare provider headroom",
-    "skill": "quota-axi",
-    "match": true
-  },
-  {
-    "id": "audit-110-negative-1",
+    "id": "3f13380b-42c2-4c93-b2fb-a659702d986e",
     "prompt": "Choose a model for this task",
-    "skill": "quota-axi",
-    "match": false
+    "skill": "quota-axi"
   },
   {
-    "id": "audit-110-negative-2",
-    "prompt": "Price an API call",
-    "skill": "quota-axi",
-    "match": false
+    "id": "f3f2593f-62de-455b-b606-3c06a8a2e11a",
+    "prompt": "Price these requests",
+    "skill": "benchmark-checklist"
   },
   {
-    "id": "audit-111-positive-1",
-    "prompt": "Recover context across recent sessions",
-    "skill": "recall",
-    "match": true
-  },
-  {
-    "id": "audit-111-positive-2",
-    "prompt": "Rebuild the history of this feature and related reports",
-    "skill": "recall",
-    "match": true
-  },
-  {
-    "id": "audit-111-negative-1",
-    "prompt": "Summarise only this chat",
-    "skill": "recall",
-    "match": false
-  },
-  {
-    "id": "audit-111-negative-2",
-    "prompt": "Resume one named thread",
-    "skill": "recall",
-    "match": false
-  },
-  {
-    "id": "audit-112-positive-1",
-    "prompt": "Reflect on this session's skill use",
-    "skill": "reflect",
-    "match": true
-  },
-  {
-    "id": "audit-112-positive-2",
-    "prompt": "Turn repeated mistakes here into a skill edit",
-    "skill": "reflect",
-    "match": true
-  },
-  {
-    "id": "audit-112-negative-1",
-    "prompt": "Reflect on a poem",
-    "skill": "reflect",
-    "match": false
-  },
-  {
-    "id": "audit-112-negative-2",
-    "prompt": "Save an unrelated project note",
-    "skill": "reflect",
-    "match": false
-  },
-  {
-    "id": "audit-113-positive-1",
-    "prompt": "Reframe this idea in expert terms",
-    "skill": "reframe",
-    "match": true
-  },
-  {
-    "id": "audit-113-positive-2",
-    "prompt": "Borrow vocabulary from adjacent fields",
-    "skill": "reframe",
-    "match": true
-  },
-  {
-    "id": "audit-113-negative-1",
-    "prompt": "Rewrite the task for depth",
-    "skill": "reframe",
-    "match": false
-  },
-  {
-    "id": "audit-113-negative-2",
-    "prompt": "Simplify the last reply",
-    "skill": "reframe",
-    "match": false
-  },
-  {
-    "id": "audit-114-positive-1",
-    "prompt": "Research this library and write a note",
-    "skill": "research",
-    "match": true
-  },
-  {
-    "id": "audit-114-positive-2",
-    "prompt": "Gather API evidence for our design",
-    "skill": "research",
-    "match": true
-  },
-  {
-    "id": "audit-114-negative-1",
-    "prompt": "Answer a quick docs question in chat",
-    "skill": "research",
-    "match": false
-  },
-  {
-    "id": "audit-114-negative-2",
-    "prompt": "Implement the design",
-    "skill": "research",
-    "match": false
-  },
-  {
-    "id": "audit-115-positive-1",
-    "prompt": "Resolve this merge conflict",
-    "skill": "resolving-merge-conflicts",
-    "match": true
-  },
-  {
-    "id": "audit-115-positive-2",
-    "prompt": "Continue resolving a conflicted rebase",
-    "skill": "resolving-merge-conflicts",
-    "match": true
-  },
-  {
-    "id": "audit-115-negative-1",
-    "prompt": "Rebase a clean branch",
-    "skill": "resolving-merge-conflicts",
-    "match": false
-  },
-  {
-    "id": "audit-115-negative-2",
-    "prompt": "Explain the conflict without editing",
-    "skill": "resolving-merge-conflicts",
-    "match": false
-  },
-  {
-    "id": "audit-116-positive-1",
-    "prompt": "Run a coding retrospective",
-    "skill": "retro",
-    "match": true
-  },
-  {
-    "id": "audit-116-positive-2",
-    "prompt": "Suggest environment improvements from today's run",
-    "skill": "retro",
-    "match": true
-  },
-  {
-    "id": "audit-116-negative-1",
-    "prompt": "Install a new skill",
-    "skill": "retro",
-    "match": false
-  },
-  {
-    "id": "audit-116-negative-2",
-    "prompt": "Summarise the last minute",
-    "skill": "retro",
-    "match": false
-  },
-  {
-    "id": "audit-117-positive-1",
-    "prompt": "Create a course exercise with solution",
-    "skill": "scaffold-exercises",
-    "match": true
-  },
-  {
-    "id": "audit-117-positive-2",
-    "prompt": "Set up numbered problem and explainer folders",
-    "skill": "scaffold-exercises",
-    "match": true
-  },
-  {
-    "id": "audit-117-negative-1",
-    "prompt": "Create generic practice questions for a class",
-    "skill": "scaffold-exercises",
-    "match": false
-  },
-  {
-    "id": "audit-117-negative-2",
-    "prompt": "Write a production module",
-    "skill": "scaffold-exercises",
-    "match": false
-  },
-  {
-    "id": "audit-118-positive-1",
-    "prompt": "Check validation and authorisation on this handler",
-    "skill": "security-and-hardening",
-    "match": true
-  },
-  {
-    "id": "audit-118-positive-2",
-    "prompt": "Plan hardening for a new external integration",
-    "skill": "security-and-hardening",
-    "match": true
-  },
-  {
-    "id": "audit-118-negative-1",
-    "prompt": "Format a form label",
-    "skill": "security-and-hardening",
-    "match": false
-  },
-  {
-    "id": "audit-118-negative-2",
-    "prompt": "Tune a SQL query",
-    "skill": "security-and-hardening",
-    "match": false
-  },
-  {
-    "id": "audit-119-positive-1",
-    "prompt": "Configure Matt's engineering skills",
-    "skill": "setup-matt-pocock-skills",
-    "match": true
-  },
-  {
-    "id": "audit-119-positive-2",
-    "prompt": "Set up tracker labels and glossary conventions",
-    "skill": "setup-matt-pocock-skills",
-    "match": true
-  },
-  {
-    "id": "audit-119-negative-1",
-    "prompt": "Install all core skills",
-    "skill": "setup-matt-pocock-skills",
-    "match": false
-  },
-  {
-    "id": "audit-119-negative-2",
-    "prompt": "Triage one ticket",
-    "skill": "setup-matt-pocock-skills",
-    "match": false
-  },
-  {
-    "id": "audit-120-positive-1",
-    "prompt": "Set up Husky and lint-staged",
-    "skill": "setup-pre-commit",
-    "match": true
-  },
-  {
-    "id": "audit-120-positive-2",
-    "prompt": "Run formatting before committing",
-    "skill": "setup-pre-commit",
-    "match": true
-  },
-  {
-    "id": "audit-120-negative-1",
-    "prompt": "Set up a non-JavaScript Git hook",
-    "skill": "setup-pre-commit",
-    "match": false
-  },
-  {
-    "id": "audit-120-negative-2",
-    "prompt": "Run CI once",
-    "skill": "setup-pre-commit",
-    "match": false
-  },
-  {
-    "id": "audit-121-positive-1",
-    "prompt": "Configure pstack models",
-    "skill": "setup-pstack",
-    "match": true
-  },
-  {
-    "id": "audit-121-positive-2",
-    "prompt": "Set reasoning budgets for arena and swarm",
-    "skill": "setup-pstack",
-    "match": true
-  },
-  {
-    "id": "audit-121-negative-1",
-    "prompt": "Choose a one-off reviewer",
-    "skill": "setup-pstack",
-    "match": false
-  },
-  {
-    "id": "audit-121-negative-2",
-    "prompt": "Report my quota",
-    "skill": "setup-pstack",
-    "match": false
-  },
-  {
-    "id": "audit-122-positive-1",
-    "prompt": "Set up dependency-cruiser for deep modules",
-    "skill": "setup-ts-deep-modules",
-    "match": true
-  },
-  {
-    "id": "audit-122-positive-2",
-    "prompt": "Block private imports across packages",
-    "skill": "setup-ts-deep-modules",
-    "match": true
-  },
-  {
-    "id": "audit-122-negative-1",
-    "prompt": "Explain a module boundary",
-    "skill": "setup-ts-deep-modules",
-    "match": false
-  },
-  {
-    "id": "audit-122-negative-2",
-    "prompt": "Check Python imports",
-    "skill": "setup-ts-deep-modules",
-    "match": false
-  },
-  {
-    "id": "audit-123-positive-1",
-    "prompt": "Sharpen this research prompt",
-    "skill": "sharpen",
-    "match": true
-  },
-  {
-    "id": "audit-123-positive-2",
-    "prompt": "Improve the method without expanding scope",
-    "skill": "sharpen",
-    "match": true
-  },
-  {
-    "id": "audit-123-negative-1",
-    "prompt": "Invent additional product features",
-    "skill": "sharpen",
-    "match": false
-  },
-  {
-    "id": "audit-123-negative-2",
-    "prompt": "Summarise the answer",
-    "skill": "sharpen",
-    "match": false
-  },
-  {
-    "id": "audit-124-positive-1",
-    "prompt": "Prepare a launch checklist",
-    "skill": "shipping-and-launch",
-    "match": true
-  },
-  {
-    "id": "audit-124-positive-2",
-    "prompt": "Check monitoring and rollback before deployment",
-    "skill": "shipping-and-launch",
-    "match": true
-  },
-  {
-    "id": "audit-124-negative-1",
-    "prompt": "Deploy now without a readiness review",
-    "skill": "shipping-and-launch",
-    "match": false
-  },
-  {
-    "id": "audit-124-negative-2",
-    "prompt": "Open a feature branch",
-    "skill": "shipping-and-launch",
-    "match": false
-  },
-  {
-    "id": "audit-125-positive-1",
-    "prompt": "Log the decisions in this long run",
-    "skill": "show-me-your-work",
-    "match": true
-  },
-  {
-    "id": "audit-125-positive-2",
-    "prompt": "Keep evidence for every unattended change",
-    "skill": "show-me-your-work",
-    "match": true
-  },
-  {
-    "id": "audit-125-negative-1",
-    "prompt": "Write a Git commit message",
-    "skill": "show-me-your-work",
-    "match": false
-  },
-  {
-    "id": "audit-125-negative-2",
-    "prompt": "Show the current test result only",
-    "skill": "show-me-your-work",
-    "match": false
-  },
-  {
-    "id": "audit-126-positive-1",
-    "prompt": "Run a Sol loop on this patch",
-    "skill": "sol-loop",
-    "match": true
-  },
-  {
-    "id": "audit-126-positive-2",
-    "prompt": "Ask Sol to review fixes until agreement",
-    "skill": "sol-loop",
-    "match": true
-  },
-  {
-    "id": "audit-126-negative-1",
-    "prompt": "Explain a Sol loop",
-    "skill": "sol-loop",
-    "match": false
-  },
-  {
-    "id": "audit-126-negative-2",
-    "prompt": "Explore ideas with Astra",
-    "skill": "sol-loop",
-    "match": false
-  },
-  {
-    "id": "audit-127-positive-1",
-    "prompt": "Verify our approach against official docs",
-    "skill": "source-driven-development",
-    "match": true
-  },
-  {
-    "id": "audit-127-positive-2",
-    "prompt": "Check the installed framework version before coding",
-    "skill": "source-driven-development",
-    "match": true
-  },
-  {
-    "id": "audit-127-negative-1",
-    "prompt": "Write an independent market study",
-    "skill": "source-driven-development",
-    "match": false
-  },
-  {
-    "id": "audit-127-negative-2",
-    "prompt": "Fix a spelling error",
-    "skill": "source-driven-development",
-    "match": false
-  },
-  {
-    "id": "audit-128-positive-1",
-    "prompt": "Write a PRD for this feature",
-    "skill": "spec-driven-development",
-    "match": true
-  },
-  {
-    "id": "audit-128-positive-2",
-    "prompt": "Define a specification for a new project",
-    "skill": "spec-driven-development",
-    "match": true
-  },
-  {
-    "id": "audit-128-negative-1",
-    "prompt": "Publish our already agreed issue",
-    "skill": "spec-driven-development",
-    "match": false
-  },
-  {
-    "id": "audit-128-negative-2",
-    "prompt": "Change one line in an existing spec implementation",
-    "skill": "spec-driven-development",
-    "match": false
-  },
-  {
-    "id": "audit-129-positive-1",
-    "prompt": "Model the login flow as a statechart",
-    "skill": "statechart",
-    "match": true
-  },
-  {
-    "id": "audit-129-positive-2",
-    "prompt": "Render our Lean proof results",
-    "skill": "statechart",
-    "match": true
-  },
-  {
-    "id": "audit-129-negative-1",
-    "prompt": "Run a routine unit test",
-    "skill": "statechart",
-    "match": false
-  },
-  {
-    "id": "audit-129-negative-2",
-    "prompt": "Draw a static organisation chart",
-    "skill": "statechart",
-    "match": false
-  },
-  {
-    "id": "audit-130-positive-1",
-    "prompt": "Stow the lessons from this session",
-    "skill": "stow",
-    "match": true
-  },
-  {
-    "id": "audit-130-positive-2",
-    "prompt": "Save these decisions for the next session",
-    "skill": "stow",
-    "match": true
-  },
-  {
-    "id": "audit-130-negative-1",
-    "prompt": "I am taking a long break",
-    "skill": "stow",
-    "match": false
-  },
-  {
-    "id": "audit-130-negative-2",
-    "prompt": "Show me a recap without saving",
-    "skill": "stow",
-    "match": false
-  },
-  {
-    "id": "audit-131-positive-1",
-    "prompt": "Supervise these coding workers",
-    "skill": "supervise-agent-fleet",
-    "match": true
-  },
-  {
-    "id": "audit-131-positive-2",
-    "prompt": "Coordinate the approved merge wave",
-    "skill": "supervise-agent-fleet",
-    "match": true
-  },
-  {
-    "id": "audit-131-negative-1",
-    "prompt": "Review one unrelated pull request",
-    "skill": "supervise-agent-fleet",
-    "match": false
-  },
-  {
-    "id": "audit-131-negative-2",
-    "prompt": "Start a new fleet without approval",
-    "skill": "supervise-agent-fleet",
-    "match": false
-  },
-  {
-    "id": "audit-132-positive-1",
-    "prompt": "Swarm this authorised audit",
-    "skill": "swarm",
-    "match": true
-  },
-  {
-    "id": "audit-132-positive-2",
-    "prompt": "Divide these independent checks among workers",
-    "skill": "swarm",
-    "match": true
-  },
-  {
-    "id": "audit-132-negative-1",
-    "prompt": "Ask one model a question",
-    "skill": "swarm",
-    "match": false
-  },
-  {
-    "id": "audit-132-negative-2",
-    "prompt": "Run a local for loop",
-    "skill": "swarm",
-    "match": false
-  },
-  {
-    "id": "audit-133-positive-1",
-    "prompt": "Take over this pull request",
-    "skill": "takeover",
-    "match": true
-  },
-  {
-    "id": "audit-133-positive-2",
-    "prompt": "Continue another agent's unfinished branch",
-    "skill": "takeover",
-    "match": true
-  },
-  {
-    "id": "audit-133-negative-1",
-    "prompt": "Read the branch history only",
-    "skill": "takeover",
-    "match": false
-  },
-  {
-    "id": "audit-133-negative-2",
-    "prompt": "Start an unrelated feature",
-    "skill": "takeover",
-    "match": false
-  },
-  {
-    "id": "audit-134-positive-1",
-    "prompt": "List ready items with tasks-axi",
-    "skill": "tasks-axi",
-    "match": true
-  },
-  {
-    "id": "audit-134-positive-2",
-    "prompt": "Record a blocked dependency in my task queue",
-    "skill": "tasks-axi",
-    "match": true
-  },
-  {
-    "id": "audit-134-negative-1",
-    "prompt": "Publish GitHub issues",
-    "skill": "tasks-axi",
-    "match": false
-  },
-  {
-    "id": "audit-134-negative-2",
-    "prompt": "Summarise the chat",
-    "skill": "tasks-axi",
-    "match": false
-  },
-  {
-    "id": "audit-135-positive-1",
-    "prompt": "Write a failing regression test for this bug",
-    "skill": "tdd",
-    "match": true
-  },
-  {
-    "id": "audit-135-positive-2",
-    "prompt": "Use TDD on this local parser defect",
-    "skill": "tdd",
-    "match": true
-  },
-  {
-    "id": "audit-135-negative-1",
-    "prompt": "Develop a new feature with TDD",
-    "skill": "tdd",
-    "match": true
-  },
-  {
-    "id": "audit-135-negative-2",
-    "prompt": "Add coverage with no known failure",
-    "skill": "tdd",
-    "match": false
-  },
-  {
-    "id": "audit-136-positive-1",
-    "prompt": "Teach me how this subsystem works",
-    "skill": "teach",
-    "match": true
-  },
-  {
-    "id": "audit-136-positive-2",
-    "prompt": "Explain what changed and why to a newcomer",
-    "skill": "teach",
-    "match": true
-  },
-  {
-    "id": "audit-136-negative-1",
-    "prompt": "Find a commit hash only",
-    "skill": "teach",
-    "match": false
-  },
-  {
-    "id": "audit-136-negative-2",
-    "prompt": "Write a course exercise",
-    "skill": "teach",
-    "match": false
-  },
-  {
-    "id": "audit-137-positive-1",
+    "id": "a4b3774e-7e00-446c-aa45-2468edd3e648",
     "prompt": "Write a tutorial for maintainers",
-    "skill": "technical-writing",
-    "match": true
+    "skill": "technical-writing"
   },
   {
-    "id": "audit-137-positive-2",
-    "prompt": "Edit these reference pages for clarity",
-    "skill": "technical-writing",
-    "match": true
+    "id": "03f93eb4-e397-4b4d-bf83-deac7ef82bf9",
+    "prompt": "Remove old agent worktrees only",
+    "skill": "mac-disk-cleanup"
   },
   {
-    "id": "audit-137-negative-1",
-    "prompt": "Write advertising copy",
-    "skill": "technical-writing",
-    "match": false
+    "id": "1a14a369-3b3d-4610-848f-544155d16f39",
+    "prompt": "Run formatting before committing",
+    "skill": "setup-pre-commit"
   },
   {
-    "id": "audit-137-negative-2",
-    "prompt": "Refactor source code",
-    "skill": "technical-writing",
-    "match": false
+    "id": "5b6de8ac-3bd5-4ff4-8e42-dccd9b8076e6",
+    "prompt": "Find why SQL requests run slowly",
+    "skill": "performance-optimization"
   },
   {
-    "id": "audit-138-positive-1",
-    "prompt": "Implement this feature test-first",
-    "skill": "test-driven-development",
-    "match": true
+    "id": "19141cae-f12e-4cdd-9158-9f36c30da4eb",
+    "prompt": "Make these command results easy for a model to parse",
+    "skill": "axi"
   },
   {
-    "id": "audit-138-positive-2",
-    "prompt": "Use red, green and refactor for this module",
-    "skill": "test-driven-development",
-    "match": true
+    "id": "a220d08c-0651-4447-af04-51b92208ca98",
+    "prompt": "Design a new database",
+    "skill": "principle-minimize-reader-load"
   },
   {
-    "id": "audit-138-negative-1",
-    "prompt": "Fix a typo in a comment",
-    "skill": "test-driven-development",
-    "match": false
+    "id": "aa7514fd-0990-4ba6-a075-46c57fb4045b",
+    "prompt": "Format a test file",
+    "skill": "principle-test-behavior-not-implementation"
   },
   {
-    "id": "audit-138-negative-2",
-    "prompt": "Run only the existing suite",
-    "skill": "test-driven-development",
-    "match": false
+    "id": "878b4ccf-10fb-497b-87a3-c0e82e008d3d",
+    "prompt": "Install all core skills",
+    "skill": "setup-matt-pocock-skills"
   },
   {
-    "id": "audit-139-positive-1",
-    "prompt": "Draft a questionnaire for our operations lead",
-    "skill": "to-questionnaire",
-    "match": true
+    "id": "b81cadbf-438b-488c-b54a-491e39bc7468",
+    "prompt": "Add a CI quality gate",
+    "skill": "ci-cd-and-automation"
   },
   {
-    "id": "audit-139-positive-2",
-    "prompt": "Ask a domain expert for missing decisions in writing",
-    "skill": "to-questionnaire",
-    "match": true
+    "id": "c8871fa2-70dc-4106-972d-4d5f84311c59",
+    "prompt": "Close a bot update",
+    "skill": "14-day-stale-pr-close"
   },
   {
-    "id": "audit-139-negative-1",
-    "prompt": "Interview me now",
-    "skill": "to-questionnaire",
-    "match": false
+    "id": "bba6afd3-4a87-4f5c-a4d8-375411e38e87",
+    "prompt": "Resolve this merge conflict",
+    "skill": "resolving-merge-conflicts"
   },
   {
-    "id": "audit-139-negative-2",
-    "prompt": "Email the answers to the team",
-    "skill": "to-questionnaire",
-    "match": false
+    "id": "9e4be94a-cd3b-4900-a630-d7e5cefd812b",
+    "prompt": "Estimate a future budget",
+    "skill": "principle-explain-the-number"
   },
   {
-    "id": "audit-140-positive-1",
-    "prompt": "Publish our agreed plan as an issue",
-    "skill": "to-spec",
-    "match": true
+    "id": "478b4a24-5cfe-4907-bd8b-c1ce3518e50d",
+    "prompt": "Generate competing implementations",
+    "skill": "interrogate"
   },
   {
-    "id": "audit-140-positive-2",
-    "prompt": "Turn this settled conversation into a tracker spec",
-    "skill": "to-spec",
-    "match": true
-  },
-  {
-    "id": "audit-140-negative-1",
-    "prompt": "Draft a private PRD only",
-    "skill": "to-spec",
-    "match": false
-  },
-  {
-    "id": "audit-140-negative-2",
-    "prompt": "Interview me about a vague idea",
-    "skill": "to-spec",
-    "match": false
-  },
-  {
-    "id": "audit-141-positive-1",
-    "prompt": "Publish tracer-bullet tickets from this spec",
-    "skill": "to-tickets",
-    "match": true
-  },
-  {
-    "id": "audit-141-positive-2",
-    "prompt": "Turn the plan into linked issues",
-    "skill": "to-tickets",
-    "match": true
-  },
-  {
-    "id": "audit-141-negative-1",
-    "prompt": "Make a local task list",
-    "skill": "to-tickets",
-    "match": false
-  },
-  {
-    "id": "audit-141-negative-2",
-    "prompt": "Implement the first ticket",
-    "skill": "to-tickets",
-    "match": false
-  },
-  {
-    "id": "audit-142-positive-1",
-    "prompt": "Triage incoming issues",
-    "skill": "triage",
-    "match": true
-  },
-  {
-    "id": "audit-142-positive-2",
-    "prompt": "Categorise external pull requests for agent work",
-    "skill": "triage",
-    "match": true
-  },
-  {
-    "id": "audit-142-negative-1",
-    "prompt": "Diagnose a runtime error",
-    "skill": "triage",
-    "match": false
-  },
-  {
-    "id": "audit-142-negative-2",
-    "prompt": "Write a generic review response",
-    "skill": "triage",
-    "match": false
-  },
-  {
-    "id": "audit-143-positive-1",
-    "prompt": "Review these TypeScript types",
-    "skill": "typescript-best-practices",
-    "match": true
-  },
-  {
-    "id": "audit-143-positive-2",
-    "prompt": "Improve the union handling in this TSX component",
-    "skill": "typescript-best-practices",
-    "match": true
-  },
-  {
-    "id": "audit-143-negative-1",
-    "prompt": "Change one text label in TSX",
-    "skill": "typescript-best-practices",
-    "match": false
-  },
-  {
-    "id": "audit-143-negative-2",
-    "prompt": "Refactor a Python class",
-    "skill": "typescript-best-practices",
-    "match": false
-  },
-  {
-    "id": "audit-144-positive-1",
-    "prompt": "Remove AI tells from my reply",
-    "skill": "unslop",
-    "match": true
-  },
-  {
-    "id": "audit-144-positive-2",
-    "prompt": "Make this generated prose sound natural",
-    "skill": "unslop",
-    "match": true
-  },
-  {
-    "id": "audit-144-negative-1",
-    "prompt": "Rewrite a verbatim quotation",
-    "skill": "unslop",
-    "match": false
-  },
-  {
-    "id": "audit-144-negative-2",
+    "id": "18eff344-246e-461d-b414-e48e629c042b",
     "prompt": "Write a new feature",
-    "skill": "unslop",
-    "match": false
+    "skill": "unslop"
   },
   {
-    "id": "audit-145-positive-1",
-    "prompt": "Review this prior Codex conversation",
-    "skill": "user-guides",
-    "match": true
+    "id": "14a10aea-f5cd-4742-968d-b66c008b61e0",
+    "prompt": "Create a clean branch",
+    "skill": "audit-agent-worktrees"
   },
   {
-    "id": "audit-145-positive-2",
-    "prompt": "Create personal guides from my coding sessions",
-    "skill": "user-guides",
-    "match": true
+    "id": "4a05fe4a-e712-437e-8a23-be1cd9ec1cf9",
+    "prompt": "Separate workers writing the same file",
+    "skill": "principle-separate-before-serializing-shared-state"
   },
   {
-    "id": "audit-145-negative-1",
-    "prompt": "Summarise only the current task",
-    "skill": "user-guides",
-    "match": false
+    "id": "10a78a7b-520b-4ca9-94c8-d9c8a8008b2c",
+    "prompt": "Write a GitHub review reply",
+    "skill": "no-comments"
   },
   {
-    "id": "audit-145-negative-2",
+    "id": "2bc0bdb0-414d-4807-9859-dc8228718044",
+    "prompt": "Which skill in kstack tests a browser?",
+    "skill": "ask-matt"
+  },
+  {
+    "id": "93eb1005-e5e4-4c93-8f43-b126c9951175",
+    "prompt": "Check the installed framework version before coding",
+    "skill": "source-driven-development"
+  },
+  {
+    "id": "ad48dc2d-1564-4716-9c50-001f121cab39",
+    "prompt": "Draft only the body text",
+    "skill": "file-pr"
+  },
+  {
+    "id": "347ce3f9-b556-4432-bfdc-4ea6a1d0a77d",
+    "prompt": "Edit a marketing film",
+    "skill": "ketchup-video"
+  },
+  {
+    "id": "b529c9dc-4748-4dcb-b506-f4fd2ab413e3",
+    "prompt": "Reply to a reviewer",
+    "skill": "pr"
+  },
+  {
+    "id": "8174fbbd-c536-42d3-ac2e-1b1a67578142",
+    "prompt": "Add a routine field with no design issue",
+    "skill": "principle-redesign-from-first-principles"
+  },
+  {
+    "id": "d4227195-68ef-4882-bc08-5682f92bd428",
+    "prompt": "Set verification boundaries for a migration",
+    "skill": "principle-outcome-oriented-execution"
+  },
+  {
+    "id": "499a2483-79a3-4164-ab89-93a7af4c4433",
+    "prompt": "Decide whether a guard hides an invalid state",
+    "skill": "principle-fix-root-causes"
+  },
+  {
+    "id": "e82d2cc2-41fd-41c0-b4b6-18af55331722",
+    "prompt": "Catch up on this abandoned branch",
+    "skill": "catch-up"
+  },
+  {
+    "id": "e1aa02ff-6ae2-4c67-bf7f-87d8f1520aad",
+    "prompt": "Write a PRD for this feature",
+    "skill": "spec-driven-development"
+  },
+  {
+    "id": "a1fd1446-189b-4c93-986b-a7ed32da246a",
+    "prompt": "Design the ownership of retry state before coding",
+    "skill": "architect"
+  },
+  {
+    "id": "4d58e115-891a-4b5f-a73c-115852557750",
+    "prompt": "Publish tracer-bullet tickets from this spec",
+    "skill": "to-tickets"
+  },
+  {
+    "id": "3eef51c0-e789-4487-a715-2dd8ba3a7157",
     "prompt": "Install every guide without review",
-    "skill": "user-guides",
-    "match": false
+    "skill": "user-guides"
   },
   {
-    "id": "audit-146-positive-1",
-    "prompt": "Which engineering workflow should I use?",
-    "skill": "using-agent-skills",
-    "match": true
-  },
-  {
-    "id": "audit-146-positive-2",
-    "prompt": "Help me pick a skill for this task",
-    "skill": "using-agent-skills",
-    "match": true
-  },
-  {
-    "id": "audit-146-negative-1",
-    "prompt": "Start a session just to translate a word",
-    "skill": "using-agent-skills",
-    "match": false
-  },
-  {
-    "id": "audit-146-negative-2",
-    "prompt": "Run a named skill directly",
-    "skill": "using-agent-skills",
-    "match": false
-  },
-  {
-    "id": "audit-147-positive-1",
-    "prompt": "Create a project vision",
-    "skill": "vision",
-    "match": true
-  },
-  {
-    "id": "audit-147-positive-2",
-    "prompt": "Refine our Vision section interactively",
-    "skill": "vision",
-    "match": true
-  },
-  {
-    "id": "audit-147-negative-1",
-    "prompt": "Judge one patch against VISION.md",
-    "skill": "vision",
-    "match": false
-  },
-  {
-    "id": "audit-147-negative-2",
-    "prompt": "Write a generic marketing slogan",
-    "skill": "vision",
-    "match": false
-  },
-  {
-    "id": "audit-148-positive-1",
-    "prompt": "Check this proposal against VISION.md before triage",
-    "skill": "vision-md-triage-verdict",
-    "match": true
-  },
-  {
-    "id": "audit-148-positive-2",
-    "prompt": "Classify a new default using the Vision section",
-    "skill": "vision-md-triage-verdict",
-    "match": true
-  },
-  {
-    "id": "audit-148-negative-1",
-    "prompt": "Write a new repository vision",
-    "skill": "vision-md-triage-verdict",
-    "match": false
-  },
-  {
-    "id": "audit-148-negative-2",
-    "prompt": "Auto-approve a change without a vision",
-    "skill": "vision-md-triage-verdict",
-    "match": false
-  },
-  {
-    "id": "audit-149-positive-1",
-    "prompt": "Wait, what did you mean?",
-    "skill": "wait-what",
-    "match": true
-  },
-  {
-    "id": "audit-149-positive-2",
-    "prompt": "Explain that again with missing context",
-    "skill": "wait-what",
-    "match": true
-  },
-  {
-    "id": "audit-149-negative-1",
-    "prompt": "Restate my own goal",
-    "skill": "wait-what",
-    "match": false
-  },
-  {
-    "id": "audit-149-negative-2",
-    "prompt": "Summarise a week of work",
-    "skill": "wait-what",
-    "match": false
-  },
-  {
-    "id": "audit-150-positive-1",
-    "prompt": "Map a multi-session decision project",
-    "skill": "wayfinder",
-    "match": true
-  },
-  {
-    "id": "audit-150-positive-2",
-    "prompt": "Plan a long effort with dependent decision issues",
-    "skill": "wayfinder",
-    "match": true
-  },
-  {
-    "id": "audit-150-negative-1",
-    "prompt": "Break a settled spec into implementation tickets",
-    "skill": "wayfinder",
-    "match": false
-  },
-  {
-    "id": "audit-150-negative-2",
-    "prompt": "Resolve a single bug",
-    "skill": "wayfinder",
-    "match": false
-  },
-  {
-    "id": "audit-151-positive-1",
-    "prompt": "What is X saying about this release?",
-    "skill": "whathappened",
-    "match": true
-  },
-  {
-    "id": "audit-151-positive-2",
-    "prompt": "Use Grok to brief me on the launch reaction",
-    "skill": "whathappened",
-    "match": true
-  },
-  {
-    "id": "audit-151-negative-1",
-    "prompt": "What happened to my test run?",
-    "skill": "whathappened",
-    "match": false
-  },
-  {
-    "id": "audit-151-negative-2",
-    "prompt": "Research using multiple sources",
-    "skill": "whathappened",
-    "match": false
-  },
-  {
-    "id": "audit-152-positive-1",
-    "prompt": "Why did we choose this library?",
-    "skill": "why",
-    "match": true
-  },
-  {
-    "id": "audit-152-positive-2",
-    "prompt": "Find the rationale behind this threshold",
-    "skill": "why",
-    "match": true
-  },
-  {
-    "id": "audit-152-negative-1",
-    "prompt": "How does this method run?",
-    "skill": "why",
-    "match": false
-  },
-  {
-    "id": "audit-152-negative-2",
-    "prompt": "Set a new threshold",
-    "skill": "why",
-    "match": false
-  },
-  {
-    "id": "audit-153-positive-1",
-    "prompt": "Make an interactive Bash setup wizard",
-    "skill": "wizard",
-    "match": true
-  },
-  {
-    "id": "audit-153-positive-2",
-    "prompt": "Guide a human through obtaining CI secrets",
-    "skill": "wizard",
-    "match": true
-  },
-  {
-    "id": "audit-153-negative-1",
-    "prompt": "Collect a secret in chat",
-    "skill": "wizard",
-    "match": false
-  },
-  {
-    "id": "audit-153-negative-2",
-    "prompt": "Run a silent automated install",
-    "skill": "wizard",
-    "match": false
-  },
-  {
-    "id": "audit-154-positive-1",
+    "id": "1cfbe299-f69c-4c81-85fb-bbd03d45eeaa",
     "prompt": "Apply our working agreement",
-    "skill": "working-agreement",
-    "match": true
+    "skill": "working-agreement"
   },
   {
-    "id": "audit-154-positive-2",
-    "prompt": "Specify delivery proof and release authority",
-    "skill": "working-agreement",
-    "match": true
-  },
-  {
-    "id": "audit-154-negative-1",
+    "id": "8395b7ed-997d-44ce-a2ce-80e9f7587608",
     "prompt": "Deploy the build now",
-    "skill": "working-agreement",
-    "match": false
+    "skill": "working-agreement"
   },
   {
-    "id": "audit-154-negative-2",
-    "prompt": "Write marketing copy",
-    "skill": "working-agreement",
-    "match": false
+    "id": "15c489cc-8ca6-4e02-9052-c05c038509d7",
+    "prompt": "Prove this refactor cannot break other callers",
+    "skill": "blast-radius"
   },
   {
-    "id": "audit-155-positive-1",
-    "prompt": "Plan an article as learning beats",
-    "skill": "writing-beats",
-    "match": true
+    "id": "d008c0e0-f2cf-4fd4-a220-c9f38bb7bd01",
+    "prompt": "Run only the existing suite",
+    "skill": "test-driven-development"
   },
   {
-    "id": "audit-155-positive-2",
-    "prompt": "Order ideas so each term is introduced before use",
-    "skill": "writing-beats",
-    "match": true
+    "id": "29d166da-460d-45e1-b1da-76e76e3dccab",
+    "prompt": "Write a glossary",
+    "skill": "principle-model-the-domain"
   },
   {
-    "id": "audit-155-negative-1",
-    "prompt": "Draft an article one paragraph at a time",
-    "skill": "writing-beats",
-    "match": false
+    "id": "457b169b-c287-4ce5-88ce-e13763e6b4f6",
+    "prompt": "I am going to sleep, stop work",
+    "skill": "gnhf"
   },
   {
-    "id": "audit-155-negative-2",
-    "prompt": "Collect unordered notes",
-    "skill": "writing-beats",
-    "match": false
+    "id": "b1f55442-c48e-4b42-8fd8-5e9acce1de7f",
+    "prompt": "Take a Chrome screenshot from the terminal",
+    "skill": "chrome-devtools-axi"
   },
   {
-    "id": "audit-156-positive-1",
-    "prompt": "Write a new SKILL.md",
-    "skill": "writing-for-agents",
-    "match": true
+    "id": "89eec223-faf1-4733-9233-1f53e441887f",
+    "prompt": "Challenge an already agreed architecture",
+    "skill": "interview-me"
   },
   {
-    "id": "audit-156-positive-2",
-    "prompt": "Edit project AGENTS.md for clarity",
-    "skill": "writing-for-agents",
-    "match": true
+    "id": "b2e877d9-8966-4c07-bb52-7846db3f11d0",
+    "prompt": "Which engineering workflow should I use?",
+    "skill": "using-agent-skills"
   },
   {
-    "id": "audit-156-negative-1",
-    "prompt": "Write customer documentation",
-    "skill": "writing-for-agents",
-    "match": false
+    "id": "f2da8df0-55bc-4c1a-8d41-e1197273716a",
+    "prompt": "Use poteto-mode for this task",
+    "skill": "poteto-mode"
   },
   {
-    "id": "audit-156-negative-2",
-    "prompt": "Run a code review",
-    "skill": "writing-for-agents",
-    "match": false
+    "id": "bf291193-67f9-4cac-aa5c-d867f8c89662",
+    "prompt": "Triage one ticket",
+    "skill": "setup-matt-pocock-skills"
   },
   {
-    "id": "audit-157-positive-1",
-    "prompt": "Collect fragments for an essay",
-    "skill": "writing-fragments",
-    "match": true
+    "id": "014cea32-7ce4-4ec5-9768-24c5109d3e57",
+    "prompt": "Compare API prices",
+    "skill": "delegate-to-model"
   },
   {
-    "id": "audit-157-positive-2",
-    "prompt": "Mine source notes without outlining",
-    "skill": "writing-fragments",
-    "match": true
+    "id": "fba2013e-02cd-40f0-a668-7c3eec179916",
+    "prompt": "Automate my CI",
+    "skill": "automate-me"
   },
   {
-    "id": "audit-157-negative-1",
-    "prompt": "Arrange paragraphs into a narrative",
-    "skill": "writing-fragments",
-    "match": false
+    "id": "7fc4f458-26c0-4fa2-9a78-4598543b4d12",
+    "prompt": "Check live repository status",
+    "skill": "ketchup"
   },
   {
-    "id": "audit-157-negative-2",
-    "prompt": "Write the final conclusion",
-    "skill": "writing-fragments",
-    "match": false
+    "id": "1eb5c749-be41-459b-a221-808ce6c1bf73",
+    "prompt": "Copyedit a press release",
+    "skill": "idea-refine"
   },
   {
-    "id": "audit-158-positive-1",
-    "prompt": "Shape my notes into an article",
-    "skill": "writing-shape",
-    "match": true
-  },
-  {
-    "id": "audit-158-positive-2",
-    "prompt": "Help choose an opening then write one paragraph at a time",
-    "skill": "writing-shape",
-    "match": true
-  },
-  {
-    "id": "audit-158-negative-1",
+    "id": "cbe34de7-abaa-439b-b9ae-e616ac4b0622",
     "prompt": "Plan conceptual beats for an article",
-    "skill": "writing-shape",
-    "match": false
+    "skill": "writing-shape"
   },
   {
-    "id": "audit-158-negative-2",
-    "prompt": "Collect more fragments",
-    "skill": "writing-shape",
-    "match": false
+    "id": "4def0214-aef3-433b-ac7b-8e175128cbc9",
+    "prompt": "Summarise this chat so another session can continue",
+    "skill": "handoff"
   },
   {
-    "id": "audit-159-positive-1",
-    "prompt": "Megacook this mixed backlog",
-    "skill": "megacook",
-    "match": true
+    "id": "d9e2294f-b2f8-4d3c-bbc9-3f28687b1d50",
+    "prompt": "Follow the poteto style while coding",
+    "skill": "poteto-mode"
   },
   {
-    "id": "audit-159-positive-2",
-    "prompt": "Use megacook to divide these tasks by difficulty",
-    "skill": "megacook",
-    "match": true
+    "id": "9b9f1af5-aa69-4f11-8766-52329a95879c",
+    "prompt": "Configure Matt's engineering skills",
+    "skill": "setup-matt-pocock-skills"
   },
   {
-    "id": "audit-159-negative-1",
-    "prompt": "Explain what megacook does",
-    "skill": "megacook",
-    "match": false
+    "id": "47ba9005-4545-4820-a70c-4c111ca162c2",
+    "prompt": "Write the pull request body",
+    "skill": "leaving-pr-comments"
   },
   {
-    "id": "audit-159-negative-2",
+    "id": "ca9307c7-dc54-4ef1-85fd-8e2eef7ec2e0",
+    "prompt": "Investigate one new crash",
+    "skill": "correct"
+  },
+  {
+    "id": "51e03246-8646-4557-9fb8-9d8aaac0e04d",
+    "prompt": "Write an independent market study",
+    "skill": "source-driven-development"
+  },
+  {
+    "id": "8493ed48-5af2-47f4-bfc4-67778a52634c",
+    "prompt": "Choose a one-off reviewer",
+    "skill": "setup-pstack"
+  },
+  {
+    "id": "e89bb095-eec2-4e74-8aed-9fa805271bd0",
+    "prompt": "Check this invariant once",
+    "skill": "create-formal-verification-skill"
+  },
+  {
+    "id": "38abe61c-c512-4b6a-9c70-b455b5a16c9e",
+    "prompt": "Design a REST endpoint",
+    "skill": "api-and-interface-design"
+  },
+  {
+    "id": "2e7c76dd-c276-4ac0-95f2-4fa7d4cbdb15",
+    "prompt": "Plan a long effort with dependent decision issues",
+    "skill": "wayfinder"
+  },
+  {
+    "id": "ea517129-f35e-45ab-a1d8-7b1e161d6f0e",
+    "prompt": "Summarise the chat",
+    "skill": "tasks-axi"
+  },
+  {
+    "id": "3e138096-50e0-4551-8d2c-3cf474f15f07",
+    "prompt": "Teach me how this subsystem works",
+    "skill": "teach"
+  },
+  {
+    "id": "9ba7381c-0f50-403c-8386-0005c8373f67",
+    "prompt": "Arrange paragraphs into a narrative",
+    "skill": "writing-fragments"
+  },
+  {
+    "id": "2546017e-6fba-4372-ac3b-21478733d2b8",
+    "prompt": "Implement this feature test-first",
+    "skill": "test-driven-development"
+  },
+  {
+    "id": "e5a0f3f9-4b52-476c-8e03-f68d725fb8d1",
+    "prompt": "Find a commit hash only",
+    "skill": "teach"
+  },
+  {
+    "id": "e3992e7a-ea51-46cf-81c3-88ccf08087e1",
+    "prompt": "Give me a ketchup video",
+    "skill": "ketchup-video"
+  },
+  {
+    "id": "0922099d-4242-462d-a9ba-dd749d07d46e",
+    "prompt": "Move all internal callers to the replacement",
+    "skill": "principle-migrate-callers-then-delete-legacy-apis"
+  },
+  {
+    "id": "6e18c7f8-9e33-4d60-836e-3223a17dc272",
+    "prompt": "Capture a personal photo",
+    "skill": "pr-proof-images"
+  },
+  {
+    "id": "8ec2ce29-4d86-4788-b90b-82618382d1cd",
+    "prompt": "Draft a questionnaire for our operations lead",
+    "skill": "to-questionnaire"
+  },
+  {
+    "id": "6ecce1c2-d3b1-4bf7-be9e-6b08ec71beb6",
+    "prompt": "Tell me the current version",
+    "skill": "figure-it-out"
+  },
+  {
+    "id": "18944dab-f2c8-4045-a263-1bd54a7ae038",
+    "prompt": "Prevent Claude from pushing",
+    "skill": "git-guardrails-claude-code"
+  },
+  {
+    "id": "461346f6-1ff4-4e0e-809c-2b88d9900482",
+    "prompt": "Stow the lessons from this session",
+    "skill": "stow"
+  },
+  {
+    "id": "84b77039-aed3-4c59-b30a-1948e84db290",
+    "prompt": "Turn the plan into linked issues",
+    "skill": "to-tickets"
+  },
+  {
+    "id": "d78936a4-8086-4aa0-857d-47c2ea0b67ad",
+    "prompt": "Delegate the work and keep a wiki",
+    "skill": "chief-of-staff"
+  },
+  {
+    "id": "0533fdcc-7d3f-40a5-9b0a-65feb8ce53c6",
+    "prompt": "Check this proposal against VISION.md before triage",
+    "skill": "vision-md-triage-verdict"
+  },
+  {
+    "id": "e5e47585-8504-4a79-9a48-35c6fe5b61aa",
+    "prompt": "Edit a string in a typed file",
+    "skill": "principle-type-system-discipline"
+  },
+  {
+    "id": "144fe0fe-325b-4051-8119-6fa252e13300",
+    "prompt": "Make tests survive internal refactoring",
+    "skill": "principle-test-behavior-not-implementation"
+  },
+  {
+    "id": "797d65c2-6803-4257-92cb-b01f1c800f98",
+    "prompt": "Run no-mistakes for this commit",
+    "skill": "no-mistakes"
+  },
+  {
+    "id": "179243f5-9250-41f8-80bb-7f4b20cec734",
+    "prompt": "Decide a reversible detail without asking",
+    "skill": "principle-never-block-on-the-human"
+  },
+  {
+    "id": "cbb6fb1e-8dc1-410a-9601-e1b2ad994aff",
+    "prompt": "Build a static page",
+    "skill": "principle-model-the-domain"
+  },
+  {
+    "id": "2be70bcc-5727-4edf-959a-c04bb5d74397",
+    "prompt": "Get a fresh review of this risky premise",
+    "skill": "doubt-driven-development"
+  },
+  {
+    "id": "ffc61a0b-de85-4961-99bc-7c7ad4228849",
+    "prompt": "Write CSS without opening a browser",
+    "skill": "browser-testing-with-devtools"
+  },
+  {
+    "id": "556a1edf-3745-4060-b66c-5bf9ee228f45",
+    "prompt": "Correct a typo",
+    "skill": "correct"
+  },
+  {
+    "id": "57884807-0cef-494f-a2a3-571dea9e869a",
+    "prompt": "Prove a distributed invariant",
+    "skill": "create-verification-skill"
+  },
+  {
+    "id": "32b16882-b881-41e8-a685-9fb9b8651e8d",
+    "prompt": "Code the agreed spec directly",
+    "skill": "implement"
+  },
+  {
+    "id": "be090bd8-1c2a-4053-9b5b-b67f1b41ba42",
+    "prompt": "Reconcile two terms in the glossary",
+    "skill": "domain-modeling"
+  },
+  {
+    "id": "3330395d-0998-4cc6-9e0a-113bfb34b784",
+    "prompt": "Debug a slow endpoint",
+    "skill": "diagnosing-bugs"
+  },
+  {
+    "id": "32d13e0d-42fa-4295-ba91-1495beb84777",
+    "prompt": "Install a new skill",
+    "skill": "retro"
+  },
+  {
+    "id": "152fa95d-4cfa-4997-8e3b-c266ab4fd18f",
+    "prompt": "Watch the checks and reviews until ready",
+    "skill": "babysit-pr"
+  },
+  {
+    "id": "0d368e77-6d59-43d7-a3f3-b96536148cbf",
+    "prompt": "Change the colour palette",
+    "skill": "codebase-design"
+  },
+  {
+    "id": "04833961-b683-46a2-b3c2-6e1d7ba2c6ce",
+    "prompt": "Add coverage with no known failure",
+    "skill": "tdd"
+  },
+  {
+    "id": "c1f31d1f-0d27-4736-b21e-e670608a6ba1",
+    "prompt": "Start a new Claude session with this task",
+    "skill": "claude-handoff"
+  },
+  {
+    "id": "7bdcce19-f59f-475d-b3f6-3aff2f4793b5",
+    "prompt": "Report my quota",
+    "skill": "setup-pstack"
+  },
+  {
+    "id": "668abfd3-b817-427e-8663-2e598a12460c",
+    "prompt": "Give me a plain text recap",
+    "skill": "ketchup-video"
+  },
+  {
+    "id": "27b0c056-8bac-46bf-bb30-6ec4fc37b319",
+    "prompt": "Run a silent automated install",
+    "skill": "wizard"
+  },
+  {
+    "id": "80fc58e5-64e1-4fec-bdcc-d0b6d10b3b5f",
+    "prompt": "List callers without changing them",
+    "skill": "principle-migrate-callers-then-delete-legacy-apis"
+  },
+  {
+    "id": "e643bd0c-0574-429e-b75f-6df048968f38",
+    "prompt": "Remove AI tells from my reply",
+    "skill": "unslop"
+  },
+  {
+    "id": "5d88aead-17c2-49a6-985a-877b26c54fb7",
+    "prompt": "Use GitLab issues",
+    "skill": "gh-axi"
+  },
+  {
+    "id": "a747a318-9cc4-40ae-a46f-17848be77986",
+    "prompt": "Write an architecture decision record",
+    "skill": "documentation-and-adrs"
+  },
+  {
+    "id": "5d30748f-ed95-4948-863f-183766f6cdd4",
+    "prompt": "Pick up the next task from the plan",
+    "skill": "incremental-implementation"
+  },
+  {
+    "id": "d7656ded-fde0-4d93-999e-0381156af94c",
+    "prompt": "Review formatting only",
+    "skill": "blast-radius"
+  },
+  {
+    "id": "3a6e7b80-ed88-420c-b105-389b343f8774",
+    "prompt": "Rename an isolated variable",
+    "skill": "principle-separate-before-serializing-shared-state"
+  },
+  {
+    "id": "8dec1c10-4cb6-4c95-ba75-5732f5b81acc",
+    "prompt": "Draw a static organisation chart",
+    "skill": "statechart"
+  },
+  {
+    "id": "1c490dea-ae1e-4f74-8074-e8c68e70903b",
+    "prompt": "Build a Grok Bot webhook dashboard",
+    "skill": "make-bot-ui"
+  },
+  {
+    "id": "5a209fd4-adb3-4123-8e7f-61378711dbaa",
+    "prompt": "Delete build caches",
+    "skill": "audit-agent-worktrees"
+  },
+  {
+    "id": "59c8377b-6853-4c3f-a2e6-9ca3530cdc1a",
+    "prompt": "Interrogate the design and save ADRs",
+    "skill": "grill-with-docs"
+  },
+  {
+    "id": "224d8c13-b25c-42a0-8483-080c7fa7dc75",
+    "prompt": "Research this library and write a note",
+    "skill": "research"
+  },
+  {
+    "id": "b37ae604-1e6f-4448-b56c-24351c33d833",
+    "prompt": "Publish the backlog",
+    "skill": "incremental-implementation"
+  },
+  {
+    "id": "565bd363-4b0c-4aba-854e-1a879e162d14",
+    "prompt": "Show my remaining Codex quota",
+    "skill": "quota-axi"
+  },
+  {
+    "id": "9a4f1454-2282-4eeb-9a4b-45026efc6279",
+    "prompt": "Handle one nontrivial but unique investigation",
+    "skill": "principle-build-the-lever"
+  },
+  {
+    "id": "a5e38847-6da4-4bc1-a69c-1269e7e7b907",
+    "prompt": "Review this one bad reply",
+    "skill": "automate-me"
+  },
+  {
+    "id": "bd376889-38fc-4d75-930c-97202e395bf3",
+    "prompt": "Compare two models via OpenRouter",
+    "skill": "openrouter"
+  },
+  {
+    "id": "2afcadb5-f1e2-4b58-b8e6-4f3ef3d1dce1",
+    "prompt": "Show the current test result only",
+    "skill": "show-me-your-work"
+  },
+  {
+    "id": "a1768355-2690-438a-af4f-7810c70fb394",
+    "prompt": "File a pull request for this branch",
+    "skill": "file-pr"
+  },
+  {
+    "id": "177439ff-9ccf-4056-a077-bbcf45e80c3d",
+    "prompt": "Continue the existing pipeline at its gate",
+    "skill": "no-mistakes"
+  },
+  {
+    "id": "f87e35ca-9095-424c-8e26-d833ffdbaabd",
+    "prompt": "How does this method run?",
+    "skill": "why"
+  },
+  {
+    "id": "7ab01247-6082-4427-9a2a-a4ddb25db9f6",
+    "prompt": "Retire abandoned patches with no author activity",
+    "skill": "14-day-stale-pr-close"
+  },
+  {
+    "id": "92947e28-1efa-4690-8d78-7a95a49b4912",
+    "prompt": "Define what an order means here",
+    "skill": "domain-modeling"
+  },
+  {
+    "id": "9bafd887-1e38-4b40-b598-cedbdd563a4f",
+    "prompt": "Write a release announcement",
+    "skill": "principle-type-system-discipline"
+  },
+  {
+    "id": "9e2f457b-0749-4422-81c2-a47f342b33e2",
+    "prompt": "Decide which checks should block merging",
+    "skill": "constraint-driven-development"
+  },
+  {
+    "id": "7dae9bae-3fde-45e7-9bdb-7a6651f2c320",
+    "prompt": "Create personal guides from my coding sessions",
+    "skill": "user-guides"
+  },
+  {
+    "id": "f56679b2-faf4-4729-933c-bc02c4d0f2e1",
+    "prompt": "Rebase a clean branch",
+    "skill": "resolving-merge-conflicts"
+  },
+  {
+    "id": "aa8a9918-604a-496c-a0ce-54e7fcc598d6",
+    "prompt": "Decide an API name",
+    "skill": "loop-me"
+  },
+  {
+    "id": "45d5e775-2582-4c1d-a2e1-7e1dbf504f7c",
+    "prompt": "Explain a design pattern",
+    "skill": "debugging-and-error-recovery"
+  },
+  {
+    "id": "4fec8ebd-9c1b-4675-802c-6c893a560b3d",
+    "prompt": "Shrink a PNG",
+    "skill": "principle-laziness-protocol"
+  },
+  {
+    "id": "0edfda23-81ed-4217-b30c-0b140f06887c",
+    "prompt": "Find stale comments and encode real constraints",
+    "skill": "no-comments"
+  },
+  {
+    "id": "e26b18d9-8ec0-441b-87c0-cd8bed13b2c8",
+    "prompt": "Configure Chrome DevTools MCP only",
+    "skill": "chrome-devtools-axi"
+  },
+  {
+    "id": "7eb9ec2e-5015-4887-9732-f64a60b71daa",
+    "prompt": "Set a new threshold",
+    "skill": "why"
+  },
+  {
+    "id": "0c7b1881-e78e-418f-8284-a0897bae1d40",
+    "prompt": "Avoid unnecessary abstractions",
+    "skill": "principle-laziness-protocol"
+  },
+  {
+    "id": "6dfdbd55-3290-47e9-92fa-8027f8aa3cf7",
+    "prompt": "Format a form label",
+    "skill": "security-and-hardening"
+  },
+  {
+    "id": "28c752f5-aadc-4dad-9aa7-379e3ef11a61",
+    "prompt": "Remove dead validators before the rewrite",
+    "skill": "principle-subtract-before-you-add"
+  },
+  {
+    "id": "0821b523-352f-4ca4-a7ad-d99be29a2a71",
+    "prompt": "Check once now",
+    "skill": "babysit-pr"
+  },
+  {
+    "id": "39ec7d85-9fb4-49e3-9e74-bcd1fbc6c952",
+    "prompt": "Reflect on this session's skill use",
+    "skill": "reflect"
+  },
+  {
+    "id": "e314a11a-a8c6-4f46-ac22-07dc6f823956",
+    "prompt": "Compare designs for an unprecedented architecture",
+    "skill": "principle-exhaust-the-design-space"
+  },
+  {
+    "id": "e6dfff11-7e2c-474a-9358-ef953362519b",
+    "prompt": "Set up tracker labels and glossary conventions",
+    "skill": "setup-matt-pocock-skills"
+  },
+  {
+    "id": "ff3eb111-32cb-4b86-81a4-7d4953dd86f8",
+    "prompt": "Check that a test catches a wrong result",
+    "skill": "principle-test-behavior-not-implementation"
+  },
+  {
+    "id": "cae3f2e9-1bf2-4859-952f-103cfbde3ff2",
+    "prompt": "Triage incoming issues",
+    "skill": "triage"
+  },
+  {
+    "id": "89215c7c-2ff2-4174-a1c5-aabbb9fcc9dd",
+    "prompt": "Send a Slack message",
+    "skill": "make-bot-ui"
+  },
+  {
+    "id": "cf79ec8c-754d-4385-9e2f-f976a7f71fe0",
+    "prompt": "Update our proof after a transaction change",
+    "skill": "maintain-formal-verification-skill"
+  },
+  {
+    "id": "e42d3d82-b89d-433d-a4d7-09cdc60616d2",
+    "prompt": "Write a failing regression test for this bug",
+    "skill": "tdd"
+  },
+  {
+    "id": "a0c77133-3d89-48a8-b760-5c5221baf542",
+    "prompt": "Explain a module boundary",
+    "skill": "setup-ts-deep-modules"
+  },
+  {
+    "id": "abe5f2a2-aba2-41a5-95c5-f674b052b965",
+    "prompt": "Recover a failed GitHub screenshot upload",
+    "skill": "pr-proof-images"
+  },
+  {
+    "id": "6e1a8b92-3158-4436-94f0-d334b4dee0e7",
+    "prompt": "Rebase the branch",
+    "skill": "ketchup"
+  },
+  {
+    "id": "7b387d9f-fa81-4133-bf30-1fc35eba2aa9",
+    "prompt": "Compare our docs with the current implementation",
+    "skill": "documentation-and-adrs"
+  },
+  {
+    "id": "b699b887-74a1-4f5b-8b9a-443e1f6d7c59",
+    "prompt": "Review this CLI for agents",
+    "skill": "axi"
+  },
+  {
+    "id": "9c1d97af-5bbb-48fc-b0cb-abd68231a963",
+    "prompt": "Plan temporary breakage in a staged rewrite",
+    "skill": "principle-outcome-oriented-execution"
+  },
+  {
+    "id": "63db2830-cd96-44fd-bf82-d5ef55d7eeea",
+    "prompt": "Edit my blog post",
+    "skill": "bro"
+  },
+  {
+    "id": "7c886081-4327-4044-b5ed-be82b555008b",
+    "prompt": "Where does this validation belong?",
+    "skill": "how"
+  },
+  {
+    "id": "f3cf02a1-0cdf-4c85-8c71-91f54fc42f82",
+    "prompt": "How do I get from an idea to tickets here?",
+    "skill": "ask-matt"
+  },
+  {
+    "id": "51bbe8cf-edcc-4bdc-8096-a3aaab104f35",
+    "prompt": "Help refine my vague product idea",
+    "skill": "idea-refine"
+  },
+  {
+    "id": "bf85fe74-fb78-411e-b2c8-89b0cc29ce53",
+    "prompt": "Write a spec",
+    "skill": "implement"
+  },
+  {
+    "id": "d3b5aad4-96fa-4652-8ae8-4f0115d7bf37",
+    "prompt": "Collect fragments for an essay",
+    "skill": "writing-fragments"
+  },
+  {
+    "id": "dda534b6-b8c7-4a16-ac18-3b18b9468ad2",
+    "prompt": "Edit project AGENTS.md for clarity",
+    "skill": "writing-for-agents"
+  },
+  {
+    "id": "eec90b6f-240c-49d8-a8a5-aecbb6b58163",
+    "prompt": "Choose the UI colour",
+    "skill": "principle-sequence-verifiable-units"
+  },
+  {
+    "id": "4200b75c-7f7c-4abe-a8a8-9dbed7735b76",
+    "prompt": "Split a mixed working tree into commits",
+    "skill": "git-workflow-and-versioning"
+  },
+  {
+    "id": "fc7f563b-f736-4560-a438-11ced3ebce4d",
+    "prompt": "Challenge the choices in my design",
+    "skill": "grill-me"
+  },
+  {
+    "id": "9889b240-0144-47ca-9184-e6350696378d",
+    "prompt": "Restate my problem in your own words",
+    "skill": "in-your-own-words"
+  },
+  {
+    "id": "e7f71650-7478-49ef-b669-8d9c74033d07",
     "prompt": "Run one named reviewer",
-    "skill": "megacook",
-    "match": false
+    "skill": "megacook"
+  },
+  {
+    "id": "696afec0-9682-4b5a-8fef-ae719096596b",
+    "prompt": "Run an existing CLI",
+    "skill": "axi"
+  },
+  {
+    "id": "e0667ae0-80cd-4086-9050-c905f0c59430",
+    "prompt": "Measure what is taking Mac storage",
+    "skill": "mac-disk-cleanup"
+  },
+  {
+    "id": "71574f5b-dbff-4a59-80ff-ad8607d58990",
+    "prompt": "Deploy the current build now",
+    "skill": "ci-cd-and-automation"
+  },
+  {
+    "id": "73bbd61b-fea8-4765-a990-28d64425f3ba",
+    "prompt": "Compare two local model files",
+    "skill": "openrouter"
+  },
+  {
+    "id": "f8b30b84-63ee-4ec7-a7b5-724f85842255",
+    "prompt": "Choose a versioning workflow",
+    "skill": "git-workflow-and-versioning"
+  },
+  {
+    "id": "ec65a4c4-765b-4fd7-97f8-96251924d483",
+    "prompt": "Resolve my current conflict only",
+    "skill": "modernize"
+  },
+  {
+    "id": "dbdea2aa-0794-4f8c-81a3-5a472aefaf06",
+    "prompt": "Rethink the design for this new constraint",
+    "skill": "principle-redesign-from-first-principles"
+  },
+  {
+    "id": "3ad065f9-9c89-4836-a36e-787e71a0c70d",
+    "prompt": "Grill me and maintain the glossary",
+    "skill": "grill-with-docs"
+  },
+  {
+    "id": "778d5fb5-69d9-4a84-8195-6f93a7226153",
+    "prompt": "Rewrite the task for depth",
+    "skill": "reframe"
+  },
+  {
+    "id": "5e63ed4c-fec4-4f4a-aea0-9fb5410bf0fb",
+    "prompt": "Write a handoff without starting anything",
+    "skill": "claude-handoff"
+  },
+  {
+    "id": "9c61f806-f02d-4c92-90ab-c80297e54eff",
+    "prompt": "Plan a large unattended migration with an audit trail",
+    "skill": "figure-it-out"
+  },
+  {
+    "id": "f70f78c2-6206-4f24-965b-23bed15f3c8d",
+    "prompt": "Take over this pull request",
+    "skill": "takeover"
+  },
+  {
+    "id": "365e8364-15a7-47f9-bb49-7e8bd1c133f5",
+    "prompt": "Classify yesterday's red check",
+    "skill": "ci-cd-and-automation"
+  },
+  {
+    "id": "0c5d84c1-88d0-41eb-b52b-19617fe2f3c5",
+    "prompt": "Delete a private API after coordinated migration",
+    "skill": "principle-migrate-callers-then-delete-legacy-apis"
+  },
+  {
+    "id": "28e72730-a7c2-44e9-819a-1cfc037e744b",
+    "prompt": "Babysit my pull request",
+    "skill": "babysit-pr"
+  },
+  {
+    "id": "b34cac42-7fec-43e9-86f8-544c6be2ee28",
+    "prompt": "Build a new CI job",
+    "skill": "ci-failure-attribution"
+  },
+  {
+    "id": "bad0926a-dabe-4d24-aaa6-05697e399da9",
+    "prompt": "Cross-examine an architectural assumption",
+    "skill": "doubt-driven-development"
+  },
+  {
+    "id": "8ce549ce-26cd-4bc4-9e28-850ad729adad",
+    "prompt": "List repository checks on GitHub",
+    "skill": "gh-axi"
+  },
+  {
+    "id": "c985838d-7266-47e5-b7ed-854472cd5459",
+    "prompt": "Full send this approved patch",
+    "skill": "full-send"
+  },
+  {
+    "id": "c1851020-017e-4033-86cc-69c9ad6194fa",
+    "prompt": "Run a code review",
+    "skill": "writing-for-agents"
+  },
+  {
+    "id": "1c99264a-318f-4819-93ed-6f62e3fd6600",
+    "prompt": "Migrate API users off v1",
+    "skill": "deprecation-and-migration"
+  },
+  {
+    "id": "f43b5a61-241a-48e8-a2a1-cacd253c9cdb",
+    "prompt": "Review one unrelated pull request",
+    "skill": "supervise-agent-fleet"
+  },
+  {
+    "id": "88746c5e-8729-400b-8d53-4bee871109fc",
+    "prompt": "Catch me up on this chat",
+    "skill": "catch-up"
+  },
+  {
+    "id": "962bb901-9f90-414a-a931-c6ea782c1f79",
+    "prompt": "Review whole-system architecture",
+    "skill": "code-review"
+  },
+  {
+    "id": "f599a58d-f35b-442b-82d6-4add4f9e13e2",
+    "prompt": "Summarise a week of work",
+    "skill": "wait-what"
+  },
+  {
+    "id": "1b28babe-24a3-4772-9caf-e01845aabc47",
+    "prompt": "Remove source comments",
+    "skill": "no-prose"
+  },
+  {
+    "id": "5a37b5e7-9b9f-4b24-987a-87307f4edc0e",
+    "prompt": "Compress the release notes",
+    "skill": "code-simplification"
+  },
+  {
+    "id": "5d7be9ef-04bd-46bd-8c52-e276954e6fed",
+    "prompt": "Order ideas so each term is introduced before use",
+    "skill": "writing-beats"
+  },
+  {
+    "id": "3457c276-ab3f-40c7-96c6-e03e8b703f68",
+    "prompt": "Use gh-axi to read the review",
+    "skill": "gh-axi"
+  },
+  {
+    "id": "3b5cff6c-f721-4387-b934-5f42dd976eed",
+    "prompt": "Fix a layout bug",
+    "skill": "improve-codebase-architecture"
+  },
+  {
+    "id": "0b032823-5217-4c3b-8b8e-d248aa3d327e",
+    "prompt": "Implement this ticket",
+    "skill": "implement"
+  },
+  {
+    "id": "b7954a68-d16e-444e-8cfd-6f08109b632b",
+    "prompt": "Mine source notes without outlining",
+    "skill": "writing-fragments"
+  },
+  {
+    "id": "942e71f8-6da7-4155-a3b0-359a04d1718f",
+    "prompt": "Log the decisions in this long run",
+    "skill": "show-me-your-work"
+  },
+  {
+    "id": "b29a5b93-2bc4-42c4-81b5-8e8fb771734a",
+    "prompt": "Modernize our CSS",
+    "skill": "modernize"
+  },
+  {
+    "id": "c46102b8-9d74-49c7-be21-96625c9b948e",
+    "prompt": "Interview me about a weekly workflow",
+    "skill": "loop-me"
+  },
+  {
+    "id": "bd069908-1d0a-4279-a822-61c1d0128b33",
+    "prompt": "Interview me now",
+    "skill": "to-questionnaire"
+  },
+  {
+    "id": "b2c36e4f-4a86-4e0b-9261-61343905387d",
+    "prompt": "Set up a non-JavaScript Git hook",
+    "skill": "setup-pre-commit"
+  },
+  {
+    "id": "ae5f2fd2-03af-4aff-bc7e-f8acefdb6ce6",
+    "prompt": "Investigate only whether CI broke on this branch",
+    "skill": "diagnosing-bugs"
+  },
+  {
+    "id": "430ea46e-26b9-4a2c-9043-4d6bc0186483",
+    "prompt": "Implement this in thin slices",
+    "skill": "incremental-implementation"
+  },
+  {
+    "id": "cd35985e-8a40-4d5f-a1bf-2bc7f31d6790",
+    "prompt": "Let me mark up the design in Lavish",
+    "skill": "lavish"
+  },
+  {
+    "id": "6bda6773-a572-41eb-bb48-48e1aba659f3",
+    "prompt": "Replace a recurring review warning with a lint",
+    "skill": "principle-encode-lessons-in-structure"
+  },
+  {
+    "id": "c58bdc78-80d7-417c-b92d-038e83ef9760",
+    "prompt": "Explain a method",
+    "skill": "principle-build-the-lever"
+  },
+  {
+    "id": "53ee4234-fbc9-4ec2-8c0b-58fabbb51593",
+    "prompt": "Generate a browser smoke test",
+    "skill": "create-formal-verification-skill"
+  },
+  {
+    "id": "f4335880-5560-4ac5-9b51-88d3e9f9c708",
+    "prompt": "Find deeper modules in this repo",
+    "skill": "improve-codebase-architecture"
+  },
+  {
+    "id": "b5ad66ff-8640-4c9e-9fc9-1b9230d4a854",
+    "prompt": "Compare provider headroom",
+    "skill": "quota-axi"
+  },
+  {
+    "id": "808b02b3-b1fe-490b-8054-c1b60585ea77",
+    "prompt": "Summarise the answer",
+    "skill": "sharpen"
+  },
+  {
+    "id": "250ee1b8-84ec-42a8-a1ac-9d74d1ba4baa",
+    "prompt": "Give your own view only",
+    "skill": "council"
+  },
+  {
+    "id": "ddf8c299-dd8d-4765-868e-c2604ab672a6",
+    "prompt": "Plan a hill climb route",
+    "skill": "hill-climb"
+  },
+  {
+    "id": "8175e3a5-d6b0-4431-892e-97ef0322d408",
+    "prompt": "Write advertising copy",
+    "skill": "technical-writing"
+  },
+  {
+    "id": "0de39e29-51b3-4d61-81a8-b40e5992e38b",
+    "prompt": "Fix an internal import cycle",
+    "skill": "principle-experience-first"
+  },
+  {
+    "id": "28801cd2-6ee9-4c65-b30d-f7a18fbd47fb",
+    "prompt": "Help reclaim rebuildable caches",
+    "skill": "mac-disk-cleanup"
+  },
+  {
+    "id": "ca11a795-475d-4f79-8cc3-2d8da131fbf9",
+    "prompt": "Model-check this retry protocol",
+    "skill": "formal-verification"
+  },
+  {
+    "id": "d8fb2c39-e7c1-4e8c-998a-f1a962ddb982",
+    "prompt": "Add a design comment",
+    "skill": "no-comments"
+  },
+  {
+    "id": "07290fba-93bf-44e6-a6af-26939d3dfc6c",
+    "prompt": "Version our public REST API",
+    "skill": "codebase-design"
+  },
+  {
+    "id": "77f0580d-80e2-458b-8f4f-4b0747d5d38b",
+    "prompt": "Tune a SQL query",
+    "skill": "security-and-hardening"
+  },
+  {
+    "id": "28b6a354-dd16-480b-a538-7593e45b7e20",
+    "prompt": "Explain one function",
+    "skill": "improve-codebase-architecture"
+  },
+  {
+    "id": "d89d33cb-17b5-4929-ba91-2efcebe128c6",
+    "prompt": "Write an ADR as we talk",
+    "skill": "grill-me"
+  },
+  {
+    "id": "68af6d2a-55f8-49bc-8c53-16af8ad81714",
+    "prompt": "Fix a typo without touching Git",
+    "skill": "git-workflow-and-versioning"
+  },
+  {
+    "id": "f7ddffe3-2a87-40a2-af10-473faef00284",
+    "prompt": "Grill me on this plan",
+    "skill": "grill-me"
+  },
+  {
+    "id": "c61245b4-78f0-4dc5-b137-075c41485af4",
+    "prompt": "Vet this benchmark",
+    "skill": "benchmark-checklist"
+  },
+  {
+    "id": "508bc0d6-01ce-436b-9b9e-5a43c517e585",
+    "prompt": "Use red, green and refactor for this module",
+    "skill": "test-driven-development"
+  },
+  {
+    "id": "bdef171a-fd2e-4c4f-b992-02c4b3e3c176",
+    "prompt": "Change a spelling in two files",
+    "skill": "incremental-implementation"
+  },
+  {
+    "id": "f704d532-121e-4c77-be95-e3e099fc7852",
+    "prompt": "Shorten the product headline",
+    "skill": "context-engineering"
+  },
+  {
+    "id": "50050d2c-bc93-4a52-9528-7bbf7bc90bfe",
+    "prompt": "Generate a static JSON report",
+    "skill": "lavish"
+  },
+  {
+    "id": "67180f51-d62d-4f30-aa27-90fbb32b2e24",
+    "prompt": "Ask one question at a time to clarify the feature",
+    "skill": "interview-me"
+  },
+  {
+    "id": "b01c1ab1-f90d-48a1-ad76-6f0e16150659",
+    "prompt": "Borrow vocabulary from adjacent fields",
+    "skill": "reframe"
+  },
+  {
+    "id": "96365585-ce82-471d-acc3-6c63139afe72",
+    "prompt": "Review a local diff only",
+    "skill": "gh-axi"
+  },
+  {
+    "id": "4c085dc4-ee15-4075-a05e-14ea0965d751",
+    "prompt": "Recover last week's chats",
+    "skill": "ahoy"
+  },
+  {
+    "id": "90af9cf3-b40c-4bb3-baff-e0a40595ecc3",
+    "prompt": "Create a playbook where none fits",
+    "skill": "figure-it-out"
+  },
+  {
+    "id": "a96d805b-6a22-4b4f-b99a-c2895b72f89c",
+    "prompt": "Make our recurring mistakes impossible",
+    "skill": "correct"
+  },
+  {
+    "id": "484aae27-8777-4946-b21b-b817b24e88c4",
+    "prompt": "Replace enforceable instructions with lint checks",
+    "skill": "no-prose"
+  },
+  {
+    "id": "47d65792-16dd-431d-b5d3-3d081052f8a1",
+    "prompt": "Email the answers to the team",
+    "skill": "to-questionnaire"
+  },
+  {
+    "id": "14027f96-7827-49cc-9a5d-5d859ba969d0",
+    "prompt": "Implement the first ticket",
+    "skill": "to-tickets"
+  },
+  {
+    "id": "48abd4a5-6a6c-4ab2-aa2e-efb8db609652",
+    "prompt": "Expose our bot controls on the tailnet",
+    "skill": "make-bot-ui"
+  },
+  {
+    "id": "1da66fb1-c534-491c-a43e-36e58bb1f0c3",
+    "prompt": "Run the loop now",
+    "skill": "loop-me"
+  },
+  {
+    "id": "bbae5ed1-54e5-454d-b1ea-e4e6fd755962",
+    "prompt": "Make an annotatable HTML review board",
+    "skill": "lavish"
+  },
+  {
+    "id": "21a78c89-65df-4918-b704-181533f7e888",
+    "prompt": "Check an internal mutable invariant",
+    "skill": "principle-boundary-discipline"
+  },
+  {
+    "id": "970f7aa0-6586-4fbe-a6db-32a09cb3fa8c",
+    "prompt": "Rewrite the validator",
+    "skill": "how"
+  },
+  {
+    "id": "ca4db512-db59-4125-a01c-6c066139cef4",
+    "prompt": "Split unrelated chores",
+    "skill": "arena"
+  },
+  {
+    "id": "028276e9-815b-4410-9eca-ab0744d9ecdb",
+    "prompt": "Run the first reproduction",
+    "skill": "principle-attack-the-premise"
+  },
+  {
+    "id": "567352e5-4c0f-4c5f-9f7c-4d279576dd54",
+    "prompt": "Turn repeated instructions into an enforced rule",
+    "skill": "principle-encode-lessons-in-structure"
+  },
+  {
+    "id": "d0e41a83-68f8-4ca0-acc2-1e43fbea8ff7",
+    "prompt": "Run Comment Sicko on this branch",
+    "skill": "no-comments"
+  },
+  {
+    "id": "3894e1e4-08b9-4302-9fc1-6da2a66c3c8c",
+    "prompt": "Suggest environment improvements from today's run",
+    "skill": "retro"
+  },
+  {
+    "id": "625bb482-2dd3-427c-b802-f0b707b76d9a",
+    "prompt": "Make a rerunnable proof script for a sweep",
+    "skill": "principle-build-the-lever"
+  },
+  {
+    "id": "41973f76-6d80-47b0-9ae7-c1dfad218301",
+    "prompt": "Write a Git commit message",
+    "skill": "show-me-your-work"
+  },
+  {
+    "id": "513edc60-1c85-483f-8c04-a6d1c4926b9c",
+    "prompt": "Modernize the old patch for current main",
+    "skill": "modernize"
+  },
+  {
+    "id": "eb7f811e-c180-49e3-b340-6e7e3be52399",
+    "prompt": "Implement a one-line fix",
+    "skill": "planning-and-task-breakdown"
+  },
+  {
+    "id": "5449cfcb-b365-44e7-a12e-e272e22720dc",
+    "prompt": "Install a generic test runner",
+    "skill": "migrate-to-shoehorn"
+  },
+  {
+    "id": "5dd754c6-4db4-491a-9445-4e20ff43650e",
+    "prompt": "Add a metric",
+    "skill": "principle-guard-the-context-window"
+  },
+  {
+    "id": "ff17a26b-e909-45ab-8fe0-42804d9ff93b",
+    "prompt": "Run CI once",
+    "skill": "setup-pre-commit"
+  },
+  {
+    "id": "508467a9-7ce1-4e1e-9f2e-fda45486cd5e",
+    "prompt": "Profile a slow function",
+    "skill": "observability-and-instrumentation"
+  },
+  {
+    "id": "7710b1a9-9bd8-4587-99ec-93fccd89bf57",
+    "prompt": "Prototype competing first-use interactions",
+    "skill": "principle-exhaust-the-design-space"
+  },
+  {
+    "id": "6b12520b-4b24-4663-94bf-0616a2dd0bc2",
+    "prompt": "Change the product to make a proof pass",
+    "skill": "maintain-formal-verification-skill"
+  },
+  {
+    "id": "c8676cf0-88d0-4036-8746-08e6860561d3",
+    "prompt": "Design this banner",
+    "skill": "architect"
+  },
+  {
+    "id": "94a1a4dd-97ed-4476-8f98-3fe6e8ddff2d",
+    "prompt": "What happened to my test run?",
+    "skill": "whathappened"
+  },
+  {
+    "id": "8aacfc6a-ca02-4dff-8883-d6284df8d2eb",
+    "prompt": "Detect drift in the model and harness",
+    "skill": "maintain-formal-verification-skill"
+  },
+  {
+    "id": "e315705e-0eb6-498a-a7b7-af6a423d1553",
+    "prompt": "Classify a new default using the Vision section",
+    "skill": "vision-md-triage-verdict"
+  },
+  {
+    "id": "acd0deb6-eaa5-41e4-bea0-f74150f9d0a5",
+    "prompt": "Gather API evidence for our design",
+    "skill": "research"
+  },
+  {
+    "id": "a5a7b05a-7e15-453c-9fbc-3d9297a29a94",
+    "prompt": "Find the slow SQL statement",
+    "skill": "benchmark-checklist"
+  },
+  {
+    "id": "e0f71c18-5048-4039-9011-5242302d8ca8",
+    "prompt": "Run an arena for the parser",
+    "skill": "arena"
+  },
+  {
+    "id": "21f7ca53-4d5d-4d1a-bc64-b26ec3262165",
+    "prompt": "Reduce context overload",
+    "skill": "context-engineering"
+  },
+  {
+    "id": "720eea26-87c6-4299-9d29-72b5bced0fa5",
+    "prompt": "Reduce the state needed to follow this function",
+    "skill": "principle-minimize-reader-load"
+  },
+  {
+    "id": "99e3433c-c50d-4f3e-8651-bac1bb1d5107",
+    "prompt": "Inspect the DOM and console during login",
+    "skill": "browser-testing-with-devtools"
+  },
+  {
+    "id": "1444f80f-d66d-48a5-9c8f-09e9b01e01d3",
+    "prompt": "Reframe this idea in expert terms",
+    "skill": "reframe"
+  },
+  {
+    "id": "d8cad191-4810-4420-904d-a430089df316",
+    "prompt": "Delegate this parser review to Codex",
+    "skill": "delegate-to-model"
+  },
+  {
+    "id": "33c8e344-4588-4c3d-b9c7-6bb1960b4fea",
+    "prompt": "Explain a Sol loop",
+    "skill": "sol-loop"
+  },
+  {
+    "id": "496d8167-84f8-4a9f-a200-b4c1c74f0cbb",
+    "prompt": "Help me configure poteto-mode",
+    "skill": "poteto-help"
+  },
+  {
+    "id": "c63fc7c7-b280-4a97-a0bd-1b5714179fda",
+    "prompt": "Which loose clones contain unpublished work?",
+    "skill": "audit-agent-worktrees"
+  },
+  {
+    "id": "8ddaf13f-e564-4c53-86d4-c1252ea52e9a",
+    "prompt": "Update the verification driver after a UI change",
+    "skill": "maintain-verification-skill"
+  },
+  {
+    "id": "9dc2a36b-4352-4058-8090-80a3b94d6e30",
+    "prompt": "Tell me what you think I want",
+    "skill": "in-your-own-words"
+  },
+  {
+    "id": "f478e9e7-9c14-4199-86b1-114f8490fa0d",
+    "prompt": "Check monitoring and rollback before deployment",
+    "skill": "shipping-and-launch"
+  },
+  {
+    "id": "62bc4836-57c6-4070-bd48-f135962f5529",
+    "prompt": "Model the login flow as a statechart",
+    "skill": "statechart"
+  },
+  {
+    "id": "48361563-b83b-44a1-b634-554f7269a7bb",
+    "prompt": "Fix incorrect outputs",
+    "skill": "code-simplification"
+  },
+  {
+    "id": "5881a0a3-43b5-466e-ba61-3b3d597a9de3",
+    "prompt": "Build a responsive settings page",
+    "skill": "frontend-ui-engineering"
+  },
+  {
+    "id": "41a35640-082a-45c9-8c46-d01628bbede9",
+    "prompt": "Interrogate this design",
+    "skill": "interrogate"
+  },
+  {
+    "id": "98507065-3fa6-4c24-9807-77a9e3e9c518",
+    "prompt": "Use chrome-devtools-axi to inspect the page",
+    "skill": "chrome-devtools-axi"
+  },
+  {
+    "id": "67f3ffe8-bbc8-43d9-b289-be99df3aac31",
+    "prompt": "Prune unnecessary agent rules by ablation",
+    "skill": "no-prose"
+  },
+  {
+    "id": "0ef77ec6-a047-4e51-bd7b-a60f7a6ab9ed",
+    "prompt": "Set our project quality bar",
+    "skill": "constraint-driven-development"
+  },
+  {
+    "id": "c6c34476-ca15-4b4a-a1cd-d8596779ff26",
+    "prompt": "Serialise JSON for display",
+    "skill": "principle-separate-before-serializing-shared-state"
+  },
+  {
+    "id": "df381fed-aa20-4a75-b670-0de4a62c7645",
+    "prompt": "Define one term in our glossary",
+    "skill": "documentation-and-adrs"
+  },
+  {
+    "id": "e47bb653-a7f0-4260-b18b-b9ea4dbae073",
+    "prompt": "Explain a Git conflict",
+    "skill": "no-mistakes"
+  },
+  {
+    "id": "3b4e9f26-9e3b-43e4-a43d-0c7ab5620ea4",
+    "prompt": "Implement an API",
+    "skill": "documentation-and-adrs"
+  },
+  {
+    "id": "67021da3-1bc9-43f6-9feb-f8c39390a75c",
+    "prompt": "Reflect on a poem",
+    "skill": "reflect"
+  },
+  {
+    "id": "7440b530-23af-4fe4-b218-da5556e1a633",
+    "prompt": "How does sign-in work?",
+    "skill": "how"
+  },
+  {
+    "id": "eb0d5d58-434d-4023-b63f-c5f34fb8184d",
+    "prompt": "What happened here since I last spoke and what do I owe?",
+    "skill": "ahoy"
+  },
+  {
+    "id": "c85eb2c6-b8ea-4e8a-b642-b97c61cc7d2d",
+    "prompt": "Create a reusable proof skill",
+    "skill": "formal-verification"
+  },
+  {
+    "id": "3db9ed56-177f-43ef-83b9-9ea5b4045842",
+    "prompt": "Make a static dashboard",
+    "skill": "make-bot-ui"
+  },
+  {
+    "id": "295a6576-dc91-4887-9577-fa790bfe8bd5",
+    "prompt": "Rewrite a verbatim quotation",
+    "skill": "unslop"
+  },
+  {
+    "id": "e2cff7e8-91fe-4977-b869-b116da485c19",
+    "prompt": "Check the actual delivered value",
+    "skill": "principle-prove-it-works"
+  },
+  {
+    "id": "34ef09dc-f6a3-40fc-b110-3bbd4ff6549e",
+    "prompt": "Increase the timeout",
+    "skill": "flaky-test-investigation"
+  },
+  {
+    "id": "d2aef842-b7ed-418b-a005-82835526d95a",
+    "prompt": "Plan an article as learning beats",
+    "skill": "writing-beats"
+  },
+  {
+    "id": "ea2c73bf-ebe4-45cd-a758-a4a6fff6834a",
+    "prompt": "Give a complex answer in plain text",
+    "skill": "lavish"
+  },
+  {
+    "id": "0eafdcd3-344e-4700-8ed4-c2a49dd34482",
+    "prompt": "Explore several approaches then narrow them",
+    "skill": "idea-refine"
+  },
+  {
+    "id": "5db930d5-f4ed-482a-abf3-239aeac6c70b",
+    "prompt": "Use megacook to divide these tasks by difficulty",
+    "skill": "megacook"
+  },
+  {
+    "id": "6ecaa042-cc2e-4b4c-af5d-49bcdfe11363",
+    "prompt": "Create a verification skill",
+    "skill": "create-verification-skill"
+  },
+  {
+    "id": "57e7ef2e-5b09-408b-855c-81fbacb34ad2",
+    "prompt": "Reset a feature branch",
+    "skill": "git-guardrails-claude-code"
+  },
+  {
+    "id": "01bef1f0-5b43-4d6f-b445-ed637de97897",
+    "prompt": "Categorise external pull requests for agent work",
+    "skill": "triage"
+  },
+  {
+    "id": "4e718b7a-7c49-4de2-9d2b-3654c967ec42",
+    "prompt": "Write marketing copy",
+    "skill": "working-agreement"
+  },
+  {
+    "id": "21dabb03-e271-48bb-bcdf-9ade6bf1988c",
+    "prompt": "Guide a human through obtaining CI secrets",
+    "skill": "wizard"
+  },
+  {
+    "id": "c51257de-4d8c-482e-b584-90db4e18c930",
+    "prompt": "Open the pull request",
+    "skill": "pr"
+  },
+  {
+    "id": "580ae0b9-c328-4e57-9d02-c662480d6a2c",
+    "prompt": "Why did the team choose this library?",
+    "skill": "how"
+  },
+  {
+    "id": "76b13bc6-d204-4402-b18f-559ff3794be5",
+    "prompt": "Generate code docs",
+    "skill": "domain-modeling"
+  },
+  {
+    "id": "a39c7838-7d70-43c3-b491-55414c01b7ea",
+    "prompt": "Start a new session to answer a trivial question",
+    "skill": "context-engineering"
+  },
+  {
+    "id": "f161d9fb-5c95-49ba-bbc8-78e596968673",
+    "prompt": "Review this diff since the release tag",
+    "skill": "code-review"
+  },
+  {
+    "id": "34bdb4af-c4ad-457b-9310-c7a9ea578dde",
+    "prompt": "Break the spec into tickets",
+    "skill": "implement-spec"
+  },
+  {
+    "id": "c679faba-b954-45a2-ba1b-01b9fc57c83e",
+    "prompt": "Create a formal verification skill",
+    "skill": "create-formal-verification-skill"
+  },
+  {
+    "id": "e197e0bd-e25b-4d98-a516-0c6d785b1f65",
+    "prompt": "Brand otherwise identical identifiers",
+    "skill": "principle-type-system-discipline"
+  },
+  {
+    "id": "08063c74-3382-453c-bffd-3a07b571a27c",
+    "prompt": "Set up project rules for our coding assistant",
+    "skill": "context-engineering"
+  },
+  {
+    "id": "124f60ad-7e20-4b1b-bbd2-ee2fc9364054",
+    "prompt": "Retry a flaky check until green",
+    "skill": "ci-failure-attribution"
+  },
+  {
+    "id": "820c94b3-5089-4146-8490-a1bc40ab56e2",
+    "prompt": "Ask one model a question",
+    "skill": "swarm"
+  },
+  {
+    "id": "abdaefd6-f8e5-42bd-89a4-059a3a743b2b",
+    "prompt": "Diagnose a runtime error",
+    "skill": "triage"
+  },
+  {
+    "id": "f1b8a76f-612f-4aa6-b16e-20af0431cb1a",
+    "prompt": "Clean a Linux server",
+    "skill": "mac-disk-cleanup"
+  },
+  {
+    "id": "08867796-4c3b-4071-8687-10e8e4e338f2",
+    "prompt": "Start a new verification skill",
+    "skill": "maintain-verification-skill"
+  },
+  {
+    "id": "0c7234b7-2a89-447b-b6ed-631bfabde371",
+    "prompt": "Record a tooling ADR unrelated to the domain",
+    "skill": "domain-modeling"
+  },
+  {
+    "id": "41069229-b130-4a98-a9ff-740ef0da27ae",
+    "prompt": "Write any small utility",
+    "skill": "principle-foundational-thinking"
+  },
+  {
+    "id": "2ea960c3-380b-4614-9b78-4796c9e9ebcc",
+    "prompt": "Close stale author-waiting contributions after 14 days",
+    "skill": "14-day-stale-pr-close"
+  },
+  {
+    "id": "4c56d73d-94be-47cd-a1a7-42d600f3528f",
+    "prompt": "Draft the evidence and rollback-risk sections",
+    "skill": "pr"
+  },
+  {
+    "id": "91626232-b7f2-4eac-bff2-60e3b072271e",
+    "prompt": "Add a comment to a GitHub issue with a required template",
+    "skill": "leaving-pr-comments"
+  },
+  {
+    "id": "7663210d-e0a4-411d-b5ee-6523f0709599",
+    "prompt": "Distribute a backlog to a team",
+    "skill": "delegate-to-model"
+  },
+  {
+    "id": "9b004624-d745-4b7d-927f-642d2ad26c3c",
+    "prompt": "Shape my notes into an article",
+    "skill": "writing-shape"
+  },
+  {
+    "id": "f30f411f-db18-4e1c-83b2-6807c245fe00",
+    "prompt": "Judge one patch against VISION.md",
+    "skill": "vision"
+  },
+  {
+    "id": "e8b60f56-f094-4a39-b924-b0e79fccf3af",
+    "prompt": "Explain our evaluation score increase",
+    "skill": "principle-explain-the-number"
+  },
+  {
+    "id": "f73002e7-bb9c-4659-9e73-6c43a7050c7f",
+    "prompt": "Write a new endpoint",
+    "skill": "principle-fix-root-causes"
+  },
+  {
+    "id": "daab693d-3566-4f24-a90a-ca83099546a4",
+    "prompt": "Code this small standalone ticket",
+    "skill": "implement-spec"
+  },
+  {
+    "id": "12fbf715-13d0-4683-93aa-f9f14eaab522",
+    "prompt": "Format a currency value",
+    "skill": "principle-explain-the-number"
+  },
+  {
+    "id": "72ada57b-8072-4a75-8941-49701080d5ad",
+    "prompt": "Decide which controls to cut",
+    "skill": "principle-experience-first"
+  },
+  {
+    "id": "921d7242-368f-4926-a3ef-e31f7b720374",
+    "prompt": "Answer a quick docs question in chat",
+    "skill": "research"
+  },
+  {
+    "id": "585ccc5f-9032-494e-9f55-75279eb46c35",
+    "prompt": "Determine whether the base already failed",
+    "skill": "ci-failure-attribution"
+  },
+  {
+    "id": "4cddd3d4-39cd-41b8-bf54-727120316593",
+    "prompt": "Make the menu keyboard accessible",
+    "skill": "frontend-ui-engineering"
+  },
+  {
+    "id": "2ea4c728-9574-441d-bb98-256e42351605",
+    "prompt": "Explain a database interrogation tool",
+    "skill": "interrogate"
+  },
+  {
+    "id": "a4ba3fb7-eb7d-4770-8580-83c72c3f367a",
+    "prompt": "Write marketing copy",
+    "skill": "frontend-ui-engineering"
+  },
+  {
+    "id": "18423d15-4979-4e87-a827-40f48312512d",
+    "prompt": "Turn my preferences into a mode skill",
+    "skill": "automate-me"
+  },
+  {
+    "id": "73963912-e99b-416c-a430-8f9c8aa34d35",
+    "prompt": "Plan hardening for a new external integration",
+    "skill": "security-and-hardening"
+  },
+  {
+    "id": "f48a3d11-9f50-4669-b8a7-eecaedf62ee2",
+    "prompt": "Create a course exercise with solution",
+    "skill": "scaffold-exercises"
+  },
+  {
+    "id": "d3bae505-5a2d-4f3c-a2dd-ffb9108deca0",
+    "prompt": "Specify delivery proof and release authority",
+    "skill": "working-agreement"
+  },
+  {
+    "id": "12032705-1d87-4b2e-9d0b-7b41fd47ff32",
+    "prompt": "Review my branch",
+    "skill": "file-pr"
+  },
+  {
+    "id": "07c18916-0b4b-4e84-9e09-27a8cf2d9488",
+    "prompt": "Summarise only the current task",
+    "skill": "user-guides"
+  },
+  {
+    "id": "fb9b1e52-46f4-40ed-b3c8-c48a4516e454",
+    "prompt": "Help me pick a skill for this task",
+    "skill": "using-agent-skills"
+  },
+  {
+    "id": "0ec5287c-1d0c-4185-b72e-933655d67330",
+    "prompt": "Wait, what did you mean?",
+    "skill": "wait-what"
+  },
+  {
+    "id": "ea1c23b4-4547-45bb-bcff-05925f57b166",
+    "prompt": "Continue routine work while I am away",
+    "skill": "principle-never-block-on-the-human"
+  },
+  {
+    "id": "2dcba7a3-fb70-42fb-94db-8fff0fe72a7d",
+    "prompt": "Copyedit a user guide",
+    "skill": "no-prose"
+  },
+  {
+    "id": "cc8bc5cc-9f69-4247-9b63-aa40284afb44",
+    "prompt": "Build the agreed feature",
+    "skill": "interview-me"
+  },
+  {
+    "id": "78bbd42c-063f-4bf1-8a91-0d47ca2c7364",
+    "prompt": "Summarise my notes",
+    "skill": "chief-of-staff"
+  },
+  {
+    "id": "837eaa83-1f88-439a-a917-2ba056d57cc3",
+    "prompt": "Change one button label",
+    "skill": "principle-exhaust-the-design-space"
+  },
+  {
+    "id": "27659d97-b3b0-4430-9d7c-d86d8c329956",
+    "prompt": "Write a production module",
+    "skill": "scaffold-exercises"
+  },
+  {
+    "id": "5b31cc63-79a8-4650-81f2-fba48ce52d62",
+    "prompt": "Apply one formatting rule",
+    "skill": "poteto-mode"
+  },
+  {
+    "id": "4f77cd54-3b6d-4f69-8a2b-a20ae06a097e",
+    "prompt": "Verify the real feature before declaring success",
+    "skill": "principle-prove-it-works"
+  },
+  {
+    "id": "9e8ae104-2ac8-4914-b149-a2221904746c",
+    "prompt": "Grill me about the API design",
+    "skill": "grilling"
+  },
+  {
+    "id": "a9d50652-33b9-48a1-a96d-01b749de168f",
+    "prompt": "Write a generic review response",
+    "skill": "triage"
+  },
+  {
+    "id": "efcc87d6-ca53-4f32-a8ad-42e299e90fe5",
+    "prompt": "Hand off to a Claude background agent",
+    "skill": "claude-handoff"
+  },
+  {
+    "id": "be9c49ca-4e61-4bf0-8baa-3b514fc28823",
+    "prompt": "Which seam should isolate this service?",
+    "skill": "codebase-design"
+  },
+  {
+    "id": "9230ce62-b185-4d5c-9094-81c0ea2d6c79",
+    "prompt": "Render our Lean proof results",
+    "skill": "statechart"
+  },
+  {
+    "id": "b51c1156-8b76-4b0c-8e39-c78206eda719",
+    "prompt": "Write a test",
+    "skill": "poteto-help"
+  },
+  {
+    "id": "0775e1cd-a2a8-4d1e-8985-3a163839c32d",
+    "prompt": "Model repeated state branches",
+    "skill": "principle-model-the-domain"
+  },
+  {
+    "id": "37711f3c-b040-4e12-a77b-098c704b3763",
+    "prompt": "Improve the union handling in this TSX component",
+    "skill": "typescript-best-practices"
+  },
+  {
+    "id": "724f0341-dd86-40b4-b726-e1926f7a5183",
+    "prompt": "Question the plan without edits",
+    "skill": "grill-with-docs"
+  },
+  {
+    "id": "bd533203-56b4-4426-aa04-dc111a709820",
+    "prompt": "Explain what full send means",
+    "skill": "full-send"
+  },
+  {
+    "id": "a5fceec6-f9d4-46d5-9376-09727d78412e",
+    "prompt": "Run a coding retrospective",
+    "skill": "retro"
+  },
+  {
+    "id": "bd9ee036-7246-4cde-a686-76c31a1ef742",
+    "prompt": "Debug this page with Chrome DevTools MCP",
+    "skill": "browser-testing-with-devtools"
+  },
+  {
+    "id": "141eddfc-9ad6-4c5b-81b0-9bb123da0e44",
+    "prompt": "Write a CSS adapter",
+    "skill": "principle-boundary-discipline"
+  },
+  {
+    "id": "6700e493-0173-40e3-bf72-644d2192453c",
+    "prompt": "Publish our already agreed issue",
+    "skill": "spec-driven-development"
+  },
+  {
+    "id": "bff08069-ede4-4058-af05-9ffaa96ee871",
+    "prompt": "Check Python imports",
+    "skill": "setup-ts-deep-modules"
+  },
+  {
+    "id": "a5a13ae1-8070-4487-89d8-a7c816b72de7",
+    "prompt": "Supervise an active GNHF run",
+    "skill": "gnhf"
+  },
+  {
+    "id": "6d9975a1-ef1e-469a-9125-96a450e6d484",
+    "prompt": "Explain that again with missing context",
+    "skill": "wait-what"
+  },
+  {
+    "id": "314f11f6-f10e-45d2-bf11-46c65ffb72d2",
+    "prompt": "Write a course exercise",
+    "skill": "teach"
+  },
+  {
+    "id": "eeede030-1d19-4c9e-8edd-96646fc099c0",
+    "prompt": "Review an existing benchmark",
+    "skill": "principle-exhaust-the-design-space"
+  },
+  {
+    "id": "b69cffb7-1e6e-4f3f-88f5-d0304558703c",
+    "prompt": "Replace partial test objects cast with as",
+    "skill": "migrate-to-shoehorn"
+  },
+  {
+    "id": "cfc792a5-40aa-4ff2-884a-29bec5f87879",
+    "prompt": "Continue another agent's unfinished branch",
+    "skill": "takeover"
+  },
+  {
+    "id": "162cc0b2-6d51-4fdc-aec2-45fc895aaac8",
+    "prompt": "Summarise only this chat",
+    "skill": "recall"
+  },
+  {
+    "id": "7347203c-7ecb-4ce1-85df-20dc8a0c8a21",
+    "prompt": "Benchmark the database",
+    "skill": "principle-experience-first"
+  },
+  {
+    "id": "af5c1b17-a469-4e80-9486-887ee0080471",
+    "prompt": "Record test output only",
+    "skill": "pr-proof-images"
+  },
+  {
+    "id": "fba1ad94-880d-432d-ad55-d8949eeda408",
+    "prompt": "Keep evidence for every unattended change",
+    "skill": "show-me-your-work"
+  },
+  {
+    "id": "688a8c88-b298-48bc-a75e-1ea9a67533a5",
+    "prompt": "Launch a new agent now",
+    "skill": "handoff"
+  },
+  {
+    "id": "2d6105d8-ab16-4f5e-bf63-fa00ca32dcd7",
+    "prompt": "Start a new fleet without approval",
+    "skill": "supervise-agent-fleet"
+  },
+  {
+    "id": "1a2cec09-43b8-48ac-bc8c-044fc0926e12",
+    "prompt": "Write a new SKILL.md",
+    "skill": "writing-for-agents"
+  },
+  {
+    "id": "555a782c-1eb5-49f9-bfaf-95c9384a478f",
+    "prompt": "Map a multi-session decision project",
+    "skill": "wayfinder"
+  },
+  {
+    "id": "4f70b842-acc6-416a-b62b-0d4dd6e3535f",
+    "prompt": "Deploy now without a readiness review",
+    "skill": "shipping-and-launch"
+  },
+  {
+    "id": "ee0cac33-eb8b-463d-ac0f-aa782d3ccd8e",
+    "prompt": "Run a council on this plan",
+    "skill": "council"
+  },
+  {
+    "id": "834304de-01f4-4bed-bbcd-a204952fde06",
+    "prompt": "Run our existing quality checks",
+    "skill": "constraint-driven-development"
+  },
+  {
+    "id": "c4b646d4-c2c8-4f40-a742-1b465c959ba6",
+    "prompt": "Implement the design",
+    "skill": "research"
+  },
+  {
+    "id": "cd20799a-ddf6-4c13-99da-b2e51660dda8",
+    "prompt": "Place validation for an API adapter",
+    "skill": "principle-boundary-discipline"
+  },
+  {
+    "id": "f49b4d28-2eba-4276-b0f3-8324eb7bc3b3",
+    "prompt": "Write a new repository vision",
+    "skill": "vision-md-triage-verdict"
+  },
+  {
+    "id": "074a1fec-0dbf-424e-8678-f17c4a007738",
+    "prompt": "Get three independent provider reviews",
+    "skill": "council"
+  },
+  {
+    "id": "71378760-3700-4408-aee2-91bc4b659a85",
+    "prompt": "Check the live queue",
+    "skill": "ahoy"
+  },
+  {
+    "id": "1a6314ed-f655-42f8-9b70-75b744e57445",
+    "prompt": "Shorten an article",
+    "skill": "principle-minimize-reader-load"
+  },
+  {
+    "id": "2dc5c975-23d8-435a-9f1a-e197b4fbb309",
+    "prompt": "Design a new endpoint",
+    "skill": "diagnosing-bugs"
+  },
+  {
+    "id": "c79eb438-f646-43f4-a102-6471d734b320",
+    "prompt": "Prepare a launch checklist",
+    "skill": "shipping-and-launch"
+  },
+  {
+    "id": "f23f1fef-7e07-42df-a741-f99930d7e76b",
+    "prompt": "Find obsolete code before replacing a module",
+    "skill": "principle-subtract-before-you-add"
+  },
+  {
+    "id": "f9b92f47-7e55-4ffb-8575-4932b2c1e0f9",
+    "prompt": "Invent additional product features",
+    "skill": "sharpen"
+  },
+  {
+    "id": "6af965ae-2a67-4e09-ab1a-a4e29314e931",
+    "prompt": "Swarm this authorised audit",
+    "skill": "swarm"
+  },
+  {
+    "id": "5851e007-3851-4fd8-9a75-bd7c57558d96",
+    "prompt": "Check whether a latency gain is real",
+    "skill": "principle-explain-the-number"
+  },
+  {
+    "id": "efde303b-d4e7-4814-ac53-510a59494691",
+    "prompt": "Tell me today's progress",
+    "skill": "handoff"
+  },
+  {
+    "id": "052f53f1-58cb-43eb-963e-83bc2a09cc0a",
+    "prompt": "Develop a new feature with TDD",
+    "skill": "tdd"
+  },
+  {
+    "id": "6b067369-22ae-4fbf-a1d1-c55198ea7044",
+    "prompt": "Ask Sol to review fixes until agreement",
+    "skill": "sol-loop"
+  },
+  {
+    "id": "86a03c5f-63e8-44d2-9c37-f328c25f696d",
+    "prompt": "Produce an HTML architecture improvement report",
+    "skill": "improve-codebase-architecture"
+  },
+  {
+    "id": "7af94756-dfba-47de-9196-d2548e6e8693",
+    "prompt": "Design a recurring invoice review loop",
+    "skill": "loop-me"
+  },
+  {
+    "id": "9f647182-bc07-48f7-9817-ce5098120af4",
+    "prompt": "Write a generic marketing slogan",
+    "skill": "vision"
+  },
+  {
+    "id": "2ea2182e-f32c-48a5-87ae-1273696ce240",
+    "prompt": "Explain what changed and why to a newcomer",
+    "skill": "teach"
+  },
+  {
+    "id": "423ab7a0-1828-4049-9af6-584801e011c9",
+    "prompt": "Price an API call",
+    "skill": "quota-axi"
+  },
+  {
+    "id": "009f13eb-f5e1-4b8e-b6bf-d46b71b962f8",
+    "prompt": "Review a finished patch once",
+    "skill": "gnhf"
+  },
+  {
+    "id": "f7803ecf-deca-4da9-8908-51774e76b99f",
+    "prompt": "Create generic practice questions for a class",
+    "skill": "scaffold-exercises"
+  },
+  {
+    "id": "e98b3e04-6f2f-4608-af45-b2771386dd4a",
+    "prompt": "Try a new colour",
+    "skill": "principle-attack-the-premise"
+  },
+  {
+    "id": "b4f45469-f475-4758-bf36-07a2dd681c56",
+    "prompt": "Diagnose a flaky export failure",
+    "skill": "diagnosing-bugs"
+  },
+  {
+    "id": "a7115431-4696-4f77-aacf-323bac539cc9",
+    "prompt": "Reduce this refactoring diff",
+    "skill": "principle-laziness-protocol"
+  },
+  {
+    "id": "9231e6a8-5ff1-4c03-ad24-348ab749a62a",
+    "prompt": "Rewrite the UI copy",
+    "skill": "performance-optimization"
+  },
+  {
+    "id": "0b9dc614-708d-4ef9-9f37-d1848e4c3931",
+    "prompt": "Make a control CLI for my notes app",
+    "skill": "create-verification-skill"
+  },
+  {
+    "id": "f387fb58-c185-40e6-99af-ecbd4fd69a40",
+    "prompt": "Sharpen this research prompt",
+    "skill": "sharpen"
+  },
+  {
+    "id": "d690958e-e1a8-4a84-b37a-75012dc19c69",
+    "prompt": "Run one ordinary unit test",
+    "skill": "formal-verification"
+  },
+  {
+    "id": "41aa8af1-5d74-4559-9571-919771412189",
+    "prompt": "Explain what megacook does",
+    "skill": "megacook"
+  },
+  {
+    "id": "c6813cb3-d99d-435f-b4da-2fd06935e50e",
+    "prompt": "Write new endpoint docs",
+    "skill": "deprecation-and-migration"
+  },
+  {
+    "id": "8115c323-1a8d-4ba4-b354-4cf7e10b0467",
+    "prompt": "Run a named skill directly",
+    "skill": "using-agent-skills"
+  },
+  {
+    "id": "5363348e-47fd-47f5-9342-6a0fc11646fe",
+    "prompt": "Full stop this patch at ready",
+    "skill": "full-stop"
+  },
+  {
+    "id": "42a34a99-f52b-408c-b0ed-45aaf59c8baa",
+    "prompt": "Draft an article one paragraph at a time",
+    "skill": "writing-beats"
+  },
+  {
+    "id": "8154c058-fc9f-4dfe-a698-3ba9403e7a5c",
+    "prompt": "Save an unrelated project note",
+    "skill": "reflect"
+  },
+  {
+    "id": "6d79a505-a308-41d6-8816-ebfe999223b0",
+    "prompt": "Test a backend job",
+    "skill": "browser-testing-with-devtools"
+  },
+  {
+    "id": "ec377622-29d9-457c-8258-9a31c1646262",
+    "prompt": "Verify our approach against official docs",
+    "skill": "source-driven-development"
+  },
+  {
+    "id": "0f0995a8-8520-44d8-9f95-3caeba407516",
+    "prompt": "Publish tickets to the issue tracker",
+    "skill": "planning-and-task-breakdown"
+  },
+  {
+    "id": "852241e7-2d29-4816-a568-b01d2f2596fc",
+    "prompt": "Find a cleaner shape without the old workaround",
+    "skill": "principle-redesign-from-first-principles"
+  },
+  {
+    "id": "52a02bbd-5c27-4f8b-9b73-d0e8c69ac3f1",
+    "prompt": "Restate your last answer without jargon",
+    "skill": "bro"
+  },
+  {
+    "id": "cff04282-8770-4769-9b25-524c7125fa4e",
+    "prompt": "Explain an unfamiliar rule",
+    "skill": "principle-encode-lessons-in-structure"
+  },
+  {
+    "id": "4b004b6e-7734-40ff-a5b7-9b64406d0096",
+    "prompt": "Plan the work before coding",
+    "skill": "principle-prove-it-works"
+  },
+  {
+    "id": "fd60d0fa-0f87-4afa-ac24-e737877a51c4",
+    "prompt": "Make a one-line fix",
+    "skill": "principle-outcome-oriented-execution"
+  },
+  {
+    "id": "18eabd31-e93c-4f47-bd54-f2742c82200c",
+    "prompt": "Set up dependency-cruiser for deep modules",
+    "skill": "setup-ts-deep-modules"
+  },
+  {
+    "id": "6206bf2b-ed9d-4e22-8355-00fcfabf7039",
+    "prompt": "Research using multiple sources",
+    "skill": "whathappened"
+  },
+  {
+    "id": "8d5ff8d3-7bb6-4e24-8a69-8a9559ef296a",
+    "prompt": "Run an Astra loop on caching",
+    "skill": "astra-loop"
+  },
+  {
+    "id": "9bf85b9e-05bb-405d-a0f5-5bc2be828946",
+    "prompt": "Decide a minor variable name",
+    "skill": "doubt-driven-development"
+  },
+  {
+    "id": "56775ec9-90b9-44e0-877e-34842c93cacc",
+    "prompt": "Interview me about what I need",
+    "skill": "interview-me"
+  },
+  {
+    "id": "cfe728a3-7d41-43f1-a5f1-62b8721e942a",
+    "prompt": "Implement this ticket",
+    "skill": "ask-matt"
+  },
+  {
+    "id": "436576ba-45bc-4b84-aaea-ef1c5561fd3b",
+    "prompt": "Draft a private PRD only",
+    "skill": "to-spec"
+  },
+  {
+    "id": "50369662-fb67-4f85-a175-9c0cdebc847f",
+    "prompt": "Resume one named thread",
+    "skill": "recall"
+  },
+  {
+    "id": "cbdf03f6-de85-4523-b50b-960b2d18b887",
+    "prompt": "Run a single unit test",
+    "skill": "principle-sequence-verifiable-units"
+  },
+  {
+    "id": "5b7e78c7-56a8-479f-9583-65af6b730cdb",
+    "prompt": "Publish GitHub issues",
+    "skill": "tasks-axi"
+  },
+  {
+    "id": "9a61dec3-c602-4b11-86ec-8ad5a10d923d",
+    "prompt": "Refresh the way my agents work from my past sessions",
+    "skill": "automate-me"
+  },
+  {
+    "id": "fb9dc652-c0ee-4604-9c26-6f7f23879a8a",
+    "prompt": "Add traces to the payment queue",
+    "skill": "observability-and-instrumentation"
+  },
+  {
+    "id": "caf6bd40-b3c5-4ab8-96ef-c500fb83da42",
+    "prompt": "Edit these reference pages for clarity",
+    "skill": "technical-writing"
+  },
+  {
+    "id": "7835434e-e460-4063-90bb-9956cac2c890",
+    "prompt": "Configure pstack models",
+    "skill": "setup-pstack"
+  },
+  {
+    "id": "2be3ae4f-952a-477a-a181-486cfc387da5",
+    "prompt": "Run the existing smoke test",
+    "skill": "create-verification-skill"
+  },
+  {
+    "id": "6878bbc2-2f69-4d88-aaea-59ec569d0e7f",
+    "prompt": "Use TDD on this local parser defect",
+    "skill": "tdd"
+  },
+  {
+    "id": "5191bf7e-e383-4f4f-9788-348b0735943f",
+    "prompt": "Collect a secret in chat",
+    "skill": "wizard"
+  },
+  {
+    "id": "fa31286c-df0b-475e-8534-af605abf7529",
+    "prompt": "Read the branch history only",
+    "skill": "takeover"
+  },
+  {
+    "id": "0550388d-8fc4-49c4-b9e6-0dd158be9d74",
+    "prompt": "Review the existing ADR silently",
+    "skill": "grill-with-docs"
+  },
+  {
+    "id": "78d6adc5-8b8f-4b45-a312-aa7600100172",
+    "prompt": "Design types around the dominant access patterns",
+    "skill": "principle-foundational-thinking"
+  },
+  {
+    "id": "ccb52581-e5e5-4894-9ddb-380c9643c0b7",
+    "prompt": "Auto-approve a change without a vision",
+    "skill": "vision-md-triage-verdict"
+  },
+  {
+    "id": "cf76f5fe-6a65-44e8-b0db-42321285dd59",
+    "prompt": "Coordinate the approved merge wave",
+    "skill": "supervise-agent-fleet"
+  },
+  {
+    "id": "cd8e7959-bd48-42f4-9962-057ece1b0dc3",
+    "prompt": "Cut marketing copy",
+    "skill": "principle-laziness-protocol"
+  },
+  {
+    "id": "877e8770-ec8f-4f51-b16c-1391c4c6bea3",
+    "prompt": "Two fixes failed the same check. Test our premise",
+    "skill": "principle-attack-the-premise"
+  },
+  {
+    "id": "28293c3a-c90f-4e04-ace7-d116e1ad1f6f",
+    "prompt": "Coordinate dependent tickets into one integration branch",
+    "skill": "implement-spec"
+  },
+  {
+    "id": "d87585ab-2670-459e-8270-d1c3bc513d26",
+    "prompt": "Check validation and authorisation on this handler",
+    "skill": "security-and-hardening"
+  },
+  {
+    "id": "6f5e0dbc-bb19-4ead-b039-6f74474accd9",
+    "prompt": "Write a handoff for the next agent",
+    "skill": "handoff"
+  },
+  {
+    "id": "93942e85-e0fb-4da5-b4b9-05cd633d0502",
+    "prompt": "Review Git history",
+    "skill": "git-guardrails-claude-code"
+  },
+  {
+    "id": "49b362f2-8c9b-4662-8e90-9d634b0366e0",
+    "prompt": "Recover after a failing change",
+    "skill": "debugging-and-error-recovery"
+  },
+  {
+    "id": "cf9629ea-73be-427f-af32-44da27c23648",
+    "prompt": "Use Grok to brief me on the launch reaction",
+    "skill": "whathappened"
+  },
+  {
+    "id": "c211997a-fc57-45c9-8b86-2cbe7ef1f107",
+    "prompt": "Create a pull request",
+    "skill": "babysit-pr"
+  },
+  {
+    "id": "ab4755d1-ab5d-4b4b-b1b3-fce2b6f3793e",
+    "prompt": "Get one code review",
+    "skill": "arena"
+  },
+  {
+    "id": "b464612e-e54d-45e7-980f-2a7ceada32e9",
+    "prompt": "Collapse forwarding layers",
+    "skill": "principle-minimize-reader-load"
+  },
+  {
+    "id": "c87f3a9a-f116-484e-b154-658ada54c5cb",
+    "prompt": "Explain the running API",
+    "skill": "git-workflow-and-versioning"
+  },
+  {
+    "id": "2b379b45-e6e2-4a56-a8f7-1b33e581edd6",
+    "prompt": "Replace scattered shape assumptions with a domain type",
+    "skill": "principle-model-the-domain"
+  },
+  {
+    "id": "35092f82-1484-4fa5-8a72-c88c8542a8aa",
+    "prompt": "Recover context across recent sessions",
+    "skill": "recall"
+  },
+  {
+    "id": "df6fadc3-f0c5-4638-85fe-e4b57d2fe44a",
+    "prompt": "Resolve a single bug",
+    "skill": "wayfinder"
+  },
+  {
+    "id": "b821d92a-7864-46c5-8d56-1a2cd950db1c",
+    "prompt": "Turn this settled conversation into a tracker spec",
+    "skill": "to-spec"
+  },
+  {
+    "id": "e98879fa-0030-4cab-ae14-a85411fe770a",
+    "prompt": "Explain the current code",
+    "skill": "principle-redesign-from-first-principles"
+  },
+  {
+    "id": "1db26c0d-91f8-48e1-b0ba-9cb527b51f2d",
+    "prompt": "Review my unmerged code for quality",
+    "skill": "code-review-and-quality"
+  },
+  {
+    "id": "15b16a7b-c977-4904-b001-a18e9ed27980",
+    "prompt": "Attach UI proof to the pull request",
+    "skill": "pr-proof-images"
+  },
+  {
+    "id": "b122d4a8-feaa-4436-9cba-65fa38e7080c",
+    "prompt": "Fix a typo in a comment",
+    "skill": "test-driven-development"
+  },
+  {
+    "id": "3ffe16ed-a7e4-4747-a3b5-8523da3c1ed0",
+    "prompt": "Which kstack tool checks GitHub quota?",
+    "skill": "poteto-help"
+  },
+  {
+    "id": "b162de5e-e8dc-42e3-9e7b-3ed9eebba19b",
+    "prompt": "Summarise the last minute",
+    "skill": "retro"
+  },
+  {
+    "id": "db270d21-8c25-478f-80a0-6065033bc00e",
+    "prompt": "Trade feature breadth for a polished onboarding flow",
+    "skill": "principle-experience-first"
+  },
+  {
+    "id": "1b8a6925-1f5a-4567-89fc-6878bdf6d631",
+    "prompt": "Start a session just to translate a word",
+    "skill": "using-agent-skills"
+  },
+  {
+    "id": "3238223f-e7d5-485f-acad-13a86a3a1881",
+    "prompt": "Run a chief of staff across these tasks",
+    "skill": "chief-of-staff"
+  },
+  {
+    "id": "4399b035-edae-44f6-b996-2233c24b6e11",
+    "prompt": "Summarise this chat in subtitled slides",
+    "skill": "ketchup-video"
+  },
+  {
+    "id": "649f498e-7186-4876-a0dc-81d1d735b711",
+    "prompt": "Get a second opinion from another model",
+    "skill": "delegate-to-model"
+  },
+  {
+    "id": "30f95d1d-9b4f-4c66-be5e-f052af02cb65",
+    "prompt": "Refactor a Python class",
+    "skill": "typescript-best-practices"
+  },
+  {
+    "id": "2dfa3684-b6e9-483a-8877-043619e8cac0",
+    "prompt": "Vet an existing benchmark report",
+    "skill": "performance-optimization"
+  },
+  {
+    "id": "52902ff9-df40-4c23-b0df-e943025d6d14",
+    "prompt": "Write an unrelated spec",
+    "skill": "principle-prove-it-works"
+  },
+  {
+    "id": "1783f246-0995-44a0-82f3-96214a03f50e",
+    "prompt": "Build the first checker",
+    "skill": "maintain-formal-verification-skill"
+  },
+  {
+    "id": "4d9b00b9-c2b9-438d-9eba-06f24b3b9853",
+    "prompt": "Write release notes",
+    "skill": "blast-radius"
+  },
+  {
+    "id": "f3e9e6b8-6be3-41a1-bf18-aa2990c480c8",
+    "prompt": "Continue resolving a conflicted rebase",
+    "skill": "resolving-merge-conflicts"
+  },
+  {
+    "id": "ca7dd499-aa88-443a-a61d-afa1f09c8b01",
+    "prompt": "Block private imports across packages",
+    "skill": "setup-ts-deep-modules"
+  },
+  {
+    "id": "f6fa8ea7-e5d8-4e22-983a-5b6f6a0e9541",
+    "prompt": "Make this generated prose sound natural",
+    "skill": "unslop"
+  },
+  {
+    "id": "9eb99fbb-cdbc-4223-855f-c65ea09cb58d",
+    "prompt": "Block destructive Git commands in Claude Code",
+    "skill": "git-guardrails-claude-code"
+  },
+  {
+    "id": "2a07a5d8-7019-48d9-ba2f-b94216549066",
+    "prompt": "Hill climb the query time",
+    "skill": "hill-climb"
+  },
+  {
+    "id": "0ba156e1-03af-4dda-8e31-ca1acaed227b",
+    "prompt": "This test sometimes times out",
+    "skill": "flaky-test-investigation"
+  },
+  {
+    "id": "bf7add65-5566-48da-9125-90ad89ea5207",
+    "prompt": "Divide these independent checks among workers",
+    "skill": "swarm"
+  },
+  {
+    "id": "dbb0c1af-f294-4127-86b9-9d5ff3ba866b",
+    "prompt": "Make a job safe after a crash",
+    "skill": "principle-make-operations-idempotent"
+  },
+  {
+    "id": "4cd75710-b433-4cf2-a740-702a36ecbea2",
+    "prompt": "Run one smoke test",
+    "skill": "maintain-verification-skill"
+  },
+  {
+    "id": "e01a4901-88da-4561-957a-f08fc3904495",
+    "prompt": "Supervise these coding workers",
+    "skill": "supervise-agent-fleet"
+  },
+  {
+    "id": "704be8dd-fb42-49a1-b7c0-ef73703f9aa9",
+    "prompt": "Save these decisions for the next session",
+    "skill": "stow"
+  },
+  {
+    "id": "6efe1620-7e68-41e0-8b7d-b9397abcc446",
+    "prompt": "Can we trust the reported speedup?",
+    "skill": "benchmark-checklist"
+  },
+  {
+    "id": "9edf7267-afb0-41f0-9bc4-1da6593cf3ff",
+    "prompt": "Refine our Vision section interactively",
+    "skill": "vision"
+  },
+  {
+    "id": "c2a2c70a-da03-41e2-b0b8-9a2b12d351dc",
+    "prompt": "Audit our existing feature map",
+    "skill": "maintain-verification-skill"
+  },
+  {
+    "id": "10378376-462d-493b-af65-0731e2c86f11",
+    "prompt": "Did this change break CI?",
+    "skill": "ci-failure-attribution"
+  },
+  {
+    "id": "cc5de447-d5c8-4990-acd3-27078f9b75dc",
+    "prompt": "Write the pull request body",
+    "skill": "pr"
+  },
+  {
+    "id": "67f780e1-4e25-4c62-86f3-4623250e75db",
+    "prompt": "Fix a spelling error",
+    "skill": "source-driven-development"
+  },
+  {
+    "id": "4c225684-a3c0-4fe8-a432-c0ef556d70e9",
+    "prompt": "Leave the default branch broken",
+    "skill": "principle-outcome-oriented-execution"
+  },
+  {
+    "id": "2c714235-b4fb-43ca-b802-fba1868e2e2b",
+    "prompt": "Retire a public versioned API",
+    "skill": "principle-migrate-callers-then-delete-legacy-apis"
+  },
+  {
+    "id": "df96a95e-5655-41a2-b3f0-b7fe7c2b953f",
+    "prompt": "Run four independent reviews against a latency target",
+    "skill": "hill-climb"
+  },
+  {
+    "id": "58871c49-43ea-4afd-a05b-95c5ef467e42",
+    "prompt": "Find dependencies and order the work",
+    "skill": "planning-and-task-breakdown"
+  },
+  {
+    "id": "fc433a52-3c9f-47ca-9b80-582a9ce873a8",
+    "prompt": "List stale contributions only",
+    "skill": "14-day-stale-pr-close"
+  },
+  {
+    "id": "377ebf57-f750-4a74-bc2e-70f229194484",
+    "prompt": "Review only the implementation",
+    "skill": "grill-me"
+  },
+  {
+    "id": "fa8fdf4a-da88-4a2e-a1e1-21648af4e6d7",
+    "prompt": "Say that again plainly",
+    "skill": "bro"
+  },
+  {
+    "id": "af4c3817-fc65-450f-bfb9-2b83f834c2b3",
+    "prompt": "Plan a database cutover",
+    "skill": "deprecation-and-migration"
+  },
+  {
+    "id": "85b2581d-c4bf-49ba-8792-1a758e8881a0",
+    "prompt": "Write the final conclusion",
+    "skill": "writing-fragments"
+  },
+  {
+    "id": "ad6a484a-1430-475d-99bf-ce01e1e0fd9a",
+    "prompt": "Build a project checker for the retry invariant",
+    "skill": "create-formal-verification-skill"
+  },
+  {
+    "id": "dbf0f8cc-c596-4685-a763-f54847fe34f1",
+    "prompt": "Create a project vision",
+    "skill": "vision"
+  },
+  {
+    "id": "9fba25cd-6591-4f41-8bc4-303f2613d5e5",
+    "prompt": "Define a specification for a new project",
+    "skill": "spec-driven-development"
+  },
+  {
+    "id": "ae5555d2-1509-4aba-9f2c-5c7f5b43be38",
+    "prompt": "List OpenRouter model prices",
+    "skill": "openrouter"
+  },
+  {
+    "id": "7a1443dc-39c1-44ac-9029-02777e4f4324",
+    "prompt": "Set reasoning budgets for arena and swarm",
+    "skill": "setup-pstack"
+  },
+  {
+    "id": "46d4dc56-4d64-44ab-ae65-193ad06f6d85",
+    "prompt": "Scale the sample by 100x",
+    "skill": "astra-loop"
+  },
+  {
+    "id": "57e3eb12-133e-43b1-9ace-1e0a31560a75",
+    "prompt": "Check the blast radius of this API change",
+    "skill": "blast-radius"
+  },
+  {
+    "id": "dbba8d49-226b-451b-b185-2051b532b38a",
+    "prompt": "Ask a domain expert for missing decisions in writing",
+    "skill": "to-questionnaire"
+  },
+  {
+    "id": "b7a97eaa-e5ec-4eb8-b65d-d35f9e5c64eb",
+    "prompt": "Improve the method without expanding scope",
+    "skill": "sharpen"
+  },
+  {
+    "id": "31261ba2-dca2-4e62-b5ce-91be26897010",
+    "prompt": "Coordinate parallel execution of a ticket graph",
+    "skill": "implement"
+  },
+  {
+    "id": "0925f424-e7c2-4c40-b719-fa8064cea7fb",
+    "prompt": "Catch me up on this chat",
+    "skill": "ketchup"
+  },
+  {
+    "id": "2f7d8826-fe8f-4fb9-86a2-d6052dd99fa1",
+    "prompt": "Review these TypeScript types",
+    "skill": "typescript-best-practices"
+  },
+  {
+    "id": "1a0ed2d6-d070-4707-9de7-ff62caa01817",
+    "prompt": "Write customer documentation",
+    "skill": "writing-for-agents"
+  },
+  {
+    "id": "3e13ab28-0553-4b4c-8066-33583d4c798b",
+    "prompt": "Define compatibility for the SDK contract",
+    "skill": "api-and-interface-design"
+  },
+  {
+    "id": "e44170d7-d689-4876-87dd-0aee4ee3170b",
+    "prompt": "Set up Husky and lint-staged",
+    "skill": "setup-pre-commit"
+  },
+  {
+    "id": "cb87839a-eeb6-49f7-8e83-4228d87acc6e",
+    "prompt": "Get this ready for my merge and stop",
+    "skill": "full-stop"
+  },
+  {
+    "id": "6fd4d710-2acd-4870-bfe7-629ce7ca1ec1",
+    "prompt": "Explain my goal back to me",
+    "skill": "bro"
+  },
+  {
+    "id": "d1e85c22-888f-4f5a-9b56-6a4fae5356c8",
+    "prompt": "Read the incident log",
+    "skill": "catch-up"
+  },
+  {
+    "id": "f9f92bfe-bc78-4fca-b494-2c9e4c223e20",
+    "prompt": "Refactor source code",
+    "skill": "technical-writing"
+  },
+  {
+    "id": "7bfff0b4-87a5-47d7-b9b3-1dd931ee9ad7",
+    "prompt": "Turn repeated mistakes here into a skill edit",
+    "skill": "reflect"
+  },
+  {
+    "id": "e16095e3-bcc9-4bbe-98fb-f97f5e2b09b8",
+    "prompt": "I am taking a long break",
+    "skill": "stow"
+  },
+  {
+    "id": "276e0f53-5dfe-4c68-a722-d4d13f13769b",
+    "prompt": "Reply to this reviewer on GitHub",
+    "skill": "leaving-pr-comments"
+  },
+  {
+    "id": "bd13c061-082b-4dcc-b4f0-5837c51e1d17",
+    "prompt": "Which Matt skill fits a vague idea?",
+    "skill": "ask-matt"
+  },
+  {
+    "id": "a12f57c2-dde1-43d7-9f36-c2eb78473026",
+    "prompt": "It passes alone but fails on CI",
+    "skill": "flaky-test-investigation"
+  },
+  {
+    "id": "934b4644-02ea-46f7-ba52-20ef307daa11",
+    "prompt": "Resume the existing worker",
+    "skill": "claude-handoff"
+  },
+  {
+    "id": "b54d83a3-b084-4c8b-b323-160fb76ccbc6",
+    "prompt": "Run a local for loop",
+    "skill": "swarm"
+  },
+  {
+    "id": "1d5934cb-f8c7-4970-8d39-4c53e7ee8a6e",
+    "prompt": "Profile a slow database",
+    "skill": "frontend-ui-engineering"
+  },
+  {
+    "id": "1a2322bc-04f8-428c-a44e-962a9c16e35f",
+    "prompt": "Stop the server",
+    "skill": "full-stop"
+  },
+  {
+    "id": "7239f93a-599a-4f87-8836-c5c3fa549223",
+    "prompt": "Automate this repeated edit",
+    "skill": "principle-build-the-lever"
+  },
+  {
+    "id": "dc24f854-6c34-4237-b8a9-f38cb5aeca93",
+    "prompt": "Write review comments on GitHub",
+    "skill": "code-review"
+  },
+  {
+    "id": "1dda2a64-e7a8-4cf8-9cf2-71ced145cd03",
+    "prompt": "Help choose an opening then write one paragraph at a time",
+    "skill": "writing-shape"
+  },
+  {
+    "id": "9686c357-2a21-4431-a9b7-7b9cd92d745b",
+    "prompt": "Break a settled spec into implementation tickets",
+    "skill": "wayfinder"
+  },
+  {
+    "id": "10e1fb3a-af2e-41f6-acca-b99cb9acc973",
+    "prompt": "Architect this new cache",
+    "skill": "architect"
+  },
+  {
+    "id": "47e52b11-0d32-486c-9e1e-a6face6e6dd6",
+    "prompt": "Implement the proposal",
+    "skill": "in-your-own-words"
+  },
+  {
+    "id": "93e70558-351a-4856-992e-1d317690453c",
+    "prompt": "Optimise a read-only calculation",
+    "skill": "principle-make-operations-idempotent"
+  },
+  {
+    "id": "09329b92-b283-49c7-9ec8-821b85652c7a",
+    "prompt": "Make a local task list",
+    "skill": "to-tickets"
+  },
+  {
+    "id": "eb79e09f-4e0c-4eaf-b491-59c4445308b4",
+    "prompt": "Prepare a database migration",
+    "skill": "code-review-and-quality"
+  },
+  {
+    "id": "87e417e9-0579-45cc-8371-b67decae1ea1",
+    "prompt": "Run our regular tests",
+    "skill": "doubt-driven-development"
+  },
+  {
+    "id": "fea5f864-09f5-49c6-8e09-ae2712a2f2ac",
+    "prompt": "Challenge my assumptions before we build",
+    "skill": "grilling"
+  },
+  {
+    "id": "eb2a199d-7277-45a1-ad40-93ce82f27339",
+    "prompt": "Suggest a barbecue grill",
+    "skill": "grilling"
+  },
+  {
+    "id": "7f0bf4ba-70e1-42af-8549-1df70d3671a9",
+    "prompt": "Simplify the last reply",
+    "skill": "reframe"
+  },
+  {
+    "id": "bfc8dc32-e64d-4513-9473-24e38a397167",
+    "prompt": "Plan a bounded read of long files",
+    "skill": "principle-guard-the-context-window"
+  },
+  {
+    "id": "cb698b6e-2e28-4654-a7eb-b54bfe1746ec",
+    "prompt": "Decide between separate keys and a lock",
+    "skill": "principle-separate-before-serializing-shared-state"
+  },
+  {
+    "id": "81e815e0-1d7e-46c7-bfa6-709a3f6d429b",
+    "prompt": "Break this spec into tasks",
+    "skill": "planning-and-task-breakdown"
+  },
+  {
+    "id": "bd716a7b-fe85-4fbf-a78b-88a1d64489f9",
+    "prompt": "Explain how a loop works",
+    "skill": "astra-loop"
+  },
+  {
+    "id": "8644298d-35e6-46fc-8045-a1ad31cf45c3",
+    "prompt": "Simplify your last technical answer",
+    "skill": "in-your-own-words"
+  },
+  {
+    "id": "44709b1d-47f5-4b08-b0b5-96510747b158",
+    "prompt": "Prevent duplicate effects on retry",
+    "skill": "principle-make-operations-idempotent"
+  },
+  {
+    "id": "bf368ed1-85c8-44ef-90ac-a1e8ec84c712",
+    "prompt": "Explain the conflict without editing",
+    "skill": "resolving-merge-conflicts"
+  },
+  {
+    "id": "dda5490d-52b7-4fcf-b1c2-b4823b482f69",
+    "prompt": "Do not change anything. Full stop.",
+    "skill": "full-stop"
+  },
+  {
+    "id": "bbf4d0b9-08c0-4dd0-b1de-117eaa4c2c5f",
+    "prompt": "Explain existing retries",
+    "skill": "architect"
+  },
+  {
+    "id": "964cc747-2e21-4c22-bba8-de9938dfff7c",
+    "prompt": "Debug a flaky assertion in detail",
+    "skill": "principle-fix-root-causes"
+  },
+  {
+    "id": "d5562a5d-d952-4ffa-a771-0bdd0b5f3977",
+    "prompt": "Review a command for human usability",
+    "skill": "axi"
+  },
+  {
+    "id": "c3254b46-de20-43d4-ad35-3c7eed1771e7",
+    "prompt": "Interview me about a vague idea",
+    "skill": "to-spec"
+  },
+  {
+    "id": "e7657d77-9cdf-4a45-9263-820cf6d0b2f3",
+    "prompt": "Start GNHF for this approved task",
+    "skill": "gnhf"
+  },
+  {
+    "id": "987515d6-10f0-4567-b213-620d45bfb65b",
+    "prompt": "Simplify this working code",
+    "skill": "code-simplification"
+  },
+  {
+    "id": "c9fdf219-d893-48ea-8974-6a06f1b06dbf",
+    "prompt": "Make an interactive Bash setup wizard",
+    "skill": "wizard"
+  },
+  {
+    "id": "1c20f128-b119-44c5-ac49-8449c1f7736e",
+    "prompt": "Run a Sol loop on this patch",
+    "skill": "sol-loop"
+  },
+  {
+    "id": "734d40b0-2a14-4095-825c-8686ec476ccb",
+    "prompt": "Collect unordered notes",
+    "skill": "writing-beats"
+  },
+  {
+    "id": "cf3d4dfa-de5f-47b4-b970-a643235e2ebf",
+    "prompt": "Give one informal review",
+    "skill": "hill-climb"
+  },
+  {
+    "id": "bc4d176f-f82b-4c4e-942c-da0b34d967bb",
+    "prompt": "Explain routing in Next.js",
+    "skill": "openrouter"
+  },
+  {
+    "id": "fb0a44cd-ef5e-494a-8d8c-aea64b5a7d3c",
+    "prompt": "Rebuild the history of this feature and related reports",
+    "skill": "recall"
+  },
+  {
+    "id": "74b843f9-7bc8-4a47-b268-fa4c17b65990",
+    "prompt": "Try to disprove this patch with independent reviews",
+    "skill": "interrogate"
+  },
+  {
+    "id": "7d9def9e-9e3a-4971-b5f0-4c1f863c6d97",
+    "prompt": "Find the rationale behind this threshold",
+    "skill": "why"
+  },
+  {
+    "id": "29d23fae-b451-452e-8f38-8268ceb24dcb",
+    "prompt": "Improve our page load time",
+    "skill": "performance-optimization"
+  },
+  {
+    "id": "17c95018-8ede-43d4-b336-250704496a78",
+    "prompt": "Restyle a button",
+    "skill": "api-and-interface-design"
+  },
+  {
+    "id": "286a6331-dbd7-4d9d-9dbd-70350d28b352",
+    "prompt": "Diagnose a broken build",
+    "skill": "debugging-and-error-recovery"
+  },
+  {
+    "id": "55d28142-db07-4b70-b26b-3bf9d9df4f20",
+    "prompt": "Order stacked changes so each can be tested",
+    "skill": "principle-sequence-verifiable-units"
+  },
+  {
+    "id": "490656a0-6006-4352-b2c8-a4ec5c47989b",
+    "prompt": "Why did we choose this library?",
+    "skill": "why"
+  },
+  {
+    "id": "98af83df-22ba-41c2-8531-31e2d5ab9a6f",
+    "prompt": "What changed since I last wrote and what needs me?",
+    "skill": "ketchup"
+  },
+  {
+    "id": "73d6a86e-9e1d-4c53-943d-bea76548068e",
+    "prompt": "Review this one diff",
+    "skill": "constraint-driven-development"
+  },
+  {
+    "id": "1c6cd43f-f285-4915-86d1-19d2af86b33a",
+    "prompt": "Reword an error",
+    "skill": "principle-make-operations-idempotent"
+  },
+  {
+    "id": "17f74e92-566c-4928-9231-c9a80b0a518d",
+    "prompt": "Merge a documentation typo",
+    "skill": "code-review-and-quality"
+  },
+  {
+    "id": "9295c0f4-c1b4-4884-9b30-ee5490e4ba84",
+    "prompt": "Parse an HTML file offline",
+    "skill": "chrome-devtools-axi"
+  },
+  {
+    "id": "32653097-426c-43cf-b0c0-dc70775f4646",
+    "prompt": "Open a feature branch",
+    "skill": "shipping-and-launch"
+  },
+  {
+    "id": "bb69620a-204c-4658-9ac3-604aa2256db4",
+    "prompt": "Show me a recap without saving",
+    "skill": "stow"
+  },
+  {
+    "id": "bb858eb9-2312-4ab1-a4e2-b40a5848b025",
+    "prompt": "Set up numbered problem and explainer folders",
+    "skill": "scaffold-exercises"
+  },
+  {
+    "id": "23f8262b-b607-4f21-8f81-cf92bac9f0e6",
+    "prompt": "Rename a private helper with no consumers",
+    "skill": "deprecation-and-migration"
+  },
+  {
+    "id": "b00929e7-8871-4558-b884-4dd1286118a7",
+    "prompt": "Reduce large tool outputs before context fills",
+    "skill": "principle-guard-the-context-window"
+  },
+  {
+    "id": "b31a9385-6933-4f49-a8b6-7df6ac0274c3",
+    "prompt": "Check the branch against our spec and coding rules",
+    "skill": "code-review"
+  },
+  {
+    "id": "66e6069b-384b-4466-9940-a2a08b85ad5a",
+    "prompt": "Leave an inline pull request comment",
+    "skill": "leaving-pr-comments"
+  },
+  {
+    "id": "31e83c66-7b01-4706-988f-7dfc08e0e926",
+    "prompt": "Pick a verification method for concurrent writes",
+    "skill": "formal-verification"
+  },
+  {
+    "id": "94155b8b-fa93-4542-9a56-073000a196b2",
+    "prompt": "Have three agents build competing parsers",
+    "skill": "arena"
+  },
+  {
+    "id": "7405fe0a-3368-4865-9b97-1a0f5a07f6df",
+    "prompt": "Resume and assess whether our patch is obsolete",
+    "skill": "catch-up"
+  },
+  {
+    "id": "5e03dc4c-80f8-41ef-972f-9bd39ad264d2",
+    "prompt": "Add support for a new user group",
+    "skill": "principle-subtract-before-you-add"
+  },
+  {
+    "id": "14fc8a42-50dc-4d3c-9b6d-b799058fe079",
+    "prompt": "Write product guidance",
+    "skill": "principle-encode-lessons-in-structure"
+  },
+  {
+    "id": "6fe6a6a9-5f28-47a2-9997-ceb7319b128b",
+    "prompt": "Explain a deterministic type error",
+    "skill": "flaky-test-investigation"
+  },
+  {
+    "id": "2343abcb-2ef6-44ba-bc2d-062e69164734",
+    "prompt": "Restate my own goal",
+    "skill": "wait-what"
+  },
+  {
+    "id": "b9370878-7ac2-42a8-8cfc-46f4d1c8feeb",
+    "prompt": "Design alerts for failed retries",
+    "skill": "observability-and-instrumentation"
+  },
+  {
+    "id": "75f7c4e9-ce83-44f3-be10-c36b0d0154b6",
+    "prompt": "Configure GitHub Actions for test and deployment",
+    "skill": "ci-cd-and-automation"
+  },
+  {
+    "id": "2c4d83d3-e9f9-4c5d-a92b-c7ad43098c4d",
+    "prompt": "Implement the tickets from to-spec",
+    "skill": "implement-spec"
+  },
+  {
+    "id": "4bc8d972-f5d0-4574-a47c-dd0e126ae98b",
+    "prompt": "Make illegal states unrepresentable",
+    "skill": "principle-type-system-discipline"
+  },
+  {
+    "id": "ac254fbb-6704-46a4-ad37-94a3f1d5e695",
+    "prompt": "Check correctness and maintainability",
+    "skill": "code-review-and-quality"
+  },
+  {
+    "id": "3a9998ba-3f7f-4d12-b45b-7c2721642774",
+    "prompt": "Write a specification from settled answers",
+    "skill": "grilling"
+  },
+  {
+    "id": "fad02a11-d6b4-473b-96e5-c93ca82153c8",
+    "prompt": "Take this change through merge once green",
+    "skill": "full-send"
+  },
+  {
+    "id": "865d9e99-f093-460a-a23d-daaa0281fb20",
+    "prompt": "Deploy an already instrumented service",
+    "skill": "observability-and-instrumentation"
+  },
+  {
+    "id": "26f88d34-0dd2-4c6d-ab30-f29ff59c4d1a",
+    "prompt": "Run local tests only",
+    "skill": "no-mistakes"
+  },
+  {
+    "id": "48856013-44fd-48d5-b3ff-ca18ea1eca3f",
+    "prompt": "Edit the release notes",
+    "skill": "principle-foundational-thinking"
+  },
+  {
+    "id": "2d318b58-4e64-4a37-b144-64ce779d7849",
+    "prompt": "Review this prior Codex conversation",
+    "skill": "user-guides"
+  },
+  {
+    "id": "48016093-4354-46ce-816f-15a659172d51",
+    "prompt": "Which pstack playbook fits a UI regression?",
+    "skill": "poteto-help"
+  },
+  {
+    "id": "6de0f8a8-eced-4f21-a088-6d1df74e2cb2",
+    "prompt": "List ready items with tasks-axi",
+    "skill": "tasks-axi"
+  },
+  {
+    "id": "dbec8881-3cf2-4d09-beac-a1b6e0f4d490",
+    "prompt": "Prepare a draft only",
+    "skill": "full-send"
+  },
+  {
+    "id": "8dc3b95f-7286-42f0-a1e3-ce0fd8628b11",
+    "prompt": "Start an unrelated feature",
+    "skill": "takeover"
+  },
+  {
+    "id": "4f1c415a-18ce-4692-99f1-f8628b14401e",
+    "prompt": "Attribute a CI failure to base versus head",
+    "skill": "debugging-and-error-recovery"
+  },
+  {
+    "id": "1c00a588-e63f-421f-99b7-53bb498f66a4",
+    "prompt": "Change one text label in TSX",
+    "skill": "typescript-best-practices"
+  },
+  {
+    "id": "c0a82e0b-d762-4931-91f9-42cabdff1c23",
+    "prompt": "Challenge the assumption behind these failed retries",
+    "skill": "principle-attack-the-premise"
+  },
+  {
+    "id": "bd1eb76f-1ec4-4db6-897b-b7aca5158ce8",
+    "prompt": "Record a blocked dependency in my task queue",
+    "skill": "tasks-axi"
+  },
+  {
+    "id": "71076e76-780c-410a-aa3a-4c6e73f70fba",
+    "prompt": "Audit old agent worktrees",
+    "skill": "audit-agent-worktrees"
+  },
+  {
+    "id": "19530974-b9dd-47f1-8f67-628fc7eb15b9",
+    "prompt": "Replace production casts",
+    "skill": "migrate-to-shoehorn"
+  },
+  {
+    "id": "a0a58568-884f-47e7-97b8-3d505105a00d",
+    "prompt": "Explain a library",
+    "skill": "principle-subtract-before-you-add"
+  },
+  {
+    "id": "049ba131-04b5-4107-8e95-6564af526487",
+    "prompt": "Ahoy",
+    "skill": "ahoy"
+  },
+  {
+    "id": "063f7c4b-ef7a-4992-9853-bfe4e6908491",
+    "prompt": "Reduce the complexity without changing behaviour",
+    "skill": "code-simplification"
+  },
+  {
+    "id": "cd48598b-5852-4d9e-921d-4e1e23e29bc3",
+    "prompt": "Think of every possibility for improving this query",
+    "skill": "astra-loop"
+  },
+  {
+    "id": "9bfbc17a-7ded-4d87-be1f-4260f51afb55",
+    "prompt": "Turn repeated review corrections into checks",
+    "skill": "correct"
+  },
+  {
+    "id": "1aa12a23-4864-4efd-85e2-97f2e7d4022e",
+    "prompt": "Review a production benchmark",
+    "skill": "principle-test-behavior-not-implementation"
+  },
+  {
+    "id": "25ca0499-96c3-42c6-a24f-74c574e4c1b3",
+    "prompt": "Publish our agreed plan as an issue",
+    "skill": "to-spec"
+  },
+  {
+    "id": "5d7aafd0-0c8b-45f2-a56d-5ec50083c85a",
+    "prompt": "Plan a verifiable migration sweep",
+    "skill": "principle-sequence-verifiable-units"
+  },
+  {
+    "id": "7abfe2f6-28e8-4bef-8dc1-3011bb3f4879",
+    "prompt": "Run a routine unit test",
+    "skill": "statechart"
+  },
+  {
+    "id": "5fcee44c-e7f9-46d6-8e60-4889d2227fa2",
+    "prompt": "Explain a potato recipe",
+    "skill": "poteto-mode"
+  },
+  {
+    "id": "894748b2-5bed-4628-b9af-222fd91e451d",
+    "prompt": "Rebase this pull request",
+    "skill": "modernize"
+  },
+  {
+    "id": "22ea4b24-757b-4ca7-a973-efce42fd5ec6",
+    "prompt": "Create a draft for my patch",
+    "skill": "file-pr"
+  },
+  {
+    "id": "1af46884-d574-45f2-8edf-3b2223899bf1",
+    "prompt": "Post an update to the team",
+    "skill": "principle-never-block-on-the-human"
+  },
+  {
+    "id": "c6a9a891-064f-40fd-ab64-c37cbbcbc246",
+    "prompt": "Refactor a small helper",
+    "skill": "principle-guard-the-context-window"
+  },
+  {
+    "id": "66d37963-7822-48dc-b20d-000add1e20e5",
+    "prompt": "Megacook this mixed backlog",
+    "skill": "megacook"
+  },
+  {
+    "id": "6a049964-d4f1-42be-bb15-6fd99b49cab9",
+    "prompt": "Choose a new product strategy",
+    "skill": "principle-never-block-on-the-human"
+  },
+  {
+    "id": "0b1f26d8-e773-4883-b882-64a50b48aa46",
+    "prompt": "Migrate test casts to Shoehorn",
+    "skill": "migrate-to-shoehorn"
+  },
+  {
+    "id": "3a230168-dc4e-4e61-a221-bd84ec8afe6f",
+    "prompt": "Explore ideas with Astra",
+    "skill": "sol-loop"
+  },
+  {
+    "id": "1829b150-e3d1-43fa-86b9-73107bd9195a",
+    "prompt": "Choose the data shape before implementing",
+    "skill": "principle-foundational-thinking"
+  },
+  {
+    "id": "c8916e5e-4ee8-4976-b1f6-3f5b437a4097",
+    "prompt": "Find the root cause of this crash",
+    "skill": "principle-fix-root-causes"
+  },
+  {
+    "id": "52285ee6-5c43-4928-a3a1-0cd2d06db1d7",
+    "prompt": "What is X saying about this release?",
+    "skill": "whathappened"
+  },
+  {
+    "id": "490c1a8f-a87a-4d40-b903-b8eea27782bf",
+    "prompt": "Explain a council tax bill",
+    "skill": "council"
+  },
+  {
+    "id": "f61a9eed-369c-4ebb-a304-af08b43dfdc5",
+    "prompt": "Implement an agreed spec",
+    "skill": "idea-refine"
+  },
+  {
+    "id": "f46e3048-644a-4f09-9d96-20776417202c",
+    "prompt": "Use just one reviewer",
+    "skill": "chief-of-staff"
+  },
+  {
+    "id": "6150ddb3-00e3-467e-a774-f44820499018",
+    "prompt": "Help design a module interface",
+    "skill": "codebase-design"
+  },
+  {
+    "id": "3d2e1d06-008a-482c-bc09-b30d39a8854e",
+    "prompt": "Pick where to split a private module",
+    "skill": "api-and-interface-design"
+  },
+  {
+    "id": "58cd8744-a6ef-40ca-b65a-0113e4eef70b",
+    "prompt": "Decide where to parse CLI input",
+    "skill": "principle-boundary-discipline"
+  },
+  {
+    "id": "382031cf-8207-43ed-addd-73a6ea80b90e",
+    "prompt": "Collect more fragments",
+    "skill": "writing-shape"
+  },
+  {
+    "id": "8d96d0a2-1eb6-40cb-bed8-2fbb343a4ca5",
+    "prompt": "Change one line in an existing spec implementation",
+    "skill": "spec-driven-development"
   }
 ]

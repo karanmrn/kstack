@@ -252,15 +252,17 @@ These skills are opt-in. Install a family with `python3 scripts/install.py --opt
 
 ## Regression cases
 
-The [audit cases](../tests/fixtures/routing/audit.json) contain the 636 prompts from the 13 December 2026 Astra audit. Each case asks whether its named skill should be selected. Four prompts occur in more than one case, with different target skills. A negative label applies only to the named skill, not the whole pack.
+The [audit cases](../tests/fixtures/routing/audit.json) contain the 636 prompts from the 13 December 2026 Astra audit. Each case asks whether its named skill should be selected. Four prompts occur in more than one case, with different target skills. A negative label applies only to the named skill, not the whole pack. The original labels are in [audit-labels.json](../tests/fixtures/routing/audit-labels.json). The separately recorded [alternate label](../tests/fixtures/routing/audit-alternate-labels.json) treats the TDD request as a match.
 
-The [holdout cases](../tests/fixtures/routing/holdout.json) are separate prompts written without using them to prepare the index. Keep them out of router tuning. Add new holdout cases when the existing set becomes training material.
+The [holdout cases](../tests/fixtures/routing/holdout.json) are separate prompts written without using them to prepare the index. Keep them out of router tuning. Add new holdout cases when the existing set becomes training material. Their labels are in [holdout-labels.json](../tests/fixtures/routing/holdout-labels.json).
 
-To evaluate a router, run each prompt with the same available skills and host settings. Record whether it selected the case's named skill. Write a JSON array containing one `id` and boolean `selected` per case. Do not supply the expected `match` values to the router. For example, an answer is `{"id": "audit-001-positive-1", "selected": true}`. Score each set separately:
+Evaluate each dataset in an isolated candidate environment. Provide only its case file, without any label files or answer key. Each case ID is opaque. Keep the label files and their mapping outside that environment. Install every target skill and enable automatic invocation for every target. For Claude, remove the relevant `user-invocable-only` overrides for the evaluation. Do not score a run if any target is unavailable or restricted. Keep the same available skills and host settings for the baseline and candidate.
+
+Run each prompt and record whether the router selected the named skill. Write a JSON array containing one `id` and boolean `selected` per case. Score each set outside the candidate environment:
 
 ```sh
-python3 scripts/score-routing.py tests/fixtures/routing/audit.json /path/to/audit-answers.json
-python3 scripts/score-routing.py tests/fixtures/routing/holdout.json /path/to/holdout-answers.json
+python3 scripts/score-routing.py tests/fixtures/routing/audit-labels.json /path/to/audit-answers.json
+python3 scripts/score-routing.py tests/fixtures/routing/holdout-labels.json /path/to/holdout-answers.json
 ```
 
 The scorer exits 0 when every case agrees, 1 for selection errors, and 2 for invalid or incomplete input. Compare false positives and false negatives with a baseline under the same conditions. Record the model, host, settings, revision, and answers. The local unit tests check the fixtures and scorer. They do not run a model or establish routing accuracy.
