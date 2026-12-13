@@ -1,6 +1,6 @@
 ---
 name: astra-loop
-description: Use when the user says "astra loop" or explicitly asks the strongest model to boil the ocean, pursue 100x improvements, use extreme creativity, or explore every possibility.
+description: Use when the user says "astra loop", "boil the ocean", "100x", "extreme creativity", "think of every possibility", or "go all out".
 ---
 
 # astra-loop
