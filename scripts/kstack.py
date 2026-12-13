@@ -731,6 +731,24 @@ def ordered(manifest: dict) -> list[tuple[dict, dict]]:
     return sorted(rows, key=lambda row: (families.index(row[0]), row[1]["name"].casefold()))
 
 
+def invocation_modes(root: Path, skill: dict, manifest: dict) -> tuple[str, str, str]:
+    folder = root / "skills" / skill["name"]
+    skill_file = folder / "SKILL.md"
+    if not skill_file.is_file():
+        return ("unknown", "unknown", "unknown")
+    body = skill_file.read_text(encoding="utf-8", errors="replace")
+    manual = frontmatter_value(body, "disable-model-invocation") == "true"
+    hidden = frontmatter_value(body, "user-invocable") == "false"
+    claude = "explicit-only" if manual else "auto"
+    if hidden:
+        claude += " (background)"
+    policy = folder / "agents" / "openai.yaml"
+    yaml = policy.read_text(encoding="utf-8", errors="replace") if policy.is_file() else ""
+    codex = "explicit-only" if re.search(r"^\s+allow_implicit_invocation:\s*false\s*(?:#.*)?$", yaml, re.MULTILINE) else "auto"
+    after = claude if skill["name"] in manifest.get("agent_invocable", []) else "explicit-only"
+    return claude, codex, after
+
+
 def render_catalog(root: Path, manifest: dict) -> str:
     included = sum((root / "skills" / skill["name"] / "SKILL.md").is_file() for skill in manifest["skills"])
     linked = len(manifest["skills"]) - included
@@ -762,22 +780,7 @@ def render_catalog(root: Path, manifest: dict) -> str:
         "|---|---|---|---|",
     ])
     for _, skill in ordered(manifest):
-        folder = root / "skills" / skill["name"]
-        skill_file = folder / "SKILL.md"
-        if not skill_file.is_file():
-            modes = ("unknown", "unknown", "unknown")
-        else:
-            body = skill_file.read_text(encoding="utf-8", errors="replace")
-            manual = frontmatter_value(body, "disable-model-invocation") == "true"
-            hidden = frontmatter_value(body, "user-invocable") == "false"
-            claude = "explicit-only" if manual else "auto"
-            if hidden:
-                claude += " (background)"
-            policy = folder / "agents" / "openai.yaml"
-            yaml = policy.read_text(encoding="utf-8", errors="replace") if policy.is_file() else ""
-            codex = "explicit-only" if re.search(r"^\s+allow_implicit_invocation:\s*false\s*(?:#.*)?$", yaml, re.MULTILINE) else "auto"
-            after = claude if skill["name"] in manifest.get("agent_invocable", []) else "explicit-only"
-            modes = (claude, codex, after)
+        modes = invocation_modes(root, skill, manifest)
         lines.append(f"| {skill_link(root, skill)} | {' | '.join(modes)} |")
     optional = manifest.get("optional", [])
     if optional:

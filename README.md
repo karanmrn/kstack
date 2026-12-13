@@ -15,6 +15,7 @@ npx skills add karanmrn/kstack
 ```
 
 See [INSTALL.md](INSTALL.md) for installation and updates, and [CATALOG.md](CATALOG.md) for skill descriptions, sources, licences and invocation modes.
+From a checkout, [preview one skill with its companions or choose a profile](INSTALL.md#install-one-skill-or-a-profile).
 Optional design, research and workflow skills use the [optional installer](INSTALL.md#optional-skills).
 See the [routing index](docs/routing-index.md) to find skills by task.
 See the [working agreement](docs/working-agreement.md) for general model, review and writing defaults.

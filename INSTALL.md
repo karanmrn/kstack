@@ -8,15 +8,9 @@ Install the core pack for your agents:
 npx skills add karanmrn/kstack
 ```
 
-Install one core skill. Use its folder name from [CATALOG.md](CATALOG.md):
-
-```bash
-npx skills add karanmrn/kstack --skill <name>
-```
-
 Add `-g` to install for your user instead of the current project. Add `-y` to skip the prompts.
-
-Single-skill installs do not include sibling skills. When a skill identifies a required sibling, install it in the appropriate project or user scope. Restart your agent if needed. Optional references do not require installation.
+The external `npx skills add karanmrn/kstack --skill <name>` command copies only the selected skill.
+Use the [checkout installer](#install-one-skill-or-a-profile) to include its required companions.
 
 For an upstream skill, you can also install it from its own repository. Then updates come straight from the author:
 
@@ -30,6 +24,49 @@ npx skills add backnotprop/pstack --skill architect
 npx skills add kunchenguid/kun --skill kun
 ```
 
+## Install one skill or a profile
+
+Run the checkout installer with Python 3.10 or later from a reviewed kstack checkout.
+It copies core files from that checkout to `~/.agents/skills`, including local edits.
+It leaves existing folders, links, host settings and lock files unchanged.
+
+1. Preview one skill or a profile. Use a folder name from [CATALOG.md](CATALOG.md).
+
+   ```bash
+   python3 scripts/install.py --skill full-stop --preview
+   python3 scripts/install.py --profile debug --preview
+   ```
+
+2. Check the resolved destination, source commits, proposed host policies and conflicts.
+   The preview writes nothing and downloads nothing. It also accepts `--dry-run`.
+   Host policies assume your agent discovers these files with clean settings.
+   The Claude sync column applies only to copies that pass the ownership check. See [invocation modes](CATALOG.md#invocation-modes).
+
+3. Remove `--preview` from the command you chose. Restart your agent if needed.
+
+For example, `--skill full-stop` also installs `full-send`, which requires `sol-loop`, `file-pr` and `babysit-pr`.
+The installer follows required calls until it has each skill once.
+For conditional steps, add the companion when you need it.
+For example, use `--skill full-stop --skill leaving-pr-comments` for a workflow that includes GitHub comments.
+Reference-only links need no installation.
+
+| Profile | Selected skills before required companions |
+|---|---|
+| `debug` | `diagnosing-bugs`, `tdd`, `flaky-test-investigation` |
+| `review` | `code-review`, `ci-failure-attribution`, `pr-proof-images` |
+| `delivery` | `full-stop`, `delivery-verification`, `leaving-pr-comments` |
+
+### Update or restore a custom copy
+
+1. Run the same preview from the reviewed revision. Keep the list of new and existing paths.
+2. Check each conflict. A preserved copy can differ from the proposed version.
+   A core destination without a usable `SKILL.md` blocks the install.
+3. To replace a copy, move its folder or link to a separate backup directory outside the skills directory.
+   Keep any relative link target in place. Leave custom copies you want to keep where they are.
+4. Run the installer again. Check the new files before you discard any backups.
+5. To roll back, move only the new copies aside. Restore the saved folders or links to their original paths.
+   Restart your agent.
+
 ## Optional skills
 
 The core pack remains the default.
@@ -39,6 +76,7 @@ Each new folder includes an `UPSTREAM.md` with its source commit and upstream li
 It requires Python 3, Git and network access.
 
 ```bash
+python3 scripts/install.py --optional design --preview
 python3 scripts/install.py --optional          # all optional families
 python3 scripts/install.py --optional design   # one family
 python3 scripts/install.py --optional research
@@ -46,6 +84,7 @@ python3 scripts/install.py --optional workflows
 ```
 
 Run the script from a checkout of kstack.
+The optional preview lists eligible pins and conflicts. Host policies and companions remain unknown until you inspect the upstream files.
 See [CATALOG.md](CATALOG.md) for the optional skills, sources and licences.
 The installer skips link-only skills. Use their catalogue links to access them upstream.
 
@@ -63,6 +102,9 @@ Then restart your agent so it loads the new skill files.
 
 `kstack.json` is the single source of truth.
 Its `families` and `skills` entries define the core pack.
+Its `profiles` map names to lists of core skills.
+For each skill in `dependencies`, put unconditional calls in `required` and informational links in `reference_only`.
+Map each `conditional` companion to the step that needs it. Only `required` adds skills automatically.
 Its `optional` entries define the optional skills and their pinned commits.
 The following steps select and copy core skills, then generate documentation for both sets.
 

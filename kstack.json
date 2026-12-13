@@ -1629,5 +1629,655 @@
       "summary": "Audits your app at every width from phone to desktop, fixes what breaks or looks awkward and saves annotated before and after..."
     }
   ],
-  "agent_invocable": []
+  "agent_invocable": [],
+  "profiles": {
+    "debug": [
+      "diagnosing-bugs",
+      "tdd",
+      "flaky-test-investigation"
+    ],
+    "delivery": [
+      "full-stop",
+      "delivery-verification",
+      "leaving-pr-comments"
+    ],
+    "review": [
+      "code-review",
+      "ci-failure-attribution",
+      "pr-proof-images"
+    ]
+  },
+  "dependencies": {
+    "api-and-interface-design": {
+      "reference_only": [
+        "deprecation-and-migration"
+      ]
+    },
+    "architect": {
+      "conditional": {
+        "arena": "large or contested designs"
+      }
+    },
+    "arena": {
+      "required": [
+        "poteto-mode",
+        "principle-separate-before-serializing-shared-state",
+        "principle-redesign-from-first-principles",
+        "principle-prove-it-works"
+      ]
+    },
+    "ask-matt": {
+      "conditional": {
+        "code-review": "before recommending this skill",
+        "codebase-design": "before recommending this skill",
+        "diagnosing-bugs": "before recommending this skill",
+        "domain-modeling": "before recommending this skill",
+        "grill-me": "before recommending this skill",
+        "grill-with-docs": "before recommending this skill",
+        "grilling": "before recommending this skill",
+        "handoff": "before recommending this skill",
+        "implement": "before recommending this skill",
+        "implement-spec": "before recommending this skill",
+        "improve-codebase-architecture": "before recommending this skill",
+        "pr": "before recommending this skill",
+        "research": "before recommending this skill",
+        "retro": "before recommending this skill",
+        "setup-matt-pocock-skills": "before recommending this skill",
+        "tdd": "before recommending this skill",
+        "teach": "before recommending this skill",
+        "to-questionnaire": "before recommending this skill",
+        "to-spec": "before recommending this skill",
+        "to-tickets": "before recommending this skill",
+        "triage": "before recommending this skill",
+        "wait-what": "before recommending this skill",
+        "wayfinder": "before recommending this skill",
+        "wizard": "before recommending this skill",
+        "writing-for-agents": "before recommending this skill"
+      }
+    },
+    "automate-me": {
+      "required": [
+        "poteto-mode",
+        "unslop"
+      ]
+    },
+    "babysit-pr": {
+      "conditional": {
+        "leaving-pr-comments": "posting a GitHub comment"
+      }
+    },
+    "blast-radius": {
+      "required": [
+        "unslop"
+      ],
+      "conditional": {
+        "arena": "wide changes"
+      },
+      "reference_only": [
+        "how",
+        "why"
+      ]
+    },
+    "catch-up": {
+      "conditional": {
+        "leaving-pr-comments": "posting a GitHub comment"
+      }
+    },
+    "chief-of-staff": {
+      "conditional": {
+        "retro": "session retrospectives",
+        "to-spec": "large tasks",
+        "to-tickets": "large tasks",
+        "implement-spec": "large tasks"
+      }
+    },
+    "ci-cd-and-automation": {
+      "reference_only": [
+        "debugging-and-error-recovery"
+      ]
+    },
+    "ci-failure-attribution": {
+      "conditional": {
+        "babysit-pr": "PR checks",
+        "diagnosing-bugs": "root cause investigation"
+      }
+    },
+    "code-review": {
+      "conditional": {
+        "setup-matt-pocock-skills": "missing issue tracker configuration"
+      }
+    },
+    "code-review-and-quality": {
+      "conditional": {
+        "security-and-hardening": "supply chain review"
+      },
+      "reference_only": [
+        "performance-optimization",
+        "constraint-driven-development"
+      ]
+    },
+    "constraint-driven-development": {
+      "reference_only": [
+        "interview-me",
+        "code-review-and-quality",
+        "ci-cd-and-automation",
+        "security-and-hardening",
+        "test-driven-development",
+        "performance-optimization"
+      ]
+    },
+    "create-formal-verification-skill": {
+      "conditional": {
+        "statechart": "TLA+ models"
+      },
+      "reference_only": [
+        "maintain-formal-verification-skill"
+      ]
+    },
+    "create-verification-skill": {
+      "reference_only": [
+        "maintain-verification-skill"
+      ]
+    },
+    "debugging-and-error-recovery": {
+      "reference_only": [
+        "test-driven-development"
+      ]
+    },
+    "delegate-to-model": {
+      "conditional": {
+        "openrouter": "OpenRouter tasks"
+      }
+    },
+    "delivery-verification": {
+      "required": [
+        "working-agreement",
+        "pr-proof-images"
+      ]
+    },
+    "deprecation-and-migration": {
+      "reference_only": [
+        "incremental-implementation"
+      ]
+    },
+    "doubt-driven-development": {
+      "reference_only": [
+        "code-review-and-quality",
+        "debugging-and-error-recovery",
+        "source-driven-development",
+        "test-driven-development"
+      ]
+    },
+    "figure-it-out": {
+      "required": [
+        "poteto-mode",
+        "show-me-your-work",
+        "principle-prove-it-works",
+        "principle-never-block-on-the-human",
+        "principle-foundational-thinking",
+        "principle-sequence-verifiable-units",
+        "principle-encode-lessons-in-structure"
+      ],
+      "conditional": {
+        "architect": "irreversible design decisions",
+        "principle-separate-before-serializing-shared-state": "parallel work"
+      }
+    },
+    "file-pr": {
+      "conditional": {
+        "leaving-pr-comments": "posting a GitHub comment",
+        "babysit-pr": "requested monitoring"
+      }
+    },
+    "formal-verification": {
+      "conditional": {
+        "create-formal-verification-skill": "repeatable project checks"
+      },
+      "reference_only": [
+        "statechart"
+      ]
+    },
+    "full-send": {
+      "required": [
+        "sol-loop",
+        "file-pr",
+        "babysit-pr"
+      ]
+    },
+    "full-stop": {
+      "required": [
+        "full-send"
+      ]
+    },
+    "git-workflow-and-versioning": {
+      "reference_only": [
+        "code-review-and-quality",
+        "api-and-interface-design",
+        "deprecation-and-migration",
+        "shipping-and-launch"
+      ]
+    },
+    "grill-me": {
+      "required": [
+        "grilling"
+      ]
+    },
+    "grill-with-docs": {
+      "required": [
+        "grilling",
+        "domain-modeling"
+      ]
+    },
+    "idea-refine": {
+      "reference_only": [
+        "interview-me",
+        "spec-driven-development"
+      ]
+    },
+    "implement": {
+      "required": [
+        "code-review"
+      ],
+      "conditional": {
+        "tdd": "agreed test seams"
+      }
+    },
+    "implement-spec": {
+      "required": [
+        "tdd",
+        "code-review"
+      ],
+      "conditional": {
+        "setup-matt-pocock-skills": "missing issue tracker configuration"
+      }
+    },
+    "improve-codebase-architecture": {
+      "required": [
+        "codebase-design"
+      ],
+      "conditional": {
+        "grilling": "after choosing a candidate",
+        "domain-modeling": "after choosing a candidate"
+      }
+    },
+    "incremental-implementation": {
+      "reference_only": [
+        "git-workflow-and-versioning",
+        "test-driven-development"
+      ]
+    },
+    "interrogate": {
+      "required": [
+        "in-your-own-words",
+        "arena"
+      ]
+    },
+    "interview-me": {
+      "reference_only": [
+        "idea-refine",
+        "spec-driven-development",
+        "doubt-driven-development",
+        "planning-and-task-breakdown"
+      ]
+    },
+    "ketchup": {
+      "reference_only": [
+        "bro"
+      ]
+    },
+    "ketchup-video": {
+      "required": [
+        "ketchup"
+      ]
+    },
+    "loop-me": {
+      "required": [
+        "grilling"
+      ]
+    },
+    "mac-disk-cleanup": {
+      "conditional": {
+        "audit-agent-worktrees": "agent worktree cleanup"
+      }
+    },
+    "maintain-formal-verification-skill": {
+      "reference_only": [
+        "create-formal-verification-skill"
+      ]
+    },
+    "maintain-verification-skill": {
+      "reference_only": [
+        "create-verification-skill"
+      ]
+    },
+    "megacook": {
+      "reference_only": [
+        "astra-loop",
+        "sol-loop"
+      ]
+    },
+    "modernize": {
+      "conditional": {
+        "leaving-pr-comments": "posting a GitHub comment"
+      }
+    },
+    "no-comments": {
+      "required": [
+        "poteto-mode"
+      ],
+      "reference_only": [
+        "principle-fix-root-causes",
+        "principle-redesign-from-first-principles"
+      ],
+      "conditional": {
+        "architect": "fixes that need a design"
+      }
+    },
+    "no-prose": {
+      "required": [
+        "principle-encode-lessons-in-structure"
+      ],
+      "conditional": {
+        "poteto-mode": "edits that may require ablation"
+      }
+    },
+    "observability-and-instrumentation": {
+      "reference_only": [
+        "debugging-and-error-recovery",
+        "performance-optimization",
+        "security-and-hardening",
+        "shipping-and-launch"
+      ]
+    },
+    "poteto-help": {
+      "conditional": {
+        "poteto-mode": "work under poteto-mode"
+      },
+      "reference_only": [
+        "architect",
+        "arena",
+        "automate-me",
+        "benchmark-checklist",
+        "blast-radius",
+        "bro",
+        "correct",
+        "create-formal-verification-skill",
+        "create-verification-skill",
+        "figure-it-out",
+        "how",
+        "in-your-own-words",
+        "interrogate",
+        "ketchup",
+        "ketchup-video",
+        "maintain-formal-verification-skill",
+        "maintain-verification-skill",
+        "make-bot-ui",
+        "no-comments",
+        "no-prose",
+        "recall",
+        "reflect",
+        "reframe",
+        "setup-pstack",
+        "sharpen",
+        "show-me-your-work",
+        "statechart",
+        "swarm",
+        "tdd",
+        "teach",
+        "technical-writing",
+        "typescript-best-practices",
+        "unslop",
+        "why"
+      ]
+    },
+    "poteto-mode": {
+      "required": [
+        "unslop"
+      ],
+      "conditional": {
+        "architect": "function boundaries",
+        "swarm": "parallel work",
+        "arena": "competing solutions",
+        "interrogate": "contested designs",
+        "technical-writing": "docs, PR descriptions and commits",
+        "no-comments": "before review",
+        "benchmark-checklist": "measurements",
+        "show-me-your-work": "long or unattended work",
+        "figure-it-out": "large tasks or no matching playbook",
+        "tdd": "bug fixes",
+        "ketchup": "autopilot reports",
+        "why": "motivation questions",
+        "principle-attack-the-premise": "when applying this principle",
+        "principle-boundary-discipline": "when applying this principle",
+        "principle-build-the-lever": "when applying this principle",
+        "principle-encode-lessons-in-structure": "when applying this principle",
+        "principle-exhaust-the-design-space": "when applying this principle",
+        "principle-experience-first": "when applying this principle",
+        "principle-explain-the-number": "when applying this principle",
+        "principle-fix-root-causes": "when applying this principle",
+        "principle-foundational-thinking": "when applying this principle",
+        "principle-guard-the-context-window": "when applying this principle",
+        "principle-laziness-protocol": "when applying this principle",
+        "principle-make-operations-idempotent": "when applying this principle",
+        "principle-migrate-callers-then-delete-legacy-apis": "when applying this principle",
+        "principle-minimize-reader-load": "when applying this principle",
+        "principle-model-the-domain": "when applying this principle",
+        "principle-never-block-on-the-human": "when applying this principle",
+        "principle-outcome-oriented-execution": "when applying this principle",
+        "principle-prove-it-works": "when applying this principle",
+        "principle-redesign-from-first-principles": "when applying this principle",
+        "principle-separate-before-serializing-shared-state": "when applying this principle",
+        "principle-sequence-verifiable-units": "when applying this principle",
+        "principle-subtract-before-you-add": "when applying this principle",
+        "principle-test-behavior-not-implementation": "when applying this principle",
+        "principle-type-system-discipline": "when applying this principle"
+      },
+      "reference_only": [
+        "setup-pstack"
+      ]
+    },
+    "principle-explain-the-number": {
+      "conditional": {
+        "benchmark-checklist": "performance numbers"
+      }
+    },
+    "principle-type-system-discipline": {
+      "reference_only": [
+        "typescript-best-practices"
+      ]
+    },
+    "recall": {
+      "required": [
+        "unslop"
+      ]
+    },
+    "reflect": {
+      "conditional": {
+        "poteto-mode": "transcript lookup outside Cursor"
+      }
+    },
+    "retro": {
+      "required": [
+        "writing-for-agents"
+      ]
+    },
+    "security-and-hardening": {
+      "reference_only": [
+        "observability-and-instrumentation",
+        "debugging-and-error-recovery"
+      ]
+    },
+    "setup-matt-pocock-skills": {
+      "reference_only": [
+        "triage",
+        "to-spec",
+        "to-tickets"
+      ]
+    },
+    "setup-pstack": {
+      "conditional": {
+        "create-verification-skill": "creating project checks",
+        "create-formal-verification-skill": "creating formal checks"
+      }
+    },
+    "setup-ts-deep-modules": {
+      "required": [
+        "codebase-design"
+      ]
+    },
+    "shipping-and-launch": {
+      "reference_only": [
+        "observability-and-instrumentation"
+      ]
+    },
+    "show-me-your-work": {
+      "required": [
+        "unslop"
+      ],
+      "conditional": {
+        "poteto-mode": "independent review"
+      }
+    },
+    "skill-evaluation": {
+      "conditional": {
+        "hill-climb": "authorised multi-model review"
+      },
+      "reference_only": [
+        "working-agreement",
+        "poteto-mode"
+      ]
+    },
+    "skill-install-verification": {
+      "required": [
+        "working-agreement"
+      ],
+      "reference_only": [
+        "skill-evaluation"
+      ]
+    },
+    "source-driven-development": {
+      "reference_only": [
+        "security-and-hardening"
+      ]
+    },
+    "spec-driven-development": {
+      "conditional": {
+        "planning-and-task-breakdown": "approved planning phase",
+        "incremental-implementation": "approved implementation phase",
+        "test-driven-development": "approved implementation phase",
+        "context-engineering": "approved implementation phase"
+      },
+      "reference_only": [
+        "api-and-interface-design"
+      ]
+    },
+    "statechart": {
+      "conditional": {
+        "formal-verification": "system-wide invariants"
+      }
+    },
+    "supervise-agent-fleet": {
+      "conditional": {
+        "audit-agent-worktrees": "old worktree cleanup"
+      },
+      "reference_only": [
+        "pr-proof-images"
+      ]
+    },
+    "swarm": {
+      "required": [
+        "poteto-mode"
+      ]
+    },
+    "takeover": {
+      "required": [
+        "modernize"
+      ],
+      "conditional": {
+        "leaving-pr-comments": "posting a GitHub comment",
+        "file-pr": "PR delivery",
+        "babysit-pr": "PR delivery"
+      }
+    },
+    "teach": {
+      "required": [
+        "how",
+        "why",
+        "unslop"
+      ]
+    },
+    "technical-writing": {
+      "required": [
+        "unslop"
+      ]
+    },
+    "test-driven-development": {
+      "reference_only": [
+        "browser-testing-with-devtools"
+      ]
+    },
+    "to-spec": {
+      "conditional": {
+        "setup-matt-pocock-skills": "missing issue tracker configuration"
+      }
+    },
+    "to-tickets": {
+      "conditional": {
+        "setup-matt-pocock-skills": "missing issue tracker configuration"
+      }
+    },
+    "triage": {
+      "conditional": {
+        "setup-matt-pocock-skills": "missing issue tracker configuration",
+        "grilling": "unclear requests",
+        "domain-modeling": "unclear requests"
+      }
+    },
+    "using-agent-skills": {
+      "conditional": {
+        "interview-me": "Don't know what you want yet?",
+        "idea-refine": "Have a rough concept, need variants?",
+        "spec-driven-development": "New project/feature/change?",
+        "constraint-driven-development": "No quality bar written down?",
+        "planning-and-task-breakdown": "Have a spec, need tasks?",
+        "incremental-implementation": "Implementing code?",
+        "frontend-ui-engineering": "UI or accessibility work",
+        "api-and-interface-design": "API work?",
+        "context-engineering": "Need better context?",
+        "source-driven-development": "Need doc-verified code?",
+        "doubt-driven-development": "Stakes high / unfamiliar code?",
+        "test-driven-development": "Writing/running tests?",
+        "browser-testing-with-devtools": "Browser-based?",
+        "debugging-and-error-recovery": "Something broke?",
+        "code-review-and-quality": "Reviewing code?",
+        "code-simplification": "Too complex?",
+        "security-and-hardening": "Security concerns?",
+        "performance-optimization": "Performance concerns?",
+        "git-workflow-and-versioning": "Committing/branching?",
+        "ci-cd-and-automation": "CI/CD pipeline work?",
+        "deprecation-and-migration": "Deprecating/migrating?",
+        "documentation-and-adrs": "Writing docs/ADRs?",
+        "observability-and-instrumentation": "Adding logs/metrics/alerts?",
+        "shipping-and-launch": "Deploying/launching?"
+      }
+    },
+    "wayfinder": {
+      "required": [
+        "grilling",
+        "domain-modeling"
+      ],
+      "conditional": {
+        "setup-matt-pocock-skills": "missing issue tracker configuration",
+        "research": "research tickets"
+      },
+      "reference_only": [
+        "poteto-mode"
+      ]
+    },
+    "working-agreement": {
+      "reference_only": [
+        "hill-climb"
+      ]
+    }
+  }
 }
