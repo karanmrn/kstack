@@ -19,6 +19,34 @@ Optional design, research and workflow skills use the [optional installer](INSTA
 See the [routing index](docs/routing-index.md) to find skills by task.
 See the [working agreement](docs/working-agreement.md) for general model, review and writing defaults.
 
+## Start with a task
+
+Install the skills above, then give one of these prompts to your agent. Replace the placeholders with your evidence. The skills are automatic on a clean Claude or Codex install. Claude sync makes them explicit-only by default. See [invocation modes](CATALOG.md#invocation-modes).
+
+### Diagnose a red check
+
+Prompt: `Use ci-failure-attribution to investigate <check and run link> on <change commit> against <base commit>.`
+
+The [CI failure attribution](skills/ci-failure-attribution/) report gives commands, environments, signatures, results, evidence and one verdict: new, inherited, environmental or unknown. Example output: `change: <commit>, base: <commit>, command: <check>, results: base unavailable, verdict: unknown`.
+
+Next, investigate the evidence or restore the required check. Do not bypass it.
+
+### Assess an old branch safely
+
+Prompt: `Use audit-agent-worktrees to audit <repository and old branch>. Report only. Do not remove or change anything.`
+
+The [worktree audit](skills/audit-agent-worktrees/) returns an inventory with evidence and a keep, ask or safe-to-delete classification for each copy. Example output: `path: <worktree>, branch: <branch>, evidence: unpushed commit, classification: ask`.
+
+Next, request approval for each proposed backup or removal. An audit does not approve those actions.
+
+### Verify a delivery
+
+Prompt: `Use delivery-verification to check <change and acceptance criteria> against <base commit>, including the merged and deployed revisions.`
+
+Install [working-agreement](skills/working-agreement/) and [pr-proof-images](skills/pr-proof-images/) too. The [delivery verification](skills/delivery-verification/) report separates tested source, CI, merged revision and deployment. Each stage is verified, stale, unknown or not applicable. Example output: `tested source: verified, CI: unknown, merge: not applicable, deployment: unknown`.
+
+Next, obtain missing evidence or repeat stale checks. The report does not authorise a merge or deployment.
+
 ## Fork and use
 
 1. Fork [kstack on GitHub](https://github.com/karanmrn/kstack).
