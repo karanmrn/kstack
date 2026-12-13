@@ -410,6 +410,11 @@
       "path": "skills/hill-climb"
     },
     {
+      "name": "host-policy-diagnosis",
+      "source": "karanmrn/kstack",
+      "path": "skills/host-policy-diagnosis"
+    },
+    {
       "name": "how",
       "source": "backnotprop/pstack",
       "path": "skills/how",
@@ -457,6 +462,11 @@
       "path": "skills/incremental-implementation",
       "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
       "license": "MIT"
+    },
+    {
+      "name": "integration-rehearsal",
+      "source": "karanmrn/kstack",
+      "path": "skills/integration-rehearsal"
     },
     {
       "name": "interrogate",
@@ -932,6 +942,11 @@
       "name": "skill-install-verification",
       "source": "karanmrn/kstack",
       "path": "skills/skill-install-verification"
+    },
+    {
+      "name": "skill-update-review",
+      "source": "karanmrn/kstack",
+      "path": "skills/skill-update-review"
     },
     {
       "name": "sol-loop",
