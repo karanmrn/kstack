@@ -267,7 +267,7 @@ class WatcherTest(unittest.TestCase):
 
     def test_summary_with_conflicting_revisions_is_not_ready(self):
         for bot in ('greptile', 'macroscope'):
-            for length in (4, 6, 7, 40):
+            for length in (1, 2, 3, 4, 6, 7, 40):
                 with self.subTest(bot=bot, length=length):
                     comment = {'author': {'login': bot + '[bot]', '__typename': 'Bot'},
                                'id': 's', 'body': 'Reviewed revision ' + HEAD + '\nReviewed revision ' + 'b' * length,
