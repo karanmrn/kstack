@@ -3,7 +3,7 @@ name: supervise-agent-fleet
 description: Use when assigned to supervise multiple coding workers, review their pull requests or coordinate an approved merge wave.
 ---
 
-Sibling links are references. They do not require you to install those skills unless a task explicitly calls for them.
+If the task includes old-worktree cleanup, check for `audit-agent-worktrees` before starting work. If it is unavailable, stop and report: `npx skills add karanmrn/kstack --skill audit-agent-worktrees`. Restart the agent if required to load it. Other sibling links are references.
 
 
 # Supervise an agent fleet

@@ -4,13 +4,6 @@ description: "Catch the user up on what changed in this chat since their last me
 disable-model-invocation: true
 ---
 
-## Sibling dependencies
-
-Before starting work, check that the required skills for this task are available to your agent.
-- Required `bro`. If it is missing, stop and report: `npx skills add karanmrn/kstack --skill bro`.
-Restart the agent if required to load an installed skill.
-
-
 # Ketchup
 
 Catch the user up on what changed in this chat since the last message they wrote before `/ketchup`, and help them understand each change, not only where it stands. Then lay out every call waiting on them so they can make it from your reply alone. Notifications and subagent results are not their messages. Assume the user remembers their last message and nothing after it.

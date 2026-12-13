@@ -6,7 +6,7 @@ description: Use when requesting a second opinion or handing one bounded task to
 ## Sibling dependencies
 
 Before starting work, check that the required skills for this task are available to your agent.
-- If the task uses OpenRouter, require `openrouter`. If it is missing, stop and report: `npx skills add karanmrn/kstack --skill openrouter`.
+- If the task uses OpenRouter, check for `openrouter/scripts/openrouter` beside this skill's directory. If it is missing or not executable, stop and report: `npx skills add karanmrn/kstack --skill openrouter` into the same skill root.
 Restart the agent if required to load an installed skill.
 
 

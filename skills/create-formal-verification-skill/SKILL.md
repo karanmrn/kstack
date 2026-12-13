@@ -4,7 +4,7 @@ description: "Generate a project-local skill that formally verifies the code whe
 disable-model-invocation: true
 ---
 
-Sibling links are references. They do not require you to install those skills unless a task explicitly calls for them.
+If you choose a TLA+ model, check for `statechart` before starting verification. If it is unavailable, stop and report: `npx skills add karanmrn/kstack --skill statechart`. Restart the agent if required to load it.
 
 
 # Create a formal verification skill

@@ -8,7 +8,6 @@ disable-model-invocation: true
 
 Before starting work, check that the required skills for this task are available to your agent.
 - Required `ketchup`. If it is missing, stop and report: `npx skills add karanmrn/kstack --skill ketchup`.
-- Required `bro` for the ketchup workflow. If it is missing, stop and report: `npx skills add karanmrn/kstack --skill bro`.
 Restart the agent if required to load an installed skill.
 
 

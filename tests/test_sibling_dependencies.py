@@ -9,7 +9,19 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = shutil.which('skills')
+CLI = [shutil.which('skills')] if shutil.which('skills') else None
+SKIP_REASON = 'Neither skills nor npx is available on PATH'
+if not CLI and shutil.which('npx'):
+    candidate = [shutil.which('npx'), '--yes', 'skills']
+    try:
+        probe = subprocess.run(candidate + ['--version'], capture_output=True,
+                               text=True, timeout=60)
+        if probe.returncode == 0:
+            CLI = candidate
+        else:
+            SKIP_REASON = 'skills is absent and npx skills failed: ' + probe.stderr.strip()
+    except (OSError, subprocess.TimeoutExpired) as error:
+        SKIP_REASON = f'skills is absent and npx skills could not run: {error}'
 # The audit identified these skills as carrying sibling links or named wrappers.
 AFFECTED = ('poteto-help', 'supervise-agent-fleet', 'create-formal-verification-skill',
             'delegate-to-model', 'full-stop', 'ketchup', 'ketchup-video',
@@ -17,12 +29,12 @@ AFFECTED = ('poteto-help', 'supervise-agent-fleet', 'create-formal-verification-
             'working-agreement', 'grill-me', 'grill-with-docs')
 
 
-@unittest.skipUnless(CLI, 'skills CLI is not installed')
+@unittest.skipUnless(CLI, SKIP_REASON)
 class InstalledSiblingLinks(unittest.TestCase):
     def install(self, home, selected):
         env = {**os.environ, 'HOME': str(home), 'DISABLE_TELEMETRY': '1'}
         result = subprocess.run(
-            [CLI, 'add', str(ROOT), '--skill', selected, '--agent', 'codex',
+            CLI + ['add', str(ROOT), '--skill', selected, '--agent', 'codex',
              '--copy', '-y', '-g'], env=env, capture_output=True, text=True,
             timeout=60,
         )
