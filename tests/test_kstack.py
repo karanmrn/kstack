@@ -342,13 +342,16 @@ class KstackTest(unittest.TestCase):
         write(target / "SKILL.md", "old skill\n")
         write(target / "UPSTREAM.md", "old notice\n")
         manifest_before = (self.root / "kstack.json").read_bytes()
+        copytree = shutil.copytree
 
-        def fail_copy(source, destination, **kwargs):
-            write(destination / "SKILL.md", "partial copy\n")
-            raise OSError("copy failed")
+        def fail_copy(source, destination, *args, **kwargs):
+            if Path(source) == repo / "skills" / "alpha":
+                write(destination / "SKILL.md", "partial copy\n")
+                raise OSError("upstream copy failed")
+            return copytree(source, destination, *args, **kwargs)
 
         with patch.object(kstack.shutil, "copytree", side_effect=fail_copy):
-            with self.assertRaisesRegex(OSError, "copy failed"):
+            with self.assertRaisesRegex(OSError, "upstream copy failed"):
                 kstack.vendor(self.root, self.upstream)
 
         self.assertEqual((target / "SKILL.md").read_text(), "old skill\n")
