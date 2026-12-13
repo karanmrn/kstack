@@ -442,8 +442,9 @@ class ChangeDetectionTest(UpstreamFixture):
                           for p in (self.root / "skills").rglob("*") if p.is_file()}, before_skills)
 
     def test_optional_sources_move_pins_and_gain_new_skills(self):
-        write(self.design / "skills" / "animate" / "SKILL.md", skill_md("animate", "New body."))
-        write(self.design / "skills" / "polish" / "SKILL.md", skill_md("polish"))
+        write(self.design / "skills" / "animate" / "SKILL.md", '---\nname: animate\ndescription: Animate shapes | motion.\n---\nNew body.\n')
+        write(self.design / "skills" / "polish" / "SKILL.md", '---\nname: polish\ndescription: Polish layouts | icons.\n---\nBody.\n')
+        write(self.root / "docs" / "routing-index.md", '<!-- core-skills:start -->\n<!-- core-skills:end -->\n<!-- optional-skills:start -->\n<!-- optional-skills:end -->\n')
         second = commit_all(self.design, "second")
         manifest = kstack.load_manifest(self.root)
         manifest["optional"].append(
@@ -458,6 +459,7 @@ class ChangeDetectionTest(UpstreamFixture):
         saved = kstack.load_manifest(self.root)["optional"]
         self.assertEqual([s["name"] for s in saved], ["animate", "polish", "after"])
         self.assertEqual(saved[0]["commit"], second)
+        self.assertEqual(saved[0]["summary"], "Animate shapes | motion.")
         self.assertEqual(
             saved[1],
             {
@@ -467,10 +469,13 @@ class ChangeDetectionTest(UpstreamFixture):
                 "path": "skills/polish",
                 "commit": second,
                 "license": "MIT",
-                "summary": "The polish skill.",
+                "summary": "Polish layouts | icons.",
             },
         )
         self.assertFalse((self.root / "skills" / "polish").exists())
+        index = (self.root / "docs" / "routing-index.md").read_text()
+        self.assertIn(r"| design | Installable | Animate shapes \| motion. |", index)
+        self.assertIn(r"| design | Installable | Polish layouts \| icons. |", index)
 
     def test_family_source_without_tracked_skills_is_scanned(self):
         fresh = Path(self.temp.name) / "upstream" / "fresh"
