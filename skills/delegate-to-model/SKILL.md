@@ -29,7 +29,7 @@ Match the model and reasoning effort to the risk and difficulty. Check availabil
 Use one authorised, isolated checkout for the selected writer. Set `repo` to its absolute path. Use absolute paths outside the checkout for the handoff, result, events, follow-up and starting status (`before`). Record the starting commit and status before dispatch.
 
 ```bash
-base=$(git -C "$repo" rev-parse HEAD)
+starting_head=$(git -C "$repo" rev-parse HEAD)
 git -C "$repo" status --short --ignored --untracked-files=all > "$before"
 ```
 
@@ -45,7 +45,7 @@ Use `read-only` for analysis. Use `workspace-write` only for authorised edits.
 codex exec -C "$repo" -s read-only -m "$model" --json -o "$result" - < "$handoff" > "$events"
 ```
 
-Record `thread_id` from the `thread.started` event in `$events`. For a review, run `codex exec -C "$repo" review --uncommitted` for pending changes or use `--base "$base"` for commits.
+Record `thread_id` from the `thread.started` event in `$events`. For pending changes, run `codex exec -C "$repo" review --uncommitted`. For committed changes, set `review_base` to the target branch merge base or an explicit earlier commit. Check `git -C "$repo" diff "$review_base" HEAD` covers the intended changes. Then run `codex exec -C "$repo" review --base "$review_base"`. An empty diff does not prove a clean review. Keep `starting_head` for detecting worker commits.
 
 ### Cursor
 
@@ -83,7 +83,7 @@ OpenCode starts a coding agent. Check its tools, workspace and permissions befor
 
    ```bash
    git -C "$repo" status --short --ignored --untracked-files=all | diff -u "$before" -
-   git -C "$repo" diff "$base" HEAD
+   git -C "$repo" diff "$starting_head" HEAD
    git -C "$repo" diff --cached
    git -C "$repo" diff
    find "$repo" -type f \( -newer "$handoff" -o -cnewer "$handoff" \) -not -path "*/.git/*"
