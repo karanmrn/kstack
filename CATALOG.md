@@ -165,10 +165,12 @@ Each vendored folder has an `UPSTREAM.md` with its source commit and licence.
 
 ## Optional skills
 
-These upstream skills are installed only when requested.
+These upstream skills are installed only when requested. Link-only skills have no applicable licence file at the pinned commit.
 
 | Skill | Family | Source | Licence |
 |---|---|---|---|
+| `vercel-composition-patterns` (link-only) | design | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/composition-patterns) | none |
+| `vercel-react-best-practices` (link-only) | design | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/react-best-practices) | none |
 | `animate` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/animate) | MIT |
 | `animate-expo` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/animate-expo) | MIT |
 | `animation-performance` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/animation-performance) | MIT |

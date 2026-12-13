@@ -116,6 +116,18 @@ class OptionalInstallTest(unittest.TestCase):
         for skill in self.skills:
             self.assertFalse((self.target / skill['name']).exists())
 
+    def test_link_only_skills_are_skipped_for_family_and_all(self):
+        self.skills.append({'name': 'link-only', 'family': 'design', 'source': '/missing',
+                            'path': 'skills/link-only', 'commit': self.revision, 'license': 'none'})
+        self.write_manifest()
+        for selection in ('design', 'all'):
+            with self.subTest(selection=selection):
+                home = self.home / selection
+                result = self.run_installer('--optional', selection, home=home)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertTrue((home / '.agents/skills/animate/SKILL.md').is_file())
+                self.assertFalse((home / '.agents/skills/link-only').exists())
+
     def test_skill_level_apache_licence_and_references_are_installed(self):
         skill = self.skills[0]
         source = self.upstream / skill['path']

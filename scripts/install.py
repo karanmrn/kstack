@@ -21,7 +21,7 @@ def main():
     families = {s['family'] for s in optional}
     if args.optional != 'all' and args.optional not in families:
         parser.error('unknown optional family: ' + args.optional)
-    selected = [s for s in optional if args.optional == 'all' or s['family'] == args.optional]
+    selected = [s for s in optional if s['license'] != 'none' and (args.optional == 'all' or s['family'] == args.optional)]
     target = Path.home() / '.agents' / 'skills'
     target.mkdir(parents=True, exist_ok=True)
     installed = 0

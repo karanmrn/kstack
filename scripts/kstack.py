@@ -706,9 +706,10 @@ def render_catalog(root: Path, manifest: dict) -> str:
         )
     optional = manifest.get("optional", [])
     if optional:
-        lines.extend(["", "## Optional skills", "", "These upstream skills are installed only when requested.", "", "| Skill | Family | Source | Licence |", "|---|---|---|---|"])
+        lines.extend(["", "## Optional skills", "", "These upstream skills are installed only when requested. Link-only skills have no applicable licence file at the pinned commit.", "", "| Skill | Family | Source | Licence |", "|---|---|---|---|"])
         for skill in optional:
-            lines.append(f"| `{skill['name']}` | {skill['family']} | {source_link(skill, manifest)} | {skill['license']} |")
+            name = f"`{skill['name']}`" + (" (link-only)" if skill["license"] == "none" else "")
+            lines.append(f"| {name} | {skill['family']} | {source_link(skill, manifest)} | {skill['license']} |")
     return "\n".join(lines) + "\n"
 
 
