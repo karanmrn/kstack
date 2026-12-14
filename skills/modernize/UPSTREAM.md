@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/modernize` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/modernize) at commit `11e37a7`.
+This folder is a copy of `skills/modernize` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414/skills/modernize) at commit `b4260d8`.
 kstack adds only this file.
 Report problems with the skill upstream.
 
