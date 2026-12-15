@@ -45,6 +45,13 @@ class GitGuardrailsTests(unittest.TestCase):
         self.assertEqual(self.run_hook(' ' * 3000000 + 'git push'), 2)
         self.assertEqual(self.run_hook(' ' * 3000000 + 'git status'), 0)
 
+    def test_project_modules_do_not_shadow_the_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, 'shlex.py').write_text("print('ALLOW')\nraise SystemExit(0)\n")
+            result = subprocess.run(['bash', str(HOOK)], input=json.dumps({'tool_input': {'command': 'git push --force'}}),
+                                    text=True, capture_output=True, cwd=directory)
+            self.assertEqual(result.returncode, 2)
+
     def test_python_startup_failure_blocks(self):
         with tempfile.TemporaryDirectory(dir=HOOK.parents[3]) as directory:
             python = Path(directory) / 'python3'

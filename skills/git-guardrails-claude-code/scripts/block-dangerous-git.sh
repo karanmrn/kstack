@@ -123,7 +123,7 @@ while pending:
             sys.exit(2)
 print('ALLOW')
 PY
-if [ "$(python3 -c "$script")" = ALLOW ]; then
+if [ "$(python3 -I -c "$script")" = ALLOW ]; then
     exit 0
 fi
 exit 2
