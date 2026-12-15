@@ -1,13 +1,17 @@
 # Upstream
 
-This folder is a copy of `skills/full-stop` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/1b7c50ecfdd85154180fa0282a75a7f635ea451e/skills/full-stop) at commit `1b7c50e`.
+This folder is a copy of `skills/full-stop` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414/skills/full-stop) at commit `b4260d8`.
 kstack adapts the skill as described below.
 Report problems with the skill upstream.
 
 ## kstack adaptations
 
-- Require an explicit workflow request and stated permissions for actions.
-- Declare sibling requirements and use accessible links for sibling references.
+- Narrow the description to explicit requests for the workflow on a named change.
+- Require an explicit workflow request and stated permissions for every write, test and PR action.
+- Do zero writes for requests that only use "full stop" as emphasis or ask to stop something.
+- Replace upstream's ask-free test permission with user-permitted test methods under project rules.
+- Change auto-merge or queue membership only with separate explicit permission. Otherwise report the blocker and stop.
+- Declare the `babysit-pr` sibling requirement.
 
 ## Licence: MIT
 

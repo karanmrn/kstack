@@ -1,19 +1,18 @@
 # Upstream
 
-This folder is a copy of `skills/babysit-pr` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/1a1d7b076a633d31a33b2f3b984b7f9a9351246d/skills/babysit-pr) at commit `1a1d7b0`.
+This folder is a copy of `skills/babysit-pr` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414/skills/babysit-pr) at commit `b4260d8`.
 
 ## kstack adaptations
 
-- Require a review of the current head or a summary naming its revision before reporting ready.
-- Require trusted, fresh rerun evidence and print review and summary links.
-- Read every review thread page and reassess unresolved findings regardless of age.
-- Accept only full current-head revisions in summaries and print only qualifying summaries.
-- Keep checks-only results separate from readiness and require a CLEAN merge state for ready.
-- Report dismissed and change-requesting reviews separately, and reject adverse current review outcomes.
-- Report skipped required checks, reject unknown check states, and stop after bounded CI discovery.
-- Report failed review-bot checks before claiming readiness.
-- Block skipped required checks unless explicitly allowed. Keep CodeRabbit reviews advisory.
-- Block current trusted bot change requests even when rerun evidence is newer.
+- Require a trusted review of the full current head SHA, or a summary naming it, before reporting ready. Accept only full current-head revisions.
+- Require trusted, fresh rerun evidence (`--since`, `--reviewer`) and read every summary URL the watcher prints.
+- Read every review thread page and reassess unresolved findings regardless of age. This replaces upstream's "act only on items newer than the latest push".
+- Keep checks-only (`green`) results separate from readiness and require a CLEAN merge state for ready.
+- Do not count dismissed reviews as readiness, and stop on current trusted bot change requests even when rerun evidence is newer.
+- Report skipped required checks (block unless `--allow-skipped`), reject unknown check states, and stop after bounded CI discovery.
+- Stop on failed review-bot checks before claiming readiness.
+- Keep CodeRabbit reviews advisory, but a required CodeRabbit check still gates readiness.
+- Merge only on explicit request and after the readiness evidence passes.
 - Keep these changes when updating from upstream. Review upstream changes before syncing.
 
 ## Licence: MIT
