@@ -10,6 +10,7 @@ kstack adapts SKILL.md:
 - Explain-only and draft-only requests do zero writes through this workflow.
 - Babysitting stays active only for the permitted steps, and merge needs permission.
 - Asking the user covers any unpermitted action, and own decisions stay within the granted permissions.
+- Without a question tool or an answer, the agent leaves the PR open and unmerged and asks. Upstream dropped this at b4260d8.
 
 Report problems with the skill upstream.
 

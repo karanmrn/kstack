@@ -3,6 +3,7 @@
 This folder is a copy of `skills/sol-loop` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414/skills/sol-loop) at commit `b4260d8`.
 kstack avoids unlisted T3 calls (`orchestrator_capabilities` only if listed, and missing T3 tools are reported unavailable)
 and adds a Route safety section with route preflight, cost and concurrency limits, and incomplete-review reporting.
+kstack also keeps the rule not to stash or discard unrelated changes, which upstream dropped at b4260d8.
 Keep these adaptations when syncing upstream. Report upstream problems to the source project.
 
 ## Licence: MIT

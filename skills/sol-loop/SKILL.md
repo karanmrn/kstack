@@ -42,8 +42,8 @@ for each result. Record unknown costs and unavailable routes without guessing.
 
 ## 1. Scope
 
-Check `git status --short` and keep unrelated changes out of scope (stop and
-ask if they overlap). Find the base commit (`git merge-base HEAD
+Check `git status --short`. Do not stash or discard unrelated changes, and keep
+them out of scope (stop and ask if they overlap). Find the base commit (`git merge-base HEAD
 origin/<base-branch>` after `git fetch origin`, or `HEAD` for uncommitted work
 only). Run the relevant checks before sending for review.
 

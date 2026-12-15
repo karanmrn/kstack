@@ -59,3 +59,7 @@ obsolete PR, or an action the user did not permit such as prod/data deletion),
 stop watching the PR and use the harness question tool with the PR link,
 blocker, and options (recommendation first). Decide everything else within the
 granted permissions yourself and list those calls in the final report.
+
+If no question tool is available, or the tool returns no answer, take the safe
+path: leave the PR open and unmerged, and start your final message with the
+question.

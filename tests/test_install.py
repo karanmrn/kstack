@@ -38,7 +38,7 @@ class InstallTest(unittest.TestCase):
 
     def test_workflows(self):
         for name, companions in {
-            'full-stop': {'full-send', 'sol-loop', 'file-pr', 'babysit-pr'},
+            'full-stop': {'babysit-pr'},
             'delivery-verification': {'working-agreement', 'pr-proof-images'},
             'grill-with-docs': {'grilling', 'domain-modeling'},
             'teach': {'how', 'why', 'unslop'},
@@ -156,7 +156,7 @@ class InstallTest(unittest.TestCase):
         (custom / 'SKILL.md').write_bytes(b'custom\n')
         (custom / 'SKILL.md').chmod(0o640)
         (custom / 'notes').symlink_to('SKILL.md')
-        (real / 'sol-loop').symlink_to('missing')
+        (real / 'babysit-pr').symlink_to('missing')
         settings = self.home / '.claude/settings.json'
         settings.parent.mkdir()
         settings.write_bytes(b'{}\n')
@@ -169,17 +169,17 @@ class InstallTest(unittest.TestCase):
         before = snapshot()
         args = ['--skill', 'full-send']
         preview = self.run_cli(*args, '--preview')
-        for text in ('preserve full-send', 'preserve sol-loop', str(real),
+        for text in ('preserve full-send', 'preserve babysit-pr', str(real),
                      'conditional: leaving-pr-comments', 'Recovery'):
             self.assertIn(text, preview)
-        self.assertEqual(set(real.iterdir()), {custom, real / 'sol-loop'})
+        self.assertEqual(set(real.iterdir()), {custom, real / 'babysit-pr'})
         self.assertEqual(snapshot(), before)
         self.run_cli(*args, success=False)
-        self.assertEqual((real / 'sol-loop').readlink(), Path('missing'))
-        (real / 'sol-loop').unlink()
+        self.assertEqual((real / 'babysit-pr').readlink(), Path('missing'))
+        (real / 'babysit-pr').unlink()
         self.run_cli(*args)
         self.assertEqual(snapshot(), before)
-        self.assertTrue((real / 'sol-loop/SKILL.md').is_file())
+        self.assertTrue((real / 'babysit-pr/SKILL.md').is_file())
 
         backup = self.home / 'saved'
         custom.rename(backup)

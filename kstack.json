@@ -1866,14 +1866,12 @@
     },
     "full-send": {
       "required": [
-        "sol-loop",
-        "file-pr",
         "babysit-pr"
       ]
     },
     "full-stop": {
       "required": [
-        "full-send"
+        "babysit-pr"
       ]
     },
     "git-workflow-and-versioning": {
