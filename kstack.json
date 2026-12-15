@@ -110,7 +110,7 @@
       "name": "babysit-pr",
       "source": "t3dotgg/tstack",
       "path": "skills/babysit-pr",
-      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
       "license": "MIT"
     },
     {
@@ -234,7 +234,7 @@
       "name": "council",
       "source": "t3dotgg/tstack",
       "path": "skills/council",
-      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
       "license": "MIT"
     },
     {
@@ -338,14 +338,14 @@
       "name": "full-send",
       "source": "t3dotgg/tstack",
       "path": "skills/full-send",
-      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
       "license": "MIT"
     },
     {
       "name": "full-stop",
       "source": "t3dotgg/tstack",
       "path": "skills/full-stop",
-      "commit": "1b7c50ecfdd85154180fa0282a75a7f635ea451e",
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
       "license": "MIT"
     },
     {
@@ -952,7 +952,7 @@
       "name": "sol-loop",
       "source": "t3dotgg/tstack",
       "path": "skills/sol-loop",
-      "commit": "1a1d7b076a633d31a33b2f3b984b7f9a9351246d",
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
       "license": "MIT"
     },
     {
@@ -1116,7 +1116,7 @@
       "name": "wayfinder",
       "source": "mattpocock/skills",
       "path": "skills/engineering/wayfinder",
-      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "license": "MIT"
     },
     {

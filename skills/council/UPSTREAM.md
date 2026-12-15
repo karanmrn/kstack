@@ -1,7 +1,13 @@
 # Upstream
 
-This folder is a copy of `skills/council` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/1a1d7b076a633d31a33b2f3b984b7f9a9351246d/skills/council) at commit `1a1d7b0`.
-kstack adds route and sharing preflight, cost and concurrency limits, and incomplete-review reporting. It keeps audits read-only unless fixes are authorised.
+This folder is a copy of `skills/council` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414/skills/council) at commit `b4260d8`.
+kstack adds these adaptations:
+
+- A Route safety section: tool and model route discovery, recipient authorisation, no model substitution, cost and concurrency limits, and incomplete-review reporting.
+- The Audit section keeps audits read-only. Upstream's pre-audit fixes run only when the task authorises them.
+- Running rounds fixes bugs only when the task authorises fixes. Otherwise it reports the recommendations.
+- Reporting edits a PR description only when the task authorises it. Otherwise results stay in the reply.
+
 Keep these adaptations when syncing upstream. Report upstream problems to the source project.
 
 ## Licence: MIT
