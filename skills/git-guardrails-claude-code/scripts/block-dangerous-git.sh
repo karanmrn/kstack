@@ -1,5 +1,5 @@
 #!/bin/bash
-if python3 /dev/fd/3 3<<'PY'
+read -r -d '' script <<'PY'
 import json
 import os
 import shlex
@@ -121,9 +121,9 @@ while pending:
         if dangerous:
             print('BLOCKED: dangerous git command requires explicit authority.', file=sys.stderr)
             sys.exit(2)
+print('ALLOW')
 PY
-then
+if result=$(python3 -I -c "$script") && [ "$result" = ALLOW ]; then
     exit 0
-else
-    exit 2
 fi
+exit 2
