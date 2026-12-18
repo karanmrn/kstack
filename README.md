@@ -169,6 +169,7 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`codebase-design`](skills/codebase-design/) | Shared vocabulary for designing deep modules. | Matt Pocock |
 | [`diagnosing-bugs`](skills/diagnosing-bugs/) | Diagnosis loop for hard bugs and performance regressions. | Matt Pocock |
 | [`domain-modeling`](skills/domain-modeling/) | Build and sharpen a project's domain model. | Matt Pocock |
+| [`ea`](skills/ea/) | Your executive assistant: hand it anything, it remembers what it learns, and you never manage its context. | Matt Pocock |
 | [`git-guardrails-claude-code`](skills/git-guardrails-claude-code/) | Set up Claude Code hooks to block dangerous git commands (push, reset --hard, clean, branch -D, etc.) before they execute. | Matt Pocock |
 | [`grill-me`](skills/grill-me/) | A relentless interview to sharpen a plan or design. | Matt Pocock |
 | [`grill-with-docs`](skills/grill-with-docs/) | A relentless interview to sharpen a plan or design, which also creates docs (ADR's and glossary) as we go. | Matt Pocock |

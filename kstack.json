@@ -304,6 +304,13 @@
       "license": "MIT"
     },
     {
+      "name": "ea",
+      "source": "mattpocock/skills",
+      "path": "skills/in-progress/ea",
+      "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
+      "license": "MIT"
+    },
+    {
       "name": "figure-it-out",
       "source": "backnotprop/pstack",
       "path": "skills/figure-it-out",
@@ -373,7 +380,7 @@
       "name": "gnhf",
       "source": "kunchenguid/gnhf",
       "path": "skills/gnhf",
-      "commit": "98d6a5f3d588ee6e241558f06dfc0d495e6354d6",
+      "commit": "a8157ac3bcab9f13a1e49352d0fffe843c3536a3",
       "license": "MIT"
     },
     {
@@ -432,7 +439,7 @@
       "name": "implement",
       "source": "mattpocock/skills",
       "path": "skills/engineering/implement",
-      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "license": "MIT"
     },
     {
@@ -888,7 +895,7 @@
       "name": "setup-matt-pocock-skills",
       "source": "mattpocock/skills",
       "path": "skills/engineering/setup-matt-pocock-skills",
-      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
+      "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "license": "MIT"
     },
     {
@@ -1116,7 +1123,7 @@
       "name": "wayfinder",
       "source": "mattpocock/skills",
       "path": "skills/engineering/wayfinder",
-      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
+      "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "license": "MIT"
     },
     {
@@ -1324,7 +1331,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/break-ui",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
       "license": "MIT",
       "summary": "Try to break a piece of UI by feeding it worst-case data — long names, unbreakable emails, one-letter names, missing fields, huge..."
     },
@@ -1369,9 +1376,18 @@
       "family": "design",
       "source": "Leonxlnx/taste-skill",
       "path": "skills/taste-skill",
-      "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
+      "license": "unknown",
+      "summary": "Design, build or critique distinctive websites, landing pages, product pages, portfolios and working web dashboards."
+    },
+    {
+      "name": "taste-copywriting",
+      "family": "design",
+      "source": "Leonxlnx/taste-skill",
+      "path": "skills/taste-copywriting",
+      "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
       "license": "MIT",
-      "summary": "tasteskill 2.5.1, the anti-slop frontend skill."
+      "summary": "Write or edit website and interface copy in ordinary language."
     },
     {
       "name": "emil-design-eng",
@@ -1441,7 +1457,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/improve-animations",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
       "license": "MIT",
       "summary": "Survey a codebase's animation and motion code as a senior motion advisor, then produce a prioritized audit and self-contained..."
     },
@@ -1468,7 +1484,7 @@
       "family": "research",
       "source": "mvanhorn/last30days-skill",
       "path": "skills/last30days",
-      "commit": "930df75c30e135cb812d0284cbf1a33d536b7f07",
+      "commit": "736e2ea715d52645f14542f448980166d49d5a05",
       "license": "MIT",
       "summary": "Research the last 30 days; doctor diagnoses broken sources."
     },
@@ -1624,6 +1640,15 @@
       "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "license": "MIT",
       "summary": "Make every animation interruptible — interrupt each one halfway, find the ones that jump, restart, ignore clicks, or block the page, and..."
+    },
+    {
+      "name": "ui-research",
+      "family": "design",
+      "source": "emilkowalski/skills",
+      "path": "skills/ui-research",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT",
+      "summary": "Research a UI question before building — open the products, open-source components, and docs that solve it best, measure what they do..."
     },
     {
       "name": "better-motion",

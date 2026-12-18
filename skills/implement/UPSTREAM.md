@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/engineering/implement` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/implement) at commit `f72828b`.
+This folder is a copy of `skills/engineering/implement` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/61703f8f71d668e40369940cc95e0d758d02e67b/skills/engineering/implement) at commit `61703f8`.
 kstack adds only this file.
 Report problems with the skill upstream.
 
