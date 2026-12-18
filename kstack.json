@@ -1752,6 +1752,11 @@
     ]
   },
   "dependencies": {
+    "greploop-apps": {
+      "required": [
+        "greploop"
+      ]
+    },
     "api-and-interface-design": {
       "reference_only": [
         "deprecation-and-migration"
