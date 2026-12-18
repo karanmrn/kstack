@@ -406,7 +406,7 @@ These upstream skills are installed only when requested. Link-only skills lack a
 | `improve-animations` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills/improve-animations) | MIT |
 | `improve-claude-md` | workflows | [humanlayer/skills](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/improve-claude-md/skills/improve-claude-md) | MIT |
 | `interface-review` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/interface-review) | MIT |
-| `last30days` | research | [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill/tree/4e163138160f538ed4b2d13b0342d17df128ed87/skills/last30days) | MIT |
+| `last30days` | research | [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill/tree/f777ca794932f35fbe5887321a022984b40b10f9/skills/last30days) | MIT |
 | `learn-taste` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/learn-taste) | MIT |
 | `mobile-native` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/mobile-native) | MIT |
 | `narrow-react-prop-types` | workflows | [humanlayer/skills](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/narrow-react-prop-types/skills/narrow-react-prop-types) | MIT |
