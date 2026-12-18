@@ -1484,7 +1484,7 @@
       "family": "research",
       "source": "mvanhorn/last30days-skill",
       "path": "skills/last30days",
-      "commit": "44f907a680234390405ff5b95ecaaf798b4da7bc",
+      "commit": "4e163138160f538ed4b2d13b0342d17df128ed87",
       "license": "MIT",
       "summary": "Research the last 30 days; doctor diagnoses broken sources."
     },
