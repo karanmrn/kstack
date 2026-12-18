@@ -162,6 +162,12 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`modernize`](skills/modernize/) | For getting old prs up to date. | tstack |
 | [`sol-loop`](skills/sol-loop/) | Use when the user says "sol loop". | tstack |
 | [`takeover`](skills/takeover/) | Take over existing work. | tstack |
+| `before-and-after` (link-only) | Upstream does not allow redistribution, so kstack links it instead of copying it. | rstack |
+| `code-structure` (link-only) | Upstream has no licence, so kstack links it instead of copying it. | rstack |
+| `evidence-driven-testing` (link-only) | Upstream has no licence, so kstack links it instead of copying it. | rstack |
+| [`greploop`](skills/greploop/) | Address Greptile feedback on a PR, MR, or shelved changelist through bounded review and fix cycles. | rstack |
+| [`greploop-apps`](skills/greploop-apps/) | Run the greploop workflow with the @greptile-apps trigger when the normal trigger refuses a large PR. | rstack |
+| `new-feature` (link-only) | Upstream has no licence, so kstack links it instead of copying it. | rstack |
 | [`ask-matt`](skills/ask-matt/) | Ask which skill or flow fits your situation. | Matt Pocock |
 | [`chief-of-staff`](skills/chief-of-staff/) | Delegate the work to fresh subagents and remember what it taught you in a dated wiki, so the next session picks up the thread. | Matt Pocock |
 | [`claude-handoff`](skills/claude-handoff/) | Hand the current conversation off to a fresh background agent that picks up the work immediately. | Matt Pocock |

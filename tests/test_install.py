@@ -11,7 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / 'scripts/install.py'
 MANIFEST = json.loads((ROOT / 'kstack.json').read_text())
-CORE = {s['name'] for s in MANIFEST['skills'] if s.get('license') != 'none'}
+CORE = {s['name'] for s in MANIFEST['skills'] if s.get('license') in {'MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC'}
+        or s['source'] == MANIFEST['repository']}
 
 
 def payload(folder):
