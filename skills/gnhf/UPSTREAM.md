@@ -1,7 +1,7 @@
 # Upstream
 
-This folder is a copy of `skills/gnhf` from [kunchenguid/gnhf](https://github.com/kunchenguid/gnhf/tree/98d6a5f3d588ee6e241558f06dfc0d495e6354d6/skills/gnhf) at commit `98d6a5f`.
-kstack links to the pinned GNHF README rather than the kstack README.
+This folder is a copy of `skills/gnhf` from [kunchenguid/gnhf](https://github.com/kunchenguid/gnhf/tree/a8157ac3bcab9f13a1e49352d0fffe843c3536a3/skills/gnhf) at commit `a8157ac`.
+kstack links to the pinned GNHF reference rather than the moving upstream reference.
 Report problems with the skill upstream.
 
 ## Licence: MIT
