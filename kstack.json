@@ -692,7 +692,7 @@
       "name": "poteto-mode",
       "source": "backnotprop/pstack",
       "path": "skills/poteto-mode",
-      "commit": "0ee0b4e6e8f38209605c4c01c94259304b45fd5d",
+      "commit": "1f97edcf43e2d2543275c28e09700e85f2a3a941",
       "license": "MIT"
     },
     {
@@ -1536,7 +1536,7 @@
       "family": "research",
       "source": "mvanhorn/last30days-skill",
       "path": "skills/last30days",
-      "commit": "4e163138160f538ed4b2d13b0342d17df128ed87",
+      "commit": "f777ca794932f35fbe5887321a022984b40b10f9",
       "license": "MIT",
       "summary": "Research the last 30 days; doctor diagnoses broken sources."
     },
