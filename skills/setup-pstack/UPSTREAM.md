@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/setup-pstack` from [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/a9eca6cadf8a4f78eae1e8979bee5570e3ed89fd/skills/setup-pstack) at commit `a9eca6c`.
+This folder is a copy of `skills/setup-pstack` from [backnotprop/pstack](https://github.com/backnotprop/pstack/tree/1f97edcf43e2d2543275c28e09700e85f2a3a941/skills/setup-pstack) at commit `1f97edc`.
 kstack adds only this file.
 Report problems with the skill upstream.
 

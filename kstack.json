@@ -909,7 +909,7 @@
       "name": "setup-pstack",
       "source": "backnotprop/pstack",
       "path": "skills/setup-pstack",
-      "commit": "a9eca6cadf8a4f78eae1e8979bee5570e3ed89fd",
+      "commit": "1f97edcf43e2d2543275c28e09700e85f2a3a941",
       "license": "MIT"
     },
     {
@@ -1484,7 +1484,7 @@
       "family": "research",
       "source": "mvanhorn/last30days-skill",
       "path": "skills/last30days",
-      "commit": "736e2ea715d52645f14542f448980166d49d5a05",
+      "commit": "44f907a680234390405ff5b95ecaaf798b4da7bc",
       "license": "MIT",
       "summary": "Research the last 30 days; doctor diagnoses broken sources."
     },
