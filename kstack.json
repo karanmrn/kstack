@@ -21,6 +21,12 @@
       ]
     },
     {
+      "name": "rstack",
+      "sources": [
+        "michaelshimeles/rstack"
+      ]
+    },
+    {
       "name": "Matt Pocock",
       "sources": [
         "mattpocock/skills"
@@ -114,6 +120,14 @@
       "license": "MIT"
     },
     {
+      "name": "before-and-after",
+      "source": "michaelshimeles/rstack",
+      "path": "before-and-after",
+      "summary": "Upstream does not allow redistribution, so kstack links it instead of copying it.",
+      "commit": "9ea894f3f56600d39de2f00a842f1e804a081ed7",
+      "license": "unknown"
+    },
+    {
       "name": "benchmark-checklist",
       "source": "backnotprop/pstack",
       "path": "skills/benchmark-checklist",
@@ -201,6 +215,14 @@
       "path": "skills/code-simplification",
       "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
       "license": "MIT"
+    },
+    {
+      "name": "code-structure",
+      "source": "michaelshimeles/rstack",
+      "path": "code-structure",
+      "summary": "Upstream has no licence, so kstack links it instead of copying it.",
+      "commit": "9ea894f3f56600d39de2f00a842f1e804a081ed7",
+      "license": "none"
     },
     {
       "name": "codebase-design",
@@ -311,6 +333,14 @@
       "license": "MIT"
     },
     {
+      "name": "evidence-driven-testing",
+      "source": "michaelshimeles/rstack",
+      "path": "evidence-driven-testing",
+      "summary": "Upstream has no licence, so kstack links it instead of copying it.",
+      "commit": "9ea894f3f56600d39de2f00a842f1e804a081ed7",
+      "license": "none"
+    },
+    {
       "name": "figure-it-out",
       "source": "backnotprop/pstack",
       "path": "skills/figure-it-out",
@@ -381,6 +411,20 @@
       "source": "kunchenguid/gnhf",
       "path": "skills/gnhf",
       "commit": "a8157ac3bcab9f13a1e49352d0fffe843c3536a3",
+      "license": "MIT"
+    },
+    {
+      "name": "greploop",
+      "source": "michaelshimeles/rstack",
+      "path": "greploop",
+      "commit": "9ea894f3f56600d39de2f00a842f1e804a081ed7",
+      "license": "MIT"
+    },
+    {
+      "name": "greploop-apps",
+      "source": "michaelshimeles/rstack",
+      "path": "greploop-apps",
+      "commit": "9ea894f3f56600d39de2f00a842f1e804a081ed7",
       "license": "MIT"
     },
     {
@@ -581,6 +625,14 @@
       "path": "skills/modernize",
       "commit": "b4260d887cf22bd26617cdf86847138577d46414",
       "license": "MIT"
+    },
+    {
+      "name": "new-feature",
+      "source": "michaelshimeles/rstack",
+      "path": "new-feature",
+      "summary": "Upstream has no licence, so kstack links it instead of copying it.",
+      "commit": "9ea894f3f56600d39de2f00a842f1e804a081ed7",
+      "license": "none"
     },
     {
       "name": "no-comments",
@@ -1700,6 +1752,11 @@
     ]
   },
   "dependencies": {
+    "greploop-apps": {
+      "required": [
+        "greploop"
+      ]
+    },
     "api-and-interface-design": {
       "reference_only": [
         "deprecation-and-migration"

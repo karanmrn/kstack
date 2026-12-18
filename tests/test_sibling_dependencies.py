@@ -61,7 +61,8 @@ class InstalledSkills(unittest.TestCase):
             installed = self.install(Path(temp), '*')
             manifest = json.loads((ROOT / 'kstack.json').read_text())
             for name in (skill['name'] for skill in manifest['skills']
-                         if skill.get('license') != 'none'):
+                         if skill.get('license') in {'MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC'}
+                         or skill['source'] == manifest['repository']):
                 with self.subTest(skill=name):
                     self.assertTrue((installed / name / 'SKILL.md').is_file())
 

@@ -59,6 +59,8 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [git-guardrails-claude-code](../skills/git-guardrails-claude-code/SKILL.md) | Install a Git safety hook. | [git-workflow-and-versioning](../skills/git-workflow-and-versioning/SKILL.md) |
 | [git-workflow-and-versioning](../skills/git-workflow-and-versioning/SKILL.md) | Manage branches, commits and versions. | [resolving-merge-conflicts](../skills/resolving-merge-conflicts/SKILL.md) |
 | [gnhf](../skills/gnhf/SKILL.md) | Run a bounded unattended coding loop. | [supervise-agent-fleet](../skills/supervise-agent-fleet/SKILL.md) |
+| [greploop](../skills/greploop/SKILL.md) | Address Greptile feedback on a PR, MR, or shelved changelist through bounded review and fix cycles. | - |
+| [greploop-apps](../skills/greploop-apps/SKILL.md) | Run the greploop workflow with the @greptile-apps trigger when the normal trigger refuses a large PR. | - |
 | [grill-me](../skills/grill-me/SKILL.md) | Interview about a plan. | [grilling](../skills/grilling/SKILL.md) |
 | [grill-with-docs](../skills/grill-with-docs/SKILL.md) | Interview and record decisions. | [grilling](../skills/grilling/SKILL.md) |
 | [grilling](../skills/grilling/SKILL.md) | Stress-test design decisions. | [interview-me](../skills/interview-me/SKILL.md) |
@@ -185,7 +187,11 @@ These skills are available upstream.
 
 | Skill | Task | Compare |
 |---|---|---|
+| [before-and-after](https://github.com/michaelshimeles/rstack/tree/9ea894f3f56600d39de2f00a842f1e804a081ed7/before-and-after) | Upstream does not allow redistribution, so kstack links it instead of copying it. | - |
+| [code-structure](https://github.com/michaelshimeles/rstack/tree/9ea894f3f56600d39de2f00a842f1e804a081ed7/code-structure) | Upstream has no licence, so kstack links it instead of copying it. | - |
+| [evidence-driven-testing](https://github.com/michaelshimeles/rstack/tree/9ea894f3f56600d39de2f00a842f1e804a081ed7/evidence-driven-testing) | Upstream has no licence, so kstack links it instead of copying it. | - |
 | [kun](https://github.com/kunchenguid/kun/tree/5596ebf4d1dc9e33c9b45ed54a2371eb96f0dcec/skills/kun) | Summon Kun to solve your problems. | - |
+| [new-feature](https://github.com/michaelshimeles/rstack/tree/9ea894f3f56600d39de2f00a842f1e804a081ed7/new-feature) | Upstream has no licence, so kstack links it instead of copying it. | - |
 
 ## Optional skills
 

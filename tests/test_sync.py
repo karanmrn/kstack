@@ -884,5 +884,63 @@ shutil.copytree(source / "skills" / "gamma", Path(os.environ["INSTALL_TARGET"]) 
             kstack_sync.publish(self.root, "me/kstack", "master", "master", None, "body", self.fake)
 
 
+class RstackFamilyTest(unittest.TestCase):
+    """The daily sync treats michaelshimeles/rstack like every other core family."""
+
+    SOURCE = "michaelshimeles/rstack"
+    SKILLS = ("before-and-after", "code-structure", "evidence-driven-testing", "greploop", "greploop-apps", "new-feature")
+
+    def test_manifest_lists_rstack_as_a_family_with_tracked_entries(self):
+        manifest = kstack.load_manifest(REPO_ROOT)
+        self.assertEqual(kstack.family_for(manifest, self.SOURCE)["name"], "rstack")
+        sources, _ = kstack_sync.collect_sources(manifest)
+        source = next(s for s in sources if s.name == self.SOURCE)
+        self.assertEqual((source.label, source.optional_family), ("rstack", None))
+        self.assertEqual(sorted(e["name"] for e in source.entries), sorted(self.SKILLS))
+        by_name = {e["name"]: e for e in source.entries}
+        for name in ("greploop", "greploop-apps"):
+            self.assertEqual(by_name[name]["license"], "MIT")
+            self.assertTrue((REPO_ROOT / "skills" / name / "UPSTREAM.md").is_file())
+        for name in set(self.SKILLS) - {"greploop", "greploop-apps"}:
+            self.assertNotIn(by_name[name]["license"], kstack.REDISTRIBUTABLE)
+            self.assertFalse((REPO_ROOT / "skills" / name).exists())
+
+    def test_new_and_changed_rstack_skills_reach_the_next_sync(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            upstream = base / "rstack"
+            for name in self.SKILLS:
+                write(upstream / name / "SKILL.md", skill_md(name))
+            for name in ("greploop", "greploop-apps"):
+                write(upstream / name / "LICENSE", MIT_TEXT)
+            write(upstream / "before-and-after" / "LICENSE", "PolyForm Shield License 1.0.0\n")
+            git(upstream, "init", "-q")
+            first = commit_all(upstream, "first")
+            manifest = kstack.load_manifest(REPO_ROOT)
+            for entry in manifest["skills"]:
+                if entry["source"] == self.SOURCE:
+                    entry["commit"] = first
+            sources, _ = kstack_sync.collect_sources(manifest)
+            source = next(s for s in sources if s.name == self.SOURCE)
+            urls = {self.SOURCE: str(upstream)}
+
+            quiet = kstack_sync.check_source(REPO_ROOT, manifest, source, base / "w1", urls.get)
+            self.assertIsNone(quiet.error)
+            self.assertFalse(quiet.changed)
+
+            write(upstream / "greploop" / "SKILL.md", skill_md("greploop", "New body."))
+            write(upstream / "code-structure" / "SKILL.md", skill_md("code-structure", "New body."))
+            write(upstream / "brand-new" / "SKILL.md", skill_md("brand-new"))
+            write(upstream / "unslop" / "SKILL.md", skill_md("unslop"))
+            commit_all(upstream, "second")
+            result = kstack_sync.check_source(REPO_ROOT, manifest, source, base / "w2", urls.get)
+            self.assertIsNone(result.error)
+            self.assertEqual(sorted(e["name"] for e in result.updated), ["code-structure", "greploop"])
+            self.assertEqual([e["name"] for e in result.new], ["brand-new"])
+            self.assertEqual(result.new[0]["source"], self.SOURCE)
+            self.assertEqual(result.skipped, ["unslop (name already in kstack)"])
+            self.assertEqual(result.held, [])
+
+
 if __name__ == "__main__":
     unittest.main()

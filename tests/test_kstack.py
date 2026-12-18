@@ -479,7 +479,7 @@ class RepositoryTest(unittest.TestCase):
     def test_recorded_vendored_licences_keep_their_classification(self):
         manifest = kstack.load_manifest(REPO_ROOT)
         for skill in manifest['skills']:
-            if skill['source'] == manifest['repository'] or skill.get('license') == 'none':
+            if skill['source'] == manifest['repository'] or skill.get('license') not in kstack.REDISTRIBUTABLE:
                 continue
             with self.subTest(skill=skill['name']):
                 note = (REPO_ROOT / 'skills' / skill['name'] / 'UPSTREAM.md').read_text()
