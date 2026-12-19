@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/engineering/wizard` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/wizard) at commit `f72828b`.
+This folder is a copy of `skills/engineering/wizard` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/engineering/wizard) at commit `6634aff`.
 kstack maintains the adaptation described below.
 Report problems with the skill upstream.
 

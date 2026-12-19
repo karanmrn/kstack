@@ -206,7 +206,7 @@
       "name": "code-review-and-quality",
       "source": "addyosmani/agent-skills",
       "path": "skills/code-review-and-quality",
-      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
       "license": "MIT"
     },
     {
@@ -368,7 +368,7 @@
       "name": "frontend-ui-engineering",
       "source": "addyosmani/agent-skills",
       "path": "skills/frontend-ui-engineering",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
       "license": "MIT"
     },
     {
@@ -692,7 +692,7 @@
       "name": "poteto-mode",
       "source": "backnotprop/pstack",
       "path": "skills/poteto-mode",
-      "commit": "1f97edcf43e2d2543275c28e09700e85f2a3a941",
+      "commit": "b5041504c48fc9b357237d79e1fb6ebcbfe277ce",
       "license": "MIT"
     },
     {
@@ -940,7 +940,7 @@
       "name": "security-and-hardening",
       "source": "addyosmani/agent-skills",
       "path": "skills/security-and-hardening",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
       "license": "MIT"
     },
     {
@@ -982,7 +982,7 @@
       "name": "shipping-and-launch",
       "source": "addyosmani/agent-skills",
       "path": "skills/shipping-and-launch",
-      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
       "license": "MIT"
     },
     {
@@ -1196,7 +1196,7 @@
       "name": "wizard",
       "source": "mattpocock/skills",
       "path": "skills/engineering/wizard",
-      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "license": "MIT"
     },
     {

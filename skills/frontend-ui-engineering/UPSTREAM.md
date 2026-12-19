@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/frontend-ui-engineering` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/e997ac5b9a74eab332d5e9793bb38a38c8cfdd74/skills/frontend-ui-engineering) at commit `e997ac5`.
+This folder is a copy of `skills/frontend-ui-engineering` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/6d9652ef3c1d10676d2bd61284e66c86cd3c6b41/skills/frontend-ui-engineering) at commit `6d9652e`.
 kstack adds this file and updates the shared accessibility checklist to recommend the shipped `frontend-ui-engineering` skill for audits and fixes.
 kstack also bundles upstream shared references in `references/shared/` and updates local links to use them.
 Report problems with the skill upstream.

@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/shipping-and-launch` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/shipping-and-launch) at commit `57d90c8`.
+This folder is a copy of `skills/shipping-and-launch` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/6d9652ef3c1d10676d2bd61284e66c86cd3c6b41/skills/shipping-and-launch) at commit `6d9652e`.
 kstack adds this file and updates the shared accessibility checklist to recommend the shipped `frontend-ui-engineering` skill for audits and fixes.
 kstack also bundles upstream shared references in `references/shared/` and updates local links to use them.
 Report problems with the skill upstream.
