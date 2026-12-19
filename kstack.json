@@ -180,7 +180,7 @@
       "name": "ci-cd-and-automation",
       "source": "addyosmani/agent-skills",
       "path": "skills/ci-cd-and-automation",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
       "license": "MIT"
     },
     {
@@ -235,7 +235,7 @@
       "name": "constraint-driven-development",
       "source": "addyosmani/agent-skills",
       "path": "skills/constraint-driven-development",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
       "license": "MIT"
     },
     {
@@ -294,7 +294,7 @@
       "name": "deprecation-and-migration",
       "source": "addyosmani/agent-skills",
       "path": "skills/deprecation-and-migration",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
       "license": "MIT"
     },
     {
@@ -947,7 +947,7 @@
       "name": "setup-matt-pocock-skills",
       "source": "mattpocock/skills",
       "path": "skills/engineering/setup-matt-pocock-skills",
-      "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "license": "MIT"
     },
     {
@@ -1536,7 +1536,7 @@
       "family": "research",
       "source": "mvanhorn/last30days-skill",
       "path": "skills/last30days",
-      "commit": "ceebdb425d4bada5b222bd2f2f9ad91269813b6b",
+      "commit": "d5b52512f509a0e01828336841c070731ab8dc03",
       "license": "MIT",
       "summary": "Research the last 30 days; doctor diagnoses broken sources."
     },
@@ -1635,7 +1635,7 @@
       "family": "design",
       "source": "jakubkrehel/skills",
       "path": "skills/state-machine",
-      "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
       "license": "MIT",
       "summary": "Renders every state of a component you choose on a throwaway page, with mock data and a switcher, so you can work on each state."
     },
@@ -1653,7 +1653,7 @@
       "family": "design",
       "source": "jakubkrehel/skills",
       "path": "skills/variant",
-      "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
       "license": "MIT",
       "summary": "Builds multiple variants of a component you're working on and helps you iterate and pick one."
     },

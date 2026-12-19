@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/constraint-driven-development` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/e997ac5b9a74eab332d5e9793bb38a38c8cfdd74/skills/constraint-driven-development) at commit `e997ac5`.
+This folder is a copy of `skills/constraint-driven-development` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/6d9652ef3c1d10676d2bd61284e66c86cd3c6b41/skills/constraint-driven-development) at commit `6d9652e`.
 kstack adds only this file.
 Report problems with the skill upstream.
 
