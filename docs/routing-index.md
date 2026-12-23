@@ -24,7 +24,6 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [bro](../skills/bro/SKILL.md) | Simplify the previous reply. | [wait-what](../skills/wait-what/SKILL.md) |
 | [browser-testing-with-devtools](../skills/browser-testing-with-devtools/SKILL.md) | Verify a running page via DevTools. | [chrome-devtools-axi](../skills/chrome-devtools-axi/SKILL.md) |
 | [catch-up](../skills/catch-up/SKILL.md) | Reassess an old branch. | [ahoy](../skills/ahoy/SKILL.md) |
-| [chief-of-staff](../skills/chief-of-staff/SKILL.md) | Coordinate agents with a dated wiki. | [supervise-agent-fleet](../skills/supervise-agent-fleet/SKILL.md) |
 | [chrome-devtools-axi](../skills/chrome-devtools-axi/SKILL.md) | Control Chrome from the CLI. | [browser-testing-with-devtools](../skills/browser-testing-with-devtools/SKILL.md) |
 | [ci-cd-and-automation](../skills/ci-cd-and-automation/SKILL.md) | Design delivery pipelines. | [ci-failure-attribution](../skills/ci-failure-attribution/SKILL.md) |
 | [ci-failure-attribution](../skills/ci-failure-attribution/SKILL.md) | Attribute a failed check. | [flaky-test-investigation](../skills/flaky-test-investigation/SKILL.md) |
@@ -47,7 +46,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [documentation-and-adrs](../skills/documentation-and-adrs/SKILL.md) | Document decisions and find drift. | [domain-modeling](../skills/domain-modeling/SKILL.md) |
 | [domain-modeling](../skills/domain-modeling/SKILL.md) | Agree on domain vocabulary. | [documentation-and-adrs](../skills/documentation-and-adrs/SKILL.md) |
 | [doubt-driven-development](../skills/doubt-driven-development/SKILL.md) | Independently challenge assumptions. | [interrogate](../skills/interrogate/SKILL.md) |
-| [ea](../skills/ea/SKILL.md) | Your executive assistant: hand it anything, it remembers what it learns, and you never manage its context. | - |
+| [ea](../skills/ea/SKILL.md) | Delegate work and keep a dated wiki. | [supervise-agent-fleet](../skills/supervise-agent-fleet/SKILL.md) |
 | [figure-it-out](../skills/figure-it-out/SKILL.md) | Design a repeatable custom workflow. | [planning-and-task-breakdown](../skills/planning-and-task-breakdown/SKILL.md) |
 | [file-pr](../skills/file-pr/SKILL.md) | Open a pull request. | [pr](../skills/pr/SKILL.md) |
 | [flaky-test-investigation](../skills/flaky-test-investigation/SKILL.md) | Investigate intermittent results. | [ci-failure-attribution](../skills/ci-failure-attribution/SKILL.md) |
@@ -133,10 +132,9 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [resolving-merge-conflicts](../skills/resolving-merge-conflicts/SKILL.md) | Resolve an active Git conflict. | [modernize](../skills/modernize/SKILL.md) |
 | [retro](../skills/retro/SKILL.md) | Review a coding session. | [reflect](../skills/reflect/SKILL.md) |
 | [review-evidence-reconciliation](../skills/review-evidence-reconciliation/SKILL.md) | Use when reviewers disagree about a finding or cite different revisions of the same change. | - |
-| [scaffold-exercises](../skills/scaffold-exercises/SKILL.md) | Scaffold course exercises. | [setup-pre-commit](../skills/setup-pre-commit/SKILL.md) |
+| [scaffold-exercises](../skills/scaffold-exercises/SKILL.md) | Scaffold course exercises. | [teach](../skills/teach/SKILL.md) |
 | [security-and-hardening](../skills/security-and-hardening/SKILL.md) | Review defensive controls. | [formal-verification](../skills/formal-verification/SKILL.md) |
 | [setup-matt-pocock-skills](../skills/setup-matt-pocock-skills/SKILL.md) | Set up Matt Pocock workflows. | [ask-matt](../skills/ask-matt/SKILL.md) |
-| [setup-pre-commit](../skills/setup-pre-commit/SKILL.md) | Add commit-time checks. | [git-workflow-and-versioning](../skills/git-workflow-and-versioning/SKILL.md) |
 | [setup-pstack](../skills/setup-pstack/SKILL.md) | Configure pstack model roles. | [megacook](../skills/megacook/SKILL.md) |
 | [setup-ts-deep-modules](../skills/setup-ts-deep-modules/SKILL.md) | Enforce TypeScript package boundaries. | [codebase-design](../skills/codebase-design/SKILL.md) |
 | [sharpen](../skills/sharpen/SKILL.md) | Deepen a request. | [reframe](../skills/reframe/SKILL.md) |
@@ -172,7 +170,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [wayfinder](../skills/wayfinder/SKILL.md) | Map unresolved choices across sessions. | [to-tickets](../skills/to-tickets/SKILL.md) |
 | [whathappened](../skills/whathappened/SKILL.md) | Summarise recent X reactions. | [research](../skills/research/SKILL.md) |
 | [why](../skills/why/SKILL.md) | Recover decision history. | [how](../skills/how/SKILL.md) |
-| [wizard](../skills/wizard/SKILL.md) | Generate a guided setup script. | [setup-pre-commit](../skills/setup-pre-commit/SKILL.md) |
+| [wizard](../skills/wizard/SKILL.md) | Generate a guided setup script. | [user-guides](../skills/user-guides/SKILL.md) |
 | [working-agreement](../skills/working-agreement/SKILL.md) | Set engineering and evidence expectations. | [shipping-and-launch](../skills/shipping-and-launch/SKILL.md) |
 | [writing-beats](../skills/writing-beats/SKILL.md) | Write a sequence of teaching beats. | [writing-shape](../skills/writing-shape/SKILL.md) |
 | [writing-for-agents](../skills/writing-for-agents/SKILL.md) | Write instructions for agents. | [technical-writing](../skills/technical-writing/SKILL.md) |
@@ -232,7 +230,7 @@ These skills are opt-in. Install a family with `python3 scripts/install.py --opt
 | [improve-claude-md](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/improve-claude-md/skills/improve-claude-md) | workflows | Installable | improve a CLAUDE.md file using <important if> blocks to improve instruction adherence |
 | [interface-review](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/interface-review) | design | Installable | Reviews a branch, pull request or uncommitted change for the interface problems it introduced or regressed, across accessibility,... |
 | [interrupt-ui](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/interrupt-ui) | design | Installable | Make every animation interruptible - interrupt each one halfway, find the ones that jump, restart, ignore clicks, or block the page, and... |
-| [last30days](https://github.com/mvanhorn/last30days-skill/tree/d5b52512f509a0e01828336841c070731ab8dc03/skills/last30days) | research | Installable | Research the last 30 days; doctor diagnoses broken sources. |
+| [last30days](https://github.com/mvanhorn/last30days-skill/tree/d95277f2d684b4004383158cd71772e82dfd5cdb/skills/last30days) | research | Installable | Research the last 30 days; doctor diagnoses broken sources. |
 | [learn-taste](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/learn-taste) | design | Installable | Turn a session's design corrections into rules, with their why, in DESIGN.md, a project skill, or a lint check. |
 | [mobile-native](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/mobile-native) | design | Installable | Make a web app feel native on a phone - the small CSS and meta-tag fixes that separate "a website in a browser" from something that... |
 | [narrow-react-prop-types](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/narrow-react-prop-types/skills/narrow-react-prop-types) | workflows | Installable | narrow React component prop types to match live code paths |

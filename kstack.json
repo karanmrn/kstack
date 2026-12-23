@@ -64,7 +64,7 @@
       "name": "api-and-interface-design",
       "source": "addyosmani/agent-skills",
       "path": "skills/api-and-interface-design",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
       "license": "MIT"
     },
     {
@@ -160,13 +160,6 @@
       "source": "t3dotgg/tstack",
       "path": "skills/catch-up",
       "commit": "2b470e969b7a34a56a1c602d30539fcecba0efa5",
-      "license": "MIT"
-    },
-    {
-      "name": "chief-of-staff",
-      "source": "mattpocock/skills",
-      "path": "skills/in-progress/chief-of-staff",
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
       "license": "MIT"
     },
     {
@@ -294,7 +287,7 @@
       "name": "deprecation-and-migration",
       "source": "addyosmani/agent-skills",
       "path": "skills/deprecation-and-migration",
-      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
       "license": "MIT"
     },
     {
@@ -671,7 +664,7 @@
       "name": "performance-optimization",
       "source": "addyosmani/agent-skills",
       "path": "skills/performance-optimization",
-      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
       "license": "MIT"
     },
     {
@@ -940,7 +933,7 @@
       "name": "security-and-hardening",
       "source": "addyosmani/agent-skills",
       "path": "skills/security-and-hardening",
-      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
       "license": "MIT"
     },
     {
@@ -948,13 +941,6 @@
       "source": "mattpocock/skills",
       "path": "skills/engineering/setup-matt-pocock-skills",
       "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "license": "MIT"
-    },
-    {
-      "name": "setup-pre-commit",
-      "source": "mattpocock/skills",
-      "path": "skills/misc/setup-pre-commit",
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
       "license": "MIT"
     },
     {
@@ -1025,7 +1011,7 @@
       "name": "spec-driven-development",
       "source": "addyosmani/agent-skills",
       "path": "skills/spec-driven-development",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
       "license": "MIT"
     },
     {
@@ -1093,7 +1079,7 @@
       "name": "test-driven-development",
       "source": "addyosmani/agent-skills",
       "path": "skills/test-driven-development",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
       "license": "MIT"
     },
     {
@@ -1536,7 +1522,7 @@
       "family": "research",
       "source": "mvanhorn/last30days-skill",
       "path": "skills/last30days",
-      "commit": "d5b52512f509a0e01828336841c070731ab8dc03",
+      "commit": "d95277f2d684b4004383158cd71772e82dfd5cdb",
       "license": "MIT",
       "summary": "Research the last 30 days; doctor diagnoses broken sources."
     },
@@ -1832,7 +1818,7 @@
         "leaving-pr-comments": "posting a GitHub comment"
       }
     },
-    "chief-of-staff": {
+    "ea": {
       "conditional": {
         "retro": "session retrospectives",
         "to-spec": "large tasks",
