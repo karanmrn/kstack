@@ -169,7 +169,6 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`greploop-apps`](skills/greploop-apps/) | Run the greploop workflow with the @greptile-apps trigger when the normal trigger refuses a large PR. | rstack |
 | `new-feature` (link-only) | Upstream has no licence, so kstack links it instead of copying it. | rstack |
 | [`ask-matt`](skills/ask-matt/) | Ask which skill or flow fits your situation. | Matt Pocock |
-| [`chief-of-staff`](skills/chief-of-staff/) | Delegate the work to fresh subagents and remember what it taught you in a dated wiki, so the next session picks up the thread. | Matt Pocock |
 | [`claude-handoff`](skills/claude-handoff/) | Hand the current conversation off to a fresh background agent that picks up the work immediately. | Matt Pocock |
 | [`code-review`](skills/code-review/) | Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's... | Matt Pocock |
 | [`codebase-design`](skills/codebase-design/) | Shared vocabulary for designing deep modules. | Matt Pocock |
@@ -192,7 +191,6 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`retro`](skills/retro/) | Conduct a retrospective on a coding session. | Matt Pocock |
 | [`scaffold-exercises`](skills/scaffold-exercises/) | Create exercise directory structures with sections, problems, solutions, and explainers that pass linting. | Matt Pocock |
 | [`setup-matt-pocock-skills`](skills/setup-matt-pocock-skills/) | Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain doc layout. | Matt Pocock |
-| [`setup-pre-commit`](skills/setup-pre-commit/) | Set up Husky pre-commit hooks with lint-staged (Prettier), type checking, and tests in the current repo. | Matt Pocock |
 | [`setup-ts-deep-modules`](skills/setup-ts-deep-modules/) | Wire dependency-cruiser into a TypeScript repo so each package is a deep module, with implementation hidden in subfolders and reachable... | Matt Pocock |
 | [`to-questionnaire`](skills/to-questionnaire/) | Turn a decision you can't fully answer into a questionnaire for someone else to fill in. | Matt Pocock |
 | [`to-spec`](skills/to-spec/) | Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've... | Matt Pocock |

@@ -24,7 +24,6 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [bro](../skills/bro/SKILL.md) | Simplify the previous reply. | [wait-what](../skills/wait-what/SKILL.md) |
 | [browser-testing-with-devtools](../skills/browser-testing-with-devtools/SKILL.md) | Verify a running page via DevTools. | [chrome-devtools-axi](../skills/chrome-devtools-axi/SKILL.md) |
 | [catch-up](../skills/catch-up/SKILL.md) | Reassess an old branch. | [ahoy](../skills/ahoy/SKILL.md) |
-| [chief-of-staff](../skills/chief-of-staff/SKILL.md) | Coordinate agents with a dated wiki. | [supervise-agent-fleet](../skills/supervise-agent-fleet/SKILL.md) |
 | [chrome-devtools-axi](../skills/chrome-devtools-axi/SKILL.md) | Control Chrome from the CLI. | [browser-testing-with-devtools](../skills/browser-testing-with-devtools/SKILL.md) |
 | [ci-cd-and-automation](../skills/ci-cd-and-automation/SKILL.md) | Design delivery pipelines. | [ci-failure-attribution](../skills/ci-failure-attribution/SKILL.md) |
 | [ci-failure-attribution](../skills/ci-failure-attribution/SKILL.md) | Attribute a failed check. | [flaky-test-investigation](../skills/flaky-test-investigation/SKILL.md) |
@@ -47,7 +46,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [documentation-and-adrs](../skills/documentation-and-adrs/SKILL.md) | Document decisions and find drift. | [domain-modeling](../skills/domain-modeling/SKILL.md) |
 | [domain-modeling](../skills/domain-modeling/SKILL.md) | Agree on domain vocabulary. | [documentation-and-adrs](../skills/documentation-and-adrs/SKILL.md) |
 | [doubt-driven-development](../skills/doubt-driven-development/SKILL.md) | Independently challenge assumptions. | [interrogate](../skills/interrogate/SKILL.md) |
-| [ea](../skills/ea/SKILL.md) | Your executive assistant: hand it anything, it remembers what it learns, and you never manage its context. | - |
+| [ea](../skills/ea/SKILL.md) | Delegate work and keep a dated wiki. | [supervise-agent-fleet](../skills/supervise-agent-fleet/SKILL.md) |
 | [figure-it-out](../skills/figure-it-out/SKILL.md) | Design a repeatable custom workflow. | [planning-and-task-breakdown](../skills/planning-and-task-breakdown/SKILL.md) |
 | [file-pr](../skills/file-pr/SKILL.md) | Open a pull request. | [pr](../skills/pr/SKILL.md) |
 | [flaky-test-investigation](../skills/flaky-test-investigation/SKILL.md) | Investigate intermittent results. | [ci-failure-attribution](../skills/ci-failure-attribution/SKILL.md) |
@@ -133,10 +132,9 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [resolving-merge-conflicts](../skills/resolving-merge-conflicts/SKILL.md) | Resolve an active Git conflict. | [modernize](../skills/modernize/SKILL.md) |
 | [retro](../skills/retro/SKILL.md) | Review a coding session. | [reflect](../skills/reflect/SKILL.md) |
 | [review-evidence-reconciliation](../skills/review-evidence-reconciliation/SKILL.md) | Use when reviewers disagree about a finding or cite different revisions of the same change. | - |
-| [scaffold-exercises](../skills/scaffold-exercises/SKILL.md) | Scaffold course exercises. | [setup-pre-commit](../skills/setup-pre-commit/SKILL.md) |
+| [scaffold-exercises](../skills/scaffold-exercises/SKILL.md) | Scaffold course exercises. | [teach](../skills/teach/SKILL.md) |
 | [security-and-hardening](../skills/security-and-hardening/SKILL.md) | Review defensive controls. | [formal-verification](../skills/formal-verification/SKILL.md) |
 | [setup-matt-pocock-skills](../skills/setup-matt-pocock-skills/SKILL.md) | Set up Matt Pocock workflows. | [ask-matt](../skills/ask-matt/SKILL.md) |
-| [setup-pre-commit](../skills/setup-pre-commit/SKILL.md) | Add commit-time checks. | [git-workflow-and-versioning](../skills/git-workflow-and-versioning/SKILL.md) |
 | [setup-pstack](../skills/setup-pstack/SKILL.md) | Configure pstack model roles. | [megacook](../skills/megacook/SKILL.md) |
 | [setup-ts-deep-modules](../skills/setup-ts-deep-modules/SKILL.md) | Enforce TypeScript package boundaries. | [codebase-design](../skills/codebase-design/SKILL.md) |
 | [sharpen](../skills/sharpen/SKILL.md) | Deepen a request. | [reframe](../skills/reframe/SKILL.md) |
@@ -172,7 +170,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [wayfinder](../skills/wayfinder/SKILL.md) | Map unresolved choices across sessions. | [to-tickets](../skills/to-tickets/SKILL.md) |
 | [whathappened](../skills/whathappened/SKILL.md) | Summarise recent X reactions. | [research](../skills/research/SKILL.md) |
 | [why](../skills/why/SKILL.md) | Recover decision history. | [how](../skills/how/SKILL.md) |
-| [wizard](../skills/wizard/SKILL.md) | Generate a guided setup script. | [setup-pre-commit](../skills/setup-pre-commit/SKILL.md) |
+| [wizard](../skills/wizard/SKILL.md) | Generate a guided setup script. | [user-guides](../skills/user-guides/SKILL.md) |
 | [working-agreement](../skills/working-agreement/SKILL.md) | Set engineering and evidence expectations. | [shipping-and-launch](../skills/shipping-and-launch/SKILL.md) |
 | [writing-beats](../skills/writing-beats/SKILL.md) | Write a sequence of teaching beats. | [writing-shape](../skills/writing-shape/SKILL.md) |
 | [writing-for-agents](../skills/writing-for-agents/SKILL.md) | Write instructions for agents. | [technical-writing](../skills/technical-writing/SKILL.md) |
