@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/security-and-hardening` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/6d9652ef3c1d10676d2bd61284e66c86cd3c6b41/skills/security-and-hardening) at commit `6d9652e`.
+This folder is a copy of `skills/security-and-hardening` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/702dac3bb2282d8c88c003acb15070e21331cd08/skills/security-and-hardening) at commit `702dac3`.
 kstack adds this file.
 kstack also bundles upstream shared references in `references/shared/` and updates local links to use them.
 Report problems with the skill upstream.

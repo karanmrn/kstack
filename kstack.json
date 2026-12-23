@@ -671,7 +671,7 @@
       "name": "performance-optimization",
       "source": "addyosmani/agent-skills",
       "path": "skills/performance-optimization",
-      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
       "license": "MIT"
     },
     {
@@ -940,7 +940,7 @@
       "name": "security-and-hardening",
       "source": "addyosmani/agent-skills",
       "path": "skills/security-and-hardening",
-      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
       "license": "MIT"
     },
     {
@@ -1093,7 +1093,7 @@
       "name": "test-driven-development",
       "source": "addyosmani/agent-skills",
       "path": "skills/test-driven-development",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
       "license": "MIT"
     },
     {

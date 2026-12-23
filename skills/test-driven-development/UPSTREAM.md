@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/test-driven-development` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/e997ac5b9a74eab332d5e9793bb38a38c8cfdd74/skills/test-driven-development) at commit `e997ac5`.
+This folder is a copy of `skills/test-driven-development` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/702dac3bb2282d8c88c003acb15070e21331cd08/skills/test-driven-development) at commit `702dac3`.
 kstack adds this file.
 kstack also bundles upstream shared references in `references/shared/` and updates local links to use them.
 Report problems with the skill upstream.
