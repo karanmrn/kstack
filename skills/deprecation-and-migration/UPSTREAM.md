@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/deprecation-and-migration` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/6d9652ef3c1d10676d2bd61284e66c86cd3c6b41/skills/deprecation-and-migration) at commit `6d9652e`.
+This folder is a copy of `skills/deprecation-and-migration` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/702dac3bb2282d8c88c003acb15070e21331cd08/skills/deprecation-and-migration) at commit `702dac3`.
 kstack adds only this file.
 Report problems with the skill upstream.
 

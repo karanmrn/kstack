@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/api-and-interface-design` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/e997ac5b9a74eab332d5e9793bb38a38c8cfdd74/skills/api-and-interface-design) at commit `e997ac5`.
+This folder is a copy of `skills/api-and-interface-design` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/702dac3bb2282d8c88c003acb15070e21331cd08/skills/api-and-interface-design) at commit `702dac3`.
 kstack adds only this file.
 Report problems with the skill upstream.
 

@@ -64,7 +64,7 @@
       "name": "api-and-interface-design",
       "source": "addyosmani/agent-skills",
       "path": "skills/api-and-interface-design",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
       "license": "MIT"
     },
     {
@@ -294,7 +294,7 @@
       "name": "deprecation-and-migration",
       "source": "addyosmani/agent-skills",
       "path": "skills/deprecation-and-migration",
-      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
       "license": "MIT"
     },
     {
@@ -1025,7 +1025,7 @@
       "name": "spec-driven-development",
       "source": "addyosmani/agent-skills",
       "path": "skills/spec-driven-development",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
       "license": "MIT"
     },
     {
