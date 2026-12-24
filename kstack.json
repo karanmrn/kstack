@@ -308,7 +308,7 @@
       "name": "domain-modeling",
       "source": "mattpocock/skills",
       "path": "skills/engineering/domain-modeling",
-      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
       "license": "MIT"
     },
     {
@@ -638,7 +638,7 @@
       "name": "no-mistakes",
       "source": "kunchenguid/no-mistakes",
       "path": "skills/no-mistakes",
-      "commit": "5a0b4357625d4aad57e413ea0e4b0ce04ae89891",
+      "commit": "d9085c162c89a8233cf58fc0f27909c2ba6a9064",
       "license": "MIT"
     },
     {

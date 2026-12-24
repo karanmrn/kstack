@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/no-mistakes` from [kunchenguid/no-mistakes](https://github.com/kunchenguid/no-mistakes/tree/5a0b4357625d4aad57e413ea0e4b0ce04ae89891/skills/no-mistakes) at commit `5a0b435`.
+This folder is a copy of `skills/no-mistakes` from [kunchenguid/no-mistakes](https://github.com/kunchenguid/no-mistakes/tree/d9085c162c89a8233cf58fc0f27909c2ba6a9064/skills/no-mistakes) at commit `d9085c1`.
 kstack adds only this file.
 Report problems with the skill upstream.
 
