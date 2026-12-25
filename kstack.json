@@ -124,7 +124,7 @@
       "source": "michaelshimeles/rstack",
       "path": "before-and-after",
       "summary": "Upstream does not allow redistribution, so kstack links it instead of copying it.",
-      "commit": "9ea894f3f56600d39de2f00a842f1e804a081ed7",
+      "commit": "02c75ca86fbeb89aee60b47a7a31fa8722717e39",
       "license": "unknown"
     },
     {
@@ -330,7 +330,7 @@
       "source": "michaelshimeles/rstack",
       "path": "evidence-driven-testing",
       "summary": "Upstream has no licence, so kstack links it instead of copying it.",
-      "commit": "9ea894f3f56600d39de2f00a842f1e804a081ed7",
+      "commit": "02c75ca86fbeb89aee60b47a7a31fa8722717e39",
       "license": "none"
     },
     {
@@ -410,7 +410,7 @@
       "name": "greploop",
       "source": "michaelshimeles/rstack",
       "path": "greploop",
-      "commit": "9ea894f3f56600d39de2f00a842f1e804a081ed7",
+      "commit": "02c75ca86fbeb89aee60b47a7a31fa8722717e39",
       "license": "MIT"
     },
     {
@@ -624,7 +624,7 @@
       "source": "michaelshimeles/rstack",
       "path": "new-feature",
       "summary": "Upstream has no licence, so kstack links it instead of copying it.",
-      "commit": "9ea894f3f56600d39de2f00a842f1e804a081ed7",
+      "commit": "02c75ca86fbeb89aee60b47a7a31fa8722717e39",
       "license": "none"
     },
     {
@@ -638,7 +638,7 @@
       "name": "no-mistakes",
       "source": "kunchenguid/no-mistakes",
       "path": "skills/no-mistakes",
-      "commit": "d9085c162c89a8233cf58fc0f27909c2ba6a9064",
+      "commit": "fea8a930c993f1782743e4e3656b378e3f0d1805",
       "license": "MIT"
     },
     {

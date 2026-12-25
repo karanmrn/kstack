@@ -185,11 +185,11 @@ These skills are available upstream.
 
 | Skill | Task | Compare |
 |---|---|---|
-| [before-and-after](https://github.com/michaelshimeles/rstack/tree/9ea894f3f56600d39de2f00a842f1e804a081ed7/before-and-after) | Upstream does not allow redistribution, so kstack links it instead of copying it. | - |
+| [before-and-after](https://github.com/michaelshimeles/rstack/tree/02c75ca86fbeb89aee60b47a7a31fa8722717e39/before-and-after) | Upstream does not allow redistribution, so kstack links it instead of copying it. | - |
 | [code-structure](https://github.com/michaelshimeles/rstack/tree/9ea894f3f56600d39de2f00a842f1e804a081ed7/code-structure) | Upstream has no licence, so kstack links it instead of copying it. | - |
-| [evidence-driven-testing](https://github.com/michaelshimeles/rstack/tree/9ea894f3f56600d39de2f00a842f1e804a081ed7/evidence-driven-testing) | Upstream has no licence, so kstack links it instead of copying it. | - |
+| [evidence-driven-testing](https://github.com/michaelshimeles/rstack/tree/02c75ca86fbeb89aee60b47a7a31fa8722717e39/evidence-driven-testing) | Upstream has no licence, so kstack links it instead of copying it. | - |
 | [kun](https://github.com/kunchenguid/kun/tree/5596ebf4d1dc9e33c9b45ed54a2371eb96f0dcec/skills/kun) | Summon Kun to solve your problems. | - |
-| [new-feature](https://github.com/michaelshimeles/rstack/tree/9ea894f3f56600d39de2f00a842f1e804a081ed7/new-feature) | Upstream has no licence, so kstack links it instead of copying it. | - |
+| [new-feature](https://github.com/michaelshimeles/rstack/tree/02c75ca86fbeb89aee60b47a7a31fa8722717e39/new-feature) | Upstream has no licence, so kstack links it instead of copying it. | - |
 
 ## Optional skills
 
