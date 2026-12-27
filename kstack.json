@@ -1252,7 +1252,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/animate-expo",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
       "summary": "Build animations in React Native and Expo, making the decisions in the order that determines whether they feel right — should it..."
     },
@@ -1270,7 +1270,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/animation-vocabulary",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
       "summary": "Reverse-lookup glossary that turns a vague description of a web animation or motion effect into its exact term (\"the bouncy thing when a..."
     },
@@ -1279,7 +1279,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/apple-design",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
       "summary": "Apple's approach to interface design and fluid, physical motion, translated for the web."
     },
@@ -1297,7 +1297,7 @@
       "family": "design",
       "source": "jakubkrehel/skills",
       "path": "skills/better-accessibility",
-      "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "commit": "0c1a63218beb7600046ab5e8b5bd6b6518468a36",
       "license": "MIT",
       "summary": "Reviews and fixes keyboard and focus behavior, ARIA, accessible names, forms, screen-reader announcements, motion and zoom against WCAG 2.2."
     },
@@ -1324,7 +1324,7 @@
       "family": "design",
       "source": "jakubkrehel/skills",
       "path": "skills/better-layout",
-      "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "commit": "0c1a63218beb7600046ab5e8b5bd6b6518468a36",
       "license": "MIT",
       "summary": "Sets grouping, alignment, reading order, responsive structure and room for translated text, so a layout holds up when it is resized,..."
     },
@@ -1333,7 +1333,7 @@
       "family": "design",
       "source": "jakubkrehel/skills",
       "path": "skills/better-typography",
-      "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "commit": "0c1a63218beb7600046ab5e8b5bd6b6518468a36",
       "license": "MIT",
       "summary": "Sets and reviews how text renders, from the type scale and spacing to font features, wrapping, truncation and punctuation."
     },
@@ -1369,7 +1369,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/break-ui",
-      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
       "summary": "Try to break a piece of UI by feeding it worst-case data — long names, unbreakable emails, one-letter names, missing fields, huge..."
     },
@@ -1396,7 +1396,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/choreograph",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
       "summary": "Coordinate several elements that animate together — decide what moves, in what order, how much they overlap, and what stays still — so a..."
     },
@@ -1432,9 +1432,9 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/emil-design-eng",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
-      "summary": "Emil Kowalski's design-engineering philosophy for UI polish, component design, animation decisions, and the invisible details that make..."
+      "summary": "Build and polish UI motion and the invisible details that make an interface feel great."
     },
     {
       "name": "explain-interface",
@@ -1459,7 +1459,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/gestures",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
       "summary": "Build drag, swipe, and sheet interactions that track the finger 1:1 and stay interruptible."
     },
@@ -1495,9 +1495,9 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/improve-animations",
-      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
-      "summary": "Survey a codebase's animation and motion code as a senior motion advisor, then produce a prioritized audit and self-contained..."
+      "summary": "Review, audit, and fix motion that already exists, in a diff, a component, or a whole app."
     },
     {
       "name": "improve-claude-md",
@@ -1540,7 +1540,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/mobile-native",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
       "summary": "Make a web app feel native on a phone — the small CSS and meta-tag fixes that separate \"a website in a browser\" from something that..."
     },
@@ -1567,7 +1567,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/prototype",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
       "summary": "Build multiple genuinely different versions of a UI piece you describe, rendered behind a visual picker so you can flip through them..."
     },
@@ -1639,9 +1639,9 @@
       "family": "design",
       "source": "jakubkrehel/skills",
       "path": "skills/variant",
-      "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "commit": "0c1a63218beb7600046ab5e8b5bd6b6518468a36",
       "license": "MIT",
-      "summary": "Builds multiple variants of a component you're working on and helps you iterate and pick one."
+      "summary": "Builds variants of a component for you to compare and refine."
     },
     {
       "name": "visual-pr",
@@ -1666,9 +1666,9 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/fix-layout-shift",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
-      "summary": "Find and fix every layout shift in an app — content that jumps when fonts, images, or data arrive, buttons that move right before you..."
+      "summary": "Fix interfaces that move when they shouldn't, in one component or across a whole app — content that jumps when fonts, images, or data..."
     },
     {
       "name": "interrupt-ui",
