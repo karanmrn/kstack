@@ -476,7 +476,7 @@
       "name": "implement",
       "source": "mattpocock/skills",
       "path": "skills/engineering/implement",
-      "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
+      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
       "license": "MIT"
     },
     {
@@ -490,7 +490,7 @@
       "name": "improve-codebase-architecture",
       "source": "mattpocock/skills",
       "path": "skills/engineering/improve-codebase-architecture",
-      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
+      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
       "license": "MIT"
     },
     {

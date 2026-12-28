@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/engineering/improve-codebase-architecture` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/665a2d04a818b88e57e5f535f958794134857c25/skills/engineering/improve-codebase-architecture) at commit `665a2d0`.
+This folder is a copy of `skills/engineering/improve-codebase-architecture` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/a4351dd7ce7ab86cc94a183efb05abaccbae2470/skills/engineering/improve-codebase-architecture) at commit `a4351dd`.
 kstack adds only this file.
 Report problems with the skill upstream.
 
