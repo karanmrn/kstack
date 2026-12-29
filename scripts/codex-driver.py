@@ -76,6 +76,7 @@ def observe(server, thread, turn, path, trace):
     pending = {}
     requests = set()
     answer = None
+    final_started = False
     while True:
         msg = server.receive()
         method, params = msg['method'], msg['params']
@@ -101,7 +102,11 @@ def observe(server, thread, turn, path, trace):
             check(params['threadId'] == thread and params['turnId'] == turn and
                   item['type'] in ('userMessage', 'agentMessage', 'reasoning', 'dynamicToolCall'),
                   'Unexpected session activity.')
+            if item['type'] == 'agentMessage' and item.get('phase') == 'final_answer':
+                check(not pending, 'Final answer before a skill read completed.')
+                final_started = True
             if item['type'] == 'dynamicToolCall':
+                check(not final_started, 'Tool activity after the final answer began.')
                 call = identifier(item['id'])
                 check(item.get('namespace') is None and item['tool'] == READ['name'] and path is not None,
                       'Unexpected tool activity.')

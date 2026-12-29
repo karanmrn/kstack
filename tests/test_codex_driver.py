@@ -37,7 +37,7 @@ class CodexDriver(unittest.TestCase):
     def item(self, data):
         return dict(method='item/completed', params=dict(threadId='thread', turnId='turn', item=data))
 
-    def replay(self, *events):
+    def replay(self, *events, after_answer=()):
         replies = [
             dict(id=1, result=dict(userAgent='test')),
             dict(id=2, result=dict(data=[dict(cwd=str(self.work), errors=[], skills=[self.entry])])),
@@ -45,6 +45,7 @@ class CodexDriver(unittest.TestCase):
             dict(id=4, result=dict(turn=dict(id='turn'))),
             *events,
             self.item(dict(type='agentMessage', text='ok', phase='final_answer')),
+            *after_answer,
             dict(method='turn/completed', params=dict(threadId='thread', turn=dict(id='turn', status='completed')))
         ]
         self.sent = io.StringIO()
@@ -58,6 +59,17 @@ class CodexDriver(unittest.TestCase):
         self.assertNotIn('private instructions', self.sent.getvalue())
         self.assertEqual(self.replay(self.begin, self.request, self.item(self.read))['loaded'], self.sha)
         self.assertIn('private instructions', self.sent.getvalue())
+
+    def test_reads_must_finish_before_the_answer(self):
+        events = (self.begin, self.request, self.item(self.read))
+        for split in range(len(events)):
+            with self.subTest(split=split), self.assertRaises(ValueError):
+                self.replay(*events[:split], after_answer=events[split:])
+        start = self.item(dict(type='agentMessage', phase='final_answer', text=''))
+        start['method'] = 'item/started'
+        with self.assertRaises(ValueError):
+            self.replay(start, *events)
+        self.assertEqual(self.replay(*events, start)['loaded'], self.sha)
 
     def test_unauthorised_source_or_session_aborts_before_prompt(self):
         for field, value in [('isolatedDynamicTools', False), ('model', 'other'), ('instructionSources', ['local'])]:
