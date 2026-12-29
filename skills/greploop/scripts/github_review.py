@@ -141,20 +141,21 @@ def evaluate(attempt, current_head, checks, comments, reviews):
     for comment in comments:
         if (comment.get("user") or {}).get("login") not in bots:
             continue
-        if not fresh(comment.get("updated_at") or ""):
+        if (comment.get("updated_at") or "") <= triggered:
             continue
         body = comment.get("body") or ""
         old = old_comments.get(str(comment["id"]))
         if old and body == old.get("body"):
             continue
-        score = confidence(body)
-        skipped = "too many files changed" in body.lower()
-        skipped_notice = skipped_notice or (skipped and score is None)
-        if score is None or skipped:
-            continue
         commit = reviewed_commit(body)
-        # A separate review cannot establish which revision this comment covers.
-        if commit != current_head:
+        if commit not in (None, current_head):
+            continue
+        score = confidence(body)
+        if "too many files changed" in body.lower():
+            skipped_notice = skipped_notice or score is None
+            continue
+        # Only scores need both a current revision marker and check-start cutoff.
+        if score is None or commit != current_head or not fresh(comment["updated_at"]):
             continue
         candidates.append((comment["updated_at"], "comment", comment))
 

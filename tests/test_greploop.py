@@ -130,6 +130,14 @@ class Greploop(unittest.TestCase):
         self.assertEqual(review.evaluate(direct, 'abc', [failed], [skip], []), waiting)
         with self.assertRaisesRegex(review.ReviewError, 'too many files'):
             review.evaluate(direct, 'abc', [], [skip], [])
+        early = dict(skip, updated_at='2026-01-02T00:00:01Z')
+        success = dict(failed, conclusion='success')
+        with self.assertRaisesRegex(review.ReviewError, 'too many files'):
+            review.evaluate(direct, 'abc', [success], [early], [])
+        other = dict(skip, body=skip['body'] + '\nLast reviewed commit: https://github.com/a/b/commit/' + 'd'*40)
+        stale = dict(skip, updated_at=attempt['triggered_at'])
+        self.assertEqual(review.evaluate(direct, 'abc', [success], [other, stale], [])['status'], 'pending')
+        self.assertEqual(review.evaluate(direct, 'abc', [success], [early], [score])['status'], 'review_ready')
         alternate = dict(attempt, trigger='@greptile-apps')
         self.assertEqual(review.evaluate(alternate, 'abc', [], [skip], [])['status'], 'pending')
         account = dict(failed, conclusion='neutral', output={'summary':'Out of credits'})

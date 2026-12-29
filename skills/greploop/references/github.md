@@ -60,6 +60,8 @@ Only a completed success, failure or neutral check can accompany a score.
 A failed check without a score waits for delayed feedback and reports the failure at timeout.
 Read `check_conclusion` separately from the score. It is null when there was no fresh check.
 A running check, an explicit account notice or a failed check takes precedence over a skip notice.
+For skip notices, use the trigger time. Ignore unchanged comments and notices
+that identify a different commit. The check start cutoff applies only to scores.
 On the default trigger, a fresh "Too many files
 changed" notice with no fresh scored review also stops it; start a new attempt
 with `--trigger @greptile-apps`.
