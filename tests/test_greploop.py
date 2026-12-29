@@ -190,6 +190,28 @@ class Greploop(unittest.TestCase):
         self.assertFalse(answered(None))
         self.assertTrue(answered('abc'))
 
+    def test_old_summary_metadata_is_not_a_response(self):
+        old = dict(id=6, user={'login':'configured[bot]'}, body='Old summary', updated_at='2026-01-01T00:00:00Z')
+        attempt = dict(head='abc', triggered_at='2026-01-02T00:00:00Z', bots=['configured[bot]'],
+                       checks=[], comments=[old], reviews=[])
+        update = dict(old, updated_at='2026-01-02T00:00:05Z', reactions={'total_count':1})
+        def replied(comment):
+            return review.answered(attempt, dict(comments=[comment], checks=[], reviews=[]))
+        self.assertFalse(replied(update))
+        self.assertTrue(replied(dict(update, body='Starting review')))
+
+    def test_head_must_still_match_after_reactions(self):
+        client = FakeGitHub([], [])
+        attempt = dict(status='triggered', head='abc', repo='a/b', pr=1, trigger_id=10,
+                       triggered_at='2026-01-02T00:00:00Z', bots=['configured[bot]'],
+                       checks=[], comments=[], reviews=[])
+        def reacted(*args):
+            client.head = lambda *args: 'def'
+            return False
+        client.reacted = reacted
+        with self.assertRaisesRegex(review.ReviewError, 'head changed'):
+            review.wait_for_review(client, attempt, 240, 30, lambda: client.seconds, client.advance)
+
     def test_short_silence_is_incomplete(self):
         with self.assertRaises(review.ReviewError) as early:
             self.wait([], timeout=30)

@@ -91,6 +91,19 @@ def checks_since_trigger(attempt, checks):
     return fresh_checks
 
 
+def changed_since_trigger(attempt, items, collection, timestamp):
+    previous = {item["id"]: item for item in attempt[collection]}
+    for item in items:
+        if (item.get("user") or {}).get("login") not in attempt["bots"]:
+            continue
+        if (item.get(timestamp) or "") <= attempt["triggered_at"]:
+            continue
+        old = previous.get(item["id"])
+        if old and (item.get("body") or "") == (old.get("body") or ""):
+            continue
+        yield item
+
+
 def evaluate(attempt, current_head, checks, comments, reviews):
     """Return a fresh scored review, or a reason to keep waiting."""
     if current_head != attempt["head"]:
@@ -122,31 +135,16 @@ def evaluate(attempt, current_head, checks, comments, reviews):
         # in the check's first second, but must still postdate the trigger.
         return timestamp > triggered and (not latest or timestamp >= latest["started_at"])
 
-    bots = attempt["bots"]
-    old_reviews = {str(item["id"]): item for item in attempt["reviews"]}
-    fresh_reviews = [
-        item for item in reviews
-        if (item.get("user") or {}).get("login") in bots
-        and item.get("commit_id") == current_head
-        and fresh(item.get("submitted_at") or "")
-        and item != old_reviews.get(str(item["id"]))
-    ]
     candidates = []
-    for review in fresh_reviews:
+    for review in changed_since_trigger(attempt, reviews, "reviews", "submitted_at"):
+        if review.get("commit_id") != current_head or not fresh(review["submitted_at"]):
+            continue
         if confidence(review.get("body") or "") is not None:
             candidates.append((review["submitted_at"], "review", review))
 
     skipped_notice = False
-    old_comments = {str(item["id"]): item for item in attempt["comments"]}
-    for comment in comments:
-        if (comment.get("user") or {}).get("login") not in bots:
-            continue
-        if (comment.get("updated_at") or "") <= triggered:
-            continue
+    for comment in changed_since_trigger(attempt, comments, "comments", "updated_at"):
         body = comment.get("body") or ""
-        old = old_comments.get(str(comment["id"]))
-        if old and body == old.get("body"):
-            continue
         commit = reviewed_commit(body)
         if commit not in (None, current_head):
             continue
@@ -182,19 +180,11 @@ def answered(attempt, snapshot):
     """Ignore old activity and replies explicitly tied to a different revision."""
     if checks_since_trigger(attempt, snapshot["checks"]):
         return True
-    for collection, timestamp in (("reviews", "submitted_at"), ("comments", "updated_at")):
-        previous = {item["id"]: item for item in attempt[collection]}
-        for item in snapshot[collection]:
-            if (item.get("user") or {}).get("login") not in attempt["bots"]:
-                continue
-            if (item.get(timestamp) or "") <= attempt["triggered_at"] or item == previous.get(item["id"]):
-                continue
-            if collection == "reviews":
-                if item.get("commit_id") == attempt["head"]:
-                    return True
-            elif reviewed_commit(item.get("body") or "") in (None, attempt["head"]):
-                return True
-    return False
+    reviews = changed_since_trigger(attempt, snapshot["reviews"], "reviews", "submitted_at")
+    if any(review.get("commit_id") == attempt["head"] for review in reviews):
+        return True
+    comments = changed_since_trigger(attempt, snapshot["comments"], "comments", "updated_at")
+    return any(reviewed_commit(comment.get("body") or "") in (None, attempt["head"]) for comment in comments)
 
 
 class GitHub:
@@ -297,6 +287,8 @@ def wait_for_review(github, attempt, timeout, interval, clock=time.monotonic, sl
                 alive = github.reacted(attempt["repo"], attempt["trigger_id"], attempt["bots"])
             except (ReviewError, subprocess.TimeoutExpired):
                 raise Incomplete("Could not verify reactions. Check access and resume this attempt.")
+            if github.head(attempt["repo"], attempt["pr"]) != head:
+                raise ReviewError("PR head changed while reading reactions")
             if not alive:
                 raise NoResponse(
                     f"Greptile has not reacted to the trigger after {SILENCE_SECONDS // 60} minutes, and it normally does within seconds. "
