@@ -12,6 +12,9 @@ import sys
 import tempfile
 
 
+SHUTDOWN_SECONDS = 5
+
+
 def check(condition, message):
     if not condition:
         raise ValueError(message)
@@ -41,7 +44,7 @@ class Server:
         if draining and not line:
             return None
         msg = json.loads(line)
-        check('error' not in msg and msg.get('method') not in ('error', 'model/rerouted'),
+        check('error' not in msg and msg.get('method') != 'model/rerouted',
               'Codex reported an error or changed the model.')
         return msg
 
@@ -88,6 +91,7 @@ def observe(server, thread, turn, path, trace):
     answer = None
     final_started = False
     complete = False
+    output_started = False
     early = iter(server.early)
     while True:
         msg = next(early, None) or server.receive(draining=complete)
@@ -98,6 +102,15 @@ def observe(server, thread, turn, path, trace):
                   'account/updated', 'account/rateLimits/updated', 'remoteControl/status/changed'),
                   'Unexpected activity after turn completion.')
         method, params = msg['method'], msg['params']
+        if method == 'error' and 'id' not in msg:
+            # Only the server can continue an untouched, rate-limited turn.
+            check(not output_started and params.get('threadId') == thread and params.get('turnId') == turn
+                  and params.get('willRetry') is True and params.get('error', {}).get('codexErrorInfo')
+                  == {'responseStreamDisconnected': {'httpStatusCode': 429}}, 'Codex turn failed.')
+            trace['rateLimits'] = trace.get('rateLimits', 0) + 1
+            continue
+        if method.startswith('item/') and params.get('item', {}).get('type') != 'userMessage':
+            output_started = True
         if 'id' in msg:
             check(method == 'item/tool/call' and params['threadId'] == thread and params['turnId'] == turn
                   and params.get('namespace') is None and params['tool'] == READ['name']
@@ -160,6 +173,9 @@ def observe(server, thread, turn, path, trace):
                   params['turn']['status'] == 'completed' and not pending and answer and answer.strip(),
                   'Incomplete turn or missing answer.')
             # Close input and drain to EOF. A queued request or reroute invalidates the receipt.
+            remaining, _ = signal.getitimer(signal.ITIMER_REAL)
+            if remaining:
+                signal.setitimer(signal.ITIMER_REAL, min(remaining, SHUTDOWN_SECONDS))
             server.process.stdin.close()
             complete = True
         else:
@@ -213,7 +229,7 @@ def run(account, model, prompt, trace):
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
             try:
                 result = trial(Server(proc), Path.cwd(), space, model, prompt, trace)
-                check(proc.wait(timeout=5) == 0, 'Codex exited unsuccessfully.')
+                check(proc.wait(timeout=SHUTDOWN_SECONDS) == 0, 'Codex exited unsuccessfully.')
                 return result
             except BaseException:
                 proc.terminate()

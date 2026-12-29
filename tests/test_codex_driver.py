@@ -4,6 +4,8 @@ import io
 import json
 from pathlib import Path
 import runpy
+import signal
+import sys
 import subprocess
 from unittest.mock import Mock, patch
 from types import SimpleNamespace
@@ -136,6 +138,46 @@ class CodexDriver(unittest.TestCase):
         for extra in [self.request, self.begin, dict(method='model/rerouted', params={})]:
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 self.replay(after_turn=[extra])
+
+    def test_only_server_managed_rate_limits_before_output_can_continue(self):
+        info = dict(responseStreamDisconnected=dict(httpStatusCode=429))
+        params = dict(threadId='thread', turnId='turn', willRetry=True, error=dict(codexErrorInfo=info))
+        event = dict(method='error', params=params)
+        self.assertEqual(self.replay(event)['answer'], 'ok')
+        self.assertEqual(self.trace['rateLimits'], 1)
+        for update in [dict(willRetry=False), dict(turnId='other'), dict(threadId='other'),
+                       dict(error=dict(codexErrorInfo='other'))]:
+            with self.assertRaises(ValueError):
+                self.replay(dict(event, params=dict(params, **update)))
+        with self.assertRaises(ValueError):
+            self.replay(self.begin, event, self.request, self.item(self.read))
+
+    def test_a_server_holding_stdout_open_has_a_shutdown_deadline(self):
+        messages = [self.item(dict(type='agentMessage', text='ok', phase='final_answer')),
+                    dict(method='turn/completed', params=dict(threadId='thread',
+                         turn=dict(id='turn', status='completed')))]
+        script = "import signal, sys; print(sys.argv[1], flush=True); sys.stdin.read(); signal.pause()"
+        observe = driver['observe']
+
+        def deadline(*_):
+            raise TimeoutError('deadline')
+
+        previous = signal.signal(signal.SIGALRM, deadline)
+        with subprocess.Popen([sys.executable, '-I', '-c', script, '\n'.join(map(json.dumps, messages))],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as proc:
+            try:
+                signal.alarm(2)
+                with patch.dict(observe.__globals__, SHUTDOWN_SECONDS=0.1), \
+                     patch.object(signal, 'setitimer', wraps=signal.setitimer) as arm:
+                    with self.assertRaises(TimeoutError):
+                        observe(driver['Server'](proc), 'thread', 'turn', None, {})
+                self.assertTrue(proc.stdin.closed)
+                self.assertIsNone(proc.poll())
+                arm.assert_called_once_with(signal.ITIMER_REAL, 0.1)
+            finally:
+                signal.alarm(0)
+                signal.signal(signal.SIGALRM, previous)
+                proc.kill()
 
     def test_receipt_requires_a_clean_bounded_server_exit(self):
         (self.work/'.codex').mkdir()
