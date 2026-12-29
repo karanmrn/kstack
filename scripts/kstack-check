@@ -14,6 +14,7 @@ import sys
 import tarfile
 import tempfile
 
+EVIDENCE_VERSION = 2
 ROOT = Path.home() / '.local/state/kstack-check'
 CLAIM = re.compile(r'^(?:perf(?:\([^\n)]*\))?!?:|Performance-Claim:)', re.I | re.M)
 
@@ -97,7 +98,8 @@ class Change:
         return self.state/(key(name)+'.json')
 
     def record(self, name, details):
-        save(self.receipt(name), dict(head=self.head, base=self.base, name=name, **details))
+        save(self.receipt(name), dict(version=EVIDENCE_VERSION, head=self.head,
+                                      base=self.base, name=name, **details))
 
     def check(self, final=False):
         errors = []
@@ -107,8 +109,9 @@ class Change:
         for name in required:
             p = self.receipt(name)
             data = read(p) if p.exists() else {}
-            if (data.get('head'), data.get('base'), data.get('name'), data.get('passed')) != (
-                    self.head, self.base, name, True):
+            valid = (data.get('version') == EVIDENCE_VERSION and data.get('passed') is True and
+                     data.get('head') == self.head and data.get('base') == self.base and data.get('name') == name)
+            if not valid:
                 errors.append('Missing or failed evidence for '+name)
         if final:
             errors.extend(self.reviews())
@@ -122,8 +125,10 @@ class Change:
         require(brief, 'Give both reviewers the same neutral task.')
         labels = '|'.join(re.escape(label) for label in ids)
         disclosed = (re.search(r'(?<![\w-])(?:'+labels+r')(?![\w-])', brief.casefold()) or
-                     re.search(r'\b(?:builder|reviewer|author|verdict|decision)\s*[:=]|'
-                               r'\b(?:approved|rejected|changes requested)\b|'
+                     re.search(r'\bverdicts?\b|\b(?:prior|previous|earlier|last|first|other)\s+'
+                               r'(?:review(?:er)?s?|decision|vote|feedback)\b|'
+                               r'\b(?:builder|reviewer|author|review|vote|decision)\b[\s"\x27]*[:=]|'
+                               r'\b(?:approve|approved|inconclusive|changes requested)\b|'
                                r'\S+@\S+\.\S+|\b[0-9a-f]{40,64}\b', brief, re.I))
         require(not disclosed, 'Remove identities, commit IDs and previous verdicts from the brief.')
         patch = git('diff', '--no-ext-diff', '--no-textconv', '--no-color', '--no-renames',
