@@ -5,6 +5,8 @@ kstack adds the feature-modelling and transition-testing workflow in `SKILL.md` 
 It keeps the upstream TLA+ and Lean 4 instructions in `references/formal-models.md`.
 On Node 26, `scripts/worker.ts` loads TLA+ and Lean views asynchronously to avoid a runtime diagnostic when a view throws `null`.
 The CLI tests compare raw stderr and check that a view can still print its own stack trace.
+The Grid test view pauses the worker after the first chart write so the CLI tests can interrupt it before publication.
+The Lean and TLA+ CLI tests share a bounded process check because a killed process can remain visible until the OS reaps it.
 Restore these changes, the layout and the feature workflow after refreshing the upstream copy.
 Report problems with the skill upstream.
 

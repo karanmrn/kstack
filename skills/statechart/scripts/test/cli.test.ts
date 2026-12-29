@@ -9,6 +9,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { plainText } from "../backends/plain-text.ts";
 import { readMessages } from "../frontends/messages.ts";
+import { assertGone } from "./assert-gone.ts";
 import { drawn } from "./drawn.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -279,7 +280,9 @@ function startCommand(
   );
 }
 
-async function signalWhile<T extends { dir: string; reached: (parent: string) => boolean }>(
+type Phase = { dir: string } & ({ reached: () => boolean } | { chartWrite: AbortSignal });
+
+async function signalWhile<T extends Phase>(
   signal: NodeJS.Signals,
   setup: (fakes: string) => T & { java?: string },
 ) {
@@ -290,38 +293,30 @@ async function signalWhile<T extends { dir: string; reached: (parent: string) =>
   const child = startCommand(phase.dir, parent, { java: phase.java, tmpdir });
   let stderr = "";
   child.stderr.on("data", (chunk: Buffer) => (stderr += chunk));
-  const closed = once(child, "close");
-  const end = Date.now() + 60_000;
-  while (!phase.reached(parent))
-    assert.ok(Date.now() < end, "The command did not reach the phase.");
-  child.kill(signal);
-  const [status] = await closed;
-  assert.equal(stderr, `${signal} stopped the check, so the command wrote nothing.\n`);
-  assert.equal(status, 128 + os.constants.signals[signal]);
+  const options = "chartWrite" in phase ? { signal: phase.chartWrite } : {};
+  const closed = once(child, "close", options);
+  try {
+    if ("chartWrite" in phase) {
+      const ready = once(child.stdout, "data", options);
+      const [marker] = await Promise.race([ready, closed]);
+      assert.equal(marker?.toString(), "W", stderr || "The worker did not write the chart.");
+    } else {
+      const end = Date.now() + 60_000;
+      while (!phase.reached())
+        assert.ok(Date.now() < end, "The command did not reach the phase.");
+    }
+    assert.ok(child.kill(signal), "The command exited before signal delivery.");
+    const [status] = await closed;
+    assert.equal(stderr, `${signal} stopped the check, so the command wrote nothing.\n`);
+    assert.equal(status, 128 + os.constants.signals[signal]);
+  } catch (error) {
+    // The CLI's janitor reaps the detached worker even if the signal handler failed.
+    child.kill("SIGKILL");
+    throw error;
+  }
   assert.deepEqual(fs.readdirSync(parent), []);
   assert.deepEqual(fs.readdirSync(tmpdir), []);
   return phase;
-}
-
-async function assertGone(pid: number) {
-  for (let i = 0; ; i++) {
-    let code: string | undefined;
-    try {
-      process.kill(pid, 0);
-    } catch (error) {
-      code = (error as NodeJS.ErrnoException).code;
-      // macOS gives EPERM for a process group of only zombies, until they are reaped.
-      if (code !== "EPERM") {
-        assert.equal(code, "ESRCH");
-        return;
-      }
-    }
-    assert.ok(
-      i < 250,
-      `Process ${pid} ${code ? "exited, but it was not reaped" : "is still running"}.`,
-    );
-    await sleep(20);
-  }
 }
 
 async function assertEmpty(dir: string) {
@@ -480,19 +475,7 @@ for (const signal of ["SIGINT", "SIGTERM"] satisfies NodeJS.Signals[]) {
   test(
     `${signal} while the command writes its files stops it, and it writes nothing`,
     { timeout: 60_000 },
-    () =>
-      signalWhile(signal, () => ({
-        dir: gridCase(150),
-        reached: (parent) => {
-          for (const f of fs.readdirSync(parent, { recursive: true, encoding: "utf8" }))
-            if (
-              path.basename(f) === "chart.mmd" &&
-              fs.statSync(path.join(parent, f), { throwIfNoEntry: false })?.size
-            )
-              return true;
-          return false;
-        },
-      })),
+    (t) => signalWhile(signal, () => ({ dir: gridCase(150), chartWrite: t.signal })),
   );
 }
 

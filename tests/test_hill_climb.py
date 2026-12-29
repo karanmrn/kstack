@@ -8,14 +8,14 @@ SKILL = Path(__file__).resolve().parents[1] / "skills/hill-climb/SKILL.md"
 LAUNCH = SKILL.read_text().split("```bash\n", 1)[1].split("```", 1)[0]
 STUB = """#!/bin/sh
 case "$*" in
-    *claude-fable-5-2*|*claude-opus-5-5*)
+    *claude-fable-5-2*|*claude-opus-5-6*)
         case " $* " in
             *' --strict-mcp-config '*) ;;
             *) echo 'Missing --strict-mcp-config' >&2; exit 43 ;;
         esac ;;
 esac
 case "$*" in
-    *claude-opus-5-5*) if [ "$LIMITED" = yes ]; then
+    *claude-opus-5-6*) if [ "$LIMITED" = yes ]; then
         echo 'Allowance exhausted' >&2
         exit 42
     fi ;;
@@ -35,11 +35,11 @@ class ReviewLaunch(unittest.TestCase):
                     root = Path(folder)
                     (root / 'prompt.txt').write_text('Review')
                     stub = '''#!/bin/sh
-case "$*" in
+case " $* " in
   *gpt-6.2-sol*) name=sol ;;
   *gpt-6.3-astra*) name=astra ;;
   *claude-fable-5-2*) name=fable ;;
-  *claude-opus-5-5*) name=opus ;;
+  *' --model claude-opus-5-6 '*) name=opus ;;
   *) exit 90 ;;
 esac
 printf '%s\\n' "$name" > "$REVIEW_OUTPUT_DIR/$name.started"

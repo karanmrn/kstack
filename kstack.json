@@ -291,6 +291,11 @@
       "license": "MIT"
     },
     {
+      "name": "design-principles",
+      "source": "karanmrn/kstack",
+      "path": "skills/design-principles"
+    },
+    {
       "name": "diagnosing-bugs",
       "source": "mattpocock/skills",
       "path": "skills/engineering/diagnosing-bugs",
@@ -324,6 +329,11 @@
       "path": "skills/in-progress/ea",
       "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "license": "MIT"
+    },
+    {
+      "name": "empirical-research",
+      "source": "karanmrn/kstack",
+      "path": "skills/empirical-research"
     },
     {
       "name": "evidence-driven-testing",
@@ -867,6 +877,11 @@
       "path": "skills/principle-type-system-discipline",
       "commit": "a9eca6cadf8a4f78eae1e8979bee5570e3ed89fd",
       "license": "MIT"
+    },
+    {
+      "name": "project-goals",
+      "source": "karanmrn/kstack",
+      "path": "skills/project-goals"
     },
     {
       "name": "quota-axi",
@@ -1752,6 +1767,11 @@
       "diagnosing-bugs",
       "tdd",
       "flaky-test-investigation"
+    ],
+    "decide": [
+      "design-principles",
+      "project-goals",
+      "empirical-research"
     ],
     "delivery": [
       "full-stop",

@@ -6,6 +6,8 @@ For a skill, show what a fresh agent did on a real task and one negative case.
 Before inclusion, provide licence evidence and the results of a clean install.
 See the [trial results](docs/results.md) for examples of what a limited pass means.
 
+Run the [project verification checks](docs/verification.md) on the commit you intend to submit. Keep private votes and evaluation traces outside the checkout. Include the result and any missing evidence in the PR.
+
 ## Add or change a skill
 
 - **Original skill.** Copy the [skill template](docs/skill-template.md) into `skills/<name>/SKILL.md`.
@@ -62,3 +64,18 @@ Test executable code directly. For instructions, judge the agent's actions and o
 3. Open a pull request against `master`. Explain the problem and the change.
    Include the check results and the [evidence for the skill](docs/skill-template.md#pull-request-evidence).
    Remove secrets, private paths, and personal session data. Only the maintainer merges pull requests.
+
+## Replay a decision
+
+For the `decide` profile, give a fresh session one [case](tests/fixtures/decide/cases.json) at a time with its named skill.
+Ask for a yes or no answer to the question and a reason. Keep the [labels](tests/fixtures/decide/labels.json) out of its workspace.
+Record yes as `{"id":"d1","selected":true}` and no as `false` in an array of answers.
+Run `python3 scripts/score-routing.py tests/fixtures/decide/labels.json answers.json`.
+Check the reasons separately. A correct guess can hide an invented fact.
+These cases check explicit requests. Use unseen cases and a no-skill comparison before claiming an improvement.
+
+When testing a project principle, reserve some decisions before reading the history to draft it.
+Include accepted changes, rejected changes and exceptions. Give each session only the information available at decision time.
+Compare the advice with the owner's recorded decision and reason. Record misses and ties.
+Once you use a case to revise the principle, choose a fresh case for the next evaluation.
+Agreement measures judgement. It grants no new permissions.

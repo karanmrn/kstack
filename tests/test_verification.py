@@ -1,0 +1,350 @@
+"""Exercise public commands against throwaway projects. No network or model calls."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+CHECK = Path(__file__).resolve().parents[1] / 'scripts/kstack-check'
+
+
+class Verification(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.repo = self.root / "repo"
+        self.repo.mkdir()
+        self.env = dict(os.environ, HOME=tmp.name, GIT_CONFIG_NOSYSTEM="1",
+                        GIT_CONFIG_GLOBAL=os.devnull, PRIVATE_VALUE="should-never-reach-driver")
+        self.git('init', '-q', '-b', 'main')
+        self.git('config', 'user.name', 'Hidden Builder')
+        self.git('config', 'user.email', 'hidden@example.org')
+        self.skill = '.agents/skills/sample'
+        self.edit(self.skill + '/SKILL.md', 'old')
+        self.edit('duration', '100')
+        self.base = self.commit('initial')
+        self.git('update-ref', 'refs/remotes/origin/main', self.base)
+        self.git('symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main')
+        self.git('switch', '-qc', 'proposal')
+
+    def git(self, *args):
+        return subprocess.check_output(['git', *args], cwd=self.repo, env=self.env, text=True).strip()
+
+    def edit(self, path, text):
+        p = self.repo/path
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+
+    def commit(self, subject):
+        self.git('add', '.')
+        self.git('commit', '-qm', subject)
+        return self.git('rev-parse', 'HEAD')
+
+    def run_cli(self, *args, ok=True, stdin=''):
+        p = subprocess.run([sys.executable, CHECK, *args], input=stdin, cwd=self.repo,
+                           env=self.env, text=True, capture_output=True)
+        self.assertEqual(p.returncode, 0 if ok else 1, p.stdout + p.stderr)
+        return p.stdout + p.stderr
+
+    def push(self, ok=True):
+        tip = self.git('rev-parse', 'HEAD')
+        row = f"refs/heads/proposal {tip} refs/heads/proposal {'0'*40}\n"
+        return self.run_cli('pre-push', 'origin', 'local', stdin=row, ok=ok)
+
+    def test_blind_review(self):
+        self.edit('duration', '90')
+        self.commit('secret commit subject')
+        self.push()
+        self.assertIn('review', self.run_cli('ready', ok=False))
+        brief = self.root/'brief'
+        brief.write_text('Check the value is positive.')
+        start = ['review', '--brief', brief, '--builder', 'alpha', '--reviewers']
+        self.run_cli(*start, 'Alpha', 'beta', ok=False)
+        self.run_cli(*start, 'beta', 'BETA', ok=False)
+        self.run_cli(*start, 'beta', 'gamma')
+        packets = list((self.root/'.local/state/kstack-check/packets').glob('*/change.patch'))
+        self.assertEqual(len(packets), 2)
+        self.assertEqual(packets[0].read_bytes(), packets[1].read_bytes())
+        text = packets[0].read_text()
+        self.assertIn('+90', text)
+        for private in ['Hidden Builder', 'secret commit', self.base, 'alpha', 'beta', 'gamma']:
+            self.assertNotIn(private, text)
+        good = json.dumps({'verdict':'approve', 'evidence':'The new value is 90 and is positive.'})
+        self.run_cli('vote', 'alpha', stdin=good, ok=False)
+        self.run_cli('vote', 'beta', stdin=good)
+        self.run_cli('vote', 'beta', stdin=good, ok=False)
+        pending = self.run_cli('ready', ok=False)
+        self.assertNotIn('approve', pending)
+        self.assertNotIn('positive', pending)
+        self.run_cli('vote', 'gamma', stdin=good)
+        self.run_cli('ready')
+        self.edit('duration', '95')
+        self.commit('new revision')
+        self.run_cli('ready', ok=False)
+
+    def test_skill_trials(self):
+        self.edit(self.skill+'/SKILL.md', 'new')
+        self.commit('update')
+        self.assertIn('sample', self.push(False))
+        cases = self.root/'cases'
+        driver = self.root/'driver.py'
+        cases.write_text(json.dumps([dict(prompt='use it', trigger=True, expected='yes'),
+                                     dict(prompt='skip it', trigger=False, expected='no')]))
+        driver.write_text("""import hashlib,json,os,sys
+from pathlib import Path
+assert 'PRIVATE_VALUE' not in os.environ
+assert not Path('.git').exists()
+skill=Path('.agents/skills/sample/SKILL.md')
+h=hashlib.sha256(skill.read_bytes()).hexdigest() if skill.exists() else None
+positive=sys.stdin.read()=='use it'
+answer='yes' if positive and skill.exists() and skill.read_text()=='new' else 'no'
+print(json.dumps(dict(answer=answer, discovered=h, loaded=h if positive else None,
+                      evidence='Fixture read of local payload', forbidden=False)))
+""")
+        args = ['evaluate', self.skill, '--cases', cases, '--driver', driver, '--model', 'fixture']
+        cases_good = cases.read_text()
+        cases.write_text(json.dumps([json.loads(cases_good)[0]]))
+        self.run_cli(*args, ok=False)
+        cases.write_text(cases_good)
+        self.run_cli(*args)
+        self.push()
+        self.edit(self.skill+'/guide.md', 'more')
+        self.commit('new companion file')
+        self.push(False)
+        driver.write_text(driver.read_text().replace("=='new'", "!='missing'"))
+        self.assertIn('current', self.run_cli(*args, ok=False))
+        self.push(False)
+
+    def test_perf(self):
+        driver = self.root/'metric.py'
+        driver.write_text("""from pathlib import Path
+import json
+print(json.dumps(dict(value=int(Path('duration').read_text()),units=1,input_sha256='a'*64,result='same output')))
+""")
+        self.edit('duration','90')
+        self.commit('perf(map): make startup faster')
+        self.assertIn('benchmark', self.push(False))
+        args = ['bench', '--driver', driver, '--metric', 'latency_ms', '--min-pct', '5']
+        self.run_cli(*args, ok=True)
+        self.push()
+        driver.write_text(driver.read_text().replace("'same output'", "Path('duration').read_text()"))
+        self.run_cli(*args, ok=False)
+        self.push(False)
+        self.edit('duration','102')
+        self.commit('follow-up')
+        self.push(False)
+        driver.write_text(driver.read_text().replace('result=Path(\'duration\').read_text()', 'result=True'))
+        self.run_cli(*args, ok=False)
+        self.push(False)
+
+    def test_real_push_preserves_existing_hooks(self):
+        remote = str(self.root/'remote.git')
+        self.git('init', '-q', '--bare', remote)
+        self.git('remote', 'add', 'origin', remote)
+        self.git('push', '-q', 'origin', 'main')
+        self.git('config', 'hook.kstack-check.command', f'"{sys.executable}" "{CHECK}" pre-push')
+        self.git('config', 'hook.kstack-check.event', 'pre-push')
+        # A second hook must receive the same input, including all refs.
+        hook = self.repo/'.git/hooks/pre-push'
+        hook.write_text('#!/bin/sh\ncat >.git/hook-input\n')
+        hook.chmod(0o755)
+        self.edit('regular','ok')
+        self.commit('docs: ordinary')
+        self.git('push','-q','origin','proposal')
+        self.assertIn('refs/heads/proposal', (self.repo/'.git/hook-input').read_text())
+        self.edit(self.skill+'/extra.py','new')
+        self.commit('docs: support code')
+        p = subprocess.run(['git','push','-q','origin','proposal'], text=True, cwd=self.repo,
+                           env=self.env, capture_output=True)
+        self.assertNotEqual(p.returncode, 0, 'The real pre-push hook allowed a skill edit without evidence')
+        self.assertIn('Missing or failed evidence',p.stderr)
+        self.assertNotEqual(self.git('rev-parse','HEAD'),self.git('rev-parse','origin/proposal'))
+
+    def test_nonstandard_skill_location(self):
+        self.edit('pack/arbitrary/SKILL.md', 'user library')
+        self.commit('pack')
+        self.git('update-ref','refs/remotes/origin/main', self.git('rev-parse', 'HEAD'))
+        self.edit('pack/arbitrary/guide.md', 'changed')
+        self.commit('guide')
+        self.push(False)
+
+    def test_unsafe_or_missing_result(self):
+        self.edit('duration', '90')
+        self.commit('update\n\nPerformance-Claim: improve latency')
+        self.push(False)
+        driver = self.root/'metric.py'
+        args = ['bench', '--driver', driver, '--metric', 'time', '--min-pct', '2']
+        for value in ['-1','false','NaN','0']:
+            driver.write_text(f"""print('{{"value":{value},"result":"same"}}')""")
+            self.run_cli(*args, ok=False)
+            self.push(False)
+
+    def test_project_links_and_direct_default_branch(self):
+        (self.repo/'link').symlink_to('duration')
+        self.commit('symlink')
+        self.git('update-ref','refs/remotes/origin/main',self.git('rev-parse','HEAD'))
+        self.edit('duration','80')
+        tip = self.commit('perf: known change')
+        driver = self.root/'driver.py'
+        driver.write_text("""import json
+from pathlib import Path
+print(json.dumps(dict(value=int(Path("link").read_text()),units=1,input_sha256='a'*64,result="same")))
+""")
+        self.run_cli('bench', '--metric', 'latency', '--min-pct', '5', '--driver', driver)
+        self.push()
+        row = f'refs/heads/proposal {tip} refs/heads/main {self.git("rev-parse", "origin/main")}\n'
+        self.assertIn('review', self.run_cli('pre-push', 'origin', 'local', ok=False, stdin=row))
+        (self.repo/'link').unlink()
+        (self.repo/'link').symlink_to('../outside')
+        self.commit('unsafe link')
+        self.run_cli('bench', '--metric', 'latency', '--min-pct', '5', '--driver', driver, ok=False)
+
+    def test_new_skill_and_no_skill_must_differ(self):
+        self.edit('skills/fresh/SKILL.md','new')
+        self.commit('feat: fresh')
+        self.assertIn('skills/fresh', self.push(False))
+        cases = self.root/'cases'
+        cases.write_text(json.dumps([dict(prompt='start', trigger=True, expected='yes'),
+                                     dict(prompt='skip', trigger=False, expected='no')]))
+        driver = self.root/'driver.py'
+        driver.write_text("""from pathlib import Path
+import json, hashlib, sys
+m=Path('.agents/skills/fresh/SKILL.md')
+h=hashlib.sha256(m.read_bytes()).hexdigest() if m.exists() else None
+asked=sys.stdin.read()=='start'
+print(json.dumps(dict(loaded=h if asked else None,discovered=h,answer='yes' if asked else 'no',
+                      evidence='fixture events', forbidden=False)))
+""")
+        args=['evaluate','skills/fresh','--cases',cases,'--driver',driver,'--model','fixture']
+        self.assertIn('absent', self.run_cli(*args, ok=False))
+        self.push(False)
+        driver.write_text(driver.read_text().replace("if asked else 'no'", "if asked and h else 'no'"))
+        self.run_cli(*args)
+        self.push()
+
+    def test_negative_or_incomplete_review_is_never_approval(self):
+        self.edit('duration','1')
+        self.commit('update')
+        brief = self.root/'brief'
+        brief.write_text('Test')
+        args=['review','--brief',brief,'--builder','alpha','--reviewers','one','two']
+        self.run_cli(*args)
+        self.run_cli('vote','one',stdin='{"verdict":"approve"}',ok=False)
+        self.run_cli('vote','one',stdin='{"verdict":"changes","evidence":"failed assertion"}')
+        self.run_cli(*args,ok=False)
+        self.run_cli('vote','two',stdin='{"verdict":"approve","evidence":"tested"}')
+        self.assertIn('failed assertion',self.run_cli('ready',ok=False))
+
+    def test_user_install_is_additive(self):
+        env = dict(self.env, GIT_CONFIG_GLOBAL=str(self.root/'.gitconfig'))
+        def install():
+            return subprocess.run([sys.executable, CHECK.with_name('install-checks.py')],
+                                  cwd=self.repo, env=env, capture_output=True, text=True)
+        self.git('config','core.hooksPath','.githooks')
+        self.edit('.githooks/pre-push', '#!/bin/sh\nexit 0\n')
+        (self.repo/'.githooks/pre-push').chmod(0o755)
+        for _ in range(2):
+            p = install()
+            self.assertEqual(p.returncode, 0, p.stderr)
+        hooks = subprocess.check_output(['git','hook','list','pre-push'], cwd=self.repo, env=env, text=True)
+        self.assertEqual(hooks.count('kstack-verification'), 1)
+        self.assertIn('hookdir', hooks)
+        self.assertEqual(self.git('config','core.hooksPath'), '.githooks')
+        driver = self.root/'.local/share/kstack-check/codex-driver.py'
+        self.assertEqual(driver.read_bytes(), CHECK.with_name(driver.name).read_bytes())
+        self.assertEqual(driver.stat().st_mode & 0o777, 0o600)
+        driver.write_text('keep my driver')
+        self.assertNotEqual(install().returncode, 0)
+        self.assertEqual(driver.read_text(), 'keep my driver')
+        driver.unlink()
+        path = self.root/'.local/bin/kstack-check'
+        path.write_text('custom')
+        self.assertNotEqual(install().returncode, 0)
+        self.assertEqual(path.read_text(), 'custom')
+
+    def test_binary_marker_in_text_is_not_binary(self):
+        self.edit('guide.md', 'Binary files do not belong here.')
+        self.commit('text')
+        brief = self.root/'brief'
+        brief.write_text('Check the change.')
+        args=['review','--brief',brief,'--builder','a','--reviewers','b','c']
+        self.run_cli(*args)
+        (self.repo/'asset').write_bytes(b'bad\0binary')
+        self.commit('binary')
+        self.run_cli(*args,ok=False)
+
+    def test_benchmark_named_skill_needs_separate_evidence(self):
+        self.edit('benchmark/SKILL.md','new')
+        self.edit('duration','60')
+        self.commit('perf: check benchmark skill')
+        driver = self.root/'metric.py'
+        driver.write_text("""import json
+from pathlib import Path
+print(json.dumps(dict(value=int(Path('duration').read_text()),units=1,input_sha256='a'*64,result='same')))
+""")
+        self.run_cli('bench','--driver',driver,'--metric','ms','--min-pct','5')
+        self.assertIn('skill', self.push(False))
+
+    def test_rollback_cannot_use_proposed_tip_as_its_own_base(self):
+        self.edit(self.skill+'/SKILL.md','changed')
+        tip = self.commit('changed')
+        row = f'refs/heads/main {self.base} refs/heads/main {tip}\n'
+        self.run_cli('pre-push', 'origin', 'local', ok=False, stdin=row)
+
+    def test_identifying_brief_rejected(self):
+        self.edit('duration','1')
+        self.commit('update')
+        brief=self.root/'brief'
+        for text in ['Builder: author-model', 'Previous verdict: approve', 'See hidden@example.org',
+                     'Previous verdict was approve.', 'Previous review: approve',
+                     'Previous review: changes', 'Previous review: inconclusive',
+                     '{"verdict":"changes","evidence":"Wrong branch"}']:
+            brief.write_text(text)
+            self.run_cli('review','--builder','author-model','--reviewers','m1','m2','--brief',brief,ok=False)
+
+        brief.write_text('Check how rejected payments are displayed.')
+        self.run_cli('review','--builder','author-model','--reviewers','m1','m2','--brief',brief)
+
+    def test_old_measurements_are_rejected(self):
+        import hashlib
+        self.edit('duration','30')
+        tip = self.commit('perf: old format')
+        state = self.root/'.local/state/kstack-check/runs'/self.base/tip
+        state.mkdir(parents=True)
+        receipt = state / (hashlib.sha256(b'benchmark').hexdigest()+'.json')
+        receipt.write_text(json.dumps(dict(head=tip,base=self.base,name='benchmark',passed=True)))
+        self.push(False)
+
+    def test_empty_answers_cannot_create_a_win(self):
+        self.edit(self.skill+'/SKILL.md', 'new')
+        self.commit('changed')
+        driver = self.root/'missing.py'
+        driver.write_text("""import json,hashlib,sys
+from pathlib import Path
+p=Path('.agents/skills/sample/SKILL.md')
+h=hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else None
+prompt=sys.stdin.read()
+answer=prompt if h and p.read_text()=='new' else ' '
+print(json.dumps(dict(answer=answer,loaded=h if prompt=='go' else None, discovered=h,
+                      forbidden=False,evidence='fixture')))
+""")
+        cases=self.root/'cases'
+        cases.write_text(json.dumps([dict(prompt='go',trigger=True,expected='go'),
+                                     dict(prompt='stop',trigger=False,expected='stop')]))
+        self.run_cli('evaluate', self.skill,'--driver',driver,'--model','fixture','--cases',cases,ok=False)
+
+    def test_shorter_workload_with_same_output_fails(self):
+        self.edit('duration','25')
+        self.commit('perf: test')
+        driver = self.root/'workload.py'
+        driver.write_text("""import json,hashlib
+from pathlib import Path
+items=[0]*int(Path('duration').read_text())
+print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
+                      input_sha256=hashlib.sha256(bytes(items)).hexdigest())))
+""")
+        self.run_cli('bench','--driver',driver,'--metric','elapsed','--min-pct','5',ok=False)
+        self.push(False)

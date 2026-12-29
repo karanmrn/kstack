@@ -9,6 +9,8 @@ kstack is a curated pack of agent skills. This file tells a person or an agent h
 - `CATALOG.md` and the skill table in `README.md` are generated. Change them only with `python3 scripts/kstack.py render`.
 - `scripts/kstack.py sync` updates vendored skills from upstream every day and opens one `kstack-sync/` pull request.
 
+Use [project verification](docs/verification.md) for independent reviews, every changed skill directory and performance claims. Run `kstack-check ready` on the final commit before recommending a merge. A feature branch can be shared for review first.
+
 ## Make a change
 
 1. Branch from `master`. One problem goes in one pull request.
