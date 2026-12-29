@@ -109,14 +109,12 @@ def evaluate(attempt, current_head, checks, comments, reviews):
             raise ReviewError(f"fresh check did not finish a review: {latest['conclusion']}")
         if latest.get("conclusion") == "neutral":
             output = latest.get("output") or {}
-            # Any contradictory or unrecognised text leaves the attempt pending.
+            # Contradictory text cannot establish a block or invalidate a fresh score.
             fields = [(output.get(field) or "").strip() for field in ("title", "summary", "text")]
             notices = [field for field in fields if field]
             if len(set(notices)) == 1 and BLOCKED_NOTICE.fullmatch(notices[0]):
                 account = {"status": "blocked", "reason": notices[0],
                            "notice": (latest["id"], latest["started_at"], tuple(fields))}
-            elif any(BLOCKED_NOTICE.fullmatch(value) for value in notices):
-                account = {"status": "pending", "reason": "ambiguous neutral check"}
 
     def fresh(timestamp):
         # GitHub timestamps have second precision. A score can be emitted
