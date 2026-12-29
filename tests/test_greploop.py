@@ -33,12 +33,12 @@ class FakeGitHub(review.GitHub):
 
 
 class Greploop(unittest.TestCase):
-    def wait(self, reactions, checks=()):
+    def wait(self, reactions, checks=(), timeout=240):
         client = FakeGitHub(reactions, checks)
         attempt = dict(status='triggered', head='abc', repo='a/b', pr=1, trigger_id=10,
                        triggered_at='2026-01-02T00:00:00Z', bots=['configured[bot]'],
                        checks=list(checks), comments=[], reviews=[])
-        review.wait_for_review(client, attempt, 240, 30, lambda: client.seconds, client.advance)
+        review.wait_for_review(client, attempt, timeout, 30, lambda: client.seconds, client.advance)
 
     def test_only_configured_reactions_count(self):
         with self.assertRaises(review.NoResponse):
@@ -98,7 +98,7 @@ class Greploop(unittest.TestCase):
         client.snapshot = snapshot
         with self.assertRaisesRegex(review.ReviewError, 'account notice unconfirmed: run a single wait with --timeout 600') as timeout:
             review.wait_for_review(client, attempt, 30, 30, lambda: client.seconds, client.advance)
-        self.assertEqual(timeout.exception.status, 'error')
+        self.assertEqual(timeout.exception.status, 'incomplete')
         client.seconds = 0
         with self.assertRaises(review.ReviewBlocked):
             review.wait_for_review(client, attempt, 240, 30, lambda: client.seconds, client.advance)
@@ -148,3 +148,8 @@ class Greploop(unittest.TestCase):
         self.assertFalse(answered('other'))
         self.assertFalse(answered(None))
         self.assertTrue(answered('abc'))
+
+    def test_short_silence_is_incomplete(self):
+        with self.assertRaises(review.ReviewError) as early:
+            self.wait([], timeout=30)
+        self.assertEqual(early.exception.status, 'incomplete')

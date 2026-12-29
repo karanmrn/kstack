@@ -46,7 +46,7 @@ large-PR reviews that update a summary without creating a check run.
 | `blocked` | Greptile said it will not review, for example no credits | stop waiting, get another reviewer |
 | `no_response` | Greptile did not notice the trigger, often because it is out of credits | stop waiting, get another reviewer |
 | `error`, "review timed out" | Greptile noticed the trigger but no review is running | wait once more, then treat Greptile as unable to review |
-| `error`, "account notice unconfirmed" | the observation window ended too soon | use one uninterrupted wait with `--timeout 600` |
+| `incomplete` | the observation window or reaction evidence is incomplete | check access and the trigger, then resume the same attempt with `--timeout 600` |
 | `error`, anything else | see the message | fix the cause |
 
 Each wait is read-only. Short waits do not accumulate. A block requires the same

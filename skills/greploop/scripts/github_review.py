@@ -38,6 +38,11 @@ class NoResponse(ReviewBlocked):
     status = "no_response"
 
 
+class Incomplete(ReviewError):
+    """The available evidence does not establish a response or silence."""
+    status = "incomplete"
+
+
 class StillReviewing(ReviewError):
     """The time limit passed while a review was still running. The attempt is still good."""
     status = "still_reviewing"
@@ -277,7 +282,7 @@ def wait_for_review(github, attempt, timeout, interval, clock=time.monotonic, sl
     deadline = started + timeout
     blocked_since = None
     blocked_notice = None
-    alive = "trigger_id" not in attempt
+    alive = False
     while True:
         head = github.head(attempt["repo"], attempt["pr"])
         if head != attempt["head"]:
@@ -287,11 +292,11 @@ def wait_for_review(github, attempt, timeout, interval, clock=time.monotonic, sl
         if result["status"] == "review_ready":
             return result
         alive = alive or answered(attempt, snapshot)
-        if not alive and clock() - started >= SILENCE_SECONDS:
+        if not alive and "trigger_id" in attempt and clock() - started >= SILENCE_SECONDS:
             try:
                 alive = github.reacted(attempt["repo"], attempt["trigger_id"], attempt["bots"])
             except (ReviewError, subprocess.TimeoutExpired):
-                alive = True  # a failed lookup says nothing about Greptile
+                raise Incomplete("Could not verify reactions. Check access and resume this attempt.")
             if not alive:
                 raise NoResponse(
                     f"Greptile has not reacted to the trigger after {SILENCE_SECONDS // 60} minutes, and it normally does within seconds. "
@@ -307,7 +312,9 @@ def wait_for_review(github, attempt, timeout, interval, clock=time.monotonic, sl
             if result["reason"] == "fresh check is still running":
                 raise StillReviewing(f"Greptile is still reviewing after {timeout}s. Run the same wait command again; this attempt is still valid.")
             if result["status"] == "blocked":
-                raise ReviewError("account notice unconfirmed: run a single wait with --timeout 600 to observe it for 60 seconds")
+                raise Incomplete("account notice unconfirmed: run a single wait with --timeout 600 to observe it for 60 seconds")
+            if not alive:
+                raise Incomplete("Acknowledgement unconfirmed. Check the trigger and allow one full 180-second wait.")
             raise ReviewError(f"review timed out: {result['reason']}")
         sleep(min(interval, remaining))
 
