@@ -88,14 +88,47 @@ reads, and report the actual output. Keep the answer key away from the model.
 kstack-check evaluate skills/example --cases ../cases.json --model model-version --driver ../observe.py
 ```
 
-The case file is a JSON array. A small example follows.
+### Use the installed Codex driver
+
+The installer also copies a driver to `~/.local/share/kstack-check/codex-driver.py`.
+Install Codex at `~/.local/bin/codex` and sign in with ChatGPT. The driver
+uses the account's file login. It requires a Codex app-server that confirms
+`isolatedDynamicTools`. Version 0.180.0 supports this mode on macOS.
+
+Only start a run when you can share the prompts and skill text with the
+selected model. Each case uses two turns per version, including the empty
+project. Each turn starts a fresh session and uses the account's allowance.
+The Git hook never starts a model.
+
+Save the cases as a JSON array outside the checkout. Use `$name` to request
+the skill. Include unrelated tasks. Keep the answer key out of the prompts.
 
 ```json
 [
-  {"prompt":"Use example to classify an empty order.","trigger":true,"expected":"incomplete"},
-  {"prompt":"What is two plus three?","trigger":false,"expected":"5"}
+  {"prompt":"Use $example to classify an empty order. Return the label alone.","trigger":true,"expected":"incomplete"},
+  {"prompt":"What is two plus three? Return only the number.","trigger":false,"expected":"5"}
 ]
 ```
+
+```sh
+kstack-check evaluate skills/example --cases ../cases.json --model gpt-6.3-astra \
+  --driver "$HOME/.local/share/kstack-check/codex-driver.py"
+```
+
+The driver verifies the project copy with `skills/list`. It starts the model
+in a separate empty workspace with no inherited instructions or built-in
+tools. The model can request the listed skill through one tool. A read
+counts only after the server confirms delivery of the exact file contents.
+The empty project offers no skill. This measures explicit use of `SKILL.md`.
+For automatic routing, companion files, scripts or other tools, use a driver
+that observes those actions on the target host.
+
+Keep the traces in `~/.local/state/kstack-check/traces/` private. They contain
+prompts, answers, model settings and read evidence. Inspect the latest trace
+if a run fails. To remove this driver, delete its installed copy. The hook
+and other drivers continue to work.
+
+### Supply another driver
 
 The driver runs as isolated Python with the project directory as its working
 directory. Read one prompt from standard input. Read the requested model

@@ -43,15 +43,19 @@ def install():
     if any(char.isspace() for char in python):
         raise SystemExit('Choose a Python interpreter path without spaces.')
     data = b'#!'+os.fsencode(python)+b'\n'+SOURCE.read_bytes().split(b'\n', 1)[1]
-    if TARGET.is_symlink() or (TARGET.exists() and TARGET.read_bytes() != data):
-        raise SystemExit('Preserve your existing kstack-check outside the bin directory before updating.')
-    TARGET.parent.mkdir(parents=True, exist_ok=True)
-    if not TARGET.exists():
-        with tempfile.NamedTemporaryFile(dir=TARGET.parent) as f:
-            f.write(data)
-            f.flush()
-            os.chmod(f.name, 0o700)
-            os.link(f.name, TARGET)
+    driver = Path.home()/'.local/share/kstack-check/codex-driver.py'
+    files = [(TARGET, data, 0o700), (driver, SOURCE.with_name(driver.name).read_bytes(), 0o600)]
+    for path, content, mode in files:
+        if path.is_symlink() or (path.exists() and path.read_bytes() != content):
+            raise SystemExit(f'Preserve your existing {path} outside the install directory before updating.')
+    for path, content, mode in files:
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if not path.exists():
+            with tempfile.NamedTemporaryFile(dir=path.parent) as f:
+                f.write(content)
+                f.flush()
+                os.chmod(f.name, mode)
+                os.link(f.name, path)
     subprocess.run([TARGET, '--help'], stdout=subprocess.DEVNULL, check=True)
     for key, value in settings.items():
         if not setting(key):

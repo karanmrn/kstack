@@ -1,0 +1,82 @@
+"""Replay the app-server protocol without an account, network or model."""
+import hashlib
+import io
+import json
+from pathlib import Path
+import runpy
+from types import SimpleNamespace
+import tempfile
+import unittest
+
+driver = runpy.run_path(str(Path(__file__).resolve().parents[1]/'scripts/codex-driver.py'))
+
+
+class CodexDriver(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.work = Path(temp.name).resolve()
+        self.skill = self.work/'.agents/skills/sample/SKILL.md'
+        self.skill.parent.mkdir(parents=True)
+        self.skill.write_bytes(b'private instructions')
+        self.sha = hashlib.sha256(self.skill.read_bytes()).hexdigest()
+        self.entry = dict(name='sample', path=str(self.skill), enabled=True, scope='repo')
+        self.start = dict(isolatedDynamicTools=True, instructionSources=[], model='test',
+                          modelProvider='openai', approvalPolicy='never',
+                          thread=dict(ephemeral=True, id='thread'),
+                          sandbox=dict(type='readOnly', networkAccess=False))
+        self.request = dict(id=17, method='item/tool/call',
+                            params=dict(threadId='thread', turnId='turn', callId='call',
+                                        tool='read_skill', arguments={}))
+        self.read = dict(type='dynamicToolCall', id='call', tool='read_skill', status='completed',
+                         success=True, contentItems=[dict(type='inputText', text='private instructions')])
+        self.trace = {}
+
+    def item(self, data):
+        return dict(method='item/completed', params=dict(threadId='thread', turnId='turn', item=data))
+
+    def replay(self, *events):
+        replies = [
+            dict(id=1, result=dict(userAgent='test')),
+            dict(id=2, result=dict(data=[dict(cwd=str(self.work), errors=[], skills=[self.entry])])),
+            dict(id=3, result=self.start),
+            dict(id=4, result=dict(turn=dict(id='turn'))),
+            *events,
+            self.item(dict(type='agentMessage', text='ok', phase='final_answer')),
+            dict(method='turn/completed', params=dict(threadId='thread', turn=dict(id='turn', status='completed')))
+        ]
+        self.sent = io.StringIO()
+        proc = SimpleNamespace(stdin=self.sent, stdout=io.StringIO(''.join(json.dumps(x)+'\n' for x in replies)))
+        return driver['trial'](driver['Server'](proc), self.work, self.work/'empty', 'test', 'prompt', self.trace)
+
+    def test_answer_does_not_prove_a_read(self):
+        result = self.replay()
+        self.assertEqual(result['discovered'], self.sha)
+        self.assertIsNone(result['loaded'])
+        self.assertNotIn('private instructions', self.sent.getvalue())
+        self.assertEqual(self.replay(self.request, self.item(self.read))['loaded'], self.sha)
+        self.assertIn('private instructions', self.sent.getvalue())
+
+    def test_unauthorised_source_or_session_aborts_before_prompt(self):
+        for field, value in [('isolatedDynamicTools', False), ('model', 'other'), ('instructionSources', ['local'])]:
+            with self.subTest(field=field):
+                previous = self.start[field]
+                self.start[field] = value
+                with self.assertRaises(ValueError):
+                    self.replay()
+                self.assertNotIn('turn/start', self.sent.getvalue())
+                self.start[field] = previous
+        self.entry['path'] = str(self.work/'other.md')
+        with self.assertRaises(ValueError):
+            self.replay()
+
+    def test_unverified_or_forbidden_actions_abort(self):
+        with self.assertRaises(ValueError):
+            self.replay(self.request)
+        self.read['contentItems'][0]['text'] = 'wrong'
+        with self.assertRaises(ValueError):
+            self.replay(self.request, self.item(self.read))
+        with self.assertRaises(ValueError):
+            self.replay(self.item(dict(type='commandExecution')))
+        with self.assertRaises(ValueError):
+            self.replay(dict(method='model/rerouted', params={}))

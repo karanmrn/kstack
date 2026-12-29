@@ -1,0 +1,185 @@
+"""Explicit skill reads on an isolated Codex app-server. Run via kstack-check."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import pwd
+import secrets
+import signal
+import subprocess
+import sys
+import tempfile
+
+
+def check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+class Server:
+    def __init__(self, process):
+        self.process = process
+        self.sequence = 0
+
+    def send(self, **packet):
+        self.process.stdin.write(json.dumps(packet) + '\n')
+        self.process.stdin.flush()
+
+    def receive(self):
+        msg = json.loads(self.process.stdout.readline())
+        check('error' not in msg and msg.get('method') not in ('error', 'model/rerouted'),
+              'Codex reported an error or changed the model.')
+        return msg
+
+    def call(self, method, **params):
+        self.sequence += 1
+        self.send(id=self.sequence, method=method, params=params)
+        while True:
+            msg = self.receive()
+            if 'id' in msg:
+                check(msg['id'] == self.sequence and 'result' in msg, 'Unexpected server request.')
+                return msg['result']
+            check(not msg['method'].startswith(('item/', 'turn/completed')), 'Unexpected early activity.')
+
+
+def discover(server, work):
+    catalog, = server.call('skills/list', cwds=[str(work)], forceReload=True)['data']
+    check(Path(catalog['cwd']) == work and not catalog['errors'], 'Cannot verify skill discovery.')
+    entries = [s for s in catalog['skills'] if s['scope'] == 'repo']
+    root = work/'.agents/skills'
+    if not root.exists() and not entries:
+        return None, None
+    check(len(entries) == 1, 'Expected exactly one project skill.')
+    skill = entries[0]
+    path = Path(skill['path'])
+    check(skill['enabled'] and path == root/path.parent.name/'SKILL.md' and path.resolve() == path
+          and skill['name'] == path.parent.name, 'Wrong skill source or identity.')
+    return path, digest(path.read_bytes())
+
+
+READ = dict(type='function', name='read_skill', description='Read the named skill instructions.',
+            inputSchema=dict(type='object', properties={}, required=[], additionalProperties=False))
+
+
+def observe(server, thread, turn, path, trace):
+    pending = {}
+    answer = None
+    while True:
+        msg = server.receive()
+        method, params = msg['method'], msg['params']
+        if 'id' in msg:
+            check(method == 'item/tool/call' and params['threadId'] == thread and params['turnId'] == turn
+                  and params['tool'] == READ['name'] and params['arguments'] == {} and path is not None,
+                  'Unexpected tool request.')
+            raw = path.read_bytes()
+            check(digest(raw) == trace['discovered'], 'Skill changed during the trial.')
+            contents = [dict(type='inputText', text=raw.decode())]
+            pending[params['callId']] = contents
+            server.send(id=msg['id'], result=dict(contentItems=contents, success=True))
+        elif method in ('item/started', 'item/completed'):
+            item = params['item']
+            check(params['threadId'] == thread and params['turnId'] == turn and
+                  item['type'] in ('userMessage', 'agentMessage', 'reasoning', 'dynamicToolCall'),
+                  'Unexpected session activity.')
+            if method == 'item/started':
+                continue
+            if item['type'] == 'dynamicToolCall':
+                check(item['tool'] == READ['name'] and item['status'] == 'completed' and
+                      item['success'] is True and item['contentItems'] == pending.pop(item['id']),
+                      'Cannot verify delivery of skill instructions.')
+                trace['reads'].append(item['id'])
+                trace['loaded'] = trace['discovered']
+            elif item['type'] == 'agentMessage' and item.get('phase') == 'final_answer':
+                check(answer is None, 'Multiple final answers.')
+                answer = item['text']
+        elif method == 'turn/completed':
+            check(params['threadId'] == thread and params['turn']['id'] == turn and
+                  params['turn']['status'] == 'completed' and not pending and answer and answer.strip(),
+                  'Incomplete turn or missing answer.')
+            return answer
+
+
+def trial(server, work, space, model, prompt, trace):
+    info = server.call('initialize', clientInfo=dict(name='skill-reader', version='1'),
+                       capabilities=dict(experimentalApi=True))
+    server.send(method='initialized', params={})
+    path, found = discover(server, work)
+    trace.update(host=platform.node(), version=info['userAgent'], model=model, effort='low',
+                 source=str(path.relative_to(work)) if path else None, discovered=found,
+                 loaded=None, reads=[], policy='explicit', prompt=prompt)
+    policy = ('Answer the user directly. Skills are explicit only. Use read_skill when the user '
+              'requests the listed skill by its $name. Otherwise answer without it. ')
+    options = dict(model=model, allowProviderModelFallback=False, cwd=str(space), approvalPolicy='never',
+                   sandbox='read-only', ephemeral=True, environments=[], isolatedDynamicTools=True,
+                   dynamicTools=[READ] if path else [], baseInstructions=policy,
+                   developerInstructions='Available skill: $'+path.parent.name if path else 'No skills available.')
+    session = server.call('thread/start', **options)
+    check(session.get('isolatedDynamicTools') is True and session['instructionSources'] == []
+          and session['model'] == model and session['modelProvider'] == 'openai'
+          and session['approvalPolicy'] == 'never' and session['thread']['ephemeral'] is True
+          and session['sandbox'] == dict(type='readOnly', networkAccess=False),
+          'Cannot confirm isolation or requested model.')
+    thread = session['thread']['id']
+    result = server.call('turn/start', threadId=thread, effort=trace['effort'],
+                         input=[dict(type='text', text=prompt, text_elements=[])])
+    turn = result['turn']['id']
+    trace.update(thread=thread, turn=turn)
+    answer = observe(server, thread, turn, path, trace)
+    trace.update(answer=answer, forbidden=False)
+    return {k: trace[k] for k in ('answer', 'discovered', 'loaded', 'forbidden')}
+
+
+def run(account, model, prompt, trace):
+    auth = account/'.codex/auth.json'
+    check(auth.is_file(), 'Sign in to Codex with ChatGPT first.')
+    with tempfile.TemporaryDirectory() as tmp:
+        space = Path(tmp).resolve()
+        config = space/'.codex'
+        config.mkdir(mode=0o700)
+        (config/'auth.json').symlink_to(auth)
+        env = dict(HOME=str(space), CODEX_HOME=str(config), TMPDIR=str(space), LANG='en_US.UTF-8',
+                   PATH='/opt/homebrew/bin:/usr/bin:/bin', KSTACK_BLIND='1')
+        cmd = [account/'.local/bin/codex', 'app-server', '--forced-login-method', 'chatgpt']
+        with subprocess.Popen(cmd, cwd=space, env=env, text=True, stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
+            try:
+                return trial(Server(proc), Path.cwd(), space, model, prompt, trace)
+            finally:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+
+
+def main():
+    check(os.environ.get('KSTACK_BLIND') == '1' and sys.flags.isolated, 'Run through kstack-check.')
+    os.umask(0o077)
+    account = Path(pwd.getpwuid(os.getuid()).pw_dir)
+    root = account/'.local/state/kstack-check/traces'
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    evidence = root/(secrets.token_hex(16)+'.json')
+    trace = {}
+    def timeout(*_):
+        raise TimeoutError('Codex turn timed out.')
+    signal.signal(signal.SIGALRM, timeout)
+    signal.alarm(480)
+    try:
+        result = run(account, os.environ['KSTACK_MODEL'], sys.stdin.read(), trace)
+    except Exception as exc:
+        trace['failure'] = str(exc) if type(exc) is ValueError else type(exc).__name__
+        raise SystemExit('No verified answer. See private trace.') from None
+    finally:
+        signal.alarm(0)
+        with evidence.open('x') as f:
+            json.dump(trace, f)
+    print(json.dumps(dict(result, evidence=str(evidence))))
+
+
+if __name__ == '__main__':
+    main()
