@@ -115,7 +115,7 @@ def evaluate(attempt, current_head, checks, comments, reviews):
     old_reviews = {str(item["id"]): item for item in attempt["reviews"]}
     fresh_reviews = [
         item for item in reviews
-        if item.get("user", {}).get("login") in bots
+        if (item.get("user") or {}).get("login") in bots
         and item.get("commit_id") == current_head
         and (item.get("submitted_at") or "") > triggered
         and item != old_reviews.get(str(item["id"]))
@@ -128,7 +128,7 @@ def evaluate(attempt, current_head, checks, comments, reviews):
     skipped_notice = False
     old_comments = {str(item["id"]): item for item in attempt["comments"]}
     for comment in comments:
-        if comment.get("user", {}).get("login") not in bots:
+        if (comment.get("user") or {}).get("login") not in bots:
             continue
         if (comment.get("updated_at") or "") <= triggered:
             continue
@@ -152,7 +152,8 @@ def evaluate(attempt, current_head, checks, comments, reviews):
         if skipped_notice and attempt.get("trigger") == "@greptile":
             raise ReviewError("Greptile skipped the review: too many files changed; start a new attempt with --trigger @greptile-apps")
         if blocked:
-            return {"status": "blocked", "reason": blocked}
+            return {"status": "blocked", "reason": blocked,
+                    "notice": (latest["id"], latest["started_at"], tuple(fields))}
         return {"status": "pending", "reason": "fresh check is still running" if running else "no fresh scored review tied to the current head"}
     updated, kind, result = max(candidates, key=lambda item: (item[0], item[2]["id"]))
     return {
@@ -168,7 +169,7 @@ def answered(attempt, snapshot):
     """Is a Greptile check running, or has it started one or posted or edited anything since the trigger?"""
     since = attempt["triggered_at"]
     return bool(checks_since_trigger(attempt, snapshot["checks"])) or any(
-        item.get("user", {}).get("login") in attempt["bots"] and (item.get("updated_at") or item.get("submitted_at") or "") > since
+        (item.get("user") or {}).get("login") in attempt["bots"] and (item.get("updated_at") or item.get("submitted_at") or "") > since
         for item in snapshot["comments"] + snapshot["reviews"]
     )
 
@@ -257,6 +258,7 @@ def wait_for_review(github, attempt, timeout, interval, clock=time.monotonic, sl
     started = clock()
     deadline = started + timeout
     blocked_since = None
+    blocked_notice = None
     alive = "trigger_id" not in attempt
     while True:
         head = github.head(attempt["repo"], attempt["pr"])
@@ -277,9 +279,9 @@ def wait_for_review(github, attempt, timeout, interval, clock=time.monotonic, sl
                     f"Greptile has not reacted to the trigger after {SILENCE_SECONDS // 60} minutes, and it normally does within seconds. "
                     "It is probably out of credits or not installed. Do not wait or trigger again; use another reviewer.")
         if result["status"] != "blocked":
-            blocked_since = None
-        elif blocked_since is None:
-            blocked_since = clock()
+            blocked_notice = blocked_since = None
+        elif result["notice"] != blocked_notice:
+            blocked_notice, blocked_since = result["notice"], clock()
         elif clock() - blocked_since >= BLOCKED_GRACE_SECONDS:
             raise ReviewBlocked(f"Greptile will not review this PR: {result['reason']} Do not wait or trigger again; use another reviewer.")
         remaining = deadline - clock()

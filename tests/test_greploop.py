@@ -72,3 +72,26 @@ class Greploop(unittest.TestCase):
             self.assertEqual(evaluate(blocked), 'blocked')
             self.assertEqual(evaluate(blocked, success), 'pending')
             self.assertEqual(evaluate(dict(success, output={'summary':message})), 'pending')
+
+    def test_deleted_users_do_not_answer(self):
+        attempt = dict(head='abc', triggered_at='2026-01-02T00:00:00Z', bots=['configured[bot]'],
+                       checks=[], comments=[], reviews=[])
+        snapshot = dict(comments=[{'user':None}], reviews=[{'user':None}], checks=[])
+        self.assertFalse(review.answered(attempt, snapshot))
+        self.assertEqual(review.evaluate(attempt, 'abc', **snapshot)['status'], 'pending')
+
+    def test_a_replacement_notice_must_persist_for_the_whole_grace_period(self):
+        client = FakeGitHub([], [])
+        attempt = dict(status='triggered', head='abc', repo='a/b', pr=1, trigger_id=10,
+                       triggered_at='2026-01-02T00:00:00Z', bots=['configured[bot]'],
+                       checks=[], comments=[], reviews=[])
+        def snapshot(*args):
+            new = client.seconds >= 60
+            check = dict(name='Greptile', id=5 if new else 4, started_at='2026-01-02T00:00:01Z',
+                         head_sha='abc', status='completed', conclusion='neutral',
+                         output={'title':'Out of credits' if new else 'Billing issue'})
+            return dict(comments=[], reviews=[], checks=[check])
+        client.snapshot = snapshot
+        with self.assertRaises(review.ReviewBlocked):
+            review.wait_for_review(client, attempt, 240, 30, lambda: client.seconds, client.advance)
+        self.assertEqual(client.seconds, 120)
