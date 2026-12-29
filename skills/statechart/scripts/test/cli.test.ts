@@ -279,7 +279,7 @@ function startCommand(
   );
 }
 
-async function signalWhile<T extends { dir: string; reached: (parent: string) => boolean }>(
+async function signalWhile<T extends { dir: string; reached: (() => boolean) | "chart-write" }>(
   signal: NodeJS.Signals,
   setup: (fakes: string) => T & { java?: string },
 ) {
@@ -291,10 +291,20 @@ async function signalWhile<T extends { dir: string; reached: (parent: string) =>
   let stderr = "";
   child.stderr.on("data", (chunk: Buffer) => (stderr += chunk));
   const closed = once(child, "close");
-  const end = Date.now() + 60_000;
-  while (!phase.reached(parent))
-    assert.ok(Date.now() < end, "The command did not reach the phase.");
-  child.kill(signal);
+  try {
+    if (phase.reached === "chart-write") {
+      const [marker] = await Promise.race([once(child.stdout, "data"), closed]);
+      assert.equal(marker?.toString(), "W", stderr || "The worker did not write the chart.");
+    } else {
+      const end = Date.now() + 60_000;
+      while (!phase.reached())
+        assert.ok(Date.now() < end, "The command did not reach the phase.");
+    }
+    assert.ok(child.kill(signal), "The command exited before signal delivery.");
+  } catch (error) {
+    child.kill("SIGKILL");
+    throw error;
+  }
   const [status] = await closed;
   assert.equal(stderr, `${signal} stopped the check, so the command wrote nothing.\n`);
   assert.equal(status, 128 + os.constants.signals[signal]);
@@ -480,19 +490,7 @@ for (const signal of ["SIGINT", "SIGTERM"] satisfies NodeJS.Signals[]) {
   test(
     `${signal} while the command writes its files stops it, and it writes nothing`,
     { timeout: 60_000 },
-    () =>
-      signalWhile(signal, () => ({
-        dir: gridCase(150),
-        reached: (parent) => {
-          for (const f of fs.readdirSync(parent, { recursive: true, encoding: "utf8" }))
-            if (
-              path.basename(f) === "chart.mmd" &&
-              fs.statSync(path.join(parent, f), { throwIfNoEntry: false })?.size
-            )
-              return true;
-          return false;
-        },
-      })),
+    () => signalWhile(signal, () => ({ dir: gridCase(150), reached: "chart-write" as const })),
   );
 }
 
