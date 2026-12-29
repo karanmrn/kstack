@@ -18,6 +18,12 @@ Use plain English and active voice in plans, updates, instructions, and reports.
 
 Reproduce a reported bug end to end before changing code. Use the path a real user follows when practical. Record the observed failure and verify the same path after the fix. If reproduction is impossible, report the missing evidence and why.
 
+When fixing a missed error, identify the earliest reliable check for the same mistake in another caller.
+
+1. Prefer one design that prevents the error. Otherwise reuse or extend a type, lint rule or focused behaviour test. Follow the project's test retention rules.
+2. Run the same check on the broken and corrected cases. Confirm the original fails for the expected reason and the fix passes. Check a valid neighbour too. If replay is unsafe or impossible, report the gap.
+3. Use the normal local and CI checks where applicable. When editing guidance in scope, remove instructions the check fully enforces. Preserve judgement, rationale, exceptions and approval requirements.
+
 For web UI changes, verify the affected journey in Playwright at 390, 768, and 1440 CSS pixels wide. Check interaction and layout at each width. Report the browser, viewport, and result. Emulation is not physical-device proof. If a viewport or browser cannot be tested, report the gap rather than claiming a pass.
 
 ## Evaluate skill changes

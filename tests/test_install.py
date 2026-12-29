@@ -72,7 +72,7 @@ class InstallTest(unittest.TestCase):
                     self.assertEqual(payload(target / installed), payload(ROOT / 'skills' / installed))
 
     def test_profiles_match_preview(self):
-        self.assertEqual(set(MANIFEST['profiles']), {'debug', 'review', 'delivery'})
+        self.assertEqual(set(MANIFEST['profiles']), {'debug', 'decide', 'review', 'delivery'})
         for profile, roots in MANIFEST['profiles'].items():
             with self.subTest(profile=profile):
                 home = self.home / profile
@@ -85,6 +85,13 @@ class InstallTest(unittest.TestCase):
                 self.assertEqual(names, {line.split()[1] for line in output.splitlines()
                                          if line.startswith('install ')})
                 self.assertLess(len(names), 10)
+
+    def test_decide_profile_only_installs_the_three_explicit_skills(self):
+        expected = {'design-principles', 'project-goals', 'empirical-research'}
+        preview = self.run_cli('--profile', 'decide', '--preview')
+        self.assertEqual(preview.count('Claude=explicit-only, Codex=explicit-only,'), len(expected))
+        self.run_cli('--profile', 'decide')
+        self.assertEqual({path.name for path in self.target.iterdir()}, expected)
 
     def test_repeated_selection_and_cyclic_calls_install_once(self):
         fixture = self.home / 'repo'

@@ -24,7 +24,17 @@ Read the [trial results for 17 kstack skills](docs/results.md) or [contribute a 
 
 ## Start with a task
 
-Install the skills above, then give one of these prompts to your agent. Replace the placeholders with your evidence. The skills are automatic on a clean Claude or Codex install. Claude sync makes them explicit-only by default. See [invocation modes](CATALOG.md#invocation-modes).
+Install the skills above, then give one of these prompts to your agent. Replace the placeholders with your evidence. Some skills require an explicit request. Claude sync makes skills explicit-only by default. See [invocation modes](CATALOG.md#invocation-modes).
+
+### Decide whether a change is worth making
+
+Install the [decide profile](INSTALL.md#install-one-skill-or-a-profile) or select one skill. Name the skill in your request.
+
+- [design-principles](skills/design-principles/) helps when two good choices conflict. Try `Use design-principles to decide when we should trade image quality for speed. Give a counterexample.`
+- [project-goals](skills/project-goals/) defines what would count as success. Try `Use project-goals to check whether faster uploads mean more people finish their submission.`
+- [empirical-research](skills/empirical-research/) checks a claim. Try `Use empirical-research to compare the two runs. Did both versions actually upload the same files?`
+
+Keep project decisions in their existing home. For a missed bug, [show an earlier check rejecting it](skills/working-agreement/SKILL.md#fix-and-verify).
 
 ### Diagnose a red check
 
@@ -223,6 +233,8 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`ci-failure-attribution`](skills/ci-failure-attribution/) | Use when a CI check fails and you need to determine whether the change caused the failure. | kstack |
 | [`delegate-to-model`](skills/delegate-to-model/) | Use when requesting a second opinion or handing one bounded task to another authorised model and checking its result. | kstack |
 | [`delivery-verification`](skills/delivery-verification/) | Use when verifying that a tested change matches the revision merged or deployed, including after integration changes. | kstack |
+| [`design-principles`](skills/design-principles/) | Use when a recurring tradeoff needs a project rule, an exception, or a decision between two plausible choices. | kstack |
+| [`empirical-research`](skills/empirical-research/) | Use when a proposed change or causal claim needs a comparison, a counterexample or a small experiment before a decision. | kstack |
 | [`flaky-test-investigation`](skills/flaky-test-investigation/) | Use when a test fails intermittently or its result changes between runs or environments. | kstack |
 | [`formal-verification`](skills/formal-verification/) | Select verification for a code change. | kstack |
 | [`hill-climb`](skills/hill-climb/) | Use when the user asks for hill climb or an iterative four-model review against a measurable target. | kstack |
@@ -233,6 +245,7 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`megacook`](skills/megacook/) | Use when the user says "megacook" to divide work among available AI subscriptions by task difficulty. | kstack |
 | [`openrouter`](skills/openrouter/) | Use when the user names OpenRouter or asks to list, price, compare or launch models through its API. | kstack |
 | [`pr-proof-images`](skills/pr-proof-images/) | Use when a visible change needs before and after images in the PR body or a GitHub image upload fails. | kstack |
+| [`project-goals`](skills/project-goals/) | Use when defining success for a project or subsystem, or deciding whether a reported metric proves a user outcome. | kstack |
 | [`review-evidence-reconciliation`](skills/review-evidence-reconciliation/) | Use when reviewers disagree about a finding or cite different revisions of the same change. | kstack |
 | [`skill-evaluation`](skills/skill-evaluation/) | Use when testing whether a new or changed agent skill improves task outcomes and triggers only for intended requests. | kstack |
 | [`skill-install-verification`](skills/skill-install-verification/) | Use when verifying a skill pack installation, selected skill, family install, or upgrade preserves the expected files and dependencies. | kstack |
