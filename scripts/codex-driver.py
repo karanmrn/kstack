@@ -89,7 +89,9 @@ def observe(server, thread, turn, path, trace):
     pending = {}
     requests = set()
     answer = None
-    final_started = False
+    message = None
+    messages = set()
+    chunks = []
     complete = False
     output_started = False
     early = iter(server.early)
@@ -133,11 +135,22 @@ def observe(server, thread, turn, path, trace):
             check(params['threadId'] == thread and params['turnId'] == turn and
                   item['type'] in ('userMessage', 'agentMessage', 'reasoning', 'dynamicToolCall'),
                   'Unexpected session activity.')
-            if item['type'] == 'agentMessage' and item.get('phase') == 'final_answer':
-                check(not pending, 'Final answer before a skill read completed.')
-                final_started = True
-            if item['type'] == 'dynamicToolCall':
-                check(not final_started, 'Tool activity after the final answer began.')
+            if item['type'] == 'agentMessage':
+                key = (identifier(item['id']), item.get('phase'))
+                check(answer is None and not pending and key[1] in ('commentary', 'final_answer'),
+                      'Unexpected message or unfinished tool call.')
+                if method == 'item/started':
+                    check(message is None and key[0] not in messages, 'Overlapping or duplicate message.')
+                    messages.add(key[0])
+                    message, chunks = key, []
+                else:
+                    check(message == key and (not chunks or ''.join(chunks) == item['text']),
+                          'Cannot verify message stream.')
+                    message = None
+                    if key[1] == 'final_answer':
+                        answer = item['text']
+            elif item['type'] == 'dynamicToolCall':
+                check(message is None and answer is None, 'Tool activity during or after an answer.')
                 call = identifier(item['id'])
                 check(item.get('namespace') is None and item['tool'] == READ['name'] and path is not None,
                       'Unexpected tool activity.')
@@ -151,10 +164,11 @@ def observe(server, thread, turn, path, trace):
                       'Cannot verify delivery of skill instructions.')
                 trace['reads'].append(call)
                 trace['loaded'] = trace['discovered']
-            elif (method == 'item/completed' and item['type'] == 'agentMessage'
-                  and item.get('phase') == 'final_answer'):
-                check(answer is None, 'Multiple final answers.')
-                answer = item['text']
+        elif method == 'item/agentMessage/delta':
+            check(params.get('threadId') == thread and params.get('turnId') == turn
+                  and message is not None and params.get('itemId') == message[0]
+                  and isinstance(params.get('delta'), str), 'Unexpected message delta.')
+            chunks.append(params['delta'])
         elif method in ('account/updated', 'account/rateLimits/updated', 'remoteControl/status/changed'):
             check('threadId' not in params and 'turnId' not in params, 'Unexpected account event.')
         elif method == 'thread/started':
@@ -163,7 +177,7 @@ def observe(server, thread, turn, path, trace):
             check(params.get('threadId') == thread and 'turnId' not in params, 'Unexpected thread.')
         elif method == 'turn/started':
             check(params['threadId'] == thread and params['turn']['id'] == turn, 'Unexpected turn.')
-        elif method in ('item/agentMessage/delta', 'item/reasoning/textDelta',
+        elif method in ('item/reasoning/textDelta',
                         'item/reasoning/summaryTextDelta', 'item/reasoning/summaryPartAdded',
                         'thread/tokenUsage/updated', 'turn/moderationMetadata'):
             check(params.get('threadId') == thread and params.get('turnId') == turn,
@@ -232,11 +246,9 @@ def run(account, model, prompt, trace):
                 check(proc.wait(timeout=SHUTDOWN_SECONDS) == 0, 'Codex exited unsuccessfully.')
                 return result
             except BaseException:
-                proc.terminate()
-                try:
-                    proc.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    proc.kill()
+                # The failed session has no pending writes to preserve.
+                signal.alarm(0)
+                proc.kill()
                 raise
 
 

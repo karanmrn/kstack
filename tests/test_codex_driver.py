@@ -37,11 +37,14 @@ class CodexDriver(unittest.TestCase):
         self.begin = self.item(dict(self.read, status='inProgress', success=None, contentItems=None))
         self.begin['method'] = 'item/started'
         self.trace = {}
+        self.answer_start = self.item(dict(type='agentMessage', id='msg', phase='final_answer', text=''))
+        self.answer_start['method'] = 'item/started'
+        self.answer_end = self.item(dict(type='agentMessage', id='msg', phase='final_answer', text='ok'))
 
     def item(self, data):
         return dict(method='item/completed', params=dict(threadId='thread', turnId='turn', item=data))
 
-    def replay(self, *events, before_turn=(), after_answer=(), after_turn=()):
+    def replay(self, *events, before_turn=(), after_answer=(), after_turn=(), stream=()):
         replies = [
             dict(id=1, result=dict(userAgent='test')),
             dict(id=2, result=dict(data=[dict(cwd=str(self.work), errors=[], skills=[self.entry])])),
@@ -49,7 +52,7 @@ class CodexDriver(unittest.TestCase):
             *before_turn,
             dict(id=4, result=dict(turn=dict(id='turn'))),
             *events,
-            self.item(dict(type='agentMessage', text='ok', phase='final_answer')),
+            self.answer_start, *stream, self.answer_end,
             *after_answer,
             dict(method='turn/completed', params=dict(threadId='thread', turn=dict(id='turn', status='completed'))),
             *after_turn,
@@ -72,11 +75,10 @@ class CodexDriver(unittest.TestCase):
         for split in range(len(events)):
             with self.subTest(split=split), self.assertRaises(ValueError):
                 self.replay(*events[:split], after_answer=events[split:])
-        start = self.item(dict(type='agentMessage', phase='final_answer', text=''))
-        start['method'] = 'item/started'
+        start = self.answer_start
         with self.assertRaises(ValueError):
             self.replay(start, *events)
-        self.assertEqual(self.replay(*events, start)['loaded'], self.sha)
+        self.assertEqual(self.replay(*events)['loaded'], self.sha)
 
     def test_unauthorised_source_or_session_aborts_before_prompt(self):
         for field, value in [('isolatedDynamicTools', False), ('model', 'other'), ('instructionSources', ['local'])]:
@@ -115,14 +117,20 @@ class CodexDriver(unittest.TestCase):
     def test_only_expected_notifications_for_this_turn_are_accepted(self):
         ident = dict(threadId='thread', turnId='turn')
         delta = dict(method='item/agentMessage/delta', params=dict(ident, itemId='msg', delta='ok'))
-        self.assertEqual(self.replay(delta)['answer'], 'ok')
+        self.assertEqual(self.replay(stream=[delta])['answer'], 'ok')
+        with self.assertRaises(ValueError):
+            self.replay(delta, self.begin, self.request, self.item(self.read))
+        with self.assertRaises(ValueError):
+            self.replay(stream=[dict(delta, params=dict(ident, itemId='other', delta='ok'))])
+        with self.assertRaises(ValueError):
+            self.replay(stream=[dict(delta, params=dict(ident, itemId='msg', delta='wrong'))])
         for event in [dict(delta, params=dict(ident, turnId='foreign')),
                       dict(delta, params=dict(ident, threadId='elsewhere')),
                       dict(delta, method='item/commandExecution/outputDelta'),
                       dict(method='turn/started', params=dict(threadId='thread', turn=dict(id='other'))),
                       dict(method='thread/status/changed', params=dict(threadId='other'))]:
             with self.subTest(event=event), self.assertRaises(ValueError):
-                self.replay(event)
+                self.replay(stream=[event])
 
     def test_notifications_before_the_turn_response_cannot_escape_validation(self):
         started = dict(method='turn/started', params=dict(threadId='thread', turn=dict(id='turn')))
@@ -153,7 +161,7 @@ class CodexDriver(unittest.TestCase):
             self.replay(self.begin, event, self.request, self.item(self.read))
 
     def test_a_server_holding_stdout_open_has_a_shutdown_deadline(self):
-        messages = [self.item(dict(type='agentMessage', text='ok', phase='final_answer')),
+        messages = [self.answer_start, self.answer_end,
                     dict(method='turn/completed', params=dict(threadId='thread',
                          turn=dict(id='turn', status='completed')))]
         script = "import signal, sys; print(sys.argv[1], flush=True); sys.stdin.read(); signal.pause()"
@@ -192,6 +200,19 @@ class CodexDriver(unittest.TestCase):
             proc.wait = Mock(return_value=0)
             self.assertEqual(run(self.work, 'test', 'prompt', {}), 'ok')
             proc.wait.assert_called_once_with(timeout=5)
+
+    def test_failed_drain_cannot_interrupt_child_cleanup(self):
+        (self.work/'.codex').mkdir()
+        (self.work/'.codex/auth.json').touch()
+        run = driver['run']
+        with patch.dict(run.__globals__, trial=Mock(side_effect=ValueError('late tool'))), \
+             patch.object(subprocess, 'Popen') as spawn, patch.object(signal, 'alarm') as alarm:
+            proc = spawn.return_value.__enter__.return_value
+            proc.wait.side_effect = TimeoutError('shutdown deadline')
+            with self.assertRaises(ValueError):
+                run(self.work, 'test', 'prompt', {})
+            alarm.assert_called_with(0)
+            proc.kill.assert_called_once()
 
     def test_unverified_or_forbidden_actions_abort(self):
         with self.assertRaises(ValueError):
