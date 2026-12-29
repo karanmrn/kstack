@@ -17,6 +17,11 @@ def check(condition, message):
         raise ValueError(message)
 
 
+def identifier(value):
+    check(isinstance(value, str) and value.strip(), 'Missing event identity.')
+    return value
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -42,7 +47,8 @@ class Server:
         while True:
             msg = self.receive()
             if 'id' in msg:
-                check(msg['id'] == self.sequence and 'result' in msg, 'Unexpected server request.')
+                check(type(msg['id']) is int and msg['id'] == self.sequence and 'result' in msg,
+                      'Unexpected server request.')
                 return msg['result']
             check(not msg['method'].startswith(('item/', 'turn/completed')), 'Unexpected early activity.')
 
@@ -68,6 +74,7 @@ READ = dict(type='function', name='read_skill', description='Read the named skil
 
 def observe(server, thread, turn, path, trace):
     pending = {}
+    requests = set()
     answer = None
     while True:
         msg = server.receive()
@@ -77,7 +84,12 @@ def observe(server, thread, turn, path, trace):
                   and params.get('namespace') is None and params['tool'] == READ['name']
                   and params['arguments'] == {} and path is not None,
                   'Unexpected tool request.')
-            call = params['callId']
+            rpc = msg['id']
+            if type(rpc) is not int:
+                identifier(rpc)
+            check(rpc not in requests, 'Repeated request ID.')
+            requests.add(rpc)
+            call = identifier(params['callId'])
             check(call in pending and pending[call] is None, 'Missing start or repeated tool request.')
             raw = path.read_bytes()
             check(digest(raw) == trace['discovered'], 'Skill changed during the trial.')
@@ -90,7 +102,7 @@ def observe(server, thread, turn, path, trace):
                   item['type'] in ('userMessage', 'agentMessage', 'reasoning', 'dynamicToolCall'),
                   'Unexpected session activity.')
             if item['type'] == 'dynamicToolCall':
-                call = item['id']
+                call = identifier(item['id'])
                 check(item.get('namespace') is None and item['tool'] == READ['name'] and path is not None,
                       'Unexpected tool activity.')
                 if method == 'item/started':
@@ -134,10 +146,10 @@ def trial(server, work, space, model, prompt, trace):
           and session['approvalPolicy'] == 'never' and session['thread']['ephemeral'] is True
           and session['sandbox'] == dict(type='readOnly', networkAccess=False),
           'Cannot confirm isolation or requested model.')
-    thread = session['thread']['id']
+    thread = identifier(session['thread']['id'])
     result = server.call('turn/start', threadId=thread, effort=trace['effort'],
                          input=[dict(type='text', text=prompt, text_elements=[])])
-    turn = result['turn']['id']
+    turn = identifier(result['turn']['id'])
     trace.update(thread=thread, turn=turn)
     answer = observe(server, thread, turn, path, trace)
     trace.update(answer=answer, forbidden=False)

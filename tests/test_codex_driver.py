@@ -79,6 +79,20 @@ class CodexDriver(unittest.TestCase):
             with self.subTest(count=len(events)), self.assertRaises(ValueError):
                 self.replay(*events)
 
+    def test_only_distinct_identified_reads_count(self):
+        def events(call, rpc):
+            start = self.item(dict(self.begin['params']['item'], id=call))
+            start['method'] = 'item/started'
+            request = dict(self.request, id=rpc, params=dict(self.request['params'], callId=call))
+            return start, request, self.item(dict(self.read, id=call))
+
+        for batch in [events(None, 1), events(' ', 1), events('a', None), events('a', True),
+                      events('a', 17) + events('b', 17)]:
+            with self.subTest(batch=batch), self.assertRaises(ValueError):
+                self.replay(*batch)
+        self.replay(*events('a', 17), *events('b', 'next'))
+        self.assertEqual(self.trace['reads'], ['a', 'b'])
+
     def test_unverified_or_forbidden_actions_abort(self):
         with self.assertRaises(ValueError):
             self.replay(self.begin, self.request)
