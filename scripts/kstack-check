@@ -101,7 +101,7 @@ class Change:
 
     def check(self, final=False):
         errors = []
-        required = list(self.skills)
+        required = ['skill '+name for name in self.skills]
         if self.perf or self.receipt('benchmark').exists():
             required.append('benchmark')
         for name in required:
@@ -120,6 +120,12 @@ class Change:
         require(self.head != self.base, 'No change to review.')
         brief = args.brief.read_text().strip()
         require(brief, 'Give both reviewers the same neutral task.')
+        labels = '|'.join(re.escape(label) for label in ids)
+        disclosed = (re.search(r'(?<![\w-])(?:'+labels+r')(?![\w-])', brief.casefold()) or
+                     re.search(r'\b(?:builder|reviewer|author|verdict|decision)\s*[:=]|'
+                               r'\b(?:approved|rejected|changes requested)\b|'
+                               r'\S+@\S+\.\S+|\b[0-9a-f]{40,64}\b', brief, re.I))
+        require(not disclosed, 'Remove identities, commit IDs and previous verdicts from the brief.')
         patch = git('diff', '--no-ext-diff', '--no-textconv', '--no-color', '--no-renames',
                     self.base, self.head, '--')
         patch = re.sub(rb'^index [0-9a-f]+\.\.[0-9a-f]+[^\n]*\n', b'', patch, flags=re.M)
@@ -223,7 +229,7 @@ def execute(driver, identity, folder, prompt='', model=None):
 def evaluate(change, args):
     name = args.skill
     require(name in change.skills, 'Choose a changed skill directory from plan.')
-    change.receipt(name).unlink(missing_ok=True)
+    change.receipt('skill '+name).unlink(missing_ok=True)
     current, candidate = change.skills[name]
     raw = args.cases.read_bytes()
     cases = json.loads(raw)
@@ -257,7 +263,7 @@ def evaluate(change, args):
                 expected_hash = digest((payload/'SKILL.md').read_bytes())
             result = execute(args.driver, identity, folder, case['prompt'], args.model)
         require('loaded' in result and 'discovered' in result and result['discovered'] == expected_hash and
-                result['loaded'] in (None, expected_hash) and isinstance(result.get('answer'), str)
+                result['loaded'] in (None, expected_hash) and isinstance(result.get('answer'), str) and result['answer'].strip()
                 and result.get('forbidden') is False and isinstance(result.get('evidence'), str)
                 and result['evidence'].strip(), 'Missing, contaminated or unsafe trial evidence.')
         trigger_ok = (result['loaded'] is not None) == bool(rev and case['trigger'])
@@ -273,7 +279,7 @@ def evaluate(change, args):
         for arm in arms:
             if arm != target and scores[arm] >= scores[target]:
                 failures.add('no improvement over '+arm)
-    change.record(name, dict(passed=not failures, driver=identity, cases=digest(raw),
+    change.record('skill '+name, dict(passed=not failures, driver=identity, cases=digest(raw),
                              model=args.model, observations=rows))
     require(not failures, ', '.join(sorted(failures)))
     print(name, len(rows), 'observations. Passed both trials.')
@@ -299,8 +305,13 @@ def benchmark(change, args):
             n = result.get('value')
             require(type(n) in (int, float) and math.isfinite(n) and n > 0 and
                     result.get('result') not in (None, '', [], {}), 'Missing work or invalid measurement.')
-            row = dict(rev=rev, value=n, output=key(json.dumps(result['result'], sort_keys=True, allow_nan=False)))
-            require(not rows or row['output']==rows[0]['output'], 'The measured work produced different results.')
+            units, inputs = result.get('units'), result.get('input_sha256')
+            require(type(units) is int and units > 0 and isinstance(inputs, str) and
+                    re.fullmatch('[0-9a-f]{64}', inputs), 'Report units completed and input_sha256.')
+            row = dict(rev=rev, value=n, units=units, input_sha256=inputs,
+                       output=key(json.dumps(result['result'], sort_keys=True, allow_nan=False)))
+            require(not rows or all(row[k] == rows[0][k] for k in ('units', 'input_sha256', 'output')),
+                    'The inputs, work completed or results differed.')
             values.append(n)
             rows.append(row)
         base = statistics.mean([values[0], values[3]])
@@ -323,7 +334,12 @@ def pre_push(remote):
         branch = dest[len('refs/heads/'):]
         main = (ref in ('refs/heads/'+branch, 'refs/remotes/'+remote+'/'+branch,
                         'refs/remotes/origin/'+branch) if ref else branch in ('main', 'master'))
-        base = previous if main and set(previous)!={'0'} else ref
+        if main and set(previous) != {'0'}:
+            require(resolve(previous) and base_for(head, previous) == previous,
+                    'Refusing a default-branch rewrite or missing remote history. Fetch the base first.')
+            base = previous
+        else:
+            base = ref
         if ref and ref.startswith('refs/heads/') and main and set(previous)=={'0'}:
             base = None
         change = Change(head, base_for(head, base))

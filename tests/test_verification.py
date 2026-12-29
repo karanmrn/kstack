@@ -122,7 +122,7 @@ print(json.dumps(dict(answer=answer, discovered=h, loaded=h if positive else Non
         driver = self.root/'metric.py'
         driver.write_text("""from pathlib import Path
 import json
-print(json.dumps(dict(value=int(Path('duration').read_text()),result='same output')))
+print(json.dumps(dict(value=int(Path('duration').read_text()),units=1,input_sha256='a'*64,result='same output')))
 """)
         self.edit('duration','90')
         self.commit('perf(map): make startup faster')
@@ -191,7 +191,7 @@ print(json.dumps(dict(value=int(Path('duration').read_text()),result='same outpu
         driver = self.root/'driver.py'
         driver.write_text("""import json
 from pathlib import Path
-print(json.dumps(dict(value=int(Path("link").read_text()),result="same")))
+print(json.dumps(dict(value=int(Path("link").read_text()),units=1,input_sha256='a'*64,result="same")))
 """)
         self.run_cli('bench', '--metric', 'latency', '--min-pct', '5', '--driver', driver)
         self.push()
@@ -268,3 +268,60 @@ print(json.dumps(dict(loaded=h if asked else None,discovered=h,answer='yes' if a
         (self.repo/'asset').write_bytes(b'bad\0binary')
         self.commit('binary')
         self.run_cli(*args,ok=False)
+
+    def test_benchmark_named_skill_needs_separate_evidence(self):
+        self.edit('benchmark/SKILL.md','new')
+        self.edit('duration','60')
+        self.commit('perf: check benchmark skill')
+        driver = self.root/'metric.py'
+        driver.write_text("""import json
+from pathlib import Path
+print(json.dumps(dict(value=int(Path('duration').read_text()),units=1,input_sha256='a'*64,result='same')))
+""")
+        self.run_cli('bench','--driver',driver,'--metric','ms','--min-pct','5')
+        self.assertIn('skill', self.push(False))
+
+    def test_rollback_cannot_use_proposed_tip_as_its_own_base(self):
+        self.edit(self.skill+'/SKILL.md','changed')
+        tip = self.commit('changed')
+        row = f'refs/heads/main {self.base} refs/heads/main {tip}\n'
+        self.run_cli('pre-push', 'origin', 'local', ok=False, stdin=row)
+
+    def test_identifying_brief_rejected(self):
+        self.edit('duration','1')
+        self.commit('update')
+        brief=self.root/'brief'
+        for text in ['Builder: author-model', 'Previous verdict: approve', 'See hidden@example.org']:
+            brief.write_text(text)
+            self.run_cli('review','--builder','author-model','--reviewers','m1','m2','--brief',brief,ok=False)
+
+    def test_empty_answers_cannot_create_a_win(self):
+        self.edit(self.skill+'/SKILL.md', 'new')
+        self.commit('changed')
+        driver = self.root/'missing.py'
+        driver.write_text("""import json,hashlib,sys
+from pathlib import Path
+p=Path('.agents/skills/sample/SKILL.md')
+h=hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else None
+prompt=sys.stdin.read()
+answer=prompt if h and p.read_text()=='new' else ' '
+print(json.dumps(dict(answer=answer,loaded=h if prompt=='go' else None, discovered=h,
+                      forbidden=False,evidence='fixture')))
+""")
+        cases=self.root/'cases'
+        cases.write_text(json.dumps([dict(prompt='go',trigger=True,expected='go'),
+                                     dict(prompt='stop',trigger=False,expected='stop')]))
+        self.run_cli('evaluate', self.skill,'--driver',driver,'--model','fixture','--cases',cases,ok=False)
+
+    def test_shorter_workload_with_same_output_fails(self):
+        self.edit('duration','25')
+        self.commit('perf: test')
+        driver = self.root/'workload.py'
+        driver.write_text("""import json,hashlib
+from pathlib import Path
+items=[0]*int(Path('duration').read_text())
+print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
+                      input_sha256=hashlib.sha256(bytes(items)).hexdigest())))
+""")
+        self.run_cli('bench','--driver',driver,'--metric','elapsed','--min-pct','5',ok=False)
+        self.push(False)

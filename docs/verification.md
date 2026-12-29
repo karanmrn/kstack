@@ -58,7 +58,7 @@ the default comparison that the push checks.
    kstack-check ready
    ```
 
-5. Share findings when the pair is complete. Recheck fixes on the new
+5. Keep findings in a private handoff, even after the pair is complete. Recheck fixes on the new
    revision. Retain the old evidence. Do not change an existing vote.
 
 The CLI rejects duplicate identities, self-review and repeated submissions.
@@ -128,16 +128,25 @@ the input and output cover the expected work.
 
 ```python
 import hashlib, json, subprocess, sys, time
+from pathlib import Path
 
+fixture = Path("fixture.json").read_bytes()
 start = time.perf_counter_ns()
 output = subprocess.check_output([sys.executable, "workload.py", "fixture.json"])
 elapsed = time.perf_counter_ns() - start
 if not output.strip():
     raise SystemExit("No work")
-print(json.dumps({"value": elapsed / 1_000_000, "result": hashlib.sha256(output).hexdigest()}))
+data = json.loads(output)
+print(json.dumps({"value": elapsed / 1_000_000, "units": data["items_processed"],
+                  "input_sha256": hashlib.sha256(fixture).hexdigest(),
+                  "result": data["result"]}))
 ```
 
 All twelve runs need a positive finite value and the same non-empty result.
+Report the SHA-256 digest of the actual workload and the measured count of
+completed units. Both must match across all runs. Do not hardcode either
+value or use the input count when records can be dropped. Validate the result
+against the expected answer inside the driver.
 A failure invalidates an earlier pass. Report the workload, samples,
 threshold and uncertainty. Never raise a project budget to make a change pass.
 
