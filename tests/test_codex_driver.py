@@ -37,7 +37,7 @@ class CodexDriver(unittest.TestCase):
     def item(self, data):
         return dict(method='item/completed', params=dict(threadId='thread', turnId='turn', item=data))
 
-    def replay(self, *events, before_turn=(), after_answer=()):
+    def replay(self, *events, before_turn=(), after_answer=(), after_turn=()):
         replies = [
             dict(id=1, result=dict(userAgent='test')),
             dict(id=2, result=dict(data=[dict(cwd=str(self.work), errors=[], skills=[self.entry])])),
@@ -47,9 +47,11 @@ class CodexDriver(unittest.TestCase):
             *events,
             self.item(dict(type='agentMessage', text='ok', phase='final_answer')),
             *after_answer,
-            dict(method='turn/completed', params=dict(threadId='thread', turn=dict(id='turn', status='completed')))
+            dict(method='turn/completed', params=dict(threadId='thread', turn=dict(id='turn', status='completed'))),
+            *after_turn,
         ]
         self.sent = io.StringIO()
+        self.sent.close = lambda: None
         proc = SimpleNamespace(stdin=self.sent, stdout=io.StringIO(''.join(json.dumps(x)+'\n' for x in replies)))
         return driver['trial'](driver['Server'](proc), self.work, self.work/'empty', 'test', 'prompt', self.trace)
 
@@ -127,6 +129,11 @@ class CodexDriver(unittest.TestCase):
                       dict(method='unknown', params={})]:
             with self.subTest(event=event), self.assertRaises(ValueError):
                 self.replay(before_turn=[event])
+
+    def test_queued_activity_after_completion_rejects_the_receipt(self):
+        for extra in [self.request, self.begin, dict(method='model/rerouted', params={})]:
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                self.replay(after_turn=[extra])
 
     def test_unverified_or_forbidden_actions_abort(self):
         with self.assertRaises(ValueError):

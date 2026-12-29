@@ -36,8 +36,11 @@ class Server:
         self.process.stdin.write(json.dumps(packet) + '\n')
         self.process.stdin.flush()
 
-    def receive(self):
-        msg = json.loads(self.process.stdout.readline())
+    def receive(self, *, draining=False):
+        line = self.process.stdout.readline()
+        if draining and not line:
+            return None
+        msg = json.loads(line)
         check('error' not in msg and msg.get('method') not in ('error', 'model/rerouted'),
               'Codex reported an error or changed the model.')
         return msg
@@ -84,9 +87,16 @@ def observe(server, thread, turn, path, trace):
     requests = set()
     answer = None
     final_started = False
+    complete = False
     early = iter(server.early)
     while True:
-        msg = next(early, None) or server.receive()
+        msg = next(early, None) or server.receive(draining=complete)
+        if msg is None:
+            return answer
+        if complete:
+            check('id' not in msg and msg['method'] in ('thread/status/changed', 'thread/tokenUsage/updated',
+                  'account/updated', 'account/rateLimits/updated', 'remoteControl/status/changed'),
+                  'Unexpected activity after turn completion.')
         method, params = msg['method'], msg['params']
         if 'id' in msg:
             check(method == 'item/tool/call' and params['threadId'] == thread and params['turnId'] == turn
@@ -149,7 +159,9 @@ def observe(server, thread, turn, path, trace):
             check(params['threadId'] == thread and params['turn']['id'] == turn and
                   params['turn']['status'] == 'completed' and not pending and answer and answer.strip(),
                   'Incomplete turn or missing answer.')
-            return answer
+            # Close input and drain to EOF. A queued request or reroute invalidates the receipt.
+            server.process.stdin.close()
+            complete = True
         else:
             raise ValueError('Unexpected session notification.')
 
