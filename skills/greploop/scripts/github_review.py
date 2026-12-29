@@ -97,13 +97,12 @@ def evaluate(attempt, current_head, checks, comments, reviews):
     # can discuss billing in their summary without reporting an account issue.
     latest = max(fresh_checks, key=lambda item: (item["started_at"], item["id"]), default=None)
     blocked = None
-    running = any(c.get("status") != "completed" for c in fresh_checks)
     if latest:
         if latest.get("status") != "completed":
             return {"status": "pending", "reason": "fresh check is still running"}
-        if not running and latest.get("conclusion") in ("cancelled", "timed_out", "action_required", "skipped", "stale"):
+        if latest.get("conclusion") in ("cancelled", "timed_out", "action_required", "skipped", "stale"):
             raise ReviewError(f"fresh check did not finish a review: {latest['conclusion']}")
-        if latest.get("conclusion") == "neutral" and not running:
+        if latest.get("conclusion") == "neutral":
             output = latest.get("output") or {}
             # Any contradictory or unrecognised text leaves the attempt pending.
             fields = [(output.get(field) or "").strip() for field in ("title", "summary", "text")]
@@ -154,7 +153,7 @@ def evaluate(attempt, current_head, checks, comments, reviews):
         if blocked:
             return {"status": "blocked", "reason": blocked,
                     "notice": (latest["id"], latest["started_at"], tuple(fields))}
-        return {"status": "pending", "reason": "fresh check is still running" if running else "no fresh scored review tied to the current head"}
+        return {"status": "pending", "reason": "no fresh scored review tied to the current head"}
     updated, kind, result = max(candidates, key=lambda item: (item[0], item[2]["id"]))
     return {
         "status": "review_ready", "head": current_head,

@@ -47,7 +47,7 @@ large-PR reviews that update a summary without creating a check run.
 | `error`, "review timed out" | Greptile noticed the trigger but no review is running | wait once more, then treat Greptile as unable to review |
 | `error`, anything else | see the message | fix the cause |
 
-A fresh running check keeps the attempt pending. A cancelled, skipped, stale,
+The newest fresh check controls the attempt. A running check keeps it pending. A cancelled, skipped, stale,
 or timed-out check stops it. On the default trigger, a fresh "Too many files
 changed" notice with no fresh scored review also stops it; start a new attempt
 with `--trigger @greptile-apps`.

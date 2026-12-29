@@ -95,3 +95,14 @@ class Greploop(unittest.TestCase):
         with self.assertRaises(review.ReviewBlocked):
             review.wait_for_review(client, attempt, 240, 30, lambda: client.seconds, client.advance)
         self.assertEqual(client.seconds, 120)
+
+    def test_newest_check_controls_overlapping_runs(self):
+        attempt = dict(head='abc', triggered_at='2026-01-02T00:00:00Z', bots=['configured[bot]'],
+                       checks=[], comments=[], reviews=[])
+        old = dict(name='Greptile', id=3, started_at='2026-01-02T00:00:01Z', head_sha='abc', status='in_progress')
+        new = dict(old, id=4, started_at='2026-01-02T00:00:02Z', status='completed', conclusion='cancelled')
+        with self.assertRaisesRegex(review.ReviewError, 'cancelled'):
+            review.evaluate(attempt, 'abc', [new, old], [], [])
+        ready = dict(new, conclusion='success')
+        self.assertNotEqual(review.evaluate(attempt, 'abc', [ready, old], [], [])['reason'], 'fresh check is still running')
+        self.assertEqual(review.evaluate(attempt, 'abc', [old], [], [])['reason'], 'fresh check is still running')
