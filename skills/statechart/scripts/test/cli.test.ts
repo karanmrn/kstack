@@ -292,10 +292,11 @@ async function signalWhile<T extends Phase>(
   const child = startCommand(phase.dir, parent, { java: phase.java, tmpdir });
   let stderr = "";
   child.stderr.on("data", (chunk: Buffer) => (stderr += chunk));
-  const closed = once(child, "close");
+  const options = "chartWrite" in phase ? { signal: phase.chartWrite } : {};
+  const closed = once(child, "close", options);
   try {
     if ("chartWrite" in phase) {
-      const ready = once(child.stdout, "data", { signal: phase.chartWrite });
+      const ready = once(child.stdout, "data", options);
       const [marker] = await Promise.race([ready, closed]);
       assert.equal(marker?.toString(), "W", stderr || "The worker did not write the chart.");
     } else {
@@ -304,14 +305,14 @@ async function signalWhile<T extends Phase>(
         assert.ok(Date.now() < end, "The command did not reach the phase.");
     }
     assert.ok(child.kill(signal), "The command exited before signal delivery.");
+    const [status] = await closed;
+    assert.equal(stderr, `${signal} stopped the check, so the command wrote nothing.\n`);
+    assert.equal(status, 128 + os.constants.signals[signal]);
   } catch (error) {
-    child.kill("SIGTERM");
-    await closed;
+    // The CLI's janitor reaps the detached worker even if the signal handler failed.
+    child.kill("SIGKILL");
     throw error;
   }
-  const [status] = await closed;
-  assert.equal(stderr, `${signal} stopped the check, so the command wrote nothing.\n`);
-  assert.equal(status, 128 + os.constants.signals[signal]);
   assert.deepEqual(fs.readdirSync(parent), []);
   assert.deepEqual(fs.readdirSync(tmpdir), []);
   return phase;
