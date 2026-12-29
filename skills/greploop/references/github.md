@@ -55,7 +55,9 @@ notice throughout 60 seconds of observation in one wait. Allow 180 seconds to de
 The newest fresh check controls the attempt. A running check keeps it pending.
 Only a completed success, failure or neutral check can accompany a score.
 A failed check without a score waits for delayed feedback and reports the failure at timeout.
-Read `check_conclusion` separately from the score. It is null when there was no fresh check. On the default trigger, a fresh "Too many files
+Read `check_conclusion` separately from the score. It is null when there was no fresh check.
+A running check, an explicit account notice or a failed check takes precedence over a skip notice.
+On the default trigger, a fresh "Too many files
 changed" notice with no fresh scored review also stops it; start a new attempt
 with `--trigger @greptile-apps`.
 The alternate route keeps waiting through that notice, because an automatic

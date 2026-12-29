@@ -158,15 +158,14 @@ def evaluate(attempt, current_head, checks, comments, reviews):
             continue
         candidates.append((comment["updated_at"], "comment", comment))
 
-    if not candidates:
-        # On the alternate route, an auto-review notice can precede the requested review.
-        if skipped_notice and attempt.get("trigger") == "@greptile":
-            raise ReviewError("Greptile skipped the review: too many files changed; start a new attempt with --trigger @greptile-apps")
     if account:
         return account
     if not candidates:
         if conclusion == "failure":
             return {"status": "pending", "reason": "latest check failed without a fresh score for this head"}
+        # On the alternate route, an auto-review notice can precede the requested review.
+        if skipped_notice and attempt.get("trigger") == "@greptile":
+            raise ReviewError("Greptile skipped the review: too many files changed; start a new attempt with --trigger @greptile-apps")
         return {"status": "pending", "reason": "no fresh scored review tied to the current head"}
     updated, kind, result = max(candidates, key=lambda item: (item[0], item[2]["id"]))
     return {
