@@ -124,7 +124,7 @@ class Change:
                     self.base, self.head, '--')
         patch = re.sub(rb'^index [0-9a-f]+\.\.[0-9a-f]+[^\n]*\n', b'', patch, flags=re.M)
         require(patch.strip(), 'No patch to review.')
-        require(b'Binary files ' not in patch, 'Binary changes need a separate, inspectable review packet.')
+        require(not re.search(rb'^Binary files .* differ$', patch, re.M), 'Binary changes need a separate, inspectable review packet.')
         folders = [ROOT/'packets'/secrets.token_hex(16) for _ in range(2)]
         record = self.state/'review.json'
         require(not record.exists(), 'Review assignments already frozen. Run plan to locate packets.')

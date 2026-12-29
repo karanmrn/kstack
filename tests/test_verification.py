@@ -257,3 +257,14 @@ print(json.dumps(dict(loaded=h if asked else None,discovered=h,answer='yes' if a
         path.write_text('custom')
         self.assertNotEqual(install().returncode, 0)
         self.assertEqual(path.read_text(), 'custom')
+
+    def test_binary_marker_in_text_is_not_binary(self):
+        self.edit('guide.md', 'Binary files do not belong here.')
+        self.commit('text')
+        brief = self.root/'brief'
+        brief.write_text('Check the change.')
+        args=['review','--brief',brief,'--builder','a','--reviewers','b','c']
+        self.run_cli(*args)
+        (self.repo/'asset').write_bytes(b'bad\0binary')
+        self.commit('binary')
+        self.run_cli(*args,ok=False)
