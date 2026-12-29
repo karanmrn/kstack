@@ -279,7 +279,9 @@ function startCommand(
   );
 }
 
-async function signalWhile<T extends { dir: string; reached: (() => boolean) | "chart-write" }>(
+type Phase = { dir: string } & ({ reached: () => boolean } | { chartWrite: AbortSignal });
+
+async function signalWhile<T extends Phase>(
   signal: NodeJS.Signals,
   setup: (fakes: string) => T & { java?: string },
 ) {
@@ -292,8 +294,9 @@ async function signalWhile<T extends { dir: string; reached: (() => boolean) | "
   child.stderr.on("data", (chunk: Buffer) => (stderr += chunk));
   const closed = once(child, "close");
   try {
-    if (phase.reached === "chart-write") {
-      const [marker] = await Promise.race([once(child.stdout, "data"), closed]);
+    if ("chartWrite" in phase) {
+      const ready = once(child.stdout, "data", { signal: phase.chartWrite });
+      const [marker] = await Promise.race([ready, closed]);
       assert.equal(marker?.toString(), "W", stderr || "The worker did not write the chart.");
     } else {
       const end = Date.now() + 60_000;
@@ -302,7 +305,8 @@ async function signalWhile<T extends { dir: string; reached: (() => boolean) | "
     }
     assert.ok(child.kill(signal), "The command exited before signal delivery.");
   } catch (error) {
-    child.kill("SIGKILL");
+    child.kill("SIGTERM");
+    await closed;
     throw error;
   }
   const [status] = await closed;
@@ -490,7 +494,7 @@ for (const signal of ["SIGINT", "SIGTERM"] satisfies NodeJS.Signals[]) {
   test(
     `${signal} while the command writes its files stops it, and it writes nothing`,
     { timeout: 60_000 },
-    () => signalWhile(signal, () => ({ dir: gridCase(150), reached: "chart-write" as const })),
+    (t) => signalWhile(signal, () => ({ dir: gridCase(150), chartWrite: t.signal })),
   );
 }
 
