@@ -71,3 +71,9 @@ Record yes as `{"id":"d1","selected":true}` and no as `false` in an array of ans
 Run `python3 scripts/score-routing.py tests/fixtures/decide/labels.json answers.json`.
 Check the reasons separately. A correct guess can hide an invented fact.
 These cases check explicit requests. Use unseen cases and a no-skill comparison before claiming an improvement.
+
+When testing a project principle, reserve some decisions before reading the history to draft it.
+Include accepted changes, rejected changes and exceptions. Give each session only the information available at decision time.
+Compare the advice with the owner's recorded decision and reason. Record misses and ties.
+Once you use a case to revise the principle, choose a fresh case for the next evaluation.
+Agreement measures judgement. It grants no new permissions.

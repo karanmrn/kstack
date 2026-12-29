@@ -259,6 +259,9 @@ These skills are opt-in. Install a family with `python3 scripts/install.py --opt
 
 ## Common boundaries
 
+- Use [design-principles](../skills/design-principles/SKILL.md) to settle a recurring tradeoff. Use [vision](../skills/vision/SKILL.md) to define the project's direction.
+- Use [project-goals](../skills/project-goals/SKILL.md) to decide which outcome matters. Use [constraint-driven-development](../skills/constraint-driven-development/SKILL.md) to enforce an agreed limit.
+- Use [empirical-research](../skills/empirical-research/SKILL.md) to distinguish competing explanations. Use [principle-explain-the-number](../skills/principle-explain-the-number/SKILL.md) to interpret a measurement and [benchmark-checklist](../skills/benchmark-checklist/SKILL.md) to check a speed claim.
 - Use [api-and-interface-design](../skills/api-and-interface-design/SKILL.md) for consumer-facing contracts. Use [codebase-design](../skills/codebase-design/SKILL.md) for internal ownership and module boundaries.
 - Use [audit-agent-worktrees](../skills/audit-agent-worktrees/SKILL.md) for checkout ownership and unpublished work. Use [mac-disk-cleanup](../skills/mac-disk-cleanup/SKILL.md) to assess disk usage.
 - Use [ask-matt](../skills/ask-matt/SKILL.md) for Matt Pocock workflows. Use [using-agent-skills](../skills/using-agent-skills/SKILL.md) to discover skills across the pack.
