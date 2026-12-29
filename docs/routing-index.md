@@ -42,11 +42,13 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [delegate-to-model](../skills/delegate-to-model/SKILL.md) | Assign one bounded job. | [megacook](../skills/megacook/SKILL.md) |
 | [delivery-verification](../skills/delivery-verification/SKILL.md) | Verify tested, merged and deployed revisions match. | - |
 | [deprecation-and-migration](../skills/deprecation-and-migration/SKILL.md) | Retire old contracts safely. | [principle-migrate-callers-then-delete-legacy-apis](../skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md) |
+| [design-principles](../skills/design-principles/SKILL.md) | Use when a recurring tradeoff needs a project rule, an exception, or a decision between two plausible choices. | - |
 | [diagnosing-bugs](../skills/diagnosing-bugs/SKILL.md) | Build a reproducible bug loop. | [debugging-and-error-recovery](../skills/debugging-and-error-recovery/SKILL.md) |
 | [documentation-and-adrs](../skills/documentation-and-adrs/SKILL.md) | Document decisions and find drift. | [domain-modeling](../skills/domain-modeling/SKILL.md) |
 | [domain-modeling](../skills/domain-modeling/SKILL.md) | Agree on domain vocabulary. | [documentation-and-adrs](../skills/documentation-and-adrs/SKILL.md) |
 | [doubt-driven-development](../skills/doubt-driven-development/SKILL.md) | Independently challenge assumptions. | [interrogate](../skills/interrogate/SKILL.md) |
 | [ea](../skills/ea/SKILL.md) | Delegate work and keep a dated wiki. | [supervise-agent-fleet](../skills/supervise-agent-fleet/SKILL.md) |
+| [empirical-research](../skills/empirical-research/SKILL.md) | Use when a proposed change or causal claim needs a comparison, a counterexample or a small experiment before a decision. | - |
 | [figure-it-out](../skills/figure-it-out/SKILL.md) | Design a repeatable custom workflow. | [planning-and-task-breakdown](../skills/planning-and-task-breakdown/SKILL.md) |
 | [file-pr](../skills/file-pr/SKILL.md) | Open a pull request. | [pr](../skills/pr/SKILL.md) |
 | [flaky-test-investigation](../skills/flaky-test-investigation/SKILL.md) | Investigate intermittent results. | [ci-failure-attribution](../skills/ci-failure-attribution/SKILL.md) |
@@ -124,6 +126,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [principle-subtract-before-you-add](../skills/principle-subtract-before-you-add/SKILL.md) | Remove dead work before adding. | [principle-migrate-callers-then-delete-legacy-apis](../skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md) |
 | [principle-test-behavior-not-implementation](../skills/principle-test-behavior-not-implementation/SKILL.md) | Test observable behaviour. | [tdd](../skills/tdd/SKILL.md) |
 | [principle-type-system-discipline](../skills/principle-type-system-discipline/SKILL.md) | Strengthen typed boundaries. | [typescript-best-practices](../skills/typescript-best-practices/SKILL.md) |
+| [project-goals](../skills/project-goals/SKILL.md) | Use when defining success for a project or subsystem, or deciding whether a reported metric proves a user outcome. | - |
 | [quota-axi](../skills/quota-axi/SKILL.md) | Read local usage windows. | [delegate-to-model](../skills/delegate-to-model/SKILL.md) |
 | [recall](../skills/recall/SKILL.md) | Reconstruct prior work. | [ahoy](../skills/ahoy/SKILL.md) |
 | [reflect](../skills/reflect/SKILL.md) | Apply session lessons to skills. | [retro](../skills/retro/SKILL.md) |
@@ -256,6 +259,9 @@ These skills are opt-in. Install a family with `python3 scripts/install.py --opt
 
 ## Common boundaries
 
+- Use [design-principles](../skills/design-principles/SKILL.md) to settle a recurring tradeoff. Use [vision](../skills/vision/SKILL.md) to define the project's direction.
+- Use [project-goals](../skills/project-goals/SKILL.md) to decide which outcome matters. Use [constraint-driven-development](../skills/constraint-driven-development/SKILL.md) to enforce an agreed limit.
+- Use [empirical-research](../skills/empirical-research/SKILL.md) to distinguish competing explanations. Use [principle-explain-the-number](../skills/principle-explain-the-number/SKILL.md) to interpret a measurement and [benchmark-checklist](../skills/benchmark-checklist/SKILL.md) to check a speed claim.
 - Use [api-and-interface-design](../skills/api-and-interface-design/SKILL.md) for consumer-facing contracts. Use [codebase-design](../skills/codebase-design/SKILL.md) for internal ownership and module boundaries.
 - Use [audit-agent-worktrees](../skills/audit-agent-worktrees/SKILL.md) for checkout ownership and unpublished work. Use [mac-disk-cleanup](../skills/mac-disk-cleanup/SKILL.md) to assess disk usage.
 - Use [ask-matt](../skills/ask-matt/SKILL.md) for Matt Pocock workflows. Use [using-agent-skills](../skills/using-agent-skills/SKILL.md) to discover skills across the pack.

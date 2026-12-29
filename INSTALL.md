@@ -35,6 +35,7 @@ It leaves existing folders, links, host settings and lock files unchanged.
    ```bash
    python3 scripts/install.py --skill full-stop --preview
    python3 scripts/install.py --profile debug --preview
+   python3 scripts/install.py --profile decide --preview
    ```
 
 2. Check the resolved destination, source commits, proposed host policies and conflicts.
@@ -54,6 +55,7 @@ Reference-only links need no installation.
 |---|---|
 | `debug` | `diagnosing-bugs`, `tdd`, `flaky-test-investigation` |
 | `review` | `code-review`, `ci-failure-attribution`, `pr-proof-images` |
+| `decide` | `design-principles`, `project-goals`, `empirical-research` |
 | `delivery` | `full-stop`, `delivery-verification`, `leaving-pr-comments` |
 
 ### Update or restore a custom copy

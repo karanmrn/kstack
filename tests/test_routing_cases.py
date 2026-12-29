@@ -61,6 +61,21 @@ class RoutingCasesTest(unittest.TestCase):
             self.assertTrue(all(set(c) == {'id', 'skill', 'prompt'} for c in cases))
             self.assertTrue(all(type(c['match']) is bool for c in expected))
 
+    def test_decide_cases_have_separate_answers_for_each_profile_skill(self):
+        folder = ROOT / 'tests/fixtures/decide'
+        cases = json.loads((folder / 'cases.json').read_text())
+        labels = json.loads((folder / 'labels.json').read_text())
+        skills = json.loads((ROOT / 'kstack.json').read_text())['profiles']['decide']
+        answers = {row['id']: row['match'] for row in labels}
+        self.assertEqual(len(answers), len(labels))
+        self.assertCountEqual([row['id'] for row in cases], answers.keys())
+        for row in cases:
+            self.assertEqual(set(row), {'id', 'skill', 'prompt'})
+            self.assertTrue(row['prompt'].strip())
+            self.assertIs(type(answers[row['id']]), bool)
+        self.assertEqual({(row['skill'], answers[row['id']]) for row in cases},
+                         {(skill, answer) for skill in skills for answer in (True, False)})
+
     def test_render_updates_routing_index_for_pack_changes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
