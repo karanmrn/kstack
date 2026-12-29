@@ -105,12 +105,11 @@ def evaluate(attempt, current_head, checks, comments, reviews):
             raise ReviewError(f"fresh check did not finish a review: {latest['conclusion']}")
         if latest.get("conclusion") == "neutral" and not running:
             output = latest.get("output") or {}
-            # Do not infer a refusal from a phrase in arbitrary review prose.
-            for field in ("title", "summary"):
-                notice = (output.get(field) or "").strip()
-                if BLOCKED_NOTICE.fullmatch(notice):
-                    blocked = notice
-                    break
+            # Any contradictory or unrecognised text leaves the attempt pending.
+            fields = [(output.get(field) or "").strip() for field in ("title", "summary", "text")]
+            notices = [field for field in fields if field]
+            if notices and all(BLOCKED_NOTICE.fullmatch(field) for field in notices):
+                blocked = notices[0]
 
     bots = attempt["bots"]
     old_reviews = {str(item["id"]): item for item in attempt["reviews"]}
