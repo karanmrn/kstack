@@ -115,6 +115,24 @@ class Greploop(unittest.TestCase):
         self.assertNotEqual(review.evaluate(attempt, 'abc', [ready, old], [], [])['reason'], 'fresh check is still running')
         self.assertEqual(review.evaluate(attempt, 'abc', [old], [], [])['reason'], 'fresh check is still running')
 
+    def test_failed_check_keeps_feedback_and_exposes_the_failure(self):
+        attempt = dict(head='abc', triggered_at='2026-01-02T00:00:00Z', bots=['configured[bot]'],
+                       checks=[], comments=[], reviews=[])
+        failed = dict(name='Greptile', id=4, started_at='2026-01-02T00:00:04Z', head_sha='abc',
+                      status='completed', conclusion='failure')
+        score = dict(id=5, user={'login':'configured[bot]'}, submitted_at='2026-01-02T00:00:05Z',
+                     commit_id='abc', body='Confidence: 2/5')
+        waiting = review.evaluate(attempt, 'abc', [failed], [], [])
+        self.assertEqual(waiting['status'], 'pending')
+        self.assertIn('failed', waiting['reason'])
+        feedback = review.evaluate(attempt, 'abc', [failed], [], [score])
+        self.assertEqual(feedback['status'], 'review_ready')
+        self.assertEqual(feedback['check_conclusion'], 'failure')
+        self.assertEqual(feedback['score'], 2)
+        for conclusion in ('cancelled','timed_out','action_required','skipped','stale',None,'unknown'):
+            with self.assertRaises(review.ReviewError):
+                review.evaluate(attempt, 'abc', [dict(failed, conclusion=conclusion)], [], [score])
+
     def test_older_scores_do_not_clear_a_newer_check(self):
         attempt = dict(head='abc', triggered_at='2026-01-02T00:00:00Z', bots=['configured[bot]'],
                        checks=[], comments=[], reviews=[])

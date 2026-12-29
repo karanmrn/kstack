@@ -101,13 +101,14 @@ def evaluate(attempt, current_head, checks, comments, reviews):
     # Only the latest check can establish an account block. Successful reviews
     # can discuss billing in their summary without reporting an account issue.
     latest = max(fresh_checks, key=lambda item: (item["started_at"], item["id"]), default=None)
+    conclusion = latest.get("conclusion") if latest else None
     account = None
     if latest:
         if latest.get("status") != "completed":
             return {"status": "pending", "reason": "fresh check is still running"}
-        if latest.get("conclusion") in ("cancelled", "timed_out", "action_required", "skipped", "stale"):
-            raise ReviewError(f"fresh check did not finish a review: {latest['conclusion']}")
-        if latest.get("conclusion") == "neutral":
+        if conclusion not in ("success", "failure", "neutral"):
+            raise ReviewError(f"fresh check did not finish a review: {conclusion}")
+        if conclusion == "neutral":
             output = latest.get("output") or {}
             # Contradictory text cannot establish a block or invalidate a fresh score.
             fields = [(output.get(field) or "").strip() for field in ("title", "summary", "text")]
@@ -164,6 +165,8 @@ def evaluate(attempt, current_head, checks, comments, reviews):
     if account:
         return account
     if not candidates:
+        if conclusion == "failure":
+            return {"status": "pending", "reason": "latest check failed without a fresh score for this head"}
         return {"status": "pending", "reason": "no fresh scored review tied to the current head"}
     updated, kind, result = max(candidates, key=lambda item: (item[0], item[2]["id"]))
     return {
@@ -171,7 +174,7 @@ def evaluate(attempt, current_head, checks, comments, reviews):
         "score": confidence(result["body"]), "source": kind,
         "source_id": result["id"], "updated_at": updated,
         "body": result["body"], "url": result.get("html_url"),
-        "check_id": latest["id"] if latest else None,
+        "check_id": latest["id"] if latest else None, "check_conclusion": conclusion,
     }
 
 

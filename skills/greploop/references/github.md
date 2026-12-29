@@ -52,8 +52,10 @@ large-PR reviews that update a summary without creating a check run.
 Each wait is read-only. Short waits do not accumulate. A block requires the same
 notice throughout 60 seconds of observation in one wait. Allow 180 seconds to detect silence.
 
-The newest fresh check controls the attempt. A running check keeps it pending. A cancelled, skipped, stale,
-or timed-out check stops it. On the default trigger, a fresh "Too many files
+The newest fresh check controls the attempt. A running check keeps it pending.
+Only a completed success, failure or neutral check can accompany a score.
+A failed check without a score waits for delayed feedback and reports the failure at timeout.
+Read `check_conclusion` separately from the score. It is null when there was no fresh check. On the default trigger, a fresh "Too many files
 changed" notice with no fresh scored review also stops it; start a new attempt
 with `--trigger @greptile-apps`.
 The alternate route keeps waiting through that notice, because an automatic
