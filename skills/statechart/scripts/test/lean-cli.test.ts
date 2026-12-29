@@ -7,6 +7,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import { assertGone } from "./assert-gone.ts";
 import { extractFacts } from "../lean/run.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -176,6 +177,15 @@ test("lean CLI enforces --out safety for non-empty dir, existing file, broken li
   }
 });
 
+function writeSlowExtractor(file: string, marker: string) {
+  fs.writeFileSync(file, `import fs from "node:fs";
+const marker = ${JSON.stringify(marker)};
+fs.writeFileSync(marker + ".tmp", String(process.pid));
+fs.renameSync(marker + ".tmp", marker);
+setInterval(() => {}, 1000);
+`);
+}
+
 for (const [sig, expectedCode] of [
   ["SIGINT", 130],
   ["SIGTERM", 143],
@@ -187,10 +197,7 @@ for (const [sig, expectedCode] of [
       fs.writeFileSync(leanPath, "theorem t : True := trivial\n");
       const marker = path.join(tmp, "started.pid");
       const fakeExtractor = path.join(tmp, "slow-extract.mjs");
-      fs.writeFileSync(
-        fakeExtractor,
-        `import fs from "node:fs";\nfs.writeFileSync(${JSON.stringify(marker)}, String(process.pid));\nsetInterval(() => {}, 1000);\n`,
-      );
+      writeSlowExtractor(fakeExtractor, marker);
       const out = path.join(tmp, "out");
       const child = spawn(process.execPath, [entryTs, leanPath, "t", "--out", out], {
         stdio: ["ignore", "pipe", "pipe"],
@@ -205,21 +212,16 @@ for (const [sig, expectedCode] of [
       assert.ok(fs.existsSync(marker), "extractor did not start in time");
       const childPid = Number(read(marker).trim());
 
-      child.kill(sig);
-      const [code] = await once(child, "exit");
+      const closed = once(child, "close");
+      assert.ok(child.kill(sig));
+      const [code] = await closed;
       assert.equal(code, expectedCode);
       assert.match(stderrChunks.join(""), new RegExp(`${sig} stopped the check`));
       assert.equal(fs.existsSync(out), false);
       const leftovers = fs.readdirSync(tmp).filter((f) => f.includes(".statechart-"));
       assert.deepEqual(leftovers, []);
 
-      let alive = true;
-      try {
-        process.kill(childPid, 0);
-      } catch {
-        alive = false;
-      }
-      assert.equal(alive, false, "extractor process survived signal cleanup");
+      await assertGone(childPid);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
@@ -262,10 +264,7 @@ test("extractFacts AbortSignal kills spawned child process", async () => {
     fs.writeFileSync(leanPath, "theorem t : True := trivial\n");
     const marker = path.join(tmp, "pid");
     const fakeExtractor = path.join(tmp, "slow.mjs");
-    fs.writeFileSync(
-      fakeExtractor,
-      `import fs from "node:fs";\nfs.writeFileSync(${JSON.stringify(marker)}, String(process.pid));\nsetInterval(() => {}, 1000);\n`,
-    );
+    writeSlowExtractor(fakeExtractor, marker);
     process.env.STATECHART_LEAN_EXTRACT_CMD = fakeExtractor;
     delete process.env.STATECHART_LEAN_REPLAY;
 
@@ -277,13 +276,7 @@ test("extractFacts AbortSignal kills spawned child process", async () => {
     ac.abort();
     await assert.rejects(pending);
 
-    let alive = true;
-    try {
-      process.kill(pid, 0);
-    } catch {
-      alive = false;
-    }
-    assert.equal(alive, false, "aborted child survived");
+    await assertGone(pid);
   } finally {
     if (prevCmd === undefined) delete process.env.STATECHART_LEAN_EXTRACT_CMD;
     else process.env.STATECHART_LEAN_EXTRACT_CMD = prevCmd;
