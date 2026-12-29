@@ -399,6 +399,9 @@ These upstream skills are installed only when requested. Link-only skills lack a
 | `icon-set-audit` | design | [shadcn-labs/skills](https://github.com/shadcn-labs/skills/tree/5316082202ab6a7e0779b16b5c58b846c006a460/skills/icon-set-audit) | MIT |
 | `icon-set-extend` | design | [shadcn-labs/skills](https://github.com/shadcn-labs/skills/tree/5316082202ab6a7e0779b16b5c58b846c006a460/skills/icon-set-extend) | MIT |
 | `icon-set-generator` | design | [shadcn-labs/skills](https://github.com/shadcn-labs/skills/tree/5316082202ab6a7e0779b16b5c58b846c006a460/skills/icon-set-generator) | MIT |
+| `component-wall` | design | [shadcn-labs/skills](https://github.com/shadcn-labs/skills/tree/907764fe95138a45ab40094a81275bc68e78aac7/skills/component-wall) | MIT |
+| `logo-rush` | design | [shadcn-labs/skills](https://github.com/shadcn-labs/skills/tree/907764fe95138a45ab40094a81275bc68e78aac7/skills/logo-rush) | MIT |
+| `post-jump` | design | [shadcn-labs/skills](https://github.com/shadcn-labs/skills/tree/907764fe95138a45ab40094a81275bc68e78aac7/skills/post-jump) | MIT |
 | `improve-animations` | design | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/improve-animations) | MIT |
 | `improve-claude-md` | workflows | [humanlayer/skills](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/improve-claude-md/skills/improve-claude-md) | MIT |
 | `interface-review` | design | [jakubkrehel/skills](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/interface-review) | MIT |

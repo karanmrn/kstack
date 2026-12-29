@@ -1491,6 +1491,33 @@
       "summary": "Create a new product-specific SVG icon system on a fixed visual specification."
     },
     {
+      "name": "component-wall",
+      "family": "design",
+      "source": "shadcn-labs/skills",
+      "path": "skills/component-wall",
+      "commit": "907764fe95138a45ab40094a81275bc68e78aac7",
+      "license": "MIT",
+      "summary": "Render a light or dark component wall video from just a UI library URL, or use supplied screenshots."
+    },
+    {
+      "name": "logo-rush",
+      "family": "design",
+      "source": "shadcn-labs/skills",
+      "path": "skills/logo-rush",
+      "commit": "907764fe95138a45ab40094a81275bc68e78aac7",
+      "license": "MIT",
+      "summary": "Generate a seven-second, 16:9 logo montage from a website URL, brand codebase or local logo."
+    },
+    {
+      "name": "post-jump",
+      "family": "design",
+      "source": "shadcn-labs/skills",
+      "path": "skills/post-jump",
+      "commit": "907764fe95138a45ab40094a81275bc68e78aac7",
+      "license": "MIT",
+      "summary": "Render a post-jump video from just a website URL or a brand codebase."
+    },
+    {
       "name": "improve-animations",
       "family": "design",
       "source": "emilkowalski/skills",
