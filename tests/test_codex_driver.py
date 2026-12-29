@@ -153,10 +153,15 @@ class CodexDriver(unittest.TestCase):
         event = dict(method='error', params=params)
         self.assertEqual(self.replay(event)['answer'], 'ok')
         self.assertEqual(self.trace['rateLimits'], 1)
+        self.assertEqual(self.replay(before_turn=[event])['answer'], 'ok')
+        self.assertEqual(self.trace['rateLimits'], 1)
         for update in [dict(willRetry=False), dict(turnId='other'), dict(threadId='other'),
                        dict(error=dict(codexErrorInfo='other'))]:
+            invalid = dict(event, params=dict(params, **update))
             with self.assertRaises(ValueError):
-                self.replay(dict(event, params=dict(params, **update)))
+                self.replay(invalid)
+            with self.assertRaises(ValueError):
+                self.replay(before_turn=[invalid])
         with self.assertRaises(ValueError):
             self.replay(self.begin, event, self.request, self.item(self.read))
 

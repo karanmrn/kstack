@@ -62,7 +62,7 @@ class Server:
             check(msg['method'] in ('remoteControl/status/changed', 'account/updated',
                   'account/rateLimits/updated', 'thread/started', 'thread/settings/updated',
                   'thread/status/changed') or
-                  (method == 'turn/start' and msg['method'] == 'turn/started'), 'Unexpected early activity.')
+                  (method == 'turn/start' and msg['method'] in ('turn/started', 'error')), 'Unexpected early activity.')
             self.early.append(msg)
 
 
@@ -94,6 +94,7 @@ def observe(server, thread, turn, path, trace):
     chunks = []
     complete = False
     output_started = False
+    trace['rateLimits'] = 0
     early = iter(server.early)
     while True:
         msg = next(early, None) or server.receive(draining=complete)
@@ -109,7 +110,7 @@ def observe(server, thread, turn, path, trace):
             check(not output_started and params.get('threadId') == thread and params.get('turnId') == turn
                   and params.get('willRetry') is True and params.get('error', {}).get('codexErrorInfo')
                   == {'responseStreamDisconnected': {'httpStatusCode': 429}}, 'Codex turn failed.')
-            trace['rateLimits'] = trace.get('rateLimits', 0) + 1
+            trace['rateLimits'] += 1
             continue
         if method.startswith('item/') and params.get('item', {}).get('type') != 'userMessage':
             output_started = True
