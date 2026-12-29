@@ -50,3 +50,20 @@ class Greploop(unittest.TestCase):
         old = dict(name='Greptile', id=3, started_at='2026-01-01T00:00:00Z', head_sha='abc', status='in_progress')
         with self.assertRaises(review.NoResponse):
             self.wait([], [old])
+
+    def test_only_current_explicit_account_failures_block(self):
+        attempt = dict(head='abc', triggered_at='2026-01-02T00:00:00Z', bots=['configured[bot]'],
+                       checks=[], comments=[], reviews=[])
+        def evaluate(*checks):
+            return review.evaluate(attempt, 'abc', checks, [], [])['status']
+        fresh = dict(name='Greptile', id=4, started_at='2026-01-02T00:00:01Z', head_sha='abc', status='completed')
+        neutral = dict(fresh, conclusion='neutral')
+        success = dict(fresh, id=5, started_at='2026-01-02T00:00:02Z',
+                       conclusion='success', output={'summary':'Billing plan active'})
+        self.assertEqual(evaluate(success), 'pending')
+        self.assertEqual(evaluate(dict(neutral, output={'title':'Billing settings'})), 'pending')
+        for message in ('Out of review credits', 'Billing issue', 'Your trial has expired'):
+            blocked = dict(neutral, output={'summary':message})
+            self.assertEqual(evaluate(blocked), 'blocked')
+            self.assertEqual(evaluate(blocked, success), 'pending')
+            self.assertEqual(evaluate(dict(success, output={'summary':message})), 'pending')

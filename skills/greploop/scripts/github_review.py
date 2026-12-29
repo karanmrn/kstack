@@ -17,7 +17,11 @@ STUCK_CHECK_SECONDS = 1800
 BLOCKED_GRACE_SECONDS = 60
 # A working Greptile reacts to the trigger or starts a check within seconds. Out of credits, it often does nothing at all.
 SILENCE_SECONDS = 180
-BLOCKED_NOTICE = re.compile(r"\b(?:out of|no|insufficient) (?:\w+ )?credits\b|\bbilling\b|\btrial (?:has )?(?:ended|expired)\b", re.I)
+BLOCKED_NOTICE = re.compile(
+    r"\b(?:out of|no|insufficient) (?:\w+ )?credits\b|"
+    r"\bbilling (?:issue|problem|error|failure|failed|is (?:disabled|overdue))\b|"
+    r"\btrial (?:has )?(?:ended|expired)\b", re.I,
+)
 
 
 class ReviewError(RuntimeError):
@@ -89,22 +93,21 @@ def evaluate(attempt, current_head, checks, comments, reviews):
     triggered = attempt["triggered_at"]
     fresh_checks = checks_since_trigger(attempt, checks)
 
-    # An account problem arrives as a completed, neutral check, so it does not look like a failure.
-    notices = [
-        " ".join(filter(None, ((check.get("output") or {}).get(key) for key in ("title", "summary"))))
-        for check in fresh_checks if check.get("status") == "completed"
-    ]
-    blocked = next((notice for notice in notices if BLOCKED_NOTICE.search(notice)), None)
-    running = any(check.get("status") != "completed" for check in fresh_checks)
-    if running:
-        blocked = None
-
-    # More than one run can exist for the same commit; use the newest attempt.
+    # Only the latest check can establish an account block. Successful reviews
+    # can discuss billing in their summary without reporting an account issue.
     latest = max(fresh_checks, key=lambda item: (item["started_at"], item["id"]), default=None)
-    if latest and latest.get("status") != "completed":
-        return {"status": "pending", "reason": "fresh check is still running"}
-    if latest and not running and latest.get("conclusion") in ("cancelled", "timed_out", "action_required", "skipped", "stale"):
-        raise ReviewError(f"fresh check did not finish a review: {latest['conclusion']}")
+    blocked = None
+    running = any(c.get("status") != "completed" for c in fresh_checks)
+    if latest:
+        if latest.get("status") != "completed":
+            return {"status": "pending", "reason": "fresh check is still running"}
+        if not running and latest.get("conclusion") in ("cancelled", "timed_out", "action_required", "skipped", "stale"):
+            raise ReviewError(f"fresh check did not finish a review: {latest['conclusion']}")
+        if latest.get("conclusion") == "neutral" and not running:
+            output = latest.get("output") or {}
+            notice = " ".join(filter(None, (output.get("title"), output.get("summary"))))
+            if BLOCKED_NOTICE.search(notice):
+                blocked = notice
 
     bots = attempt["bots"]
     old_reviews = {str(item["id"]): item for item in attempt["reviews"]}
