@@ -212,13 +212,16 @@ def run(account, model, prompt, trace):
         with subprocess.Popen(cmd, cwd=space, env=env, text=True, stdin=subprocess.PIPE,
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
             try:
-                return trial(Server(proc), Path.cwd(), space, model, prompt, trace)
-            finally:
+                result = trial(Server(proc), Path.cwd(), space, model, prompt, trace)
+                check(proc.wait(timeout=5) == 0, 'Codex exited unsuccessfully.')
+                return result
+            except BaseException:
                 proc.terminate()
                 try:
                     proc.wait(timeout=5)
                 except subprocess.TimeoutExpired:
                     proc.kill()
+                raise
 
 
 def main():

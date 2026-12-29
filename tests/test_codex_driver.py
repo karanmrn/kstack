@@ -4,6 +4,8 @@ import io
 import json
 from pathlib import Path
 import runpy
+import subprocess
+from unittest.mock import Mock, patch
 from types import SimpleNamespace
 import tempfile
 import unittest
@@ -134,6 +136,20 @@ class CodexDriver(unittest.TestCase):
         for extra in [self.request, self.begin, dict(method='model/rerouted', params={})]:
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 self.replay(after_turn=[extra])
+
+    def test_receipt_requires_a_clean_bounded_server_exit(self):
+        (self.work/'.codex').mkdir()
+        (self.work/'.codex/auth.json').touch()
+        run = driver['run']
+        with patch.dict(run.__globals__, trial=lambda *args: 'ok'), patch.object(subprocess, 'Popen') as spawn:
+            proc = spawn.return_value.__enter__.return_value
+            for outcome in (1, subprocess.TimeoutExpired('codex', 5)):
+                proc.wait = Mock(side_effect=[outcome, 0])
+                with self.subTest(outcome=outcome), self.assertRaises((ValueError, subprocess.TimeoutExpired)):
+                    run(self.work, 'test', 'prompt', {})
+            proc.wait = Mock(return_value=0)
+            self.assertEqual(run(self.work, 'test', 'prompt', {}), 'ok')
+            proc.wait.assert_called_once_with(timeout=5)
 
     def test_unverified_or_forbidden_actions_abort(self):
         with self.assertRaises(ValueError):
