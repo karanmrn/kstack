@@ -243,6 +243,20 @@ class Greploop(unittest.TestCase):
         with self.assertRaises(review.StillReviewing):
             review.wait_for_review(client, attempt, 180, 30, lambda: client.seconds, client.advance)
 
+    def test_old_skip_notice_edits_cannot_redirect_an_attempt(self):
+        old = dict(id=6, user={'login':'configured[bot]'}, body='Too many files changed',
+                   updated_at='2026-01-01T00:00:00Z')
+        attempt = dict(head='abc', triggered_at='2026-01-02T00:00:00Z', bots=['configured[bot]'],
+                       checks=[], comments=[old], reviews=[], trigger='@greptile')
+        edited = dict(old, updated_at='2026-01-02T00:00:05Z', body=old['body']+'\nEdited footer')
+        self.assertEqual(review.evaluate(attempt, 'abc', [], [edited], [])['status'], 'pending')
+        self.assertFalse(review.answered(attempt, dict(checks=[], comments=[edited], reviews=[])))
+        with self.assertRaisesRegex(review.ReviewError, 'too many files'):
+            review.evaluate(attempt, 'abc', [], [dict(edited, id=7)], [])
+        attempt['comments'] = [dict(old, body='Review started')]
+        with self.assertRaisesRegex(review.ReviewError, 'too many files'):
+            review.evaluate(attempt, 'abc', [], [edited], [])
+
     def test_short_silence_is_incomplete(self):
         with self.assertRaises(review.ReviewError) as early:
             self.wait([], timeout=30)

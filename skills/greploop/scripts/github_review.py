@@ -91,6 +91,10 @@ def checks_since_trigger(attempt, checks):
     return fresh_checks
 
 
+def too_many_files(body):
+    return "too many files changed" in body.lower()
+
+
 def changed_since_trigger(attempt, items, collection, timestamp):
     previous = {item["id"]: item for item in attempt[collection]}
     for item in items:
@@ -103,10 +107,12 @@ def changed_since_trigger(attempt, items, collection, timestamp):
             body, original = item.get("body") or "", old.get("body") or ""
             if body == original:
                 continue
-            # A footer edit cannot prove a new score for the same revision.
-            score = confidence(body)
-            if score is not None and score == confidence(original):
-                if collection == "reviews" or reviewed_commit(body) == reviewed_commit(original):
+            # Edits must change the score, the skip decision or the revision.
+            if collection == "reviews" or reviewed_commit(body) == reviewed_commit(original):
+                if too_many_files(body) and too_many_files(original):
+                    continue
+                score = confidence(body)
+                if score is not None and score == confidence(original):
                     continue
         yield item
 
@@ -156,7 +162,7 @@ def evaluate(attempt, current_head, checks, comments, reviews):
         if commit not in (None, current_head):
             continue
         score = confidence(body)
-        if "too many files changed" in body.lower():
+        if too_many_files(body):
             skipped_notice = skipped_notice or score is None
             continue
         # Only scores need both a current revision marker and check-start cutoff.
