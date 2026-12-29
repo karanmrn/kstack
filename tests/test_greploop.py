@@ -96,6 +96,10 @@ class Greploop(unittest.TestCase):
                          output={'title':'Out of credits' if new else 'Billing issue'})
             return dict(comments=[], reviews=[], checks=[check])
         client.snapshot = snapshot
+        with self.assertRaisesRegex(review.ReviewError, 'timed out: account notice') as timeout:
+            review.wait_for_review(client, attempt, 30, 30, lambda: client.seconds, client.advance)
+        self.assertEqual(timeout.exception.status, 'error')
+        client.seconds = 0
         with self.assertRaises(review.ReviewBlocked):
             review.wait_for_review(client, attempt, 240, 30, lambda: client.seconds, client.advance)
         self.assertEqual(client.seconds, 120)
@@ -132,3 +136,5 @@ class Greploop(unittest.TestCase):
         self.assertEqual(status([successful], same_second), 'review_ready')
         at_trigger = dict(score, submitted_at=attempt['triggered_at'])
         self.assertEqual(status([dict(successful, started_at=attempt['triggered_at'])], at_trigger), 'pending')
+        ordinary = dict(new, output={'summary':'Review complete'})
+        self.assertEqual(status([old, ordinary], later), 'review_ready')

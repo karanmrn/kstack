@@ -31,7 +31,7 @@ no start time never ages out. If you confirm it is stuck, pass the
 `wait` is read-only. It paginates all result sources, verifies the head before
 and after reading, and rejects old completed checks and unchanged summaries.
 A scored review must postdate the trigger and cannot predate the newest fresh check.
-An ambiguous account notice or overlapping neutral notice cannot certify which attempt produced a score. A PR review carries its own
+A neutral check that reports an account problem leaves a score unconfirmed until a new check clears it. A PR review carries its own
 `commit_id`; an issue summary must carry its own last-reviewed-commit link.
 A separate review cannot establish a markerless summary's revision or score.
 A fresh scored PR review can supply its own result. This also permits

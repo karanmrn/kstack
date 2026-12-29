@@ -110,8 +110,8 @@ def evaluate(attempt, current_head, checks, comments, reviews):
             if len(set(notices)) == 1 and BLOCKED_NOTICE.fullmatch(notices[0]):
                 account = {"status": "blocked", "reason": notices[0],
                            "notice": (latest["id"], latest["started_at"], tuple(fields))}
-            elif notices and (len(fresh_checks) > 1 or any(
-                    re.search(r"\b(?:billing|credits?|trial)\b", value, re.I) for value in notices)):
+            elif any(
+                    re.search(r"\b(?:billing|credits?|trial)\b", value, re.I) for value in notices):
                 account = {"status": "pending", "reason": "ambiguous neutral check"}
 
     def fresh(timestamp):
@@ -296,6 +296,8 @@ def wait_for_review(github, attempt, timeout, interval, clock=time.monotonic, sl
         if remaining <= 0:
             if result["reason"] == "fresh check is still running":
                 raise StillReviewing(f"Greptile is still reviewing after {timeout}s. Run the same wait command again; this attempt is still valid.")
+            if result["status"] == "blocked":
+                raise ReviewError("review timed out: account notice has not persisted through the grace period")
             raise ReviewError(f"review timed out: {result['reason']}")
         sleep(min(interval, remaining))
 
