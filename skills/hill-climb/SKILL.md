@@ -53,7 +53,7 @@ Launch exactly these four independent reviewers in parallel at high effort on th
 | GPT Sol 6.2 | Codex | `gpt-6.2-sol` |
 | GPT Astra 6.3 | Codex | `gpt-6.3-astra` |
 | Claude Fable 5.2 | Claude Code | `claude-fable-5-2` |
-| Claude Opus 5.5 | Claude Code | `claude-opus-5-5` |
+| Claude Opus 5.6 | Claude Code | `claude-opus-5-6` |
 
 Give each reviewer the same request, scope, relevant context, and current diff.
 Ask for independent findings with severity, evidence, and a score out of 10.
@@ -86,7 +86,7 @@ The `--strict-mcp-config` option stops Claude loading connected services that ca
   review sol codex exec -m gpt-6.2-sol -c 'model_reasoning_effort="high"' -s read-only - & sol=$!
   review astra codex exec -m gpt-6.3-astra -c 'model_reasoning_effort="high"' -s read-only - & astra=$!
   review fable claude -p --model claude-fable-5-2 --effort high --tools 'Read,Grep,Glob' --strict-mcp-config & fable=$!
-  review opus claude -p --model claude-opus-5-5 --effort high --tools 'Read,Grep,Glob' --strict-mcp-config & opus=$!
+  review opus claude -p --model claude-opus-5-6 --effort high --tools 'Read,Grep,Glob' --strict-mcp-config & opus=$!
   failed=0
   for job in "sol:$sol" "astra:$astra" "fable:$fable" "opus:$opus"; do
     rc=0
@@ -146,6 +146,6 @@ Include each round's new finding counts by severity alongside the scores.
 | GPT Sol 6.2 | score/10 | score/10 |
 | GPT Astra 6.3 | score/10 | score/10 |
 | Claude Fable 5.2 | score/10 | score/10 |
-| Claude Opus 5.5 | score/10 | score/10 |
+| Claude Opus 5.6 | score/10 | score/10 |
 
 This skill adapts the review structure from [t3dotgg/tstack's council](https://github.com/t3dotgg/tstack/tree/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/council) and the experiment loop from [poteto's hillclimb playbook](https://github.com/backnotprop/pstack/blob/2a5621683e2bbb274efea8b52dd69f5beef6c25f/skills/poteto-mode/playbooks/hillclimb.md).
