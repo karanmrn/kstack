@@ -739,7 +739,18 @@ def sync(
                 echo(f"error: {result.source.name}: {result.error}")
 
         if changed and clone is not None:
-            url = publish(clone, repository, branch, base, pr, pr_body(results, untracked), runner)
+            try:
+                url = publish(clone, repository, branch, base, pr, pr_body(results, untracked), runner)
+            except subprocess.CalledProcessError as exc:
+                if 'push' not in exc.cmd or 'kstack-check:' not in (exc.stderr or ''):
+                    raise
+                # Keep the immutable proposal when the pre-push check stops the temporary clone.
+                tip = kstack.git('-C', str(clone), 'rev-parse', 'HEAD')
+                pending = 'refs/kstack/pending/' + tip
+                kstack.git('-C', str(root), 'fetch', '--no-tags', '--no-write-fetch-head',
+                           '--no-recurse-submodules', str(clone), f'{tip}:{pending}')
+                raise SystemExit(f'Verification required for {branch}. Saved {pending}. '
+                                 'Check out that ref in isolation and run kstack-check plan.') from None
             echo(f"Pull request: {url}" if url else "Pull request: no file changed")
             if not url:
                 echo(pr_body(results, untracked))

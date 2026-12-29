@@ -6,6 +6,8 @@ For a skill, show what a fresh agent did on a real task and one negative case.
 Before inclusion, provide licence evidence and the results of a clean install.
 See the [trial results](docs/results.md) for examples of what a limited pass means.
 
+Run the [project verification checks](docs/verification.md) on the commit you intend to submit. Keep private votes and evaluation traces outside the checkout. Include the result and any missing evidence in the PR.
+
 ## Add or change a skill
 
 - **Original skill.** Copy the [skill template](docs/skill-template.md) into `skills/<name>/SKILL.md`.

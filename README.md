@@ -14,6 +14,8 @@ Each copied skill keeps an `UPSTREAM.md` with its source commit and licence. Sta
 npx skills add karanmrn/kstack
 ```
 
+[Install project verification](docs/verification.md) to collect independent reviews, compare skill edits and measure performance across repositories.
+
 See [INSTALL.md](INSTALL.md) for installation and updates, and [CATALOG.md](CATALOG.md) for skill descriptions, sources, licences and invocation modes.
 From a checkout, [preview one skill with its companions or choose a profile](INSTALL.md#install-one-skill-or-a-profile).
 Optional design, research and workflow skills use the [optional installer](INSTALL.md#optional-skills).
