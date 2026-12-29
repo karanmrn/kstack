@@ -174,12 +174,22 @@ def evaluate(attempt, current_head, checks, comments, reviews):
 
 
 def answered(attempt, snapshot):
-    """Is a Greptile check running, or has it started one or posted or edited anything since the trigger?"""
-    since = attempt["triggered_at"]
-    return bool(checks_since_trigger(attempt, snapshot["checks"])) or any(
-        (item.get("user") or {}).get("login") in attempt["bots"] and (item.get("updated_at") or item.get("submitted_at") or "") > since
-        for item in snapshot["comments"] + snapshot["reviews"]
-    )
+    """Ignore old activity and replies explicitly tied to a different revision."""
+    if checks_since_trigger(attempt, snapshot["checks"]):
+        return True
+    for collection, timestamp in (("reviews", "submitted_at"), ("comments", "updated_at")):
+        previous = {item["id"]: item for item in attempt[collection]}
+        for item in snapshot[collection]:
+            if (item.get("user") or {}).get("login") not in attempt["bots"]:
+                continue
+            if (item.get(timestamp) or "") <= attempt["triggered_at"] or item == previous.get(item["id"]):
+                continue
+            if collection == "reviews":
+                if item.get("commit_id") == attempt["head"]:
+                    return True
+            elif reviewed_commit(item.get("body") or "") in (None, attempt["head"]):
+                return True
+    return False
 
 
 class GitHub:
@@ -297,7 +307,7 @@ def wait_for_review(github, attempt, timeout, interval, clock=time.monotonic, sl
             if result["reason"] == "fresh check is still running":
                 raise StillReviewing(f"Greptile is still reviewing after {timeout}s. Run the same wait command again; this attempt is still valid.")
             if result["status"] == "blocked":
-                raise ReviewError("review timed out: account notice has not persisted through the grace period")
+                raise ReviewError("account notice unconfirmed: run a single wait with --timeout 600 to observe it for 60 seconds")
             raise ReviewError(f"review timed out: {result['reason']}")
         sleep(min(interval, remaining))
 

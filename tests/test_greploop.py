@@ -96,7 +96,7 @@ class Greploop(unittest.TestCase):
                          output={'title':'Out of credits' if new else 'Billing issue'})
             return dict(comments=[], reviews=[], checks=[check])
         client.snapshot = snapshot
-        with self.assertRaisesRegex(review.ReviewError, 'timed out: account notice') as timeout:
+        with self.assertRaisesRegex(review.ReviewError, 'account notice unconfirmed: run a single wait with --timeout 600') as timeout:
             review.wait_for_review(client, attempt, 30, 30, lambda: client.seconds, client.advance)
         self.assertEqual(timeout.exception.status, 'error')
         client.seconds = 0
@@ -138,3 +138,13 @@ class Greploop(unittest.TestCase):
         self.assertEqual(status([dict(successful, started_at=attempt['triggered_at'])], at_trigger), 'pending')
         ordinary = dict(new, output={'summary':'Review complete'})
         self.assertEqual(status([old, ordinary], later), 'review_ready')
+
+    def test_delayed_reviews_of_another_head_do_not_acknowledge_the_trigger(self):
+        attempt = dict(head='abc', triggered_at='2026-01-02T00:00:00Z', bots=['configured[bot]'],
+                       checks=[], comments=[], reviews=[])
+        item = dict(id=1, user={'login':'configured[bot]'}, submitted_at='2026-01-02T00:00:01Z')
+        def answered(commit):
+            return review.answered(attempt, dict(checks=[], comments=[], reviews=[dict(item,commit_id=commit)]))
+        self.assertFalse(answered('other'))
+        self.assertFalse(answered(None))
+        self.assertTrue(answered('abc'))
