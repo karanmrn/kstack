@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/engineering/domain-modeling` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/domain-modeling) at commit `f72828b`.
+This folder is a copy of `skills/engineering/domain-modeling` from [mattpocock/skills](https://github.com/mattpocock/skills/tree/688f28b1fffc493a91d0d92f4a41ec1a8a853194/skills/engineering/domain-modeling) at commit `688f28b`.
 kstack adds only this file.
 Report problems with the skill upstream.
 

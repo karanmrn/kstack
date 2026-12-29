@@ -13,10 +13,39 @@ from pathlib import Path
 
 DEFAULT_BOTS = ("greptile-apps[bot]", "greptile-apps-staging[bot]")
 STUCK_CHECK_SECONDS = 1800
+# A blocked notice can appear moments before a real review starts, so it has to hold this long.
+BLOCKED_GRACE_SECONDS = 60
+# A working Greptile reacts to the trigger or starts a check within seconds. Out of credits, it often does nothing at all.
+SILENCE_SECONDS = 180
+BLOCKED_NOTICE = re.compile(
+    r"(?:(?:you are |you're )?out of (?:review )?credits|(?:no|insufficient) (?:review )?credits(?: remaining)?|"
+    r"billing (?:issue|problem|error|failure|failed|is (?:disabled|overdue))|"
+    r"(?:your )?trial (?:has )?(?:ended|expired))[.!]?", re.I,
+)
 
 
 class ReviewError(RuntimeError):
-    pass
+    status = "error"
+
+
+class ReviewBlocked(ReviewError):
+    """Greptile said it will not review. Waiting or triggering again cannot help."""
+    status = "blocked"
+
+
+class NoResponse(ReviewBlocked):
+    """Greptile never noticed the trigger."""
+    status = "no_response"
+
+
+class Incomplete(ReviewError):
+    """The available evidence does not establish a response or silence."""
+    status = "incomplete"
+
+
+class StillReviewing(ReviewError):
+    """The time limit passed while a review was still running. The attempt is still good."""
+    status = "still_reviewing"
 
 
 def confidence(body):
@@ -42,11 +71,9 @@ def reviewed_commit(body):
     return match[1].lower() if match else None
 
 
-def evaluate(attempt, current_head, checks, comments, reviews):
-    """Return a fresh scored review, or a reason to keep waiting."""
-    if current_head != attempt["head"]:
-        raise ReviewError("PR head changed; start a new attempt for the new revision")
+def checks_since_trigger(attempt, checks):
     triggered = attempt["triggered_at"]
+    current_head = attempt["head"]
     old_checks = {str(item["id"]): item for item in attempt["checks"]}
     fresh_checks = []
     for check in checks:
@@ -61,51 +88,93 @@ def evaluate(attempt, current_head, checks, comments, reviews):
         if old and started == old.get("started_at"):
             continue
         fresh_checks.append(check)
+    return fresh_checks
 
-    # More than one run can exist for the same commit; use the newest attempt.
+
+def too_many_files(body):
+    return "too many files changed" in body.lower()
+
+
+def changed_since_trigger(attempt, items, collection, timestamp):
+    previous = {item["id"]: item for item in attempt[collection]}
+    for item in items:
+        if (item.get("user") or {}).get("login") not in attempt["bots"]:
+            continue
+        if (item.get(timestamp) or "") <= attempt["triggered_at"]:
+            continue
+        old = previous.get(item["id"])
+        if old:
+            body, original = item.get("body") or "", old.get("body") or ""
+            if body == original:
+                continue
+            # Edits must change the score, the skip decision or the revision.
+            if collection == "reviews" or reviewed_commit(body) == reviewed_commit(original):
+                if too_many_files(body) and too_many_files(original):
+                    continue
+                score = confidence(body)
+                if score is not None and score == confidence(original):
+                    continue
+        yield item
+
+
+def evaluate(attempt, current_head, checks, comments, reviews):
+    """Return a fresh scored review, or a reason to keep waiting."""
+    if current_head != attempt["head"]:
+        raise ReviewError("PR head changed; start a new attempt for the new revision")
+    triggered = attempt["triggered_at"]
+    fresh_checks = checks_since_trigger(attempt, checks)
+
+    # Only the latest check can establish an account block. Successful reviews
+    # can discuss billing in their summary without reporting an account issue.
     latest = max(fresh_checks, key=lambda item: (item["started_at"], item["id"]), default=None)
-    if latest and latest.get("status") != "completed":
-        return {"status": "pending", "reason": "fresh check is still running"}
-    if latest and latest.get("conclusion") in ("cancelled", "timed_out", "action_required", "skipped", "stale"):
-        raise ReviewError(f"fresh check did not finish a review: {latest['conclusion']}")
+    conclusion = latest.get("conclusion") if latest else None
+    account = None
+    if latest:
+        if latest.get("status") != "completed":
+            return {"status": "pending", "reason": "fresh check is still running"}
+        if conclusion not in ("success", "failure", "neutral"):
+            raise ReviewError(f"fresh check did not finish a review: {conclusion}")
+        if conclusion == "neutral":
+            output = latest.get("output") or {}
+            # Contradictory text cannot establish a block or invalidate a fresh score.
+            fields = [(output.get(field) or "").strip() for field in ("title", "summary", "text")]
+            notices = [field for field in fields if field]
+            if notices and all(BLOCKED_NOTICE.fullmatch(value) for value in notices):
+                account = {"status": "blocked", "reason": notices[0],
+                           "notice": (latest["id"], latest["started_at"], tuple(fields))}
 
-    bots = attempt["bots"]
-    old_reviews = {str(item["id"]): item for item in attempt["reviews"]}
-    fresh_reviews = [
-        item for item in reviews
-        if item.get("user", {}).get("login") in bots
-        and item.get("commit_id") == current_head
-        and (item.get("submitted_at") or "") > triggered
-        and item != old_reviews.get(str(item["id"]))
-    ]
+    def fresh(timestamp):
+        # GitHub timestamps have second precision. A score can be emitted
+        # in the check's first second, but must still postdate the trigger.
+        return timestamp > triggered and (not latest or timestamp >= latest["started_at"])
+
     candidates = []
-    for review in fresh_reviews:
+    for review in changed_since_trigger(attempt, reviews, "reviews", "submitted_at"):
+        if review.get("commit_id") != current_head or not fresh(review["submitted_at"]):
+            continue
         if confidence(review.get("body") or "") is not None:
             candidates.append((review["submitted_at"], "review", review))
 
     skipped_notice = False
-    old_comments = {str(item["id"]): item for item in attempt["comments"]}
-    for comment in comments:
-        if comment.get("user", {}).get("login") not in bots:
-            continue
-        if (comment.get("updated_at") or "") <= triggered:
-            continue
+    for comment in changed_since_trigger(attempt, comments, "comments", "updated_at"):
         body = comment.get("body") or ""
-        old = old_comments.get(str(comment["id"]))
-        if old and body == old.get("body"):
+        commit = reviewed_commit(body)
+        if commit not in (None, current_head):
             continue
         score = confidence(body)
-        skipped = "too many files changed" in body.lower()
-        skipped_notice = skipped_notice or (skipped and score is None)
-        if score is None or skipped:
+        if too_many_files(body):
+            skipped_notice = skipped_notice or score is None
             continue
-        commit = reviewed_commit(body)
-        # A separate review cannot establish which revision this comment covers.
-        if commit != current_head:
+        # Only scores need both a current revision marker and check-start cutoff.
+        if score is None or commit != current_head or not fresh(comment["updated_at"]):
             continue
         candidates.append((comment["updated_at"], "comment", comment))
 
+    if account:
+        return account
     if not candidates:
+        if conclusion == "failure":
+            return {"status": "pending", "reason": "latest check failed without a fresh score for this head"}
         # On the alternate route, an auto-review notice can precede the requested review.
         if skipped_notice and attempt.get("trigger") == "@greptile":
             raise ReviewError("Greptile skipped the review: too many files changed; start a new attempt with --trigger @greptile-apps")
@@ -116,8 +185,19 @@ def evaluate(attempt, current_head, checks, comments, reviews):
         "score": confidence(result["body"]), "source": kind,
         "source_id": result["id"], "updated_at": updated,
         "body": result["body"], "url": result.get("html_url"),
-        "check_id": latest["id"] if latest else None,
+        "check_id": latest["id"] if latest else None, "check_conclusion": conclusion,
     }
+
+
+def answered(attempt, snapshot):
+    """Ignore old activity and replies explicitly tied to a different revision."""
+    if checks_since_trigger(attempt, snapshot["checks"]):
+        return True
+    reviews = changed_since_trigger(attempt, snapshot["reviews"], "reviews", "submitted_at")
+    if any(review.get("commit_id") == attempt["head"] for review in reviews):
+        return True
+    comments = changed_since_trigger(attempt, snapshot["comments"], "comments", "updated_at")
+    return any(reviewed_commit(comment.get("body") or "") in (None, attempt["head"]) for comment in comments)
 
 
 class GitHub:
@@ -133,6 +213,10 @@ class GitHub:
 
     def head(self, repo, pr):
         return self.command("api", f"repos/{repo}/pulls/{pr}")["head"]["sha"]
+
+    def reacted(self, repo, comment_id, bots):
+        reactions = self.pages(f"repos/{repo}/issues/comments/{comment_id}/reactions?per_page=100")
+        return any((reaction.get("user") or {}).get("login") in bots for reaction in reactions)
 
     def snapshot(self, repo, pr, head):
         return {
@@ -197,7 +281,11 @@ def start(github, repo, pr, trigger, output, bots, stuck_after=STUCK_CHECK_SECON
 def wait_for_review(github, attempt, timeout, interval, clock=time.monotonic, sleep=time.sleep):
     if attempt.get("status") != "triggered":
         raise ReviewError("attempt has no confirmed trigger; inspect the PR before retrying")
-    deadline = clock() + timeout
+    started = clock()
+    deadline = started + timeout
+    blocked_since = None
+    blocked_notice = None
+    alive = False
     while True:
         head = github.head(attempt["repo"], attempt["pr"])
         if head != attempt["head"]:
@@ -206,8 +294,37 @@ def wait_for_review(github, attempt, timeout, interval, clock=time.monotonic, sl
         result = evaluate(attempt, github.head(attempt["repo"], attempt["pr"]), **snapshot)
         if result["status"] == "review_ready":
             return result
+        alive = alive or answered(attempt, snapshot)
+        if not alive and "trigger_id" in attempt and clock() - started >= SILENCE_SECONDS:
+            try:
+                alive = github.reacted(attempt["repo"], attempt["trigger_id"], attempt["bots"])
+            except (ReviewError, subprocess.TimeoutExpired):
+                raise Incomplete("Could not verify reactions. Check access and resume this attempt.")
+            # Read all sources again at the silence boundary. New checks and
+            # feedback can arrive while GitHub paginates trigger reactions.
+            snapshot = github.snapshot(attempt["repo"], attempt["pr"], head)
+            result = evaluate(attempt, github.head(attempt["repo"], attempt["pr"]), **snapshot)
+            if result["status"] == "review_ready":
+                return result
+            alive = alive or answered(attempt, snapshot)
+            if not alive:
+                raise NoResponse(
+                    f"Greptile has not reacted to the trigger after {SILENCE_SECONDS // 60} minutes, and it normally does within seconds. "
+                    "It is probably out of credits or not installed. Do not wait or trigger again; use another reviewer.")
+        if result["status"] != "blocked":
+            blocked_notice = blocked_since = None
+        elif result["notice"] != blocked_notice:
+            blocked_notice, blocked_since = result["notice"], clock()
+        elif clock() - blocked_since >= BLOCKED_GRACE_SECONDS:
+            raise ReviewBlocked(f"Greptile will not review this PR: {result['reason']} Do not wait or trigger again; use another reviewer.")
         remaining = deadline - clock()
         if remaining <= 0:
+            if result["reason"] == "fresh check is still running":
+                raise StillReviewing(f"Greptile is still reviewing after {timeout}s. Run the same wait command again; this attempt is still valid.")
+            if result["status"] == "blocked":
+                raise Incomplete("account notice unconfirmed: run a single wait with --timeout 600 to observe it for 60 seconds")
+            if not alive:
+                raise Incomplete("Acknowledgement unconfirmed. Check the trigger and allow one full 180-second wait.")
             raise ReviewError(f"review timed out: {result['reason']}")
         sleep(min(interval, remaining))
 
@@ -249,7 +366,7 @@ def main():
         print(json.dumps(result, indent=2))
         return 0
     except (ReviewError, OSError, ValueError, subprocess.TimeoutExpired) as error:
-        print(json.dumps({"status": "error", "message": str(error)}), file=sys.stderr)
+        print(json.dumps({"status": getattr(error, "status", "error"), "message": str(error)}), file=sys.stderr)
         return 1
 
 

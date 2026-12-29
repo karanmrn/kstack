@@ -30,14 +30,41 @@ no start time never ages out. If you confirm it is stuck, pass the
 
 `wait` is read-only. It paginates all result sources, verifies the head before
 and after reading, and rejects old completed checks and unchanged summaries.
-A scored review must be newer than the trigger. A PR review carries its own
+A summary edit with the same score and revision as the pre-trigger snapshot
+cannot prove a new score. A new review or comment can repeat that score.
+A scored review must postdate the trigger and cannot predate the newest fresh check.
+A neutral check reports an account block only if it has text and each populated
+output field is an explicit account failure. Different failure messages can
+agree on the block. Any other text makes the block unconfirmed.
+A confirmed block takes priority over a score. A PR review carries its own
 `commit_id`; an issue summary must carry its own last-reviewed-commit link.
 A separate review cannot establish a markerless summary's revision or score.
 A fresh scored PR review can supply its own result. This also permits
 large-PR reviews that update a summary without creating a check run.
 
-A fresh running check keeps the attempt pending. A cancelled, skipped, stale,
-or timed-out check stops it. On the default trigger, a fresh "Too many files
+`wait` ends in one of these states:
+
+| Status | Meaning | Do this |
+|---|---|---|
+| `review_ready` | a fresh score for the current head | read the findings |
+| `still_reviewing` | the time limit passed while the review was running | run the same `wait` again |
+| `blocked` | Greptile said it will not review, for example no credits | stop waiting, get another reviewer |
+| `no_response` | Greptile did not notice the trigger, often because it is out of credits | stop waiting, get another reviewer |
+| `error`, "review timed out" | Greptile noticed the trigger but no review is running | wait once more, then treat Greptile as unable to review |
+| `incomplete` | the observation window or reaction evidence is incomplete | check access and the trigger, then resume the same attempt with `--timeout 600` |
+| `error`, anything else | see the message | fix the cause |
+
+Each wait is read-only. Short waits do not accumulate. A block requires the same
+notice throughout 60 seconds of observation in one wait. Allow 180 seconds to detect silence.
+
+The newest fresh check controls the attempt. A running check keeps it pending.
+Only a completed success, failure or neutral check can accompany a score.
+A failed check without a score waits for delayed feedback and reports the failure at timeout.
+Read `check_conclusion` separately from the score. It is null when there was no fresh check.
+A running check, an explicit account notice or a failed check takes precedence over a skip notice.
+For skip notices, use the trigger time. Ignore unchanged comments, edits that repeat a
+pre-trigger skip for the same revision, and notices for a different commit. The check start cutoff applies only to scores.
+On the default trigger, a fresh "Too many files
 changed" notice with no fresh scored review also stops it; start a new attempt
 with `--trigger @greptile-apps`.
 The alternate route keeps waiting through that notice, because an automatic

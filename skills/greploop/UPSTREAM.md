@@ -1,7 +1,9 @@
 # Upstream
 
-This folder is a copy of `greploop` from [michaelshimeles/rstack](https://github.com/michaelshimeles/rstack/tree/9ea894f3f56600d39de2f00a842f1e804a081ed7/greploop) at commit `9ea894f`.
-kstack adds only this file.
+This folder is a copy of `greploop` from [michaelshimeles/rstack](https://github.com/michaelshimeles/rstack/tree/02c75ca86fbeb89aee60b47a7a31fa8722717e39/greploop) at commit `02c75ca`.
+kstack checks each trigger reaction against the configured bot logins and ignores stale checks when deciding whether the bot responded.
+Deleted users cannot answer a trigger. Only a stable, explicit account problem in the latest neutral check can block a review.
+Preserve these checks on refresh until upstream handles them.
 Report problems with the skill upstream.
 
 ## Licence: MIT

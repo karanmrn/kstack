@@ -124,7 +124,7 @@
       "source": "michaelshimeles/rstack",
       "path": "before-and-after",
       "summary": "Upstream does not allow redistribution, so kstack links it instead of copying it.",
-      "commit": "9ea894f3f56600d39de2f00a842f1e804a081ed7",
+      "commit": "02c75ca86fbeb89aee60b47a7a31fa8722717e39",
       "license": "unknown"
     },
     {
@@ -313,7 +313,7 @@
       "name": "domain-modeling",
       "source": "mattpocock/skills",
       "path": "skills/engineering/domain-modeling",
-      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
       "license": "MIT"
     },
     {
@@ -340,7 +340,7 @@
       "source": "michaelshimeles/rstack",
       "path": "evidence-driven-testing",
       "summary": "Upstream has no licence, so kstack links it instead of copying it.",
-      "commit": "9ea894f3f56600d39de2f00a842f1e804a081ed7",
+      "commit": "02c75ca86fbeb89aee60b47a7a31fa8722717e39",
       "license": "none"
     },
     {
@@ -420,7 +420,7 @@
       "name": "greploop",
       "source": "michaelshimeles/rstack",
       "path": "greploop",
-      "commit": "9ea894f3f56600d39de2f00a842f1e804a081ed7",
+      "commit": "02c75ca86fbeb89aee60b47a7a31fa8722717e39",
       "license": "MIT"
     },
     {
@@ -486,7 +486,7 @@
       "name": "implement",
       "source": "mattpocock/skills",
       "path": "skills/engineering/implement",
-      "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
+      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
       "license": "MIT"
     },
     {
@@ -500,7 +500,7 @@
       "name": "improve-codebase-architecture",
       "source": "mattpocock/skills",
       "path": "skills/engineering/improve-codebase-architecture",
-      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
+      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
       "license": "MIT"
     },
     {
@@ -634,7 +634,7 @@
       "source": "michaelshimeles/rstack",
       "path": "new-feature",
       "summary": "Upstream has no licence, so kstack links it instead of copying it.",
-      "commit": "9ea894f3f56600d39de2f00a842f1e804a081ed7",
+      "commit": "02c75ca86fbeb89aee60b47a7a31fa8722717e39",
       "license": "none"
     },
     {
@@ -648,7 +648,7 @@
       "name": "no-mistakes",
       "source": "kunchenguid/no-mistakes",
       "path": "skills/no-mistakes",
-      "commit": "5a0b4357625d4aad57e413ea0e4b0ce04ae89891",
+      "commit": "fea8a930c993f1782743e4e3656b378e3f0d1805",
       "license": "MIT"
     },
     {
@@ -1267,7 +1267,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/animate-expo",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
       "summary": "Build animations in React Native and Expo, making the decisions in the order that determines whether they feel right — should it..."
     },
@@ -1285,7 +1285,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/animation-vocabulary",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
       "summary": "Reverse-lookup glossary that turns a vague description of a web animation or motion effect into its exact term (\"the bouncy thing when a..."
     },
@@ -1294,7 +1294,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/apple-design",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
       "summary": "Apple's approach to interface design and fluid, physical motion, translated for the web."
     },
@@ -1312,7 +1312,7 @@
       "family": "design",
       "source": "jakubkrehel/skills",
       "path": "skills/better-accessibility",
-      "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "commit": "0c1a63218beb7600046ab5e8b5bd6b6518468a36",
       "license": "MIT",
       "summary": "Reviews and fixes keyboard and focus behavior, ARIA, accessible names, forms, screen-reader announcements, motion and zoom against WCAG 2.2."
     },
@@ -1339,7 +1339,7 @@
       "family": "design",
       "source": "jakubkrehel/skills",
       "path": "skills/better-layout",
-      "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "commit": "0c1a63218beb7600046ab5e8b5bd6b6518468a36",
       "license": "MIT",
       "summary": "Sets grouping, alignment, reading order, responsive structure and room for translated text, so a layout holds up when it is resized,..."
     },
@@ -1348,7 +1348,7 @@
       "family": "design",
       "source": "jakubkrehel/skills",
       "path": "skills/better-typography",
-      "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "commit": "0c1a63218beb7600046ab5e8b5bd6b6518468a36",
       "license": "MIT",
       "summary": "Sets and reviews how text renders, from the type scale and spacing to font features, wrapping, truncation and punctuation."
     },
@@ -1384,7 +1384,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/break-ui",
-      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
       "summary": "Try to break a piece of UI by feeding it worst-case data — long names, unbreakable emails, one-letter names, missing fields, huge..."
     },
@@ -1411,7 +1411,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/choreograph",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
       "summary": "Coordinate several elements that animate together — decide what moves, in what order, how much they overlap, and what stays still — so a..."
     },
@@ -1447,9 +1447,9 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/emil-design-eng",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
-      "summary": "Emil Kowalski's design-engineering philosophy for UI polish, component design, animation decisions, and the invisible details that make..."
+      "summary": "Build and polish UI motion and the invisible details that make an interface feel great."
     },
     {
       "name": "explain-interface",
@@ -1474,7 +1474,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/gestures",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
       "summary": "Build drag, swipe, and sheet interactions that track the finger 1:1 and stay interruptible."
     },
@@ -1506,13 +1506,40 @@
       "summary": "Create a new product-specific SVG icon system on a fixed visual specification."
     },
     {
+      "name": "component-wall",
+      "family": "design",
+      "source": "shadcn-labs/skills",
+      "path": "skills/component-wall",
+      "commit": "907764fe95138a45ab40094a81275bc68e78aac7",
+      "license": "MIT",
+      "summary": "Render a light or dark component wall video from just a UI library URL, or use supplied screenshots."
+    },
+    {
+      "name": "logo-rush",
+      "family": "design",
+      "source": "shadcn-labs/skills",
+      "path": "skills/logo-rush",
+      "commit": "907764fe95138a45ab40094a81275bc68e78aac7",
+      "license": "MIT",
+      "summary": "Generate a seven-second, 16:9 logo montage from a website URL, brand codebase or local logo."
+    },
+    {
+      "name": "post-jump",
+      "family": "design",
+      "source": "shadcn-labs/skills",
+      "path": "skills/post-jump",
+      "commit": "907764fe95138a45ab40094a81275bc68e78aac7",
+      "license": "MIT",
+      "summary": "Render a post-jump video from just a website URL or a brand codebase."
+    },
+    {
       "name": "improve-animations",
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/improve-animations",
-      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
-      "summary": "Survey a codebase's animation and motion code as a senior motion advisor, then produce a prioritized audit and self-contained..."
+      "summary": "Review, audit, and fix motion that already exists, in a diff, a component, or a whole app."
     },
     {
       "name": "improve-claude-md",
@@ -1555,7 +1582,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/mobile-native",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
       "summary": "Make a web app feel native on a phone — the small CSS and meta-tag fixes that separate \"a website in a browser\" from something that..."
     },
@@ -1582,7 +1609,7 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/prototype",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
       "summary": "Build multiple genuinely different versions of a UI piece you describe, rendered behind a visual picker so you can flip through them..."
     },
@@ -1654,9 +1681,9 @@
       "family": "design",
       "source": "jakubkrehel/skills",
       "path": "skills/variant",
-      "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "commit": "0c1a63218beb7600046ab5e8b5bd6b6518468a36",
       "license": "MIT",
-      "summary": "Builds multiple variants of a component you're working on and helps you iterate and pick one."
+      "summary": "Builds variants of a component for you to compare and refine."
     },
     {
       "name": "visual-pr",
@@ -1681,9 +1708,9 @@
       "family": "design",
       "source": "emilkowalski/skills",
       "path": "skills/fix-layout-shift",
-      "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "license": "MIT",
-      "summary": "Find and fix every layout shift in an app — content that jumps when fonts, images, or data arrive, buttons that move right before you..."
+      "summary": "Fix interfaces that move when they shouldn't, in one component or across a whole app — content that jumps when fonts, images, or data..."
     },
     {
       "name": "interrupt-ui",
