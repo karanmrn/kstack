@@ -66,6 +66,10 @@ class Greploop(unittest.TestCase):
             self.assertEqual(evaluate(dict(neutral, output={'summary':text})), 'pending')
         conflict = dict(title='Billing issue', summary='Billing issue resolved. No action needed.')
         self.assertEqual(evaluate(dict(neutral, output=conflict)), 'pending')
+        mixed = dict(title='Billing issue', summary='Out of review credits')
+        self.assertEqual(evaluate(dict(neutral, output=mixed)), 'pending')
+        repeated = dict(title='Billing issue', summary='Billing issue')
+        self.assertEqual(evaluate(dict(neutral, output=repeated)), 'blocked')
         self.assertEqual(evaluate(dict(neutral, output=dict(title='Resolved', summary='Billing issue'))), 'pending')
         for message in ('Out of review credits', 'Billing issue', 'Your trial has expired'):
             blocked = dict(neutral, output={'summary':message})

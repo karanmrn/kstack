@@ -107,7 +107,7 @@ def evaluate(attempt, current_head, checks, comments, reviews):
             # Any contradictory or unrecognised text leaves the attempt pending.
             fields = [(output.get(field) or "").strip() for field in ("title", "summary", "text")]
             notices = [field for field in fields if field]
-            if notices and all(BLOCKED_NOTICE.fullmatch(field) for field in notices):
+            if len(set(notices)) == 1 and BLOCKED_NOTICE.fullmatch(notices[0]):
                 blocked = notices[0]
 
     bots = attempt["bots"]
