@@ -37,11 +37,12 @@ class CodexDriver(unittest.TestCase):
     def item(self, data):
         return dict(method='item/completed', params=dict(threadId='thread', turnId='turn', item=data))
 
-    def replay(self, *events, after_answer=()):
+    def replay(self, *events, before_turn=(), after_answer=()):
         replies = [
             dict(id=1, result=dict(userAgent='test')),
             dict(id=2, result=dict(data=[dict(cwd=str(self.work), errors=[], skills=[self.entry])])),
             dict(id=3, result=self.start),
+            *before_turn,
             dict(id=4, result=dict(turn=dict(id='turn'))),
             *events,
             self.item(dict(type='agentMessage', text='ok', phase='final_answer')),
@@ -116,6 +117,16 @@ class CodexDriver(unittest.TestCase):
                       dict(method='thread/status/changed', params=dict(threadId='other'))]:
             with self.subTest(event=event), self.assertRaises(ValueError):
                 self.replay(event)
+
+    def test_notifications_before_the_turn_response_cannot_escape_validation(self):
+        started = dict(method='turn/started', params=dict(threadId='thread', turn=dict(id='turn')))
+        self.assertEqual(self.replay(before_turn=[started])['answer'], 'ok')
+        for event in [dict(started, params=dict(threadId='other', turn=dict(id='turn'))),
+                      dict(started, params=dict(threadId='thread', turn=dict(id='earlier'))),
+                      dict(method='thread/started', params=dict(thread=dict(id='other'))),
+                      dict(method='unknown', params={})]:
+            with self.subTest(event=event), self.assertRaises(ValueError):
+                self.replay(before_turn=[event])
 
     def test_unverified_or_forbidden_actions_abort(self):
         with self.assertRaises(ValueError):

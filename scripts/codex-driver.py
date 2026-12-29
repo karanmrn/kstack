@@ -30,6 +30,7 @@ class Server:
     def __init__(self, process):
         self.process = process
         self.sequence = 0
+        self.early = []
 
     def send(self, **packet):
         self.process.stdin.write(json.dumps(packet) + '\n')
@@ -50,7 +51,13 @@ class Server:
                 check(type(msg['id']) is int and msg['id'] == self.sequence and 'result' in msg,
                       'Unexpected server request.')
                 return msg['result']
-            check(not msg['method'].startswith(('item/', 'turn/completed')), 'Unexpected early activity.')
+            # The server may publish thread/started and turn/started before
+            # returning their IDs. Verify these with the normal event stream.
+            check(msg['method'] in ('remoteControl/status/changed', 'account/updated',
+                  'account/rateLimits/updated', 'thread/started', 'thread/settings/updated',
+                  'thread/status/changed') or
+                  (method == 'turn/start' and msg['method'] == 'turn/started'), 'Unexpected early activity.')
+            self.early.append(msg)
 
 
 def discover(server, work):
@@ -77,8 +84,9 @@ def observe(server, thread, turn, path, trace):
     requests = set()
     answer = None
     final_started = False
+    early = iter(server.early)
     while True:
-        msg = server.receive()
+        msg = next(early, None) or server.receive()
         method, params = msg['method'], msg['params']
         if 'id' in msg:
             check(method == 'item/tool/call' and params['threadId'] == thread and params['turnId'] == turn
@@ -124,9 +132,11 @@ def observe(server, thread, turn, path, trace):
                   and item.get('phase') == 'final_answer'):
                 check(answer is None, 'Multiple final answers.')
                 answer = item['text']
-        elif method in ('account/updated', 'account/rateLimits/updated'):
+        elif method in ('account/updated', 'account/rateLimits/updated', 'remoteControl/status/changed'):
             check('threadId' not in params and 'turnId' not in params, 'Unexpected account event.')
-        elif method == 'thread/status/changed':
+        elif method == 'thread/started':
+            check(params['thread']['id'] == thread, 'Unexpected new thread.')
+        elif method in ('thread/status/changed', 'thread/settings/updated'):
             check(params.get('threadId') == thread and 'turnId' not in params, 'Unexpected thread.')
         elif method == 'turn/started':
             check(params['threadId'] == thread and params['turn']['id'] == turn, 'Unexpected turn.')
