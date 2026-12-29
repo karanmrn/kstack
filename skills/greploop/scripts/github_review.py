@@ -18,9 +18,9 @@ BLOCKED_GRACE_SECONDS = 60
 # A working Greptile reacts to the trigger or starts a check within seconds. Out of credits, it often does nothing at all.
 SILENCE_SECONDS = 180
 BLOCKED_NOTICE = re.compile(
-    r"\b(?:out of|no|insufficient) (?:\w+ )?credits\b|"
-    r"\bbilling (?:issue|problem|error|failure|failed|is (?:disabled|overdue))\b|"
-    r"\btrial (?:has )?(?:ended|expired)\b", re.I,
+    r"(?:(?:you are |you're )?out of (?:review )?credits|(?:no|insufficient) (?:review )?credits(?: remaining)?|"
+    r"billing (?:issue|problem|error|failure|failed|is (?:disabled|overdue))|"
+    r"(?:your )?trial (?:has )?(?:ended|expired))[.!]?", re.I,
 )
 
 
@@ -105,9 +105,12 @@ def evaluate(attempt, current_head, checks, comments, reviews):
             raise ReviewError(f"fresh check did not finish a review: {latest['conclusion']}")
         if latest.get("conclusion") == "neutral" and not running:
             output = latest.get("output") or {}
-            notice = " ".join(filter(None, (output.get("title"), output.get("summary"))))
-            if BLOCKED_NOTICE.search(notice):
-                blocked = notice
+            # Do not infer a refusal from a phrase in arbitrary review prose.
+            for field in ("title", "summary"):
+                notice = (output.get(field) or "").strip()
+                if BLOCKED_NOTICE.fullmatch(notice):
+                    blocked = notice
+                    break
 
     bots = attempt["bots"]
     old_reviews = {str(item["id"]): item for item in attempt["reviews"]}

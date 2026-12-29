@@ -952,18 +952,19 @@ class RstackFamilyTest(unittest.TestCase):
             self.assertIsNone(quiet.error)
             self.assertFalse(quiet.changed)
 
-            write(upstream / "greploop" / "SKILL.md", skill_md("greploop", "New body."))
+            for name in ("greploop", "greploop-apps"):
+                write(upstream / name / "SKILL.md", skill_md(name, "New body."))
             write(upstream / "code-structure" / "SKILL.md", skill_md("code-structure", "New body."))
             write(upstream / "brand-new" / "SKILL.md", skill_md("brand-new"))
             write(upstream / "unslop" / "SKILL.md", skill_md("unslop"))
             commit_all(upstream, "second")
             result = kstack_sync.check_source(REPO_ROOT, manifest, source, base / "w2", urls.get)
             self.assertIsNone(result.error)
-            self.assertEqual(sorted(e["name"] for e in result.updated), ["code-structure", "greploop"])
+            self.assertEqual(sorted(e["name"] for e in result.updated), ["code-structure", "greploop-apps"])
             self.assertEqual([e["name"] for e in result.new], ["brand-new"])
             self.assertEqual(result.new[0]["source"], self.SOURCE)
             self.assertEqual(result.skipped, ["unslop (name already in kstack)"])
-            self.assertEqual(result.held, [])
+            self.assertEqual(result.held, ["greploop"])
 
 
 if __name__ == "__main__":

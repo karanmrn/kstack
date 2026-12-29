@@ -62,6 +62,8 @@ class Greploop(unittest.TestCase):
                        conclusion='success', output={'summary':'Billing plan active'})
         self.assertEqual(evaluate(success), 'pending')
         self.assertEqual(evaluate(dict(neutral, output={'title':'Billing settings'})), 'pending')
+        for text in ('No billing issue detected', 'Billing issue resolved', 'Review the trial expired page'):
+            self.assertEqual(evaluate(dict(neutral, output={'summary':text})), 'pending')
         for message in ('Out of review credits', 'Billing issue', 'Your trial has expired'):
             blocked = dict(neutral, output={'summary':message})
             self.assertEqual(evaluate(blocked), 'blocked')
