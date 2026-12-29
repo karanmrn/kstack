@@ -294,8 +294,13 @@ def wait_for_review(github, attempt, timeout, interval, clock=time.monotonic, sl
                 alive = github.reacted(attempt["repo"], attempt["trigger_id"], attempt["bots"])
             except (ReviewError, subprocess.TimeoutExpired):
                 raise Incomplete("Could not verify reactions. Check access and resume this attempt.")
-            if github.head(attempt["repo"], attempt["pr"]) != head:
-                raise ReviewError("PR head changed while reading reactions")
+            # Read all sources again at the silence boundary. New checks and
+            # feedback can arrive while GitHub paginates trigger reactions.
+            snapshot = github.snapshot(attempt["repo"], attempt["pr"], head)
+            result = evaluate(attempt, github.head(attempt["repo"], attempt["pr"]), **snapshot)
+            if result["status"] == "review_ready":
+                return result
+            alive = alive or answered(attempt, snapshot)
             if not alive:
                 raise NoResponse(
                     f"Greptile has not reacted to the trigger after {SILENCE_SECONDS // 60} minutes, and it normally does within seconds. "

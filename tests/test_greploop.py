@@ -230,6 +230,19 @@ class Greploop(unittest.TestCase):
         attempt['comments'] = [dict(old, body=old['body'].replace(head, 'b'*40))]
         self.assertEqual(status(footer), 'review_ready')
 
+    def test_check_starting_during_reaction_lookup_is_seen_before_silence(self):
+        client = FakeGitHub([], [])
+        attempt = dict(status='triggered', head='abc', repo='a/b', pr=1, trigger_id=10,
+                       triggered_at='2026-01-02T00:00:00Z', bots=['configured[bot]'],
+                       checks=[], comments=[], reviews=[])
+        def reacted(*args):
+            client.checks = [dict(name='Greptile', id=5, started_at='2026-01-02T00:03:00Z',
+                                  head_sha='abc', status='in_progress')]
+            return False
+        client.reacted = reacted
+        with self.assertRaises(review.StillReviewing):
+            review.wait_for_review(client, attempt, 180, 30, lambda: client.seconds, client.advance)
+
     def test_short_silence_is_incomplete(self):
         with self.assertRaises(review.ReviewError) as early:
             self.wait([], timeout=30)
