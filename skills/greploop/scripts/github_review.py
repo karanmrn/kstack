@@ -62,11 +62,9 @@ def reviewed_commit(body):
     return match[1].lower() if match else None
 
 
-def evaluate(attempt, current_head, checks, comments, reviews):
-    """Return a fresh scored review, or a reason to keep waiting."""
-    if current_head != attempt["head"]:
-        raise ReviewError("PR head changed; start a new attempt for the new revision")
+def checks_since_trigger(attempt, checks):
     triggered = attempt["triggered_at"]
+    current_head = attempt["head"]
     old_checks = {str(item["id"]): item for item in attempt["checks"]}
     fresh_checks = []
     for check in checks:
@@ -81,6 +79,15 @@ def evaluate(attempt, current_head, checks, comments, reviews):
         if old and started == old.get("started_at"):
             continue
         fresh_checks.append(check)
+    return fresh_checks
+
+
+def evaluate(attempt, current_head, checks, comments, reviews):
+    """Return a fresh scored review, or a reason to keep waiting."""
+    if current_head != attempt["head"]:
+        raise ReviewError("PR head changed; start a new attempt for the new revision")
+    triggered = attempt["triggered_at"]
+    fresh_checks = checks_since_trigger(attempt, checks)
 
     # An account problem arrives as a completed, neutral check, so it does not look like a failure.
     notices = [
@@ -155,11 +162,7 @@ def evaluate(attempt, current_head, checks, comments, reviews):
 def answered(attempt, snapshot):
     """Is a Greptile check running, or has it started one or posted or edited anything since the trigger?"""
     since = attempt["triggered_at"]
-    return any(
-        "greptile" in check.get("name", "").lower()
-        and (check.get("status") != "completed" or (check.get("started_at") or "") >= since)
-        for check in snapshot["checks"]
-    ) or any(
+    return bool(checks_since_trigger(attempt, snapshot["checks"])) or any(
         item.get("user", {}).get("login") in attempt["bots"] and (item.get("updated_at") or item.get("submitted_at") or "") > since
         for item in snapshot["comments"] + snapshot["reviews"]
     )
@@ -179,9 +182,9 @@ class GitHub:
     def head(self, repo, pr):
         return self.command("api", f"repos/{repo}/pulls/{pr}")["head"]["sha"]
 
-    def reacted(self, repo, comment_id):
-        reactions = self.command("api", f"repos/{repo}/issues/comments/{comment_id}").get("reactions") or {}
-        return bool(reactions.get("total_count"))
+    def reacted(self, repo, comment_id, bots):
+        reactions = self.pages(f"repos/{repo}/issues/comments/{comment_id}/reactions?per_page=100")
+        return any((reaction.get("user") or {}).get("login") in bots for reaction in reactions)
 
     def snapshot(self, repo, pr, head):
         return {
@@ -261,7 +264,7 @@ def wait_for_review(github, attempt, timeout, interval, clock=time.monotonic, sl
         alive = alive or answered(attempt, snapshot)
         if not alive and clock() - started >= SILENCE_SECONDS:
             try:
-                alive = github.reacted(attempt["repo"], attempt["trigger_id"])
+                alive = github.reacted(attempt["repo"], attempt["trigger_id"], attempt["bots"])
             except (ReviewError, subprocess.TimeoutExpired):
                 alive = True  # a failed lookup says nothing about Greptile
             if not alive:
