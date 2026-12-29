@@ -9,6 +9,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { plainText } from "../backends/plain-text.ts";
 import { readMessages } from "../frontends/messages.ts";
+import { assertGone } from "./assert-gone.ts";
 import { drawn } from "./drawn.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -316,27 +317,6 @@ async function signalWhile<T extends Phase>(
   assert.deepEqual(fs.readdirSync(parent), []);
   assert.deepEqual(fs.readdirSync(tmpdir), []);
   return phase;
-}
-
-async function assertGone(pid: number) {
-  for (let i = 0; ; i++) {
-    let code: string | undefined;
-    try {
-      process.kill(pid, 0);
-    } catch (error) {
-      code = (error as NodeJS.ErrnoException).code;
-      // macOS gives EPERM for a process group of only zombies, until they are reaped.
-      if (code !== "EPERM") {
-        assert.equal(code, "ESRCH");
-        return;
-      }
-    }
-    assert.ok(
-      i < 250,
-      `Process ${pid} ${code ? "exited, but it was not reaped" : "is still running"}.`,
-    );
-    await sleep(20);
-  }
 }
 
 async function assertEmpty(dir: string) {

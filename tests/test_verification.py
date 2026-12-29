@@ -253,6 +253,13 @@ print(json.dumps(dict(loaded=h if asked else None,discovered=h,answer='yes' if a
         self.assertEqual(hooks.count('kstack-verification'), 1)
         self.assertIn('hookdir', hooks)
         self.assertEqual(self.git('config','core.hooksPath'), '.githooks')
+        driver = self.root/'.local/share/kstack-check/codex-driver.py'
+        self.assertEqual(driver.read_bytes(), CHECK.with_name(driver.name).read_bytes())
+        self.assertEqual(driver.stat().st_mode & 0o777, 0o600)
+        driver.write_text('keep my driver')
+        self.assertNotEqual(install().returncode, 0)
+        self.assertEqual(driver.read_text(), 'keep my driver')
+        driver.unlink()
         path = self.root/'.local/bin/kstack-check'
         path.write_text('custom')
         self.assertNotEqual(install().returncode, 0)
