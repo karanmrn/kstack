@@ -177,12 +177,23 @@ test("lean CLI enforces --out safety for non-empty dir, existing file, broken li
   }
 });
 
+async function extractorPid(marker: string, finished: Promise<unknown>) {
+  const early = finished.then(() => assert.fail("Command finished before the extractor started."));
+  for (let i = 0; i < 100; i++) {
+    await Promise.race([sleep(50), early]);
+    if (fs.existsSync(marker)) break;
+  }
+  assert.ok(fs.existsSync(marker), "extractor did not start in time");
+  return Number(read(marker).trim());
+}
+
 function writeSlowExtractor(file: string, marker: string) {
   fs.writeFileSync(file, `import fs from "node:fs";
 const marker = ${JSON.stringify(marker)};
 fs.writeFileSync(marker + ".tmp", String(process.pid));
 fs.renameSync(marker + ".tmp", marker);
-setInterval(() => {}, 1000);
+// Leave no orphan if the test fails before it can stop the CLI.
+setInterval(() => { if (!fs.existsSync(marker)) process.exit(1); }, 1000);
 `);
 }
 
@@ -192,6 +203,9 @@ for (const [sig, expectedCode] of [
 ] as const) {
   test(`lean CLI cleans up child group and writes nothing on ${sig} (exit ${expectedCode})`, async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-lean-sig-"));
+    let child: ReturnType<typeof spawn> | undefined;
+    const stderr = path.join(tmp, "stderr");
+    const fd = fs.openSync(stderr, "w");
     try {
       const leanPath = path.join(tmp, "Slow.lean");
       fs.writeFileSync(leanPath, "theorem t : True := trivial\n");
@@ -199,30 +213,23 @@ for (const [sig, expectedCode] of [
       const fakeExtractor = path.join(tmp, "slow-extract.mjs");
       writeSlowExtractor(fakeExtractor, marker);
       const out = path.join(tmp, "out");
-      const child = spawn(process.execPath, [entryTs, leanPath, "t", "--out", out], {
-        stdio: ["ignore", "pipe", "pipe"],
+      child = spawn(process.execPath, [entryTs, leanPath, "t", "--out", out], {
+        stdio: ["ignore", "ignore", fd],
         env: { ...process.env, STATECHART_LEAN_EXTRACT_CMD: fakeExtractor },
       });
 
-      const stderrChunks: string[] = [];
-      child.stderr.setEncoding("utf8");
-      child.stderr.on("data", (chunk: string) => stderrChunks.push(chunk));
-
-      for (let i = 0; i < 100 && !fs.existsSync(marker); i++) await sleep(50);
-      assert.ok(fs.existsSync(marker), "extractor did not start in time");
-      const childPid = Number(read(marker).trim());
-
-      const closed = once(child, "close");
+      const exited = once(child, "exit", { signal: AbortSignal.timeout(10_000) });
+      const pid = await extractorPid(marker, exited);
       assert.ok(child.kill(sig));
-      const [code] = await closed;
+      const [[code]] = await Promise.all([exited, assertGone(pid)]);
       assert.equal(code, expectedCode);
-      assert.match(stderrChunks.join(""), new RegExp(`${sig} stopped the check`));
+      assert.match(read(stderr), new RegExp(`${sig} stopped the check`));
       assert.equal(fs.existsSync(out), false);
       const leftovers = fs.readdirSync(tmp).filter((f) => f.includes(".statechart-"));
       assert.deepEqual(leftovers, []);
-
-      await assertGone(childPid);
     } finally {
+      if (child && child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+      fs.closeSync(fd);
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
@@ -270,13 +277,17 @@ test("extractFacts AbortSignal kills spawned child process", async () => {
 
     const ac = new AbortController();
     const pending = extractFacts({ file: leanPath, theorem: "t", signal: ac.signal });
-    for (let i = 0; i < 100 && !fs.existsSync(marker); i++) await sleep(50);
-    assert.ok(fs.existsSync(marker), "child did not start");
-    const pid = Number(read(marker).trim());
+    const pid = await extractorPid(marker, pending);
     ac.abort();
-    await assert.rejects(pending);
-
-    await assertGone(pid);
+    const timer = new AbortController();
+    try {
+      const deadline = sleep(5_000, undefined, { signal: timer.signal }).then(() => {
+        assert.fail("Extractor did not settle after abort.");
+      });
+      await Promise.all([Promise.race([assert.rejects(pending), deadline]), assertGone(pid)]);
+    } finally {
+      timer.abort();
+    }
   } finally {
     if (prevCmd === undefined) delete process.env.STATECHART_LEAN_EXTRACT_CMD;
     else process.env.STATECHART_LEAN_EXTRACT_CMD = prevCmd;
