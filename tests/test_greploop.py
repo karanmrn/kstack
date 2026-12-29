@@ -128,3 +128,7 @@ class Greploop(unittest.TestCase):
         successful = dict(new, conclusion='success')
         self.assertEqual(status([successful], score), 'pending')
         self.assertEqual(status([successful], later), 'review_ready')
+        same_second = dict(score, submitted_at=successful['started_at'])
+        self.assertEqual(status([successful], same_second), 'review_ready')
+        at_trigger = dict(score, submitted_at=attempt['triggered_at'])
+        self.assertEqual(status([dict(successful, started_at=attempt['triggered_at'])], at_trigger), 'pending')

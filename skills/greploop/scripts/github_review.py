@@ -98,7 +98,6 @@ def evaluate(attempt, current_head, checks, comments, reviews):
     latest = max(fresh_checks, key=lambda item: (item["started_at"], item["id"]), default=None)
     account = None
     if latest:
-        triggered = max(triggered, latest['started_at'])
         if latest.get("status") != "completed":
             return {"status": "pending", "reason": "fresh check is still running"}
         if latest.get("conclusion") in ("cancelled", "timed_out", "action_required", "skipped", "stale"):
@@ -115,13 +114,18 @@ def evaluate(attempt, current_head, checks, comments, reviews):
                     re.search(r"\b(?:billing|credits?|trial)\b", value, re.I) for value in notices)):
                 account = {"status": "pending", "reason": "ambiguous neutral check"}
 
+    def fresh(timestamp):
+        # GitHub timestamps have second precision. A score can be emitted
+        # in the check's first second, but must still postdate the trigger.
+        return timestamp > triggered and (not latest or timestamp >= latest["started_at"])
+
     bots = attempt["bots"]
     old_reviews = {str(item["id"]): item for item in attempt["reviews"]}
     fresh_reviews = [
         item for item in reviews
         if (item.get("user") or {}).get("login") in bots
         and item.get("commit_id") == current_head
-        and (item.get("submitted_at") or "") > triggered
+        and fresh(item.get("submitted_at") or "")
         and item != old_reviews.get(str(item["id"]))
     ]
     candidates = []
@@ -134,7 +138,7 @@ def evaluate(attempt, current_head, checks, comments, reviews):
     for comment in comments:
         if (comment.get("user") or {}).get("login") not in bots:
             continue
-        if (comment.get("updated_at") or "") <= triggered:
+        if not fresh(comment.get("updated_at") or ""):
             continue
         body = comment.get("body") or ""
         old = old_comments.get(str(comment["id"]))
