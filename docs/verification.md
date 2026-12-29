@@ -29,6 +29,15 @@ Use `kstack-check --base origin/release plan` for a separate comparison.
 Use the same base on every command. A separate comparison does not replace
 the default comparison that the push checks.
 
+### Upstream proposals
+
+If a local sync push fails the verification hook, sync stops and saves
+the candidate in the source repository at `refs/kstack/pending/<commit>`.
+List these with `git for-each-ref refs/kstack/pending/`. Check out that ref
+in an isolated checkout, run the comparisons and push the same commit to
+the proposed sync branch. Keep the ref until the work is safely published.
+No upstream skill is installed from a blocked proposal.
+
 ## Review independently
 
 1. Write a neutral task and acceptance criteria outside the repository.

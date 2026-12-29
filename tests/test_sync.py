@@ -537,6 +537,11 @@ class SyncCommandTest(UpstreamFixture):
     def setUp(self):
         super().setUp()
         base = Path(self.temp.name)
+        # Fixture pushes must not read the user's hook or credential configuration.
+        self.gitconfig = base / "gitconfig"
+        config = patch.dict(os.environ, GIT_CONFIG_GLOBAL=str(self.gitconfig), GIT_CONFIG_NOSYSTEM="1")
+        config.start()
+        self.addCleanup(config.stop)
         self.origin = base / "origin.git"
         git(self.root, "init", "-q", "-b", "master")
         commit_all(self.root, "initial")
@@ -752,6 +757,25 @@ shutil.copytree(source / "skills" / "gamma", Path(os.environ["INSTALL_TARGET"]) 
         self.assertNotIn("gamma", overrides)
         self.assertNotIn("steady", overrides)
         self.assertEqual(git(self.root, "status", "--porcelain"), "")
+
+    def test_blocked_skill_sync_preserves_the_exact_candidate_for_evaluation(self):
+        import shlex
+        self.advance_upstream()
+        hooks = Path(self.temp.name) / 'hooks'
+        hook = hooks / 'pre-push'
+        write(hook, '#!/bin/sh\nexec '+shlex.join(
+            [sys.executable, str(REPO_ROOT/'scripts/kstack-check'), 'pre-push'])+' "$@"\n')
+        hook.chmod(0o755)
+        git(self.root, 'config', '--file', str(self.gitconfig), 'core.hooksPath', str(hooks))
+        with self.assertRaisesRegex(SystemExit, 'refs/kstack/pending/'):
+            self.sync()
+        pending = git(self.root, 'for-each-ref', '--format=%(refname)', 'refs/kstack/pending').splitlines()
+        self.assertEqual(len(pending), 1)
+        self.assertEqual(pending[0].rsplit('/', 1)[1], git(self.root, 'rev-parse', pending[0]))
+        self.assertIn('gamma', git(self.root, 'show', pending[0]+':skills/gamma/SKILL.md'))
+        self.assertEqual(self.remote_branches(), ['master'])
+        self.assertFalse(any(c[:3] == ['gh','pr','create'] for c in self.calls))
+        self.assertEqual(git(self.root,'status','--porcelain'), '')
 
     def test_open_sync_pr_gets_a_new_commit_and_comment(self):
         self.advance_upstream()
