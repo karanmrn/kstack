@@ -138,6 +138,8 @@ class Greploop(unittest.TestCase):
         self.assertEqual(status([dict(successful, started_at=attempt['triggered_at'])], at_trigger), 'pending')
         ordinary = dict(new, output={'summary':'Review complete'})
         self.assertEqual(status([old, ordinary], later), 'review_ready')
+        descriptive = dict(new, output={'title':'Review complete', 'summary':'No billing issue detected'})
+        self.assertEqual(status([old, descriptive], later), 'review_ready')
 
     def test_delayed_reviews_of_another_head_do_not_acknowledge_the_trigger(self):
         attempt = dict(head='abc', triggered_at='2026-01-02T00:00:00Z', bots=['configured[bot]'],

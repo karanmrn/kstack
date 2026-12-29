@@ -115,8 +115,7 @@ def evaluate(attempt, current_head, checks, comments, reviews):
             if len(set(notices)) == 1 and BLOCKED_NOTICE.fullmatch(notices[0]):
                 account = {"status": "blocked", "reason": notices[0],
                            "notice": (latest["id"], latest["started_at"], tuple(fields))}
-            elif any(
-                    re.search(r"\b(?:billing|credits?|trial)\b", value, re.I) for value in notices):
+            elif any(BLOCKED_NOTICE.fullmatch(value) for value in notices):
                 account = {"status": "pending", "reason": "ambiguous neutral check"}
 
     def fresh(timestamp):
