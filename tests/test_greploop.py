@@ -212,6 +212,24 @@ class Greploop(unittest.TestCase):
         with self.assertRaisesRegex(review.ReviewError, 'head changed'):
             review.wait_for_review(client, attempt, 240, 30, lambda: client.seconds, client.advance)
 
+    def test_editing_a_summary_footer_does_not_refresh_a_score(self):
+        head = 'a'*40
+        old = dict(id=6, user={'login':'configured[bot]'}, updated_at='2026-01-01T00:00:00Z',
+                   body='Confidence: 5/5\nLast reviewed commit: https://github.com/a/b/commit/'+head)
+        attempt = dict(head=head, triggered_at='2026-01-02T00:00:00Z', bots=['configured[bot]'],
+                       checks=[], comments=[old], reviews=[])
+        check = dict(name='Greptile', id=5, started_at='2026-01-02T00:00:01Z', head_sha=head,
+                     status='completed', conclusion='success')
+        footer = dict(old, updated_at='2026-01-02T00:00:05Z', body=old['body']+'\nEdited footer')
+        def status(comment):
+            return review.evaluate(attempt, head, [check], [comment], [])['status']
+        self.assertEqual(status(footer), 'pending')
+        self.assertFalse(review.answered(attempt, dict(checks=[], comments=[footer], reviews=[])))
+        self.assertEqual(status(dict(footer, id=7)), 'review_ready')
+        self.assertEqual(status(dict(footer, body=old['body'].replace('5/5','3/5'))), 'review_ready')
+        attempt['comments'] = [dict(old, body=old['body'].replace(head, 'b'*40))]
+        self.assertEqual(status(footer), 'review_ready')
+
     def test_short_silence_is_incomplete(self):
         with self.assertRaises(review.ReviewError) as early:
             self.wait([], timeout=30)

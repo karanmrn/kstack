@@ -30,6 +30,8 @@ no start time never ages out. If you confirm it is stuck, pass the
 
 `wait` is read-only. It paginates all result sources, verifies the head before
 and after reading, and rejects old completed checks and unchanged summaries.
+A summary edit with the same score and revision as the pre-trigger snapshot
+cannot prove a new score. A new review or comment can repeat that score.
 A scored review must postdate the trigger and cannot predate the newest fresh check.
 A neutral check reports an account block only if it has text and each populated
 output field is an explicit account failure. Different failure messages can

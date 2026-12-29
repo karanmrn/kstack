@@ -99,8 +99,15 @@ def changed_since_trigger(attempt, items, collection, timestamp):
         if (item.get(timestamp) or "") <= attempt["triggered_at"]:
             continue
         old = previous.get(item["id"])
-        if old and (item.get("body") or "") == (old.get("body") or ""):
-            continue
+        if old:
+            body, original = item.get("body") or "", old.get("body") or ""
+            if body == original:
+                continue
+            # A footer edit cannot prove a new score for the same revision.
+            score = confidence(body)
+            if score is not None and score == confidence(original):
+                if collection == "reviews" or reviewed_commit(body) == reviewed_commit(original):
+                    continue
         yield item
 
 
