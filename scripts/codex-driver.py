@@ -74,27 +74,37 @@ def observe(server, thread, turn, path, trace):
         method, params = msg['method'], msg['params']
         if 'id' in msg:
             check(method == 'item/tool/call' and params['threadId'] == thread and params['turnId'] == turn
-                  and params['tool'] == READ['name'] and params['arguments'] == {} and path is not None,
+                  and params.get('namespace') is None and params['tool'] == READ['name']
+                  and params['arguments'] == {} and path is not None,
                   'Unexpected tool request.')
+            call = params['callId']
+            check(call in pending and pending[call] is None, 'Missing start or repeated tool request.')
             raw = path.read_bytes()
             check(digest(raw) == trace['discovered'], 'Skill changed during the trial.')
             contents = [dict(type='inputText', text=raw.decode())]
-            pending[params['callId']] = contents
+            pending[call] = contents
             server.send(id=msg['id'], result=dict(contentItems=contents, success=True))
         elif method in ('item/started', 'item/completed'):
             item = params['item']
             check(params['threadId'] == thread and params['turnId'] == turn and
                   item['type'] in ('userMessage', 'agentMessage', 'reasoning', 'dynamicToolCall'),
                   'Unexpected session activity.')
-            if method == 'item/started':
-                continue
             if item['type'] == 'dynamicToolCall':
-                check(item['tool'] == READ['name'] and item['status'] == 'completed' and
-                      item['success'] is True and item['contentItems'] == pending.pop(item['id']),
+                call = item['id']
+                check(item.get('namespace') is None and item['tool'] == READ['name'] and path is not None,
+                      'Unexpected tool activity.')
+                if method == 'item/started':
+                    check(item['status'] == 'inProgress' and call not in pending and call not in trace['reads'],
+                          'Unexpected or duplicate tool start.')
+                    pending[call] = None
+                    continue
+                check(item['status'] == 'completed' and item['success'] is True and
+                      pending.get(call) is not None and item['contentItems'] == pending.pop(call),
                       'Cannot verify delivery of skill instructions.')
-                trace['reads'].append(item['id'])
+                trace['reads'].append(call)
                 trace['loaded'] = trace['discovered']
-            elif item['type'] == 'agentMessage' and item.get('phase') == 'final_answer':
+            elif (method == 'item/completed' and item['type'] == 'agentMessage'
+                  and item.get('phase') == 'final_answer'):
                 check(answer is None, 'Multiple final answers.')
                 answer = item['text']
         elif method == 'turn/completed':
@@ -138,11 +148,13 @@ def run(account, model, prompt, trace):
     auth = account/'.codex/auth.json'
     check(auth.is_file(), 'Sign in to Codex with ChatGPT first.')
     with tempfile.TemporaryDirectory() as tmp:
-        space = Path(tmp).resolve()
-        config = space/'.codex'
-        config.mkdir(mode=0o700)
+        scratch = Path(tmp).resolve()
+        space = scratch/'workspace'
+        space.mkdir(mode=0o700)
+        config = scratch/'home/.codex'
+        config.mkdir(mode=0o700, parents=True)
         (config/'auth.json').symlink_to(auth)
-        env = dict(HOME=str(space), CODEX_HOME=str(config), TMPDIR=str(space), LANG='en_US.UTF-8',
+        env = dict(HOME=str(config.parent), CODEX_HOME=str(config), TMPDIR=str(scratch), LANG='en_US.UTF-8',
                    PATH='/opt/homebrew/bin:/usr/bin:/bin', KSTACK_BLIND='1')
         cmd = [account/'.local/bin/codex', 'app-server', '--forced-login-method', 'chatgpt']
         with subprocess.Popen(cmd, cwd=space, env=env, text=True, stdin=subprocess.PIPE,
@@ -165,8 +177,10 @@ def main():
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     evidence = root/(secrets.token_hex(16)+'.json')
     trace = {}
+
     def timeout(*_):
         raise TimeoutError('Codex turn timed out.')
+
     signal.signal(signal.SIGALRM, timeout)
     signal.alarm(480)
     try:

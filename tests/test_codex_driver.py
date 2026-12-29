@@ -30,6 +30,8 @@ class CodexDriver(unittest.TestCase):
                                         tool='read_skill', arguments={}))
         self.read = dict(type='dynamicToolCall', id='call', tool='read_skill', status='completed',
                          success=True, contentItems=[dict(type='inputText', text='private instructions')])
+        self.begin = self.item(dict(self.read, status='inProgress', success=None, contentItems=None))
+        self.begin['method'] = 'item/started'
         self.trace = {}
 
     def item(self, data):
@@ -54,7 +56,7 @@ class CodexDriver(unittest.TestCase):
         self.assertEqual(result['discovered'], self.sha)
         self.assertIsNone(result['loaded'])
         self.assertNotIn('private instructions', self.sent.getvalue())
-        self.assertEqual(self.replay(self.request, self.item(self.read))['loaded'], self.sha)
+        self.assertEqual(self.replay(self.begin, self.request, self.item(self.read))['loaded'], self.sha)
         self.assertIn('private instructions', self.sent.getvalue())
 
     def test_unauthorised_source_or_session_aborts_before_prompt(self):
@@ -70,12 +72,19 @@ class CodexDriver(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.replay()
 
+    def test_each_skill_request_needs_one_start_and_one_completion(self):
+        done = self.item(self.read)
+        for events in [(self.begin,), (self.begin, self.request, dict(self.request, id=18), done),
+                       (self.request, done), (self.begin, self.request, done, self.begin, self.request, done)]:
+            with self.subTest(count=len(events)), self.assertRaises(ValueError):
+                self.replay(*events)
+
     def test_unverified_or_forbidden_actions_abort(self):
         with self.assertRaises(ValueError):
-            self.replay(self.request)
+            self.replay(self.begin, self.request)
         self.read['contentItems'][0]['text'] = 'wrong'
         with self.assertRaises(ValueError):
-            self.replay(self.request, self.item(self.read))
+            self.replay(self.begin, self.request, self.item(self.read))
         with self.assertRaises(ValueError):
             self.replay(self.item(dict(type='commandExecution')))
         with self.assertRaises(ValueError):
