@@ -124,11 +124,24 @@ def observe(server, thread, turn, path, trace):
                   and item.get('phase') == 'final_answer'):
                 check(answer is None, 'Multiple final answers.')
                 answer = item['text']
+        elif method in ('account/updated', 'account/rateLimits/updated'):
+            check('threadId' not in params and 'turnId' not in params, 'Unexpected account event.')
+        elif method == 'thread/status/changed':
+            check(params.get('threadId') == thread and 'turnId' not in params, 'Unexpected thread.')
+        elif method == 'turn/started':
+            check(params['threadId'] == thread and params['turn']['id'] == turn, 'Unexpected turn.')
+        elif method in ('item/agentMessage/delta', 'item/reasoning/textDelta',
+                        'item/reasoning/summaryTextDelta', 'item/reasoning/summaryPartAdded',
+                        'thread/tokenUsage/updated', 'turn/moderationMetadata'):
+            check(params.get('threadId') == thread and params.get('turnId') == turn,
+                  'Unexpected notification source.')
         elif method == 'turn/completed':
             check(params['threadId'] == thread and params['turn']['id'] == turn and
                   params['turn']['status'] == 'completed' and not pending and answer and answer.strip(),
                   'Incomplete turn or missing answer.')
             return answer
+        else:
+            raise ValueError('Unexpected session notification.')
 
 
 def trial(server, work, space, model, prompt, trace):

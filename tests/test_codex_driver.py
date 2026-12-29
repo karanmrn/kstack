@@ -105,6 +105,18 @@ class CodexDriver(unittest.TestCase):
         self.replay(*events('a', 17), *events('b', 'next'))
         self.assertEqual(self.trace['reads'], ['a', 'b'])
 
+    def test_only_expected_notifications_for_this_turn_are_accepted(self):
+        ident = dict(threadId='thread', turnId='turn')
+        delta = dict(method='item/agentMessage/delta', params=dict(ident, itemId='msg', delta='ok'))
+        self.assertEqual(self.replay(delta)['answer'], 'ok')
+        for event in [dict(delta, params=dict(ident, turnId='foreign')),
+                      dict(delta, params=dict(ident, threadId='elsewhere')),
+                      dict(delta, method='item/commandExecution/outputDelta'),
+                      dict(method='turn/started', params=dict(threadId='thread', turn=dict(id='other'))),
+                      dict(method='thread/status/changed', params=dict(threadId='other'))]:
+            with self.subTest(event=event), self.assertRaises(ValueError):
+                self.replay(event)
+
     def test_unverified_or_forbidden_actions_abort(self):
         with self.assertRaises(ValueError):
             self.replay(self.begin, self.request)
