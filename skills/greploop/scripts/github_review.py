@@ -96,8 +96,9 @@ def evaluate(attempt, current_head, checks, comments, reviews):
     # Only the latest check can establish an account block. Successful reviews
     # can discuss billing in their summary without reporting an account issue.
     latest = max(fresh_checks, key=lambda item: (item["started_at"], item["id"]), default=None)
-    blocked = None
+    account = None
     if latest:
+        triggered = max(triggered, latest['started_at'])
         if latest.get("status") != "completed":
             return {"status": "pending", "reason": "fresh check is still running"}
         if latest.get("conclusion") in ("cancelled", "timed_out", "action_required", "skipped", "stale"):
@@ -108,7 +109,11 @@ def evaluate(attempt, current_head, checks, comments, reviews):
             fields = [(output.get(field) or "").strip() for field in ("title", "summary", "text")]
             notices = [field for field in fields if field]
             if len(set(notices)) == 1 and BLOCKED_NOTICE.fullmatch(notices[0]):
-                blocked = notices[0]
+                account = {"status": "blocked", "reason": notices[0],
+                           "notice": (latest["id"], latest["started_at"], tuple(fields))}
+            elif notices and (len(fresh_checks) > 1 or any(
+                    re.search(r"\b(?:billing|credits?|trial)\b", value, re.I) for value in notices)):
+                account = {"status": "pending", "reason": "ambiguous neutral check"}
 
     bots = attempt["bots"]
     old_reviews = {str(item["id"]): item for item in attempt["reviews"]}
@@ -150,9 +155,9 @@ def evaluate(attempt, current_head, checks, comments, reviews):
         # On the alternate route, an auto-review notice can precede the requested review.
         if skipped_notice and attempt.get("trigger") == "@greptile":
             raise ReviewError("Greptile skipped the review: too many files changed; start a new attempt with --trigger @greptile-apps")
-        if blocked:
-            return {"status": "blocked", "reason": blocked,
-                    "notice": (latest["id"], latest["started_at"], tuple(fields))}
+    if account:
+        return account
+    if not candidates:
         return {"status": "pending", "reason": "no fresh scored review tied to the current head"}
     updated, kind, result = max(candidates, key=lambda item: (item[0], item[2]["id"]))
     return {

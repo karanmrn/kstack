@@ -110,3 +110,21 @@ class Greploop(unittest.TestCase):
         ready = dict(new, conclusion='success')
         self.assertNotEqual(review.evaluate(attempt, 'abc', [ready, old], [], [])['reason'], 'fresh check is still running')
         self.assertEqual(review.evaluate(attempt, 'abc', [old], [], [])['reason'], 'fresh check is still running')
+
+    def test_older_scores_do_not_clear_a_newer_check(self):
+        attempt = dict(head='abc', triggered_at='2026-01-02T00:00:00Z', bots=['configured[bot]'],
+                       checks=[], comments=[], reviews=[])
+        old = dict(name='Greptile', id=3, started_at='2026-01-02T00:00:01Z', head_sha='abc', status='in_progress')
+        new = dict(old, id=4, started_at='2026-01-02T00:00:04Z', status='completed', conclusion='neutral',
+                   output=dict(title='Billing issue',summary='Billing issue resolved. No action needed.'))
+        score = dict(id=5, user={'login':'configured[bot]'}, submitted_at='2026-01-02T00:00:02Z',
+                     commit_id='abc', body='Confidence: 5/5')
+        def status(checks, post):
+            return review.evaluate(attempt, 'abc', checks, [], [post])['status']
+        self.assertEqual(status([], score), 'review_ready')
+        self.assertEqual(status([old, new], score), 'pending')
+        later = dict(score, submitted_at='2026-01-02T00:00:05Z')
+        self.assertEqual(status([old, new], later), 'pending')
+        successful = dict(new, conclusion='success')
+        self.assertEqual(status([successful], score), 'pending')
+        self.assertEqual(status([successful], later), 'review_ready')
