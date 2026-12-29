@@ -18,7 +18,7 @@ Use plain English and active voice in plans, updates, instructions, and reports.
 
 Reproduce a reported bug end to end before changing code. Use the path a real user follows when practical. Record the observed failure and verify the same path after the fix. If reproduction is impossible, report the missing evidence and why.
 
-When fixing a missed error, identify the earliest reliable check for the same mistake in another caller.
+When correcting an agent mistake, add or extend the earliest reliable check that catches the same error elsewhere.
 
 1. Prefer one design that prevents the error. Otherwise reuse or extend a type, lint rule or focused behaviour test. Follow the project's test retention rules.
 2. Run the same check on the broken and corrected cases. Confirm the original fails for the expected reason and the fix passes. Check a valid neighbour too. If replay is unsafe or impossible, report the gap.

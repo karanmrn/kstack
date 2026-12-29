@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Define success
 
-Identify the user, the task they need to finish and the decision this measure will change. Read the project's existing targets and measurement method first. Preserve approved limits.
+Identify the user, the task they need to finish and the decision this measure will change. Read the project's existing targets and measurement method first. Point to the budget or check that owns each limit. Avoid maintaining a second copy. Mark goals without a usable measure as unmeasured.
 
 1. Define one observable outcome. State what counts as an attempt, a success and a failure. Give the population, time window, unit and source. Count retries consistently by logical task. Surface missing observations.
 2. Connect the subsystem measure to that outcome. Describe one way it could improve while users lose. Choose a separate check that would expose that loss. A shorter queue can mean dropped work. Reconcile submitted items with delivered results.

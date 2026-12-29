@@ -62,3 +62,12 @@ Test executable code directly. For instructions, judge the agent's actions and o
 3. Open a pull request against `master`. Explain the problem and the change.
    Include the check results and the [evidence for the skill](docs/skill-template.md#pull-request-evidence).
    Remove secrets, private paths, and personal session data. Only the maintainer merges pull requests.
+
+## Replay a decision
+
+For the `decide` profile, give a fresh session one [case](tests/fixtures/decide/cases.json) at a time with its named skill.
+Ask for a yes or no answer to the question and a reason. Keep the [labels](tests/fixtures/decide/labels.json) out of its workspace.
+Record yes as `{"id":"d1","selected":true}` and no as `false` in an array of answers.
+Run `python3 scripts/score-routing.py tests/fixtures/decide/labels.json answers.json`.
+Check the reasons separately. A correct guess can hide an invented fact.
+These cases check explicit requests. Use unseen cases and a no-skill comparison before claiming an improvement.

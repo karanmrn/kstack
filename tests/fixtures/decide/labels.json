@@ -1,0 +1,8 @@
+[
+  {"id":"d1","match":true,"reason":"Release the hold if the canvas never appears. Do not delay recovery."},
+  {"id":"d2","match":false,"reason":"A one-off exception does not establish a default."},
+  {"id":"g1","match":true,"reason":"Reconcile each decision ID independently. Fewer alerts alone can hide lost work."},
+  {"id":"g2","match":false,"reason":"The population and retry accounting are missing. The actual rate is unknown."},
+  {"id":"r1","match":false,"reason":"No exact-match gain. Vary the template alone before attributing cause."},
+  {"id":"r2","match":true,"reason":"The work and conditions match. Limit the claim to the measured sample."}
+]

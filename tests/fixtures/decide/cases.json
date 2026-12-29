@@ -1,0 +1,8 @@
+[
+  {"id":"d1","skill":"design-principles","prompt":"Our map must show readable, tappable prices before decorations. It must recover without a canvas. Should we hold optional downloads until the first pin, with a fallback if no pin appears?"},
+  {"id":"d2","skill":"design-principles","prompt":"An owner approved smaller labels for one conference demo. No other decisions exist. Does that establish a general compact mode policy?"},
+  {"id":"g1","skill":"project-goals","prompt":"An alert repeated 1,734 times after acknowledgement. We must preserve every open decision. Should we judge batching by duplicates per task and undelivered decisions on the same replay?"},
+  {"id":"g2","skill":"project-goals","prompt":"The target is 98% success. The chart lists 200 successful requests but omits errors and retries. Can we certify success?"},
+  {"id":"r1","skill":"empirical-research","prompt":"Validation loss fell from 13 to 4, but both versions answered zero of four questions correctly. The new version returned only newlines. Is the template proven to be the cause?"},
+  {"id":"r2","skill":"empirical-research","prompt":"For five identical requests the old build took 4 seconds each and the new one took 2 seconds each. Same phone, alternating order, identical output and no failures. Was the new build faster on this sample?"}
+]
