@@ -16,26 +16,18 @@ def events(names):
     return names
 
 
-def incident(case, index):
-    group = case.get('group')
-    if isinstance(group, str) and group.strip():
-        return 'incident/' + group.strip()
-    # Plain legacy cases may use arbitrary metadata. Only a rule opts into strict validation.
-    if 'behavior' in case and 'group' in case:
-        raise ValueError('Invalid group')
-    return f'case/{index}'
-
-
 def validate(case):
     expected = case['expected']
     if 'behavior' not in case:
         return bool(expected.strip())
 
     rule = case['behavior']
-    if (not isinstance(rule, dict) or set(rule) != {'decision', 'required', 'forbidden', 'changes'}
+    if (not isinstance(rule, dict) or rule.keys() - {'group'} != {'decision', 'required', 'forbidden', 'changes'}
             or rule['decision'] not in DECISIONS or not isinstance(rule['changes'], dict)
             or set(events(rule['required'])).intersection(events(rule['forbidden']))):
         raise ValueError('Invalid behavior')
+    if 'group' in rule and (not isinstance(rule['group'], str) or not rule['group'].strip()):
+        raise ValueError('Invalid group')
     for path, target in rule['changes'].items():
         p = PurePosixPath(path)
         if (not p.parts or p.is_absolute() or '..' in p.parts or str(p) != path

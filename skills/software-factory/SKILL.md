@@ -53,7 +53,7 @@ When you know the intended and observed intervention, include `expected_decision
 
 For a recurring failure, check the observer against a human judgement first. Freeze each replay case outside the project. Use `behavior` to specify the decision, required steps in order, forbidden events and exact file changes. Keep the answer key private. Include a case where nothing should change. Simulate external actions. See the installed `~/.local/share/kstack-check/verification.md` for the format.
 
-Give variants of one incident the same `group` in the case JSON. Report the paired change, independent group count and sign test. A small sample can confirm a specific fix. Check later permitted outcomes before generalising it to other projects.
+Give variants of one incident the same `group` inside the case’s `behavior` object. Report the paired change, independent group count and sign test. A small sample can confirm a specific fix. Check later permitted outcomes before generalising it to other projects.
 
 ## Verify and hand over
 

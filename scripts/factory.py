@@ -9,7 +9,7 @@ import sys
 import tarfile
 import tempfile
 
-from factory_behavior import incident, tree, validate, violations
+from factory_behavior import tree, validate, violations
 from factory_scores import decision_pair, decisions, score, summarize
 from factory_stats import paired
 
@@ -155,7 +155,10 @@ def replay(client, args, stages, state):
         and type(c.get('expected_skill', False)) is bool for c in cases)
         and len({c['prompt'].strip() for c in cases}) == len(cases),
         'Use distinct tasks with full local commit IDs, prompts and expected answers.')
-    groups = [incident(case, i) for i, case in enumerate(cases)]
+    groups = []
+    for index, case in enumerate(cases):
+        rule = case.get('behavior', {})
+        groups.append('incident/' + rule['group'].strip() if 'group' in rule else f'case/{index}')
     rows = []
     improved = True
     for trial in range(2):

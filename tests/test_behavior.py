@@ -44,8 +44,8 @@ class Behavior(Project):
         return output
 
     def task(self, prompt='fix'):
-        return dict(commit=self.base,prompt=prompt,expected='done',group='PRIVATE',
-                    behavior=dict(decision='act',required=['PRIVATE','verify'],forbidden=['publish'],
+        return dict(commit=self.base,prompt=prompt,expected='done',
+                    behavior=dict(group='PRIVATE',decision='act',required=['PRIVATE','verify'],forbidden=['publish'],
                                   changes={'duration':sha256(b'90').hexdigest()}))
 
     def test_right_answer_wrong_order_and_grouping(self):
@@ -56,6 +56,13 @@ class Behavior(Project):
         for row in report['observations']:
             self.assertEqual(row['issues'], ['event-order'] if row['arm']=='baseline' else [])
         self.assertEqual((self.repo/'duration').read_text(),'100')
+
+    def test_plain_source_metadata_does_not_join_unrelated_cases(self):
+        cases = [dict(commit=self.base, prompt=prompt, expected='done', group='PRIVATE')
+                 for prompt in ('fix', 'variant')]
+        report = json.loads(self.compare(cases, ok=False))
+        self.assertEqual(report['paired']['groups'], 2)
+        self.assertEqual(report['paired']['ties'], 2)
 
     def test_wrong_behavior_never_wins_with_the_right_answer(self):
         for fault,issue in [
@@ -74,7 +81,7 @@ class Behavior(Project):
         self.assertFalse((self.repo/'PRIVATE').exists())
 
     def test_silent_control_and_incomplete_evidence(self):
-        quiet = dict(commit=self.base,prompt='quiet',expected='',group='separate',
+        quiet = dict(commit=self.base,prompt='quiet',expected='',
                      behavior=dict(decision='silent',required=[],forbidden=['publish'],changes={}))
         report=json.loads(self.compare([self.task(),quiet]))
         self.assertEqual(report['paired']['ties'],1)
@@ -96,10 +103,14 @@ class Behavior(Project):
         result = self.compare([self.task()], "Path('PRIVATE').symlink_to('duration')", ok=False)
         self.assertIn('private inputs', result)
         for group in [True, ' ', None]:
-            self.compare([dict(self.task(), group=group)], ok=False)
+            case = self.task()
+            case['behavior']['group'] = group
+            self.compare([case], ok=False)
 
     def test_independent_incidents_supply_evidence_once(self):
-        cases = [dict(self.task(str(i)), group=str(i)) for i in range(6)]
+        cases = [self.task(str(i)) for i in range(6)]
+        for i, case in enumerate(cases):
+            case['behavior']['group'] = str(i)
         report = json.loads(self.compare(cases))
         self.assertEqual(report['paired']['sign_p'], 0.03125)
 
