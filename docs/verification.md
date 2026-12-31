@@ -147,7 +147,21 @@ models, give a worker access to a checkout or grant permission to merge.
    branch tips. Use only the top of a stack. Run `kstack-check land topic-a topic-b`.
    It prints the exact commit that needs tests and exits with a pending result.
    Git creates local objects without moving a branch or touching the checkout.
-2. Supply that commit to trusted runners on Linux, macOS and Windows.
+2. Test that commit on Linux and macOS. Add Windows when the owner or
+   project requires it or the change affects Windows-specific behaviour.
+   Include `--require-windows` on every `land` invocation in those cases.
+   Check shared code for changes to Windows paths, processes, installers
+   and CI. For a standing project requirement, the coordinator can set
+   `git config --local kstack.requireWindows true` in the landing checkout.
+
+   The checker also requires Windows for batch files (`.bat`, `.cmd`), Windows
+   projects (`.vcxproj`, `.wixproj`) and installer files (`.msi`, `.msm`, `.msp`,
+   `.msix`, `.msixbundle`, `.appx`, `.appxbundle`, `.appinstaller`). It checks
+   deletions and both sides of renames. It cannot infer
+   the intent of shared code or read the project's release policy.
+   Otherwise no Windows report or waiver is necessary.
+
+   Use trusted runners for all required platforms.
    Use a fresh checkout per job. The client rejects local inputs, including
    ignored files in the project and its submodules. Leave uninitialised
    submodule directories empty. Run setup and tests together inside the
@@ -165,8 +179,12 @@ models, give a worker access to a checkout or grant permission to merge.
    judge whether a command covers the project. Never accept reports from a patch.
 
    ```sh
-   kstack-check land topic-a topic-b --checks ../linux.json --checks ../macos.json --checks ../windows.json
+   kstack-check land topic-a topic-b --checks ../linux.json --checks ../macos.json
    ```
+
+   Add `--require-windows --checks ../windows.json` when Windows applies.
+   Include any Windows report you have, even on an ordinary batch. A failed
+   Windows job blocks the batch and requires Windows on both halves.
 
 4. If a batch fails, run the printed checks for both halves. Repeat the command
    with the extra reports. Return failed changes to their builders. Test the

@@ -188,6 +188,12 @@ def validate_vote(vote):
                 'Supply steps to reproduce the failure.')
 
 
+def changed_paths(base, head):
+    # Include both paths when a rename moves a skill or removes a Windows file.
+    raw = git('diff', '--no-ext-diff', '--no-renames', '--name-only', '-z', base, head, '--')
+    return {os.fsdecode(s) for s in raw.split(b'\0') if s}
+
+
 class Change:
     def __init__(self, head, base):
         self.head, self.base = head, base
@@ -196,8 +202,7 @@ class Change:
         self.perf = False
         if head == base:
             return
-        raw = git('diff', '--no-ext-diff', '--no-renames', '--name-only', '-z', base, head, '--')
-        files = {os.fsdecode(s) for s in raw.split(b'\0') if s}
+        files = changed_paths(base, head)
         # Include companion files and deleted or renamed skills, including nested plugin packs.
         candidates = {str(parent/'SKILL.md') for name in files for parent in Path(name).parents}
         def manifests(rev):
@@ -521,12 +526,22 @@ def candidate(base, heads):
     return tip
 
 
-def inspect_batch(base, heads, checks):
+def windows_files(base, tip):
+    suffixes = ('.bat', '.cmd', '.vcxproj', '.wixproj', '.msi', '.msix', '.msixbundle',
+                '.appx', '.appxbundle', '.appinstaller', '.msm', '.msp')
+    return any(path.lower().endswith(suffixes)
+               for path in changed_paths(base, tip))
+
+
+def inspect_batch(base, heads, checks, require_windows):
     tip = candidate(base, heads)
     matrix = checks.get(tip, {})
     pending = []
     failed = [] if tip else ['merge conflict']
-    for system in ('linux','macos','windows'):
+    systems = ['linux','macos']
+    if require_windows or 'windows' in matrix or (tip and windows_files(base, tip)):
+        systems.append('windows')
+    for system in systems:
         job = matrix.get(system, {})
         if not isinstance(job.get('run'), str) or not job['run'].strip() or job.get('result') not in ('pass','fail'):
             pending.append(system)
@@ -540,15 +555,17 @@ def inspect_batch(base, heads, checks):
     if len(heads) == 1:
         print('Return', heads[0], 'failed', *failed, 'on', tip or base)
         return [], None
+    # Isolating a Windows failure needs Windows evidence on each half.
+    require_windows = require_windows or 'windows' in failed
     mid = len(heads)//2
-    left = inspect_batch(base, heads[:mid], checks)
-    right = inspect_batch(base, heads[mid:], checks)
+    left = inspect_batch(base, heads[:mid], checks, require_windows)
+    right = inspect_batch(base, heads[mid:], checks, require_windows)
     if left is None or right is None:
         return None
     survivors = left[0] + right[0]
     require(survivors != heads, 'Batch interaction. Both halves pass separately. Investigate before landing.')
     if left[0] and right[0]:
-        return inspect_batch(base, survivors, checks)
+        return inspect_batch(base, survivors, checks, require_windows)
     return left if left[0] else right
 
 
@@ -561,7 +578,9 @@ def land(args, ref):
         require(base_for(head, base) != head, 'Proposal is already on the target.')
         for other in heads[:i]:
             require(base_for(head, other) not in (head, other), 'Use only the top of a stack.')
-    result = inspect_batch(base, heads, read_checks(args.checks))
+    require_windows = args.require_windows or git(
+        'config','--type=bool','--default=false','--get','kstack.requireWindows').strip() == b'true'
+    result = inspect_batch(base, heads, read_checks(args.checks), require_windows)
     require(result is not None, 'Awaiting exact commit checks.')
     survivors, tip = result
     if survivors != heads:
@@ -672,6 +691,8 @@ def main():
     queue = cmd.add_parser('land', help='Check up to three proposals against the current target.')
     queue.add_argument('refs', nargs='+')
     queue.add_argument('--checks', type=Path, action='append', default=[])
+    queue.add_argument('--require-windows', action='store_true',
+                       help='Require Windows in addition to Linux and macOS for this batch and its splits.')
     host = cmd.add_parser('platform', help='Record one native CI run at a clean HEAD.')
     host.add_argument('--out', type=Path, required=True)
     host.add_argument('--run', required=True)
