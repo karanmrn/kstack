@@ -1,0 +1,37 @@
+---
+name: software-factory
+description: Use when coordinating a project change from a user outcome through evidence, implementation, independent review and a safe handoff.
+---
+
+# Run a software change
+
+A blind participant uses only the assigned packet. Otherwise work in the target project. Start at the first unfinished step. A request for advice ends with advice. Follow the task's limits on edits, delegation and publication.
+
+## Decide what to build
+
+Read the project instructions, decisions and checks that own this behaviour. Use `design-principles` for the tradeoff, `project-goals` for the measure and `empirical-research` for the smallest useful comparison. If a guide is missing, use the project's own sources. Ask only about choices the evidence cannot settle. Keep inferred preferences separate from confirmed decisions.
+
+Reproduce a fault before fixing it. For an uncertain idea, name a competing explanation and compare the same inputs. Freeze a neutral brief outside the checkout before comparing solutions. Replace the example with observed facts. Keep the four field names.
+
+```text
+Goal: Keep the last saved draft after a failed save.
+Principle: The project requires a successful write before replacing saved data.
+Evidence: Disconnecting during a save loses the previous draft.
+Check: Replay the disconnect, reload and confirm a later successful save also works.
+```
+
+## Build and test
+
+1. Trace the existing path. Use the project's own build, test and evidence commands. Keep changes within the authorised scope.
+2. For two viable approaches, follow `compare-builds` before either builder starts. For one approach, make the smallest change at the rule's owner.
+3. Prefer a design that prevents the error. Otherwise use a type, lint rule or behaviour test. Show the same check fail before the fix and pass afterwards. Include a valid neighbour.
+4. For a new gate, plant five distinct realistic faults in disposable copies. First confirm the unmodified copy passes. Change one thing per copy. Record which check caught each fault and why. A broken setup proves nothing. Investigate survivors. Preserve human judgement and exceptions.
+
+## Verify and hand over
+
+Use the installed `kstack-check` at the repository root. Check `--help` for the required commands. If a command is missing, continue independent project checks and report the gap. Never claim a pass from a plan. Use the `factory` profile for all companion skills. If the task needs a missing companion, report the missing step.
+
+1. After committing, run `kstack-check plan`. For one build, run `kstack-check review --brief "$brief" --builder "$builder" --reviewers "$first" "$second"`. Give each independent reviewer only their own packet. Use isolated sessions with `KSTACK_BLIND=1`. Record each private answer with `kstack-check vote "$reviewer" < "$answer"`. Paired comparisons already have assignments.
+2. For a changed skill, follow `skill-evaluation` and run `kstack-check evaluate` with frozen positive and negative cases. Compare the proposal with the current version if one exists, and with no skill. Keep only a measured improvement. A tie or missing result cannot justify installation.
+3. For a performance claim, freeze the workload and threshold before measuring. Use the project's benchmarks and `kstack-check bench`. Recheck the final commit with `kstack-check ready`.
+4. For landing checks, follow `land-batch`. Keep project approvals, CI and release rules. Report the tested revision, observable outcome, missing evidence and recovery steps. A check never grants permission to merge or deploy.

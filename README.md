@@ -233,6 +233,7 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`astra-loop`](skills/astra-loop/) | Use when the user says "astra loop", "boil the ocean", "100x", "extreme creativity", "think of every possibility", or "go all out". | kstack |
 | [`audit-agent-worktrees`](skills/audit-agent-worktrees/) | Use when auditing old agent worktrees or loose clones for unpushed work, active owners and safe removal. | kstack |
 | [`ci-failure-attribution`](skills/ci-failure-attribution/) | Use when a CI check fails and you need to determine whether the change caused the failure. | kstack |
+| [`compare-builds`](skills/compare-builds/) | Use when two independent implementations need the same acceptance check and blind review of both patches before selection. | kstack |
 | [`delegate-to-model`](skills/delegate-to-model/) | Use when requesting a second opinion or handing one bounded task to another authorised model and checking its result. | kstack |
 | [`delivery-verification`](skills/delivery-verification/) | Use when verifying that a tested change matches the revision merged or deployed, including after integration changes. | kstack |
 | [`design-principles`](skills/design-principles/) | Use when a recurring tradeoff needs a project rule, an exception, or a decision between two plausible choices. | kstack |
@@ -243,6 +244,7 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`host-policy-diagnosis`](skills/host-policy-diagnosis/) | Use when a skill appears installed but the host hides its command, selects a different copy or never invokes it automatically. | kstack |
 | [`integration-rehearsal`](skills/integration-rehearsal/) | Use when two or more changes pass separately and you need to check them together before merge. | kstack |
 | [`interrupted-work-recovery`](skills/interrupted-work-recovery/) | Use when an agent stops during an external operation and the outcome of one or more requests is uncertain. | kstack |
+| [`land-batch`](skills/land-batch/) | Use when checking one to three proposed changes together, separating a failing batch or verifying release evidence for an exact Git commit. | kstack |
 | [`mac-disk-cleanup`](skills/mac-disk-cleanup/) | Use when measuring or reclaiming space on a developer Mac. | kstack |
 | [`megacook`](skills/megacook/) | Use when the user says "megacook" to divide work among available AI subscriptions by task difficulty. | kstack |
 | [`openrouter`](skills/openrouter/) | Use when the user names OpenRouter or asks to list, price, compare or launch models through its API. | kstack |
@@ -252,6 +254,7 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`skill-evaluation`](skills/skill-evaluation/) | Use when testing whether a new or changed agent skill improves task outcomes and triggers only for intended requests. | kstack |
 | [`skill-install-verification`](skills/skill-install-verification/) | Use when verifying a skill pack installation, selected skill, family install, or upgrade preserves the expected files and dependencies. | kstack |
 | [`skill-update-review`](skills/skill-update-review/) | Use when an upstream skill changes and a maintained local adaptation may be lost during a vendor refresh or sync. | kstack |
+| [`software-factory`](skills/software-factory/) | Use when coordinating a project change from a user outcome through evidence, implementation, independent review and a safe handoff. | kstack |
 | [`supervise-agent-fleet`](skills/supervise-agent-fleet/) | Use when assigned to supervise multiple coding workers, review their pull requests or coordinate an approved merge wave. | kstack |
 | [`user-guides`](skills/user-guides/) | Use when reviewing a past agent session to improve prompts and replies, or creating personal guides across coding tools. | kstack |
 | [`working-agreement`](skills/working-agreement/) | Use when applying a working agreement to software tasks, including verification, delivery evidence, release authority and updates. | kstack |

@@ -36,6 +36,7 @@ It leaves existing folders, links, host settings and lock files unchanged.
    python3 scripts/install.py --skill full-stop --preview
    python3 scripts/install.py --profile debug --preview
    python3 scripts/install.py --profile decide --preview
+   python3 scripts/install.py --profile factory --preview
    ```
 
 2. Check the resolved destination, source commits, proposed host policies and conflicts.
@@ -53,10 +54,17 @@ Reference-only links need no installation.
 
 | Profile | Selected skills before required companions |
 |---|---|
+| `factory` | `software-factory`, `compare-builds`, `land-batch`, `skill-evaluation` |
 | `debug` | `diagnosing-bugs`, `tdd`, `flaky-test-investigation` |
 | `review` | `code-review`, `ci-failure-attribution`, `pr-proof-images` |
 | `decide` | `design-principles`, `project-goals`, `empirical-research` |
 | `delivery` | `full-stop`, `delivery-verification`, `leaving-pr-comments` |
+
+The factory profile also installs the three decision guides. Invoke
+`$software-factory` for a complete task, `$compare-builds` for competing
+implementations or `$land-batch` for a preflight. Install the
+[verification client](docs/verification.md) separately. Check that its
+help lists `split`, `compare`, `platform` and `land` before using those steps.
 
 ### Update or restore a custom copy
 
