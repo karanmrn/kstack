@@ -31,14 +31,9 @@ Check: Replay the disconnect, reload and confirm a later successful save also wo
 
 Use the installed `kstack-check` at the repository root. Check `--help` for the required commands. If a command is missing, continue independent project checks and report the gap. Never claim a pass from a plan. Use the `factory` profile for all companion skills. If the task needs a missing companion, report the missing step.
 
-1. After committing, run `kstack-check plan`. Paired comparisons already have assignments. For one build, run `kstack-check review --brief "$brief" --builder "$builder" --reviewers "$first" "$second"`. Add the following `answer-format.txt` to both packets without editing generated files.
-
-   ```text
-   Return one JSON object with a "verdict" of "approve", "changes" or "inconclusive" and a nonempty "evidence" string. For "changes", give concrete steps in a "reproduce" string.
-   ```
-
-   Give each independent reviewer only their packet. Use isolated sessions with `KSTACK_BLIND=1`. Reproduce any reported defect. Record each private answer with `kstack-check vote "$reviewer" < "$answer"`.
-
-2. For a changed skill, follow `skill-evaluation` and run `kstack-check evaluate` with frozen positive and negative cases. Compare the proposal with the current version if one exists, and with no skill. Keep only a measured improvement. A tie or missing result cannot justify installation.
-3. For a performance claim, freeze the workload and threshold before measuring. Use the project's benchmarks and `kstack-check bench`. Recheck the final commit with `kstack-check ready`.
-4. For landing checks, follow `land-batch`. Keep project approvals, CI and release rules. Report the tested revision, observable outcome, missing evidence and recovery steps. A check never grants permission to merge or deploy.
+1. After committing, run `kstack-check plan`. Paired comparisons already have assignments. For one build, run `kstack-check review --brief "$brief" --builder "$builder" --reviewers "$first" "$second"`.
+2. For a single build, check that each generated `task.txt` requests one JSON object with `verdict`, `evidence` and, for `changes`, nonempty `reproduce` steps. If the format is missing, report the outdated client and stop the review. Leave the packet intact. Give each independent reviewer only their packet in an isolated session with `KSTACK_BLIND=1`. Reproduce a reported defect. Record each private answer with `kstack-check vote "$reviewer" < "$answer"`.
+3. For a changed skill, follow `skill-evaluation` and run `kstack-check evaluate` with frozen positive and negative cases. Compare the proposal with the current version if one exists, and with no skill. Keep only a measured improvement. A tie or missing result cannot justify installation.
+4. For a performance claim, freeze the workload and threshold before measuring. Use the project's benchmarks and `kstack-check bench`.
+5. For every change, run the project checks and `kstack-check ready` on the final commit. Report missing evidence. For landing checks, follow `land-batch`. Keep project approvals, CI and release rules.
+6. Report the tested revision, observable outcome, missing evidence and recovery steps. A check never grants permission to merge or deploy.
