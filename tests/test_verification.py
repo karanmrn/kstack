@@ -256,6 +256,8 @@ print(json.dumps(dict(loaded=h if asked else None,discovered=h,answer='yes' if a
         driver = self.root/'.local/share/kstack-check/codex-driver.py'
         self.assertEqual(driver.read_bytes(), CHECK.with_name(driver.name).read_bytes())
         self.assertEqual(driver.stat().st_mode & 0o777, 0o600)
+        guide = driver.with_name('verification.md')
+        self.assertEqual(guide.read_bytes(), (CHECK.parents[1]/'docs'/guide.name).read_bytes())
         driver.write_text('keep my driver')
         self.assertNotEqual(install().returncode, 0)
         self.assertEqual(driver.read_text(), 'keep my driver')
@@ -348,3 +350,174 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
 """)
         self.run_cli('bench','--driver',driver,'--metric','elapsed','--min-pct','5',ok=False)
         self.push(False)
+
+    def split(self):
+        brief = self.root/'brief'
+        brief.write_text('Goal: positive duration\nPrinciple: retain units\n'
+                         'Evidence: negative sample\nCheck: run duration test\n')
+        args = ['split', '--brief', brief, '--builders', 'oak', 'ash', '--reviewers']
+        self.run_cli(*args, 'OAK', 'elm', ok=False)
+        report = self.run_cli(*args, 'fir', 'elm')
+        return report.splitlines()[0].split()[-1]
+
+    def proposal(self, name, value):
+        self.git('switch', '-qc', name, self.base)
+        self.edit(name, value)
+        return self.commit('hidden subject '+name)
+
+    def test_competing_builds(self):
+        task = self.split()
+        root = self.root/'.local/state/kstack-check'
+        briefs = list((root/'packets').glob('*/task.txt'))
+        self.assertEqual(len(briefs), 2)
+        self.assertEqual(briefs[0].read_bytes(), briefs[1].read_bytes())
+        a = self.proposal('speed', '100')
+        b = self.proposal('count', '2')
+        self.run_cli('compare', task, a, a, ok=False)
+        self.run_cli('compare', task, a, b)
+        packets = list((root/'packets').glob('*/A.patch'))
+        self.assertEqual(len(packets), 2)
+        votes = {}
+        for path in packets:
+            for label in 'AB':
+                patch = path.with_name(label+'.patch').read_text()
+                for private in ['Hidden Builder','hidden subject',a,b,self.base,'oak','ash']:
+                    self.assertNotIn(private, patch)
+                votes[label] = dict(verdict='approve', evidence='Both checks passed.')
+                if '+100' in patch:
+                    votes[label] = dict(verdict='changes', evidence='Missing units.', reproduce='Run duration test.')
+        good = json.dumps(votes)
+        self.run_cli('vote','ash',stdin=good,ok=False)
+        self.run_cli('vote','fir',stdin=good.replace('reproduce','missing'),ok=False)
+        self.run_cli('vote','fir',stdin=good)
+        self.assertNotIn('units', self.run_cli('ready',ok=False))
+        self.run_cli('vote','elm',stdin=good)
+        self.run_cli('ready')
+        self.git('switch', '-q', 'speed')
+        self.assertIn('Missing units',self.run_cli('ready',ok=False))
+        self.edit('speed','100 ms')
+        fixed = self.commit('revised')
+        self.run_cli('compare',task,fixed,b)
+        self.run_cli('vote','fir',stdin=good)
+        self.run_cli('vote','elm',stdin=good)
+        self.edit('speed','101 ms')
+        third = self.commit('third')
+        self.assertIn('two rounds',self.run_cli('compare',task,third,b,ok=False))
+
+    def test_split_rejects_unfounded_or_identifying_briefs(self):
+        brief = self.root/'brief'
+        for text in ('Just build it.', 'Goal: fix\nPrinciple: units\nEvidence: example\nCheck: ask oak'):
+            brief.write_text(text)
+            self.run_cli('split','--brief',brief,'--builders','oak','ash','--reviewers','fir','elm',ok=False)
+
+    def matrix(self, commit, failed=False):
+        self.results[commit] = {os_name: dict(result='pass',run='test-'+os_name)
+                                for os_name in ['linux','macos','windows']}
+        if failed:
+            self.results[commit]['windows']['result'] = 'fail'
+
+    def land(self, *refs, ok=False, extra=()):
+        path = self.root/'checks.json'
+        path.write_text(json.dumps(self.results))
+        return self.run_cli('land','--checks',path,*extra,*refs,ok=ok)
+
+    def approve(self):
+        brief = self.root/'brief'
+        brief.write_text('Check the positive value.')
+        self.run_cli('review','--builder','oak','--reviewers','fir','elm','--brief',brief)
+        for reviewer in ('fir','elm'):
+            self.run_cli('vote',reviewer,stdin='{"verdict":"approve","evidence":"Checked units."}')
+
+    def test_land_requires_exact_matrix_and_reviews(self):
+        self.results = {}
+        a = self.proposal('speed','100')
+        self.assertIn(a,self.land(a))
+        self.matrix(self.base)
+        self.matrix(a)
+        del self.results[a]['windows']
+        self.assertIn('windows',self.land(a))
+        self.matrix(a)
+        self.assertIn('review',self.land(a))
+        self.approve()
+        self.assertIn(a,self.land(a,ok=True))
+        self.assertIn('land',self.run_cli('pre-push','origin','local',ok=False,
+            stdin=f'refs/heads/speed {a} refs/heads/main {self.base}\n'))
+        self.edit('speed','101')
+        new = self.commit('revised')
+        self.assertIn(new,self.land(new))
+
+    def test_land_isolates_a_failure_and_retests_survivors(self):
+        self.results = {}
+        a,b,c,d = [self.proposal(name,'ok') for name in ('alpha','beta','gamma','delta')]
+        self.land(a,b,c,d)
+        self.land(a,a)
+        self.edit('local','keep')
+        def pending(*refs):
+            return next(s.split()[1] for s in self.land(*refs).splitlines() if s.startswith('Check '))
+        abc = pending(a,b,c)
+        self.assertEqual(abc, pending(a,b,c))
+        self.matrix(abc,True)
+        self.matrix(a)
+        self.matrix(pending(b,c),True)
+        self.matrix(b,True)
+        self.matrix(c)
+        report = self.land(a,b,c)
+        self.assertIn('Return '+b,report)
+        self.assertIn('Check '+pending(a,c),report)
+        self.assertEqual(self.git('rev-parse','HEAD'),d)
+        self.assertEqual((self.repo/'local').read_text(),'keep')
+        self.assertEqual(self.git('rev-parse','main'),self.base)
+        self.matrix(b)
+        self.assertIn('interaction',self.land(b,c))
+
+    def test_lander_only_pushes_the_checked_commit_to_a_disposable_remote(self):
+        self.results = {}
+        remote = str(self.root/'remote.git')
+        self.git('init','-q','--bare','-b','main',remote)
+        self.git('remote','add','origin',remote)
+        self.git('push','-q','origin','main')
+        self.git('config','hook.kstack-check.command', f'"{sys.executable}" "{CHECK}" pre-push')
+        self.git('config','hook.kstack-check.event','pre-push')
+        a = self.proposal('speed','100')
+        self.approve()
+        self.matrix(a,True)
+        self.land(a,extra=['--push'])
+        self.assertEqual(self.git('--git-dir',remote,'rev-parse','main'),self.base)
+        self.matrix(a)
+        self.land(a,ok=True,extra=['--push'])
+        self.assertEqual(self.git('--git-dir',remote,'rev-parse','main'),a)
+
+    def test_platform_records_real_result_and_refuses_dirty_inputs(self):
+        import platform
+        tip = self.proposal('speed','100')
+        name = {'Linux':'linux','Darwin':'macos','Windows':'windows'}[platform.system()]
+        for status in (0,1):
+            output = self.root/f'job-{status}.json'
+            args = ['platform','--out',output,'--run','test-run','--',sys.executable,
+                    '-c',f'raise SystemExit({status})']
+            self.run_cli(*args,ok=status==0)
+            evidence = json.loads(output.read_text())
+            self.assertEqual(evidence[tip][name]['result'], 'pass' if status == 0 else 'fail')
+            self.run_cli('land',tip,'--checks',output,ok=False)
+        self.run_cli('land',tip,'--checks',self.root/'job-0.json','--checks',self.root/'job-1.json',ok=False)
+        self.edit('speed','200')
+        report = self.root/'dirty.json'
+        self.run_cli('platform','--out',report,'--run','job','--',sys.executable,'-V',ok=False)
+        self.assertFalse(report.exists())
+
+    def test_land_conflict_leaves_the_worktree_intact(self):
+        self.results = {}
+        self.edit('duration','101')
+        one = self.commit('adjust')
+        self.git('switch','-qc','other',self.base)
+        self.edit('duration','102')
+        two = self.commit('adjust again')
+        self.matrix(one)
+        self.matrix(two)
+        self.assertIn('interaction',self.land(one,two))
+        self.assertEqual(self.git('status','--porcelain'),'')
+
+    def test_blind_sessions_cannot_read_evidence_or_land(self):
+        self.env['KSTACK_BLIND'] = '1'
+        for cmd in [('plan',), ('land', 'HEAD', '--push'), ('vote','fir')]:
+            self.assertIn('coordinator',self.run_cli(*cmd,ok=False))
