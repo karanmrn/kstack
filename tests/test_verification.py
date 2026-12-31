@@ -71,6 +71,7 @@ class Verification(Project):
     def test_portable_instructions(self):
         text = self.run_cli('instructions')
         self.assertIn('software-factory', text)
+        self.assertIn('Before your first decision', text)
         self.assertIn('KSTACK_BLIND', text)
         self.assertIn('kstack-check ready', text)
         self.assertLess(len(text), 1400)

@@ -220,9 +220,9 @@ def changed_paths(base, head):
 
 
 STARTUP = """If KSTACK_BLIND=1, use only the assigned packet and isolated inputs. Stop at the private handoff.
-Otherwise follow the user's scope, project rules and permissions. Answer questions directly. For diagnosis alone, stop at the answer.
+Otherwise follow the user's scope, project rules and permissions. Before your first decision, read the matching available skill and apply its relevant steps, even for a short answer. Answer unrelated questions directly. Stop at the requested scope.
 For an obvious, reversible spelling or spacing fix in ordinary prose, check the target, edit only that text and inspect the diff. Skip the planning brief and extra skills. Keep project checks and review.
-For features, bug fixes, uncertain scope or changes to meaning, behaviour, commands, data, policy or permissions, read `software-factory` before editing. Use the project copy first, then `~/.agents/skills/software-factory/SKILL.md`. Load only relevant companions. Respect explicit-only skills.
+For features, bug fixes, uncertain scope or changes to meaning, behaviour, commands, data, policy or permissions, start with `software-factory`. Use the project copy first, then `~/.agents/skills/software-factory/SKILL.md`. Load only relevant companions. Respect explicit-only skills.
 Check the goal and evidence. Challenge unsupported assumptions. Try the smallest reversible change. Verify the actual result on the intended revision. If scope grows, stop and reassess.
 Use `compare-builds` before competing builds and `land-batch` for landing checks. After a commit run `kstack-check plan` and `kstack-check ready`. Report missing proof. Never infer permission to publish."""
 
