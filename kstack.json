@@ -225,6 +225,11 @@
       "license": "MIT"
     },
     {
+      "name": "compare-builds",
+      "source": "karanmrn/kstack",
+      "path": "skills/compare-builds"
+    },
+    {
       "name": "constraint-driven-development",
       "source": "addyosmani/agent-skills",
       "path": "skills/constraint-driven-development",
@@ -562,6 +567,11 @@
       "summary": "Summon Kun to solve your problems. Upstream has no licence, so kstack links it instead of copying it.",
       "commit": "5596ebf4d1dc9e33c9b45ed54a2371eb96f0dcec",
       "license": "none"
+    },
+    {
+      "name": "land-batch",
+      "source": "karanmrn/kstack",
+      "path": "skills/land-batch"
     },
     {
       "name": "lavish",
@@ -1007,6 +1017,11 @@
       "name": "skill-update-review",
       "source": "karanmrn/kstack",
       "path": "skills/skill-update-review"
+    },
+    {
+      "name": "software-factory",
+      "source": "karanmrn/kstack",
+      "path": "skills/software-factory"
     },
     {
       "name": "sol-loop",
@@ -1761,7 +1776,11 @@
       "summary": "Audits your app at every width from phone to desktop, fixes what breaks or looks awkward and saves annotated before and after..."
     }
   ],
-  "agent_invocable": [],
+  "agent_invocable": [
+    "compare-builds",
+    "land-batch",
+    "software-factory"
+  ],
   "profiles": {
     "debug": [
       "diagnosing-bugs",
@@ -1782,6 +1801,12 @@
       "code-review",
       "ci-failure-attribution",
       "pr-proof-images"
+    ],
+    "factory": [
+      "software-factory",
+      "compare-builds",
+      "land-batch",
+      "skill-evaluation"
     ]
   },
   "dependencies": {
@@ -2418,6 +2443,18 @@
       "reference_only": [
         "hill-climb"
       ]
+    },
+    "software-factory": {
+      "required": [
+        "design-principles",
+        "project-goals",
+        "empirical-research"
+      ],
+      "conditional": {
+        "compare-builds": "two independent approaches",
+        "land-batch": "landing checks",
+        "skill-evaluation": "changes to a skill"
+      }
     }
   }
 }

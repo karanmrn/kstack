@@ -72,7 +72,7 @@ class InstallTest(unittest.TestCase):
                     self.assertEqual(payload(target / installed), payload(ROOT / 'skills' / installed))
 
     def test_profiles_match_preview(self):
-        self.assertEqual(set(MANIFEST['profiles']), {'debug', 'decide', 'review', 'delivery'})
+        self.assertEqual(set(MANIFEST['profiles']), {'debug', 'decide', 'review', 'delivery', 'factory'})
         for profile, roots in MANIFEST['profiles'].items():
             with self.subTest(profile=profile):
                 home = self.home / profile
@@ -85,6 +85,21 @@ class InstallTest(unittest.TestCase):
                 self.assertEqual(names, {line.split()[1] for line in output.splitlines()
                                          if line.startswith('install ')})
                 self.assertLess(len(names), 10)
+
+    def test_factory_profile_installs_the_workflow_and_its_companions(self):
+        names = {'software-factory', 'compare-builds', 'land-batch', 'skill-evaluation',
+                 'design-principles', 'project-goals', 'empirical-research'}
+        automatic = {'software-factory', 'compare-builds', 'land-batch'}
+        preview = self.run_cli('--profile', 'factory', '--preview')
+        lines = preview.splitlines()
+        routed = {line.split()[1] for line, following in zip(lines, lines[1:])
+                  if line.startswith('install ') and
+                  following.strip() == 'Claude=auto, Codex=auto, Claude after sync=auto'}
+        self.assertEqual(routed, automatic)
+        self.run_cli('--profile', 'factory')
+        self.assertEqual({path.name for path in self.target.iterdir()}, names)
+        for name in names:
+            self.assertEqual(payload(self.target / name), payload(ROOT / 'skills' / name))
 
     def test_decide_profile_only_installs_the_three_explicit_skills(self):
         expected = {'design-principles', 'project-goals', 'empirical-research'}

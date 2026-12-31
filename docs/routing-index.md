@@ -32,6 +32,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [code-review-and-quality](../skills/code-review-and-quality/SKILL.md) | Review quality across several dimensions. | [code-review](../skills/code-review/SKILL.md) |
 | [code-simplification](../skills/code-simplification/SKILL.md) | Refactor for clarity. | [principle-minimize-reader-load](../skills/principle-minimize-reader-load/SKILL.md) |
 | [codebase-design](../skills/codebase-design/SKILL.md) | Design deep modules and seams. | [api-and-interface-design](../skills/api-and-interface-design/SKILL.md) |
+| [compare-builds](../skills/compare-builds/SKILL.md) | Use when two independent implementations need the same acceptance check and blind review of both patches before selection. | - |
 | [constraint-driven-development](../skills/constraint-driven-development/SKILL.md) | Set a measurable quality contract. | [ci-cd-and-automation](../skills/ci-cd-and-automation/SKILL.md) |
 | [context-engineering](../skills/context-engineering/SKILL.md) | Control agent context. | [using-agent-skills](../skills/using-agent-skills/SKILL.md) |
 | [correct](../skills/correct/SKILL.md) | Prevent recurring agent mistakes. | [principle-encode-lessons-in-structure](../skills/principle-encode-lessons-in-structure/SKILL.md) |
@@ -81,6 +82,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [interview-me](../skills/interview-me/SKILL.md) | Discover unclear requirements. | [grilling](../skills/grilling/SKILL.md) |
 | [ketchup](../skills/ketchup/SKILL.md) | Summarise changes and open calls. | [ahoy](../skills/ahoy/SKILL.md) |
 | [ketchup-video](../skills/ketchup-video/SKILL.md) | Show a video recap. | [ketchup](../skills/ketchup/SKILL.md) |
+| [land-batch](../skills/land-batch/SKILL.md) | Use when checking one to three proposed changes together, separating a failing batch or verifying release evidence for an exact Git commit. | - |
 | [lavish](../skills/lavish/SKILL.md) | Collect visual feedback. | [vision](../skills/vision/SKILL.md) |
 | [leaving-pr-comments](../skills/leaving-pr-comments/SKILL.md) | Write attributed GitHub replies. | [file-pr](../skills/file-pr/SKILL.md) |
 | [loop-me](../skills/loop-me/SKILL.md) | Specify recurring workflows. | [grilling](../skills/grilling/SKILL.md) |
@@ -146,6 +148,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [skill-evaluation](../skills/skill-evaluation/SKILL.md) | Evaluate skill behaviour with cases and evidence. | - |
 | [skill-install-verification](../skills/skill-install-verification/SKILL.md) | Verify skill installation and upgrades. | - |
 | [skill-update-review](../skills/skill-update-review/SKILL.md) | Use when an upstream skill changes and a maintained local adaptation may be lost during a vendor refresh or sync. | - |
+| [software-factory](../skills/software-factory/SKILL.md) | Use when coordinating a project change from a user outcome through evidence, implementation, independent review and a safe handoff. | - |
 | [sol-loop](../skills/sol-loop/SKILL.md) | Repeat independent Sol review. | [astra-loop](../skills/astra-loop/SKILL.md) |
 | [source-driven-development](../skills/source-driven-development/SKILL.md) | Ground implementation in current docs. | [research](../skills/research/SKILL.md) |
 | [spec-driven-development](../skills/spec-driven-development/SKILL.md) | Specify requirements before implementation. | [to-spec](../skills/to-spec/SKILL.md) |

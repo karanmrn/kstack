@@ -36,6 +36,7 @@ It leaves existing folders, links, host settings and lock files unchanged.
    python3 scripts/install.py --skill full-stop --preview
    python3 scripts/install.py --profile debug --preview
    python3 scripts/install.py --profile decide --preview
+   python3 scripts/install.py --profile factory --preview
    ```
 
 2. Check the resolved destination, source commits, proposed host policies and conflicts.
@@ -53,10 +54,34 @@ Reference-only links need no installation.
 
 | Profile | Selected skills before required companions |
 |---|---|
+| `factory` | `software-factory`, `compare-builds`, `land-batch`, `skill-evaluation` |
 | `debug` | `diagnosing-bugs`, `tdd`, `flaky-test-investigation` |
 | `review` | `code-review`, `ci-failure-attribution`, `pr-proof-images` |
 | `decide` | `design-principles`, `project-goals`, `empirical-research` |
 | `delivery` | `full-stop`, `delivery-verification`, `leaving-pr-comments` |
+
+The factory profile also installs the three decision guides. Agents can select
+`software-factory` for implementation work, `compare-builds` for two viable
+solutions and `land-batch` for merge preflight. You can still request each
+skill by name. Selection grants no authority to delegate, merge or deploy.
+
+Before a change, the coordinator checks related project evaluations and
+permitted traces for earlier mistakes. It uses matching skills and tests
+improvements to recurring failures against the current workflow and a run
+without the skill. Raw traces stay private. Blind participants skip this step.
+
+Install the [verification client](docs/verification.md) separately. Check
+that its help lists `split`, `compare`, `platform` and `land`. Both review
+modes must specify the JSON response format in the generated task.
+Use a fresh isolated session for each blind assignment. Set
+`KSTACK_BLIND=1` before launch. Keep the normal startup guides, hooks and
+shared history out of that session. Check the packet for the instruction
+to stop after the private handoff. If it is missing, update the client
+before sending the packet. Run native platform checks in separate CI jobs.
+
+For an upgrade, check the preview for preserved copies. Update only the
+skills you intend to replace. If you want automatic selection in Claude,
+remove any `user-invocable-only` override for those three skills.
 
 ### Update or restore a custom copy
 
@@ -209,7 +234,7 @@ The command does these steps:
    It reports same-name folders and recognised aliases with uncertain ownership and leaves their settings unchanged.
    Project-only installations are not scanned unless sync is configured to scan them.
    The `agent_invocable` list in `kstack.json` exempts skills from new overrides.
-   The list is empty, so sync adds this override for each verified skill without an existing choice.
+   It lists `software-factory`, `compare-builds` and `land-batch`.
    Sync preserves existing overrides, including choices for exempt skills. Remove an override yourself to restore its source policy.
    Sync preserves existing settings bytes and inserts new override entries.
    Sync does not change other keys or other skills. See `CATALOG.md` for host policies and their limits.
