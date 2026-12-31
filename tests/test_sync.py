@@ -57,6 +57,26 @@ class OverrideTest(unittest.TestCase):
         self.assertEqual(kstack_sync.apply_overrides(self.settings, {"exempt": "exempt"}, {"exempt"}), ([], []))
         self.assertEqual(self.read_settings()["skillOverrides"]["exempt"], "user-invocable-only")
 
+    def test_factory_sync_preserves_manual_and_disabled_choices(self):
+        home = Path(self.temp.name) / "agents"
+        manifest = kstack.load_manifest(REPO_ROOT)
+        names = {"software-factory", "compare-builds", "land-batch", "skill-evaluation"}
+        for name in names:
+            shutil.copytree(REPO_ROOT / "skills" / name, home / "skills" / name)
+        self.assertEqual(kstack_sync.installed_kstack_skills(manifest, home, REPO_ROOT), {})
+        receipts = {n: {"source": manifest["repository"], "skillPath": f"skills/{n}/SKILL.md"} for n in names}
+        write(home / ".skill-lock.json", json.dumps({"skills": receipts}))
+        installed = kstack_sync.installed_kstack_skills(manifest, home, REPO_ROOT)
+        self.assertEqual(set(installed), names)
+        exempt = set(manifest["agent_invocable"])
+        self.assertEqual(exempt, names - {"skill-evaluation"})
+        choices = {"compare-builds": "off", "land-batch": "user-invocable-only"}
+        self.write_settings({"skillOverrides": choices})
+        self.assertEqual(kstack_sync.apply_overrides(self.settings, installed, exempt),
+                         (["skill-evaluation"], []))
+        self.assertEqual(self.read_settings()["skillOverrides"],
+                         {**choices, "skill-evaluation": "user-invocable-only"})
+
     def test_post_sync_modes(self):
         home = Path(self.temp.name) / "agents"
         manifest = kstack.load_manifest(REPO_ROOT)
