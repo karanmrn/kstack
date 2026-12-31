@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/ci-cd-and-automation` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/6d9652ef3c1d10676d2bd61284e66c86cd3c6b41/skills/ci-cd-and-automation) at commit `6d9652e`.
+This folder is a copy of `skills/ci-cd-and-automation` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/ci-cd-and-automation) at commit `abeb209`.
 kstack adds only this file.
 Report problems with the skill upstream.
 

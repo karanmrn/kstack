@@ -44,7 +44,9 @@ def install():
         raise SystemExit('Choose a Python interpreter path without spaces.')
     data = b'#!'+os.fsencode(python)+b'\n'+SOURCE.read_bytes().split(b'\n', 1)[1]
     driver = Path.home()/'.local/share/kstack-check/codex-driver.py'
-    files = [(TARGET, data, 0o700), (driver, SOURCE.with_name(driver.name).read_bytes(), 0o600)]
+    guide = driver.with_name('verification.md')
+    files = [(TARGET, data, 0o700), (driver, SOURCE.with_name(driver.name).read_bytes(), 0o600),
+             (guide, (SOURCE.parents[1]/'docs'/guide.name).read_bytes(), 0o600)]
     for path, content, mode in files:
         if path.is_symlink() or (path.exists() and path.read_bytes() != content):
             raise SystemExit(f'Preserve your existing {path} outside the install directory before updating.')

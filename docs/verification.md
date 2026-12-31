@@ -10,16 +10,22 @@ A new commit needs new evidence. A changed merge base does too.
 From a trusted kstack checkout, run `python3 scripts/install-checks.py`.
 Use Python with the tarfile data filter and a Git version that supports named
 hooks and `git hook list`. Put `~/.local/bin` on PATH. Check `git hook list pre-push`.
-Expect `kstack-verification` alongside any existing hook.
+Expect `kstack-verification` alongside any existing hook. The installer puts
+this guide in `~/.local/share/kstack-check/verification.md`. Before an upgrade,
+preserve the old client and guide outside the install directory. Check the
+new client before you replace the installed copy.
 
-The user hook checks branch pushes in every repository. It covers changes in
-directories containing a tracked SKILL.md, including additions, removals and
+The user hook checks branch pushes in every repository. It reads the live
+default branch from the push URL, including for deletions. If the server has
+branches but cannot identify its default, fix its HEAD before pushing.
+The hook covers changes in directories containing a tracked SKILL.md,
+including additions, removals and
 companion files. It checks performance claims marked by a `perf:`, `perf(scope):`
 or `Performance-Claim:` line in a commit. It cannot detect a claim made only
 in chat or a PR title. Mark those claims in a commit before testing.
 
-A feature branch can be shared for review after these checks. A direct
-update of the default branch also requires both approvals. For PRs run
+A feature branch can be shared for review after these checks. An update to
+an existing default branch also requires both approvals and the landing checks. For PRs run
 `kstack-check ready` before recommending a merge. Local hooks cannot intercept
 a merge on a hosting service. Existing CI, branch policies and the owner's
 approval still apply. The hook never runs a driver or starts a paid service.
@@ -51,14 +57,22 @@ No upstream skill is installed from a blocked proposal.
 
 3. Give each reviewer only the contents of their own packet in a fresh,
    isolated session. The packet contains the brief and a diff without commit
-   headers or index hashes. Check for names or secrets in the content itself.
+   headers or index hashes. Gitlink changes show the stored submodule
+   pointers without commit messages. Check the content for names, secrets
+   or identifying references before handing it over.
    Withhold the board, history, other answers and builder identity. Set
-   `KSTACK_BLIND=1` before starting a session using the shared board client.
+   `KSTACK_BLIND=1` before launching each blind builder or reviewer. The
+   variable blocks checker commands. It cannot isolate an agent on its own.
+   Start without personal instructions, automatic imports or shared tools.
+   Use a clean copy of the base for a builder. Stop at the private handoff.
+   Run `platform` in a separate trusted CI job outside blind sessions.
    If a reviewer needs more context, give both the same sanitised source.
    Use `inconclusive` when an independent check is impossible.
 4. Obtain one private JSON answer from each reviewer. Each must contain
    `verdict` (`approve`, `changes` or `inconclusive`) and a non-empty `evidence`
-   string. Include an observable failure and how to reproduce it for a block.
+   string. For `changes`, describe the failure and supply concrete steps in a
+   non-empty `reproduce` string. The checker includes this format in each
+   packet and verifies the packet before it accepts an answer.
    The coordinator records the two answers without sharing either one.
 
    ```sh
@@ -76,9 +90,105 @@ operates a session, redact identifying code or stop someone with the same OS
 account from reading private files. Use separate restricted sessions and a
 trusted coordinator. Do not give a reviewer the coordinator's home directory.
 
+## Compare two independent builds
+
+Use this path when two solutions compete for the same task. The coordinator
+controls the private files. The commands prepare packets. They do not start
+models, give a worker access to a checkout or grant permission to merge.
+
+1. Start at the agreed base commit. Put a neutral brief outside the project.
+   Write one line for each field. Cite the project decision and an observation.
+
+   ```text
+   Goal: Retain the last saved draft after a connection failure.
+   Principle: A failed save must preserve the previous draft.
+   Evidence: Disconnect during save and the previous draft disappears.
+   Check: Replay that failure and a successful save in the draft tests.
+   ```
+
+2. Freeze the brief. Replace the four names with distinct model identities.
+
+   ```sh
+   kstack-check split --brief ../task.txt --builders one two --reviewers three four
+   ```
+
+3. Give each builder its own task packet and a separate copy of the printed
+   base. Isolate the sessions as described above. Collect the two changes
+   privately. Use independent branches with that exact merge base.
+4. Use the printed task identifier. Compare checks both original builder
+   packets before each round. Start a new split if either packet changed or
+   is missing, or if the old client did not record their hashes.
+   Inspect both review packets for disclosures.
+   Give each reviewer one packet with the task and both anonymous patches.
+
+   ```sh
+   kstack-check compare "$task" "$first" "$second"
+   ```
+
+5. From the printed checkout, collect one answer per reviewer with `vote`.
+   Use `--base` before the command if the frozen base differs from the default.
+   Each answer covers both patches. Include steps to reproduce each defect.
+
+   ```json
+   {
+     "A": {"verdict":"approve","evidence":"Both save cases passed."},
+     "B": {"verdict":"changes","evidence":"Draft missing.","reproduce":"Disconnect during save and reload."}
+   }
+   ```
+
+6. Run `ready` at each candidate with the same base. A candidate needs both
+   approvals. If both pass, choose by the frozen check. If neither passes,
+   compare the revised work once more with the same task identifier.
+   An unchanged candidate keeps its original votes. Stop after two rounds.
+
+## Check a landing batch
+
+1. Fetch the target. Ask the coordinator for a batch of one to three independent
+   branch tips. Use only the top of a stack. Run `kstack-check land topic-a topic-b`.
+   It prints the exact commit that needs tests and exits with a pending result.
+   Git creates local objects without moving a branch or touching the checkout.
+2. Supply that commit to trusted runners on Linux, macOS and Windows.
+   Use a fresh checkout per job. The client rejects local inputs, including
+   ignored files in the project and its submodules. Leave uninitialised
+   submodule directories empty. Run setup and tests together inside the
+   recorded command.
+   Keep any existing local work in its own checkout.
+   For example, a Python project can record one native result with this command.
+
+   ```sh
+   kstack-check platform --out ../job.json --run "$job_url" -- python3 -m unittest discover -s tests
+   ```
+
+3. Collect the reports outside the checkout. Use one file per job, including
+   failed jobs. Accept reports only from trusted runs. The client checks the
+   commit and platform. It cannot authenticate the source of a local file or
+   judge whether a command covers the project. Never accept reports from a patch.
+
+   ```sh
+   kstack-check land topic-a topic-b --checks ../linux.json --checks ../macos.json --checks ../windows.json
+   ```
+
+4. If a batch fails, run the printed checks for both halves. Repeat the command
+   with the extra reports. Return failed changes to their builders. Test the
+   combined survivors again. If both halves pass alone, investigate the interaction.
+5. Complete the normal reviews and checks for each change and the final commit.
+   For a combined commit, use a separate checkout at the printed commit.
+   Run `kstack-check review`, collect the two votes and run `kstack-check ready`
+   there. The individual approvals cannot establish that the changes work together.
+   Keep required pull requests, branch protections and merge queues. If the
+   queue creates another commit, test that commit. The local hook cannot
+   control a hosted merge or a machine without the hook.
+6. Only if the owner explicitly authorises a direct update, repeat the successful
+   command with `--push`. This sends one fast-forward to the default branch of
+   `origin`. The hook checks a single-use permit for that exact update.
+   The hook reads the live default branch when Git supplies the update.
+   A moved target requires a fresh comparison. Only the server can prevent
+   an administrator changing the default branch after that check.
+   The command never deploys.
+
 ## Require an improvement for each skill
 
-Use the [skill evaluation procedure](../skills/skill-evaluation/SKILL.md).
+Use the [skill evaluation procedure](https://github.com/karanmrn/kstack/blob/master/skills/skill-evaluation/SKILL.md).
 Freeze the model, host, tools, criteria and unseen positive and negative tasks
 before running. Use a trusted Python driver outside the repository. The driver
 must start a clean session on the chosen host, observe discovery and file

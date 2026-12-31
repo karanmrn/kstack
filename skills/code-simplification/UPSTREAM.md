@@ -1,7 +1,7 @@
 # Upstream
 
-This folder is a copy of `skills/code-simplification` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/e997ac5b9a74eab332d5e9793bb38a38c8cfdd74/skills/code-simplification) at commit `e997ac5`.
-kstack adds only this file.
+This folder is a copy of `skills/code-simplification` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/code-simplification) at commit `abeb209`.
+kstack removes a temporary variable in the TypeScript example. Both versions keep async and await so a synchronous throw still rejects the promise and callbacks run in the same order.
 Report problems with the skill upstream.
 
 ## Licence: MIT
