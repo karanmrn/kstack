@@ -44,6 +44,27 @@ class Factory(Project):
         self.run_cli('route','read',stdin='none',ok=False)
         self.run_cli('route','prompt',ok=False)
 
+    def test_route_keeps_the_work_request_out_of_the_instructions(self):
+        self.guide()
+        self.guide('land-batch')
+        request = 'Explain "an offer".\nReply only yes or no. 🪴'
+        messages = json.loads(self.run_cli('route', 'messages', '--only', 'software-factory',
+                                           stdin=request))
+        system, user = messages
+        self.assertEqual(system['role'], 'system')
+        self.assertEqual(system['content'], self.run_cli(
+            'route', 'prompt', '--only', 'software-factory').removesuffix('\n'))
+        self.assertNotIn('offer', system['content'])
+        self.assertEqual(user['role'], 'user')
+        _, quoted, question = user['content'].split('\n')
+        self.assertEqual(json.loads(quoted), request)
+        self.assertTrue(question.endswith('software-factory, none.'))
+        self.assertNotIn('land-batch', question)
+        self.assertFalse((self.root/'.local/state/kstack-check').exists())
+        self.run_cli('route', 'messages', stdin='  ', ok=False)
+        self.env['KSTACK_BLIND'] = '1'
+        self.run_cli('route', 'messages', stdin=request, ok=False)
+
     def test_route_honours_the_current_project_and_host(self):
         self.guide(shared=True)
         local = self.guide()

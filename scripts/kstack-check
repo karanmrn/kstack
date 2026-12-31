@@ -790,7 +790,8 @@ def main():
     cmd = p.add_subparsers(dest='action', required=True)
     cmd.add_parser('instructions', help='Print portable startup guidance without changing settings.')
     route = cmd.add_parser('route', help='Select a factory guide separately from doing the work.')
-    route.add_argument('operation', choices=['prompt','read'], help='Print the selector prompt or read a label from stdin.')
+    route.add_argument('operation', choices=['prompt', 'messages', 'read'],
+                       help='Print the selector prompt, frame a request from stdin, or validate a label from stdin.')
     route.add_argument('--only', nargs='*', help='Limit both operations to these host-enabled guides.')
     brief = cmd.add_parser('brief', help='Print a blank brief or check a completed file without assigning work.')
     brief.add_argument('file', nargs='?', type=Path)
