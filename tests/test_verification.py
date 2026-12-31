@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shlex
 import sys
 import tempfile
 import unittest
@@ -480,14 +481,22 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
         self.git('init','-q','--bare','-b','main',remote)
         self.git('remote','add','origin',remote)
         self.git('push','-q','origin','main')
-        self.git('config','hook.kstack-check.command', f'"{sys.executable}" "{CHECK}" pre-push')
-        self.git('config','hook.kstack-check.event','pre-push')
         a = self.proposal('speed','100')
         self.approve()
         self.matrix(a,True)
         self.land(a,extra=['--push'])
         self.assertEqual(self.git('--git-dir',remote,'rev-parse','main'),self.base)
         self.matrix(a)
+        self.assertIn('hook',self.land(a,extra=['--push']))
+        self.assertEqual(self.git('--git-dir',remote,'rev-parse','main'),self.base)
+        self.git('config','hook.kstack-verification.event','pre-push')
+        self.git('config','hook.kstack-verification.command','true')
+        self.assertIn('hook',self.land(a,extra=['--push']))
+        self.git('config','hook.kstack-verification.command',shlex.join([sys.executable,str(CHECK),'pre-push']))
+        self.git('config','hook.kstack-verification.enabled','false')
+        self.assertIn('hook',self.land(a,extra=['--push']))
+        self.git('config','hook.kstack-verification.enabled','true')
+        self.assertEqual(self.git('--git-dir',remote,'rev-parse','main'),self.base)
         self.land(a,ok=True,extra=['--push'])
         self.assertEqual(self.git('--git-dir',remote,'rev-parse','main'),a)
 

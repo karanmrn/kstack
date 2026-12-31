@@ -9,6 +9,7 @@ from pathlib import Path
 import platform
 import re
 import secrets
+import shlex
 import statistics
 import subprocess
 import sys
@@ -526,6 +527,12 @@ def land(args, ref):
         return
     require(not args.base and ref.startswith('refs/remotes/origin/'),
             'Publish only to the default branch of origin.')
+    hooks = git('hook','list','pre-push',check=False).decode().splitlines()
+    command = git('config','--get-all','hook.kstack-verification.command',check=False).decode().splitlines()
+    client = str(Path(__file__).resolve())
+    expected = [shlex.join([client, 'pre-push']), shlex.join([sys.executable, client, 'pre-push'])]
+    require('kstack-verification' in hooks and len(command) == 1 and command[0] in expected,
+            'Enable the installed verification hook and run its matching client before publication.')
     dest = 'refs/heads/'+ref.removeprefix('refs/remotes/origin/')
     live = git('ls-remote','--symref','origin','HEAD').decode().splitlines()
     require(live == ['ref: '+dest+'\tHEAD',base+'\tHEAD'], 'Target moved. Fetch it and test again.')
