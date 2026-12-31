@@ -251,6 +251,13 @@ print(json.dumps(dict(value=int(Path('duration').read_text()),units=1,input_sha2
         self.assertFalse(out.exists())
         (self.repo/'nested/fixture.txt').unlink()
         self.run_cli('platform','--out',out,'--run','clean','--',sys.executable,'-V')
+        self.git('submodule','deinit','-q','--','nested')
+        out.unlink()
+        self.edit('nested/fixture.txt','local')
+        self.assertIn('clean checkout',self.run_cli(*args,ok=False))
+        self.assertFalse(out.exists())
+        (self.repo/'nested/fixture.txt').unlink()
+        self.run_cli('platform','--out',out,'--run','empty','--',sys.executable,'-V')
 
     def test_real_push_preserves_existing_hooks(self):
         remote = str(self.root/'remote.git')

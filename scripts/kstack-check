@@ -443,19 +443,32 @@ def benchmark(change, args):
     require(passed, 'Benchmark regressed or did not clear the threshold in every block.')
 
 
+def clean_inputs(root):
+    if git('-C', root, 'status', '--porcelain', '--untracked-files=all', '--ignored=matching',
+           '--ignore-submodules=none'):
+        return False
+    # Git status hides ignored files inside submodules. Foreach skips uninitialised ones.
+    for entry in git('-C', root, 'ls-files', '--stage', '-z').split(b'\0'):
+        if not entry.startswith(b'160000 '):
+            continue
+        module = root/os.fsdecode(entry.split(b'\t', 1)[1])
+        if (module/'.git').exists():
+            if not clean_inputs(module):
+                return False
+        elif module.exists() and any(module.iterdir()):
+            return False
+    return True
+
+
 def record_platform(args, head):
     system = {'Darwin':'macos','Windows':'windows','Linux':'linux'}.get(platform.system())
     require(system and args.run.strip() and args.command[:1] == ['--'] and len(args.command) > 1,
             'Supply a run reference and a test command after -- on Linux, macOS or Windows.')
     require(not args.out.resolve().is_relative_to(Path.cwd().resolve()) and not args.out.exists(),
             'Choose a new report file outside the checkout.')
-    # A parent status never lists ignored files inside an initialised submodule.
-    status_args = ['status', '--porcelain', '--untracked-files=all', '--ignored=matching', '--ignore-submodules=none']
-    require(not git(*status_args) and
-            not git('submodule', '--quiet', 'foreach', '--recursive', shlex.join(['git', *status_args])),
-            'Run the check in a clean checkout.')
+    require(clean_inputs(Path.cwd()), 'Run the check in a clean checkout.')
     result = subprocess.run(args.command[1:])
-    require(head == resolve('HEAD') and not git('status','--porcelain','--untracked-files=no'),
+    require(head == resolve('HEAD') and not git('status','--porcelain','--untracked-files=no','--ignore-submodules=untracked'),
             'The tested revision changed. Discard this run.')
     status = 'pass' if result.returncode == 0 else 'fail'
     save(args.out, {head:{system:dict(result=status, run=args.run)}})
