@@ -68,6 +68,11 @@ skill by name. Selection grants no authority to delegate, merge or deploy.
 Install the [verification client](docs/verification.md) separately. Check
 that its help lists `split`, `compare`, `platform` and `land`. Both review
 modes must specify the JSON response format in the generated task.
+Use a fresh isolated session for each blind assignment. Set
+`KSTACK_BLIND=1` before launch. Keep the normal startup guides, hooks and
+shared history out of that session. Check the packet for the instruction
+to stop after the private handoff. If it is missing, update the client
+before sending the packet. Run native platform checks in separate CI jobs.
 
 For an upgrade, check the preview for preserved copies. Update only the
 skills you intend to replace. If you want automatic selection in Claude,
