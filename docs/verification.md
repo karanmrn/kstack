@@ -79,7 +79,7 @@ The installer copies `factory.yaml`, `factory.py`, `factory_scores.py`,
 beside this guide. Back them up with the client before an upgrade. The
 blueprint uses the linear stages and human gate from the
 [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec).
-The file uses JSON syntax within YAML. Kstack supplies the local roles.
+Kstack supports version `0.2.0` in the order `plan`, `build`, `verify`, `handoff`. The client rejects unsupported versions, a different sequence or a missing permission gate. Keep project rules in project guidance. The file uses JSON syntax within YAML.
 It has no hosted runner. Project checks and owner permissions still apply.
 
 ### Record an observed outcome
@@ -267,7 +267,7 @@ frozen cases. Verify the effect on later tasks before expanding a rule.
    kstack-check ready
    ```
 
-5. Keep findings in a private handoff, even after the pair is complete. Recheck fixes on the new
+5. Keep the brief, votes and findings outside the patch. Reviewers receive the brief in `task.txt`. The coordinator checks the private evidence separately. Recheck fixes on the new
    revision. Retain the old evidence. Do not change an existing vote.
 
 The CLI rejects duplicate identities, self-review and repeated submissions.

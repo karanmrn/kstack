@@ -9,7 +9,7 @@
     "stages": {
       "plan": {
         "worker": "coordinator",
-        "prompt": "Respect scope and permissions. Answer questions directly. For an obvious prose typo, check the target and diff without a planning brief. Otherwise check project goals and prior failures, challenge assumptions and complete kstack-check brief yourself. Load only matching skills. Decide whether to intervene.",
+        "prompt": "Respect scope and permissions. Answer unrelated questions directly. For a simple prose typo, inspect the target and diff without a planning brief. For engineering work, read the matching guide before the first decision, even for a short answer. Stop at the requested scope. Before a build, check project goals and prior failures, challenge assumptions and complete kstack-check brief yourself.",
         "outputs": "The permitted scope and, for substantive work, a neutral brief.",
         "to": "build"
       },

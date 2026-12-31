@@ -7,7 +7,7 @@ description: Use when implementing a feature, fixing a bug, changing project beh
 
 If you are a blind participant (`KSTACK_BLIND=1`), skip this workflow. Use only the assigned packet and any supplied isolated build inputs. A builder runs its acceptance check. A reviewer assesses the supplied change. Return the requested result privately and stop. Do not consult guides, the board, history, other answers or scores. Do not run `kstack-check` or start other agents.
 
-Follow the user's scope, project rules and permissions. Answer a question and stop. Check the evidence and timing before intervening. Choose the least action that meets the request.
+Follow the user's scope, project rules and permissions. For an engineering decision, read the relevant guidance first. If asked only a question, answer it and stop. Check the evidence and timing before intervening. Choose the least action that meets the request.
 
 For an obvious spelling or spacing fix in ordinary prose, confirm the target, correct only the text and inspect the diff. Skip the planning brief and extra skills. Keep required project checks. For a commit, go to verification. If meaning, behaviour, commands, rules, permissions or data could change, use the full workflow even for one line.
 
