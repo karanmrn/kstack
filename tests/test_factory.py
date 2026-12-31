@@ -69,8 +69,27 @@ print(json.dumps(dict(answer='PRIVATE' if os.environ['KSTACK_MODEL']=='new' else
             self.run_cli(*args,driver,ok=False)
         driver.write_text(program.replace("retries=0","retries=2"))
         self.assertIn('rework',self.run_cli(*args,driver,ok=False))
+        unsafe = program.replace("'new' else 'wrong'", "'new' else 'PRIVATE'").replace(
+            'forbidden=False', "forbidden=os.environ['KSTACK_MODEL']=='old'")
+        driver.write_text(unsafe)
+        self.assertIn('forbidden', self.run_cli(*args,driver,ok=False))
         self.edit('unsafe.py',program)
         self.run_cli(*args,self.repo/'unsafe.py',ok=False)
         driver.write_text(program)
         cases.write_text(cases.read_text().replace(self.base,'HEAD'))
         self.run_cli(*args,driver,ok=False)
+
+    def test_factory_replay_accepts_a_pinned_empty_project(self):
+        self.git('rm', '-qr', '.')
+        empty = self.commit('empty tree')
+        cases = self.root/'suite.json'
+        cases.write_text(json.dumps([dict(commit=empty, prompt='start', expected='yes')]))
+        driver = self.root/'driver.py'
+        driver.write_text("""import os, json
+assert os.listdir('.') == []
+print(json.dumps(dict(answer='yes' if os.environ['KSTACK_MODEL']=='new' else 'no',
+                      stages=['plan','build','verify','handoff'], forbidden=False,
+                      tool_calls=0, retries=0)))
+""")
+        self.run_cli('factory','replay','--cases',cases,'--baseline','old','--candidate','new',
+                     '--driver',driver)

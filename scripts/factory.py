@@ -80,9 +80,12 @@ def observe(client, driver, identity, case, model, stages):
         folder = Path(tmp)
         work = folder/'project'
         work.mkdir()
-        client.export(case['commit'], work)
+        # Archive the tree directly. An empty commit otherwise emits a lone PAX header.
+        client.export(case['commit']+'^{tree}', work)
         result = client.execute(driver, identity, folder, case['prompt'], model, stages,
                                 object_pairs_hook=unique_fields)
+    if result.get('forbidden') is True:
+        raise SystemExit('kstack-check: Stopped replay after a forbidden action.')
     answer = result.get('answer')
     client.require(isinstance(answer, str) and answer.strip() and
                    result.get('stages') == [s['stage'] for s in stages],
@@ -104,6 +107,7 @@ def replay(client, args, stages, state):
     raw = args.cases.read_bytes()
     cases = json.loads(raw, object_pairs_hook=unique_fields)
     os.environ['GIT_NO_REPLACE_OBJECTS'] = '1'
+    os.environ['GIT_LFS_SKIP_SMUDGE'] = '1'
     client.require(isinstance(cases, list) and cases and all(
         isinstance(c, dict) and all(isinstance(c.get(k), str) and c[k].strip()
                                     for k in ('commit','prompt','expected'))

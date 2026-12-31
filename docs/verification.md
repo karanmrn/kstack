@@ -97,6 +97,9 @@ kstack-check factory replay --cases ../cases.json --driver ../observe.py \
 ```
 
 The client exports each pinned Git tree into a fresh directory for each run.
+Git archive attributes and configured filters can affect the files. The
+client disables Git LFS downloads. Use a trusted repository and check
+required inputs in the observer.
 It sends the prompt on stdin, the configuration ID in `KSTACK_MODEL` and the
 ordered stages as JSON in `KSTACK_BLUEPRINT`. It uses the same isolated
 environment and timeout as `evaluate`. The observer is trusted code.
@@ -112,7 +115,8 @@ and the completed stages independently. Never accept a worker's own verdict.
 
 Supply `used_skill` when a case includes `expected_skill`. The client checks
 the exact answer, stage order, forbidden actions, routing and rework. It
-shuffles both configurations in each of two trials. The candidate must
+stops if either configuration reports a forbidden action. It shuffles
+both configurations in each of two trials. The candidate must
 finish every case cleanly and beat the baseline in each trial. A tie,
 regression or missing result exits nonzero. Completed comparisons include
 the per-case labels and counts in `~/.local/state/kstack-check/factory/replays`.
