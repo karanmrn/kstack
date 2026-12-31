@@ -107,6 +107,8 @@ def replay(client, args, stages, state):
     raw = args.cases.read_bytes()
     cases = json.loads(raw, object_pairs_hook=unique_fields)
     os.environ['GIT_NO_REPLACE_OBJECTS'] = '1'
+    os.environ['GIT_NO_LAZY_FETCH'] = '1'
+    os.environ['GIT_ALLOW_PROTOCOL'] = ''
     os.environ['GIT_LFS_SKIP_SMUDGE'] = '1'
     client.require(isinstance(cases, list) and cases and all(
         isinstance(c, dict) and all(isinstance(c.get(k), str) and c[k].strip()

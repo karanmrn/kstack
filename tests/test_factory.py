@@ -93,3 +93,20 @@ print(json.dumps(dict(answer='yes' if os.environ['KSTACK_MODEL']=='new' else 'no
 """)
         self.run_cli('factory','replay','--cases',cases,'--baseline','old','--candidate','new',
                      '--driver',driver)
+
+    def test_factory_replay_leaves_missing_objects_offline(self):
+        self.git('config','uploadpack.allowFilter','true')
+        clone = self.root/'partial'
+        self.git('-c','protocol.file.allow=always','clone','--no-checkout','--filter=blob:none',
+                 self.repo.as_uri(),str(clone))
+        self.repo = clone
+        missing = self.git('rev-list','--objects','--missing=print','HEAD')
+        self.assertIn('?', missing)
+        cases = self.root/'suite.json'
+        cases.write_text(json.dumps([dict(commit=self.base, prompt='start', expected='yes')]))
+        driver = self.root/'driver.py'
+        driver.write_text("from pathlib import Path\nPath(__file__).with_suffix('.ran').touch()")
+        self.run_cli('factory','replay','--cases',cases,'--baseline','old','--candidate','new',
+                     '--driver',driver,ok=False)
+        self.assertFalse(driver.with_suffix('.ran').exists())
+        self.assertEqual(self.git('rev-list','--objects','--missing=print','HEAD'),missing)
