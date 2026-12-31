@@ -560,6 +560,12 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
             row = f'refs/heads/speed {tip} {dest} {previous}\n'
             self.assertIn('permit',self.run_cli('pre-push','origin','local',stdin=row,ok=False))
         row = f'refs/heads/speed {tip} refs/heads/main {self.base}\n'
+        remote = str(self.root/'remote.git')
+        self.git('init','-q','--bare','-b','other',remote)
+        self.git('remote','add','origin',remote)
+        self.git('push','-q','origin','main','main:other')
+        self.assertIn('Target moved',self.run_cli('pre-push','origin','local',stdin=row,ok=False))
+        self.git('--git-dir',remote,'symbolic-ref','HEAD','refs/heads/main')
         self.run_cli('pre-push','origin','local',stdin=row)
         self.assertFalse(ticket.exists())
         self.run_cli('pre-push','origin','local',stdin=row,ok=False)

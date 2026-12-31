@@ -163,7 +163,10 @@ models, give a worker access to a checkout or grant permission to merge.
 6. Only if the owner explicitly authorises a direct update, repeat the successful
    command with `--push`. This sends one fast-forward to the default branch of
    `origin`. The hook checks a single-use permit for that exact update.
-   A moved target requires a fresh comparison. The command never deploys.
+   The hook reads the live default branch when Git supplies the update.
+   A moved target requires a fresh comparison. Only the server can prevent
+   an administrator changing the default branch after that check.
+   The command never deploys.
 
 ## Require an improvement for each skill
 

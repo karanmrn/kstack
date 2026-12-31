@@ -534,8 +534,6 @@ def land(args, ref):
     require('kstack-verification' in hooks and len(command) == 1 and command[0] in expected,
             'Enable the installed verification hook and run its matching client before publication.')
     dest = 'refs/heads/'+ref.removeprefix('refs/remotes/origin/')
-    live = git('ls-remote','--symref','origin','HEAD').decode().splitlines()
-    require(live == ['ref: '+dest+'\tHEAD',base+'\tHEAD'], 'Target moved. Fetch it and test again.')
     require(len(git('remote','get-url','--push','--all','origin').splitlines()) == 1 and
             git('remote','get-url','--push','origin') == git('remote','get-url','origin'),
             'Use a single matching origin for checks and publication.')
@@ -557,6 +555,8 @@ def pre_push(remote):
         _, head, dest, previous = updates[0]
         require(set(previous) != {'0'} and read(ticket) == [previous, head, dest],
                 'Target changed. The landing permit no longer matches.')
+        live = git('ls-remote','--symref','origin','HEAD').decode().splitlines()
+        require(live == ['ref: '+dest+'\tHEAD',previous+'\tHEAD'], 'Target moved. Fetch it and test again.')
         ticket.unlink()
     for local, head, dest, previous in updates:
         if not dest.startswith('refs/heads/'):
