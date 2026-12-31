@@ -75,6 +75,8 @@ class Verification(unittest.TestCase):
             task.write_bytes(task.read_text().replace('\n','\r\n').encode())
         for path in packets:
             prompt = path.with_name('task.txt').read_text()
+            self.assertIn('Stop after the private handoff.', prompt)
+            self.assertIn('Do not run kstack-check', prompt)
             self.assertIn('JSON', prompt)
             for field in ('"verdict"', '"evidence"', '"reproduce"'):
                 self.assertIn(field, prompt)
@@ -385,6 +387,8 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
         briefs = list((root/'packets').glob('*/task.txt'))
         self.assertEqual(len(briefs), 2)
         self.assertEqual(briefs[0].read_bytes(), briefs[1].read_bytes())
+        self.assertIn('Stop after the private handoff.', briefs[0].read_text())
+        self.assertIn('Do not run kstack-check', briefs[0].read_text())
         a = self.proposal('speed', '100')
         b = self.proposal('count', '2')
         self.run_cli('compare', task, a, a, ok=False)
@@ -394,6 +398,8 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
         votes = {}
         for path in packets:
             prompt = path.with_name('task.txt').read_text()
+            self.assertIn('Stop after the private handoff.', prompt)
+            self.assertIn('Do not run kstack-check', prompt)
             self.assertIn('JSON', prompt)
             for field in ('"A"', '"B"', '"verdict"', '"evidence"', '"reproduce"'):
                 self.assertIn(field, prompt)
@@ -546,8 +552,11 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
 
     def test_blind_sessions_cannot_read_evidence_or_land(self):
         self.env['KSTACK_BLIND'] = '1'
-        for cmd in [('plan',), ('land', 'HEAD', '--push'), ('vote','fir')]:
+        report = self.root/'report.json'
+        for cmd in [('plan',), ('land', 'HEAD', '--push'), ('vote','fir'),
+                    ('platform', '--out', report, '--run', 'job', '--', sys.executable, '-V')]:
             self.assertIn('coordinator',self.run_cli(*cmd,ok=False))
+        self.assertFalse(report.exists())
 
     def test_approved_batch_needs_its_own_final_review(self):
         self.results = {}

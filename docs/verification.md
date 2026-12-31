@@ -56,7 +56,11 @@ No upstream skill is installed from a blocked proposal.
    isolated session. The packet contains the brief and a diff without commit
    headers or index hashes. Check for names or secrets in the content itself.
    Withhold the board, history, other answers and builder identity. Set
-   `KSTACK_BLIND=1` before starting a session using the shared board client.
+   `KSTACK_BLIND=1` before launching each blind builder or reviewer. The
+   variable blocks checker commands. It cannot isolate an agent on its own.
+   Start without personal instructions, automatic imports or shared tools.
+   Use a clean copy of the base for a builder. Stop at the private handoff.
+   Run `platform` in a separate trusted CI job outside blind sessions.
    If a reviewer needs more context, give both the same sanitised source.
    Use `inconclusive` when an independent check is impossible.
 4. Obtain one private JSON answer from each reviewer. Each must contain
