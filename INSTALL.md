@@ -71,7 +71,7 @@ improvements to recurring failures against the current workflow and a run
 without the skill. Raw traces stay private. Blind participants skip this step.
 
 Install the [verification client](docs/verification.md) separately. Check
-that its help lists `split`, `compare`, `platform` and `land`. Both review
+that its help lists `factory`, `split`, `compare`, `platform` and `land`. Both review
 modes must specify the JSON response format in the generated task.
 Use a fresh isolated session for each blind assignment. Set
 `KSTACK_BLIND=1` before launch. Keep the normal startup guides, hooks and

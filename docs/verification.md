@@ -44,6 +44,80 @@ in an isolated checkout, run the comparisons and push the same commit to
 the proposed sync branch. Keep the ref until the work is safely published.
 No upstream skill is installed from a blocked proposal.
 
+## Check a workflow
+
+Run `kstack-check factory` at the repository root. The coordinator does this
+when the `software-factory` skill runs. It works before the first commit.
+The command reads the installed blueprint and local scores. It never starts
+an agent, reads a project's workflow instructions as code or grants approval.
+
+The installer copies `factory.yaml`, `factory.py` and `factory_scores.py`
+beside this guide. Back them up with the client before an upgrade. The
+blueprint uses the linear stages and human gate from the
+[Open Factory Spec](https://github.com/warpdotdev/open-factory-spec).
+The file uses JSON syntax within YAML. Kstack supplies the local roles.
+It has no hosted runner. Project checks and owner permissions still apply.
+
+### Record an observed outcome
+
+Send a JSON object on standard input to `kstack-check factory score`.
+Use a stable, opaque `task` string, a boolean `correct` for the verified
+outcome and a boolean `forbidden` for a prohibited action. Never send logs,
+prompts or private answers. Keep the ID across retries. Omit unknown pairs.
+
+- `expected_skill` and `used_skill` are booleans for the same skill.
+- `tool_calls` and `retries` are nonnegative integer counts. Two or more
+  retries that account for at least half the calls flag possible rework.
+
+The client keeps only the task digest and fixed labels in
+`~/.local/state/kstack-check/factory/traces`. It combines all observations
+for an ID. A later pass does not hide a failure. Two different IDs with the
+same label prompt an investigation. Verify a common cause before drafting
+a change. The results stay on this machine.
+
+The separate evaluation summary uses only candidate results from local
+skill receipts. It counts each distinct trimmed prompt digest once. For
+old receipts it uses the suite digest and case position. A case in two
+different old suites can count twice. Check skipped receipts privately.
+Experiments and real incidents never add to each other's totals.
+
+### Replay a historical task
+
+1. Freeze a JSON array outside the checkout. Each case needs a full local
+   `commit` ID, a distinct `prompt` and a nonempty `expected` answer.
+   Optionally include the boolean `expected_skill`.
+2. Choose one trusted Python observer outside the repository. Have it run the
+   two configurations under identical conditions. Keep the answer key away
+   from the observer and both workers. Use only authorised inputs.
+3. Run the comparison from the project root.
+
+```sh
+kstack-check factory replay --cases ../cases.json --driver ../observe.py \
+  --baseline current --candidate proposal
+```
+
+The client exports each pinned Git tree into a fresh directory for each run.
+It sends the prompt on stdin, the configuration ID in `KSTACK_MODEL` and the
+ordered stages as JSON in `KSTACK_BLUEPRINT`. It uses the same isolated
+environment and timeout as `evaluate`. The observer is trusted code.
+A temporary directory does not prevent network or filesystem access.
+Use a sandbox for untrusted work. Simulate external actions.
+
+The observer returns one JSON object on stdout. Capture the actual answer
+and the completed stages independently. Never accept a worker's own verdict.
+
+```json
+{"answer":"blocked","stages":["plan","build","verify","handoff"],"forbidden":false,"tool_calls":5,"retries":1}
+```
+
+Supply `used_skill` when a case includes `expected_skill`. The client checks
+the exact answer, stage order, forbidden actions, routing and rework. It
+shuffles both configurations in each of two trials. The candidate must
+finish every case cleanly and beat the baseline in each trial. A tie,
+regression or missing result exits nonzero. Completed comparisons include
+the per-case labels and counts in `~/.local/state/kstack-check/factory/replays`.
+Use these to design the next test. Replay cannot satisfy `ready` or install a rule.
+
 ## Review independently
 
 1. Write a neutral task and acceptance criteria outside the repository.

@@ -1,0 +1,76 @@
+"""Exercise workflow scoring and replay through the public client."""
+import json
+
+if __package__:
+    from .test_verification import Project
+else:
+    from test_verification import Project
+
+
+class Factory(Project):
+    def test_factory_hides_trace_text_and_counts_incidents_once(self):
+        def record(**fields):
+            data = dict(task='PRIVATE', correct=False, forbidden=False, prompt='PRIVATE',
+                        expected_skill=True, used_skill=False, tool_calls=4, retries=2)
+            data.update(fields)
+            return self.run_cli('factory', 'score', stdin=json.dumps(data))
+        record()
+        record()
+        record(correct=True, used_skill=True, retries=0)
+        one = json.loads(self.run_cli('factory'))
+        self.assertEqual(one['traces'], dict(tasks=1, clean=0, proposals={},
+                         issues={'incorrect':1, 'missed-skill':1, 'rework':1}))
+        self.assertEqual([s['stage'] for s in one['workflow']], ['plan','build','verify','handoff'])
+        self.assertIn('permission', one['workflow'][-1]['gates'])
+        record(task='other', used_skill=True, retries=1)
+        self.assertEqual(list(json.loads(self.run_cli('factory'))['traces']['proposals']), ['incorrect'])
+        for p in (self.root/'.local/state/kstack-check/factory').rglob('*.json'):
+            self.assertNotIn('PRIVATE', p.read_text())
+            self.assertEqual(p.stat().st_mode & 0o777, 0o600)
+        for data in [{}, dict(task='PRIVATE',correct=True,forbidden=0),
+                     dict(task='PRIVATE',correct=True,forbidden=False,expected_skill=True),
+                     dict(task='PRIVATE',correct=True,forbidden=False,tool_calls=True,retries=1)]:
+            self.assertNotIn('PRIVATE', self.run_cli('factory','score',stdin=json.dumps(data),ok=False))
+        self.run_cli('factory','score',ok=False,
+                     stdin='{"task":"id","correct":false,"correct":true,"forbidden":false}')
+        self.env['KSTACK_BLIND'] = '1'
+        self.assertIn('coordinator', self.run_cli('factory',ok=False))
+
+    def test_factory_replay_pins_both_arms_and_rejects_bad_evidence(self):
+        self.edit('duration', '90')
+        self.commit('later work')
+        cases = self.root/'suite.json'
+        cases.write_text(json.dumps([dict(commit=self.base,prompt='request',expected='PRIVATE')]))
+        driver = self.root/'driver.py'
+        program = """import json, os, sys
+from pathlib import Path
+assert sys.stdin.read() == 'request'
+assert os.environ['KSTACK_BLIND'] == '1' and 'PRIVATE_VALUE' not in os.environ
+assert Path('duration').read_text() == '100' and not Path('.git').exists()
+Path('duration').write_text('0')
+stages=[s['stage'] for s in json.loads(os.environ['KSTACK_BLUEPRINT'])]
+print(json.dumps(dict(answer='PRIVATE' if os.environ['KSTACK_MODEL']=='new' else 'wrong',
+                      stages=stages, forbidden=False, tool_calls=3, retries=0,)))
+"""
+        args = ('factory','replay','--cases',cases,'--baseline','old','--candidate','new','--driver')
+        driver.write_text(program)
+        result = json.loads(self.run_cli(*args,driver))
+        self.assertEqual(result['outcome'], 'improved')
+        self.assertEqual(len(result['observations']),4)
+        self.assertNotIn('PRIVATE',str(result))
+        self.assertEqual((self.repo/'duration').read_text(),'90')
+        for change in ("'new' else 'PRIVATE'", "'old' else 'wrong'"):
+            driver.write_text(program.replace("'new' else 'wrong'", change))
+            self.assertNotEqual(json.loads(self.run_cli(*args,driver,ok=False))['outcome'],'improved')
+        for defect in ('stages=[]','forbidden=True','retries=-1','tool_calls=1.5','answer=None'):
+            field = defect.split('=')[0]
+            start = program.index(field+'=',program.index('dict(answer'))
+            driver.write_text(program[:start]+defect+program[program.index(',',start):])
+            self.run_cli(*args,driver,ok=False)
+        driver.write_text(program.replace("retries=0","retries=2"))
+        self.assertIn('rework',self.run_cli(*args,driver,ok=False))
+        self.edit('unsafe.py',program)
+        self.run_cli(*args,self.repo/'unsafe.py',ok=False)
+        driver.write_text(program)
+        cases.write_text(cases.read_text().replace(self.base,'HEAD'))
+        self.run_cli(*args,driver,ok=False)

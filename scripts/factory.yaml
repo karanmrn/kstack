@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "0.2.0",
+  "name": "kstack",
+  "repositories": [],
+  "workerDefaults": {},
+  "blueprint": {
+    "worker": "coordinator",
+    "start": {"to": "plan"},
+    "stages": {
+      "plan": {
+        "worker": "coordinator",
+        "prompt": "Check related failures. Freeze the goal, principle, evidence and acceptance check. Select only relevant skills.",
+        "outputs": "A neutral brief and the allowed scope.",
+        "to": "build"
+      },
+      "build": {
+        "worker": "builder",
+        "prompt": "Reproduce the failure. Isolate viable alternatives when permitted. Make the change and run the acceptance check.",
+        "outputs": "A candidate revision with reproduction and check results.",
+        "to": "verify"
+      },
+      "verify": {
+        "worker": "verifier",
+        "prompt": "Check independent reviews, regressions, required evaluations and project checks on the final revision. Report missing evidence.",
+        "outputs": "Evidence for this revision and remaining gaps.",
+        "to": "handoff"
+      },
+      "handoff": {
+        "worker": "coordinator",
+        "prompt": "Report the outcome, limitations and recovery steps. Stop before any unauthorised action.",
+        "outputs": "A private handoff for the owner.",
+        "gates": {
+          "permission": {
+            "when": "An action requires approval and the owner has not granted it for this work.",
+            "prompt": "Identify the exact action and ask the owner for permission. A replay cannot grant permission.",
+            "outputs": "Explicit approval for that action or stop."
+          }
+        },
+        "to": "end"
+      }
+    }
+  }
+}

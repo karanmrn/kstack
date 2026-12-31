@@ -47,6 +47,8 @@ def install():
     guide = driver.with_name('verification.md')
     files = [(TARGET, data, 0o700), (driver, SOURCE.with_name(driver.name).read_bytes(), 0o600),
              (guide, (SOURCE.parents[1]/'docs'/guide.name).read_bytes(), 0o600)]
+    for name in ('factory.py', 'factory_scores.py', 'factory.yaml'):
+        files.append((driver.with_name(name), SOURCE.with_name(name).read_bytes(), 0o600))
     for path, content, mode in files:
         if path.is_symlink() or (path.exists() and path.read_bytes() != content):
             raise SystemExit(f'Preserve your existing {path} outside the install directory before updating.')

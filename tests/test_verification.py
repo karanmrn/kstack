@@ -11,7 +11,7 @@ import unittest
 CHECK = Path(__file__).resolve().parents[1] / 'scripts/kstack-check'
 
 
-class Verification(unittest.TestCase):
+class Project(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -57,6 +57,8 @@ class Verification(unittest.TestCase):
         row = f"refs/heads/proposal {tip} refs/heads/proposal {'0'*40}\n"
         return self.run_cli('pre-push', 'origin', self.target, stdin=row, ok=ok)
 
+
+class Verification(Project):
     def test_blind_review(self):
         self.edit('duration', '90')
         self.commit('secret commit subject')
@@ -125,6 +127,7 @@ print(json.dumps(dict(answer=answer, discovered=h, loaded=h if positive else Non
         self.run_cli(*args, ok=False)
         cases.write_text(cases_good)
         self.run_cli(*args)
+        self.assertEqual(json.loads(self.run_cli('factory'))['evaluations']['clean'], 2)
         self.push()
         self.edit(self.skill+'/guide.md', 'more')
         self.commit('new companion file')
@@ -380,6 +383,10 @@ print(json.dumps(dict(loaded=h if asked else None,discovered=h,answer='yes' if a
         self.assertEqual(driver.stat().st_mode & 0o777, 0o600)
         guide = driver.with_name('verification.md')
         self.assertEqual(guide.read_bytes(), (CHECK.parents[1]/'docs'/guide.name).read_bytes())
+        client = self.root/'.local/bin/kstack-check'
+        self.edit('factory_scores.py', 'raise AssertionError()')
+        result = subprocess.check_output([client,'factory'],cwd=self.repo,env=env,text=True)
+        self.assertTrue(json.loads(result)['workflow'])
         driver.write_text('keep my driver')
         self.assertNotEqual(install().returncode, 0)
         self.assertEqual(driver.read_text(), 'keep my driver')

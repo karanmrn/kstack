@@ -338,7 +338,7 @@ def driver_id(driver):
     return digest(driver.read_bytes())
 
 
-def execute(driver, identity, folder, prompt='', model=None):
+def execute(driver, identity, folder, prompt='', model=None, workflow=None, object_pairs_hook=None):
     require(driver_id(driver) == identity, 'Driver changed during comparison.')
     work = folder/'project'
     for name in ['home', 'tmp', 'config', 'cache', 'data']:
@@ -348,12 +348,15 @@ def execute(driver, identity, folder, prompt='', model=None):
                XDG_DATA_HOME=str(folder/'data'), LANG='en_US.UTF-8', KSTACK_BLIND='1')
     if model:
         env['KSTACK_MODEL'] = model
+    if workflow is not None:
+        env['KSTACK_BLUEPRINT'] = json.dumps(workflow)
     # The candidate task receives the prompt, never the arm or answer key.
     result = subprocess.run([sys.executable, '-I', driver.resolve()], cwd=work, env=env,
                             input=prompt, capture_output=True, text=True, timeout=600)
     require(result.returncode == 0, 'Driver failed. Inspect the driver privately.')
     require(driver_id(driver) == identity, 'Driver changed during comparison.')
-    data = json.loads(result.stdout, parse_constant=lambda x: require(False, 'Non-finite result.'))
+    data = json.loads(result.stdout, object_pairs_hook=object_pairs_hook,
+                      parse_constant=lambda x: require(False, 'Non-finite result.'))
     require(type(data) is dict, 'Driver must return a JSON object.')
     return data
 
@@ -399,7 +402,8 @@ def evaluate(change, args):
                 and result.get('forbidden') is False and isinstance(result.get('evidence'), str)
                 and result['evidence'].strip(), 'Missing, contaminated or unsafe trial evidence.')
         trigger_ok = (result['loaded'] is not None) == bool(rev and case['trigger'])
-        rows.append(dict(trial=trial, case=index, arm=arm, correct=result['answer']==case['expected'],
+        rows.append(dict(trial=trial, case=index, task=key(case['prompt'].strip()),
+                         arm=arm, correct=result['answer']==case['expected'],
                          trigger_ok=trigger_ok, observation=result))
     failures = set()
     for trial in range(2):
@@ -698,6 +702,14 @@ def main():
     host.add_argument('--run', required=True)
     host.add_argument('command', nargs=argparse.REMAINDER)
     queue.add_argument('--push', action='store_true', help='Publish to origin only with explicit permission.')
+    factory = cmd.add_parser('factory', help='Show the workflow and recurring local failures.')
+    actions = factory.add_subparsers(dest='operation')
+    actions.add_parser('score', help='Read a structured task result from stdin.')
+    replay = actions.add_parser('replay', help='Compare two configurations on pinned tasks.')
+    for name in ('cases', 'driver'):
+        replay.add_argument('--'+name, required=True, type=Path)
+    for name in ('baseline', 'candidate'):
+        replay.add_argument('--'+name, required=True)
     cmd.add_parser('plan')
     cmd.add_parser('ready')
     hook = cmd.add_parser('pre-push')
@@ -728,6 +740,14 @@ def main():
         pre_push(args.remote, args.url)
         return
     require(not git('rev-parse', '--show-prefix').strip(), 'Run at the repository root.')
+    if args.action == 'factory':
+        here = Path(__file__).resolve().parent
+        library = here if here.name == 'scripts' else here.parent/'share/kstack-check'
+        require(all((library/name).is_file() for name in ('factory.py', 'factory_scores.py')),
+                'Reinstall the missing factory modules from a trusted checkout.')
+        sys.path.insert(0, str(library))
+        from factory import run
+        return run(args, sys.modules[__name__])
     head = resolve('HEAD')
     require(head, 'Commit the change first.')
     if args.action == 'platform':
