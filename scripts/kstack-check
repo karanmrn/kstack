@@ -789,6 +789,9 @@ def main():
     p.add_argument('--base', help='Base ref to compare with HEAD. Default is origin/HEAD.')
     cmd = p.add_subparsers(dest='action', required=True)
     cmd.add_parser('instructions', help='Print portable startup guidance without changing settings.')
+    route = cmd.add_parser('route', help='Select a factory guide separately from doing the work.')
+    route.add_argument('operation', choices=['prompt','read'], help='Print the selector prompt or read a label from stdin.')
+    route.add_argument('--only', nargs='*', help='Limit both operations to these host-enabled guides.')
     brief = cmd.add_parser('brief', help='Print a blank brief or check a completed file without assigning work.')
     brief.add_argument('file', nargs='?', type=Path)
     start = cmd.add_parser('split', help='Freeze a brief for two isolated builds at HEAD.')
@@ -842,6 +845,8 @@ def main():
             'Leave verification and publication to the coordinator and native jobs.')
     if args.action == 'instructions':
         print(STARTUP)
+        print('For factory work, privately choose a guide or none. Pipe its label to `kstack-check route read`. '
+              'Use its guide. Stop on rejection. Without a CLI use native reads.')
         return
     if args.action == 'brief':
         if args.file is None:
@@ -856,15 +861,17 @@ def main():
     if args.action == 'pre-push':
         pre_push(args.remote, args.url)
         return
-    require(not git('rev-parse', '--show-prefix').strip(), 'Run at the repository root.')
-    if args.action == 'factory':
+    require(args.action == 'route' or not git('rev-parse', '--show-prefix').strip(), 'Run at the repository root.')
+    if args.action in ('factory', 'route'):
         here = Path(__file__).resolve().parent
         library = here if here.name == 'scripts' else here.parent/'share/kstack-check'
         modules = ('factory.py', 'factory_scores.py', 'factory_behavior.py', 'factory_stats.py')
         require(all((library/name).is_file() for name in modules),
                 'Reinstall the missing factory modules from a trusted checkout.')
         sys.path.insert(0, str(library))
-        from factory import run
+        from factory import route, run
+        if args.action == 'route':
+            return route(args, sys.modules[__name__])
         return run(args, sys.modules[__name__])
     head = resolve('HEAD')
     require(head, 'Commit the change first.')

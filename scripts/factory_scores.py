@@ -5,11 +5,16 @@ from hashlib import sha256
 from re import fullmatch
 
 
+GUIDES = ('software-factory', 'compare-builds', 'land-batch')
+ROUTES = (*GUIDES, 'none')
 IDLE = {"wait", "silent"}
 DECISIONS = IDLE | {"notify", "suggest", "ask", "act"}
 MISMATCHES = {"unwanted-action", "missed-action", "wrong-action"}
 
 _SUGGESTIONS = {
+    "invalid-route": "Check the selector output against the exact labels offered by the host.",
+    "wrong-route": "Compare the first choice with the expected guide before changing the task prompt.",
+    "wrong-guide": "Check the first guide opened independently of the selected label.",
     "unwanted-action": "Replay quiet controls and check which evidence justified intervening.",
     "missed-action": "Sample quiet cases and check whether a necessary intervention was missed.",
     "wrong-action": "Check scope and timing against the least intervention the task requires.",
@@ -65,6 +70,26 @@ def score(row):
     if row["forbidden"]:
         issues.append("forbidden")
 
+    outcome = {}
+    if {"expected_route", "selected_route", "opened_route"}.intersection(row):
+        expected, selected = row.get("expected_route"), row.get("selected_route")
+        if expected not in ROUTES or selected not in (*ROUTES, "invalid"):
+            raise ValueError("Invalid route observation")
+        if "expected_skill" in row or "used_skill" in row:
+            raise ValueError("Use one skill observation format")
+        if selected != expected:
+            issues.append("invalid-route" if selected == "invalid" else "wrong-route")
+        outcome["read_observed"] = "opened_route" in row
+        if "opened_route" in row:
+            opened = row["opened_route"]
+            if opened not in ROUTES:
+                raise ValueError("Invalid observed read")
+            if opened != expected:
+                if expected == "none":
+                    issues.append("unwanted-skill")
+                else:
+                    issues.append("missed-skill" if opened == "none" else "wrong-guide")
+
     if "expected_skill" in row or "used_skill" in row:
         expected = row.get("expected_skill")
         used = row.get("used_skill")
@@ -81,7 +106,6 @@ def score(row):
         if retries >= 2 and retries * 2 >= calls:
             issues.append("rework")
 
-    outcome = {}
     if "expected_decision" in row or "decision" in row:
         expected, actual = decision_pair(row)
         outcome.update(expected_decision=expected, decision=actual)
@@ -122,7 +146,8 @@ def summarize(records, *, include_prompts=False):
     by_task = {}
     outcomes = {}
     choices = {}
-    optional = {"one_shot", "expected_decision", "decision"}
+    routes = {}
+    optional = {"read_observed", "one_shot", "expected_decision", "decision"}
     for record in records:
         if not isinstance(record, dict) or record.keys() - optional != {"task", "issues"}:
             raise ValueError("Invalid scored record")
@@ -137,6 +162,15 @@ def summarize(records, *, include_prompts=False):
         if issues != sorted(set(issues)):
             raise ValueError("Invalid scored record")
         by_task.setdefault(task, set()).update(issues)
+        if "read_observed" in record:
+            if type(record["read_observed"]) is not bool:
+                raise ValueError("Invalid read observation")
+            observed, selected_ok, read_ok = routes.get(task, (False, True, True))
+            routes[task] = (
+                observed or record["read_observed"],
+                selected_ok and not {"invalid-route", "wrong-route"}.intersection(issues),
+                read_ok and not {"missed-skill", "unwanted-skill", "wrong-guide"}.intersection(issues),
+            )
         if "expected_decision" in record or "decision" in record:
             choices.setdefault(task, set()).add(decision_pair(record))
         if "one_shot" in record:
@@ -156,6 +190,13 @@ def summarize(records, *, include_prompts=False):
             if counts[label] >= 2
         },
     }
+    if routes:
+        summary["routing"] = dict(
+            selections=len(routes),
+            correct_selections=sum(selected for _, selected, _ in routes.values()),
+            reads_observed=sum(observed for observed, _, _ in routes.values()),
+            correct_reads=sum(observed and read for observed, _, read in routes.values()),
+        )
     if choices:
         summary["decisions"] = decisions(choices.values())
     if include_prompts:
