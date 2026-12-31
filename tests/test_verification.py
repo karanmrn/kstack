@@ -211,6 +211,11 @@ print(json.dumps(dict(value=int(Path('duration').read_text()),units=1,input_sha2
         args = ['platform','--out',out,'--run','fixture','--',sys.executable,'test.py']
         self.assertIn('clean checkout',self.run_cli(*args,ok=False))
         self.assertFalse(out.exists())
+        self.edit('.gitignore', 'data/example\n')
+        self.commit('ignore the local fixture')
+        self.assertIn('clean checkout',self.run_cli(*args,ok=False))
+        self.assertFalse(out.exists())
+        self.git('add','--force','data/example')
         self.commit('track the fixture')
         self.run_cli(*args)
 

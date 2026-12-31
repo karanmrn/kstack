@@ -449,7 +449,7 @@ def record_platform(args, head):
             'Supply a run reference and a test command after -- on Linux, macOS or Windows.')
     require(not args.out.resolve().is_relative_to(Path.cwd().resolve()) and not args.out.exists(),
             'Choose a new report file outside the checkout.')
-    require(not git('status','--porcelain','--untracked-files=all','--ignore-submodules=none'),
+    require(not git('status','--porcelain','--untracked-files=all','--ignored=matching','--ignore-submodules=none'),
             'Run the check in a clean checkout.')
     result = subprocess.run(args.command[1:])
     require(head == resolve('HEAD') and not git('status','--porcelain','--untracked-files=no'),
