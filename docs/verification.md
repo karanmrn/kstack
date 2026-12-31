@@ -147,7 +147,8 @@ models, give a worker access to a checkout or grant permission to merge.
    Git creates local objects without moving a branch or touching the checkout.
 2. Supply that commit to trusted runners on Linux, macOS and Windows.
    Use a fresh checkout per job. The client rejects local inputs, including
-   ignored files. Run setup and tests together inside the recorded command.
+   ignored files in the project and its initialised submodules. Run setup
+   and tests together inside the recorded command.
    Keep any existing local work in its own checkout.
    For example, a Python project can record one native result with this command.
 

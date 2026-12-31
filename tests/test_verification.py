@@ -219,6 +219,22 @@ print(json.dumps(dict(value=int(Path('duration').read_text()),units=1,input_sha2
         self.commit('track the fixture')
         self.run_cli(*args)
 
+    def test_platform_rejects_ignored_fixtures_inside_a_submodule(self):
+        self.edit('.gitignore','fixture.txt\n')
+        self.commit('ignore local data')
+        module = str(self.root/'module')
+        self.git('clone','-q','.',module)
+        self.git('-c','protocol.file.allow=always','submodule','add','-q',module,'nested')
+        self.commit('use module')
+        out = self.root/'nested.json'
+        args = ['platform','--out',out,'--run','nested','--',sys.executable,'-c',
+                'from pathlib import Path; assert Path("nested/fixture.txt").is_file()']
+        self.edit('nested/fixture.txt','local')
+        self.assertIn('clean checkout',self.run_cli(*args,ok=False))
+        self.assertFalse(out.exists())
+        (self.repo/'nested/fixture.txt').unlink()
+        self.run_cli('platform','--out',out,'--run','clean','--',sys.executable,'-V')
+
     def test_real_push_preserves_existing_hooks(self):
         remote = str(self.root/'remote.git')
         self.git('init', '-q', '--bare', '-b', 'main', remote)
