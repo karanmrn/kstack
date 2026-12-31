@@ -5,7 +5,11 @@ description: Use when comparing two viable implementations from the same base or
 
 # Compare independent builds
 
-This is the coordinator's procedure. A blind participant uses only its assigned packet. Keep private files outside the repository. Do not put names, findings, votes or packet paths on a shared board.
+If you are a blind participant, use only the assigned packet and any supplied isolated build inputs. Return the requested result privately and stop.
+
+Only the coordinator follows the remaining steps. Keep private files outside the repository. Do not put names, findings, votes or packet paths on a shared board.
+
+Before giving **any** packet to a builder or reviewer, inspect its generated `task.txt`. It must limit work to the assigned inputs, forbid board and checker access, and say “Stop after the private handoff.” If any requirement is missing, stop and report the outdated client. Never edit the packet. Set `KSTACK_BLIND=1` before launching each fresh isolated session without startup guides, automatic imports, history or shared tools.
 
 1. Confirm authority to delegate and the ability to isolate sessions. Use two builders and two separate reviewers. Prefer four distinct models. If isolation or independent roles are unavailable, report the gap. Never simulate a second opinion.
 2. From the common base, check `kstack-check split --help` and `kstack-check compare --help`. Write a neutral brief with four nonempty lines beginning `Goal:`, `Principle:`, `Evidence:` and `Check:`. Exclude identities, commit IDs and earlier conclusions.
@@ -15,7 +19,7 @@ This is the coordinator's procedure. A blind participant uses only its assigned 
    kstack-check split --brief "$brief" --builders "$builder1" "$builder2" --reviewers "$reviewer1" "$reviewer2"
    ```
 
-4. Give each builder its own packet and an isolated copy of that base. Set `KSTACK_BLIND=1` for each participant. Withhold the board, shared history, other work and scores. Collect the changes privately. Confirm that the two tips have the frozen merge base. Run the same acceptance check on both.
+4. Give each builder its own packet and an isolated copy of that base. Withhold the board, shared history, other work and scores. Collect the changes privately. Confirm that the two tips have the frozen merge base. Run the same acceptance check on both.
 5. Run `kstack-check compare "$task" "$left" "$right"`. Inspect both packets for disclosures. Check that each `task.txt` requests JSON keyed by `A` and `B`. Each value must have `verdict`, `evidence` and, for `changes`, nonempty `reproduce` steps. If the format is missing, report the outdated client and stop the review. Leave the packets intact.
 6. Give each fresh reviewer only their packet, including both anonymous patches. Do not infer which tip is A from argument order. Reproduce a reported defect before acting on it. Never turn an inconclusive result into approval.
 7. In the checkout printed by compare, run `kstack-check --base "$base" vote "$reviewer" < "$answer"` once per reviewer. From each candidate checkout run `kstack-check --base "$base" ready`. Check project requirements separately.
