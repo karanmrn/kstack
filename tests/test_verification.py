@@ -551,6 +551,24 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
         third = self.commit('third')
         self.assertIn('two rounds',self.run_cli('compare',task,third,b,ok=False))
 
+    def test_failed_comparison_write_can_retry_the_same_round(self):
+        task = self.split()
+        a = self.proposal('alpha','left')
+        b = self.proposal('beta','right')
+        root = self.root/'.local/state/kstack-check'
+        packets = set((root/'packets').iterdir())
+        blocked = root/'runs'/self.base/b
+        blocked.parent.mkdir(parents=True, exist_ok=True)
+        blocked.write_text('preserve me')
+        self.run_cli('compare',task,a,b,ok=False)
+        self.assertEqual(blocked.read_text(),'preserve me')
+        self.assertFalse((root/'splits'/task/'1').exists())
+        self.assertFalse((blocked.parent/a/'review.json').exists())
+        self.assertEqual(set((root/'packets').iterdir()),packets)
+        blocked.unlink()
+        self.run_cli('compare',task,a,b)
+        self.assertTrue((root/'splits'/task/'1/round.json').is_file())
+
     def test_split_rejects_unfounded_or_identifying_briefs(self):
         brief = self.root/'brief'
         for text in ('Just build it.', 'Goal: fix\nPrinciple: units\nEvidence: example\nCheck: ask oak'):
