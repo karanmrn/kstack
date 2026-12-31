@@ -11,7 +11,7 @@ Only the coordinator follows the remaining steps. Keep private files outside the
 
 Before giving **any** packet to a builder or reviewer, inspect its generated `task.txt`. It must limit work to the assigned inputs, forbid board and checker access, and say “Stop after the private handoff.” If any requirement is missing, stop and report the outdated client. Never edit the packet. Set `KSTACK_BLIND=1` before launching each fresh isolated session without startup guides, automatic imports, history or shared tools.
 
-1. Confirm authority to delegate and the ability to isolate sessions. Use two builders and two separate reviewers. Prefer four distinct models. If isolation or independent roles are unavailable, report the gap. Never simulate a second opinion.
+1. Confirm authority to delegate and the ability to isolate sessions. Use two builders and two separate reviewers. Prefer four distinct models. If permission, isolation or independent roles are missing, stop before preparing or handing out packets. Run only permitted local checks. For existing commits, use `kstack-check plan` in each checkout to list required evidence. Report what is missing. Never simulate a second opinion.
 2. From the common base, check `kstack-check split --help` and `kstack-check compare --help`. Write a neutral brief with four nonempty lines beginning `Goal:`, `Principle:`, `Evidence:` and `Check:`. Exclude identities, commit IDs and earlier conclusions.
 3. Run the following command with the real identities. Save the task ID and exact base privately. The command prepares packets. It does not launch workers.
 
