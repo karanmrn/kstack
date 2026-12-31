@@ -29,6 +29,8 @@ class Verification(unittest.TestCase):
         self.base = self.commit('initial')
         self.git('update-ref', 'refs/remotes/origin/main', self.base)
         self.git('symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main')
+        self.target = str(self.root/'main.git')
+        self.git('clone', '-q', '--bare', '.', self.target)
         self.git('switch', '-qc', 'proposal')
 
     def git(self, *args):
@@ -53,7 +55,7 @@ class Verification(unittest.TestCase):
     def push(self, ok=True):
         tip = self.git('rev-parse', 'HEAD')
         row = f"refs/heads/proposal {tip} refs/heads/proposal {'0'*40}\n"
-        return self.run_cli('pre-push', 'origin', 'local', stdin=row, ok=ok)
+        return self.run_cli('pre-push', 'origin', self.target, stdin=row, ok=ok)
 
     def test_blind_review(self):
         self.edit('duration', '90')
@@ -153,9 +155,68 @@ print(json.dumps(dict(value=int(Path('duration').read_text()),units=1,input_sha2
         self.run_cli(*args, ok=False)
         self.push(False)
 
+    def remote_with_default(self, branch, commit):
+        url = str(self.root/'target.git')
+        self.git('init', '-q', '--bare', '-b', branch, url)
+        self.git('push', '-q', url, commit+':refs/heads/'+branch)
+        return url
+
+    def test_hook_checks_the_push_destination_even_with_stale_tracking_refs(self):
+        url = self.remote_with_default('release', self.base)
+        self.git('remote', 'add', 'origin', self.target)
+        self.git('remote', 'set-url', '--push', 'origin', url)
+        tip = self.proposal('topic', 'content')
+        for ref in ('refs/remotes/origin/main', None):
+            if ref is None:
+                self.git('symbolic-ref', '--delete', 'refs/remotes/origin/HEAD')
+            for head in (tip, '0'*40):
+                with self.subTest(cached=ref, head=head):
+                    row = f'refs/heads/topic {head} refs/heads/release {self.base}\n'
+                    self.run_cli('pre-push','origin',url,stdin=row,ok=False)
+        self.git('push', '-q', url, self.base+':refs/heads/main')
+        row = f'refs/heads/topic {tip} refs/heads/main {self.base}\n'
+        self.run_cli('pre-push','origin',url,stdin=row)
+        self.run_cli('pre-push','origin',str(self.root/'missing'),stdin=row,ok=False)
+        self.git('config','hook.kstack-check.command',shlex.join([sys.executable,str(CHECK),'pre-push']))
+        self.git('config','hook.kstack-check.event','pre-push')
+        push = subprocess.run(['git','push','-q','origin','topic:release'], text=True,
+                              cwd=self.repo, env=self.env, capture_output=True)
+        self.assertNotEqual(push.returncode, 0)
+        self.assertIn('Missing independent review',push.stderr)
+        self.assertEqual(self.git('--git-dir',url,'rev-parse','release'),self.base)
+        self.git('--git-dir',url,'symbolic-ref','HEAD','refs/heads/missing')
+        self.assertIn('Cannot identify', self.run_cli('pre-push','origin',url,stdin=row,ok=False))
+
+    def test_compare_checks_each_builder_brief_before_spending_a_round(self):
+        task = self.split()
+        a = self.proposal('alpha','left')
+        b = self.proposal('beta','right')
+        root = self.root/'.local/state/kstack-check'
+        for path in (root/'packets').glob('*/task.txt'):
+            original = path.read_bytes()
+            path.write_bytes(original.replace(b'run duration test', b'skip duration test'))
+            self.assertIn('Builder packet',self.run_cli('compare',task,a,b,ok=False))
+            path.unlink()
+            self.assertIn('Builder packet',self.run_cli('compare',task,a,b,ok=False))
+            path.write_bytes(original)
+        self.assertFalse((root/'splits'/task/'1').exists())
+        self.run_cli('compare',task,a,b)
+
+    def test_platform_detects_untracked_inputs_hidden_by_user_settings(self):
+        self.git('config','status.showUntrackedFiles','no')
+        self.edit('test.py', 'from pathlib import Path\nassert Path("data/example").is_file()\n')
+        self.commit('test reads a fixture')
+        self.edit('data/example','untracked')
+        out = self.root/'check.json'
+        args = ['platform','--out',out,'--run','fixture','--',sys.executable,'test.py']
+        self.assertIn('clean checkout',self.run_cli(*args,ok=False))
+        self.assertFalse(out.exists())
+        self.commit('track the fixture')
+        self.run_cli(*args)
+
     def test_real_push_preserves_existing_hooks(self):
         remote = str(self.root/'remote.git')
-        self.git('init', '-q', '--bare', remote)
+        self.git('init', '-q', '--bare', '-b', 'main', remote)
         self.git('remote', 'add', 'origin', remote)
         self.git('push', '-q', 'origin', 'main')
         self.git('config', 'hook.kstack-check.command', f'"{sys.executable}" "{CHECK}" pre-push')
@@ -209,7 +270,7 @@ print(json.dumps(dict(value=int(Path("link").read_text()),units=1,input_sha256='
         self.run_cli('bench', '--metric', 'latency', '--min-pct', '5', '--driver', driver)
         self.push()
         row = f'refs/heads/proposal {tip} refs/heads/main {self.git("rev-parse", "origin/main")}\n'
-        self.assertIn('review', self.run_cli('pre-push', 'origin', 'local', ok=False, stdin=row))
+        self.assertIn('review', self.run_cli('pre-push', 'origin', self.target, ok=False, stdin=row))
         (self.repo/'link').unlink()
         (self.repo/'link').symlink_to('../outside')
         self.commit('unsafe link')
@@ -310,7 +371,7 @@ print(json.dumps(dict(value=int(Path('duration').read_text()),units=1,input_sha2
         self.edit(self.skill+'/SKILL.md','changed')
         tip = self.commit('changed')
         row = f'refs/heads/main {self.base} refs/heads/main {tip}\n'
-        self.run_cli('pre-push', 'origin', 'local', ok=False, stdin=row)
+        self.run_cli('pre-push', 'origin', self.target, ok=False, stdin=row)
 
     def test_identifying_brief_rejected(self):
         self.edit('duration','1')
@@ -465,7 +526,7 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
         self.assertIn('review',self.land(a))
         self.approve()
         self.assertIn(a,self.land(a,ok=True))
-        self.assertIn('land',self.run_cli('pre-push','origin','local',ok=False,
+        self.assertIn('land',self.run_cli('pre-push','origin',self.target,ok=False,
             stdin=f'refs/heads/speed {a} refs/heads/main {self.base}\n'))
         self.edit('speed','101')
         new = self.commit('revised')
@@ -581,14 +642,14 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
         for previous in ('0'*40,self.base):
             dest = 'refs/heads/main' if previous != self.base else 'refs/heads/other'
             row = f'refs/heads/speed {tip} {dest} {previous}\n'
-            self.assertIn('permit',self.run_cli('pre-push','origin','local',stdin=row,ok=False))
+            self.assertIn('permit',self.run_cli('pre-push','origin',self.target,stdin=row,ok=False))
         row = f'refs/heads/speed {tip} refs/heads/main {self.base}\n'
         remote = str(self.root/'remote.git')
         self.git('init','-q','--bare','-b','other',remote)
         self.git('remote','add','origin',remote)
         self.git('push','-q','origin','main','main:other')
-        self.assertIn('Target moved',self.run_cli('pre-push','origin','local',stdin=row,ok=False))
+        self.assertIn('Target moved',self.run_cli('pre-push','origin',remote,stdin=row,ok=False))
         self.git('--git-dir',remote,'symbolic-ref','HEAD','refs/heads/main')
-        self.run_cli('pre-push','origin','local',stdin=row)
+        self.run_cli('pre-push','origin',remote,stdin=row)
         self.assertFalse(ticket.exists())
-        self.run_cli('pre-push','origin','local',stdin=row,ok=False)
+        self.run_cli('pre-push','origin',remote,stdin=row,ok=False)

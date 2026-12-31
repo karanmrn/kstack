@@ -110,7 +110,9 @@ def split(args, base):
         folder.mkdir(parents=True, mode=0o700)
         (folder/'task.txt').write_text(BLIND_SCOPE+brief+'\n\nBuild independently from the supplied base. '
             'Run the acceptance check. Return your change and evidence privately.\n')
-    save(ROOT/'splits'/task/'task.json', dict(base=base, brief=brief, reviewers=ids[2:], builders=ids[:2]))
+    briefs = {p.name:digest((p/'task.txt').read_bytes()) for p in packets}
+    save(ROOT/'splits'/task/'task.json', dict(base=base, brief=brief, reviewers=ids[2:],
+                                             builders=ids[:2], briefs=briefs))
     print('Task', task)
     print('Base', base)
     for name, folder in zip(ids, packets):
@@ -128,6 +130,12 @@ def compare(args):
     require(re.fullmatch('[a-f0-9]{32}', args.task), 'Use the task identifier from split.')
     root = ROOT/'splits'/args.task
     task = read(root/'task.json')
+    briefs = task.get('briefs', {})
+    require(len(briefs) == 2, 'Missing builder records. Start a new split.')
+    for name, expected in briefs.items():
+        path = ROOT/'packets'/name/'task.txt'
+        require(path.is_file() and digest(path.read_bytes()) == expected,
+                'Builder packet changed or missing. Start a new split.')
     base = task['base']
     heads = [resolve(ref) for ref in args.refs]
     require(all(heads) and all(base_for(h, base) == base for h in heads), 'Build from the frozen base.')
@@ -441,7 +449,8 @@ def record_platform(args, head):
             'Supply a run reference and a test command after -- on Linux, macOS or Windows.')
     require(not args.out.resolve().is_relative_to(Path.cwd().resolve()) and not args.out.exists(),
             'Choose a new report file outside the checkout.')
-    require(not git('status','--porcelain'), 'Run the check in a clean checkout.')
+    require(not git('status','--porcelain','--untracked-files=all','--ignore-submodules=none'),
+            'Run the check in a clean checkout.')
     result = subprocess.run(args.command[1:])
     require(head == resolve('HEAD') and not git('status','--porcelain','--untracked-files=no'),
             'The tested revision changed. Discard this run.')
@@ -561,7 +570,23 @@ def land(args, ref):
                        env=dict(os.environ,KSTACK_LAND=str(ticket)),check=True)
 
 
-def pre_push(remote):
+def push_target(url):
+    # A push URL can differ from the fetch remote. Its default can also change after fetch.
+    try:
+        refs = git('ls-remote', '--symref', '--', url, 'HEAD', 'refs/heads/*').decode().splitlines()
+    except subprocess.CalledProcessError:
+        raise ValueError('Cannot check the destination default branch.') from None
+    if not refs:
+        return None, None  # An empty remote has no branch to protect yet.
+    branch = next((line[5:].split('\t')[0] for line in refs
+                   if line.startswith('ref: refs/heads/') and line.endswith('\tHEAD')), None)
+    tip = next((line.split('\t')[0] for line in refs
+                if line.endswith('\tHEAD') and not line.startswith('ref: ')), None)
+    require(branch and tip, 'Cannot identify the destination default branch.')
+    return branch, tip
+
+
+def pre_push(remote, url):
     ref = default_ref(remote) or default_ref()
     landing = os.environ.get('KSTACK_LAND')
     updates = [line.split() for line in sys.stdin]
@@ -572,15 +597,21 @@ def pre_push(remote):
         _, head, dest, previous = updates[0]
         require(set(previous) != {'0'} and read(ticket) == [previous, head, dest],
                 'Target changed. The landing permit no longer matches.')
-        live = git('ls-remote','--symref','origin','HEAD').decode().splitlines()
-        require(live == ['ref: '+dest+'\tHEAD',previous+'\tHEAD'], 'Target moved. Fetch it and test again.')
+    if not any(row[2].startswith('refs/heads/') for row in updates):
+        return
+    target, tip = push_target(url)
+    if landing is not None:
+        require((target, tip) == (dest, previous) and
+                url == git('remote','get-url','--push','origin').decode().strip(),
+                'Target moved. Fetch it and test again.')
         ticket.unlink()
     for local, head, dest, previous in updates:
         if not dest.startswith('refs/heads/'):
             continue
-        branch = dest[len('refs/heads/'):]
-        main = (ref in ('refs/heads/'+branch, 'refs/remotes/'+remote+'/'+branch,
-                        'refs/remotes/origin/'+branch) if ref else branch in ('main', 'master'))
+        main = dest == target
+        if target is None:
+            require(set(previous) == {'0'}, 'Target disappeared. Fetch it and test again.')
+            main = dest in ('refs/heads/main', 'refs/heads/master')
         if set(head) == {'0'}:
             require(not main, 'Refusing to delete the default branch.')
             continue
@@ -645,7 +676,7 @@ def main():
     if args.action in ('bench','evaluate'):
         require(hasattr(tarfile, 'data_filter'), 'Run with a patched Python 3.10 or newer.')
     if args.action == 'pre-push':
-        pre_push(args.remote)
+        pre_push(args.remote, args.url)
         return
     require(not git('rev-parse', '--show-prefix').strip(), 'Run at the repository root.')
     head = resolve('HEAD')

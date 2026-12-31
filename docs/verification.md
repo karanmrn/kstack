@@ -15,8 +15,11 @@ this guide in `~/.local/share/kstack-check/verification.md`. Before an upgrade,
 preserve the old client and guide outside the install directory. Check the
 new client before you replace the installed copy.
 
-The user hook checks branch pushes in every repository. It covers changes in
-directories containing a tracked SKILL.md, including additions, removals and
+The user hook checks branch pushes in every repository. It reads the live
+default branch from the push URL, including for deletions. If the server has
+branches but cannot identify its default, fix its HEAD before pushing.
+The hook covers changes in directories containing a tracked SKILL.md,
+including additions, removals and
 companion files. It checks performance claims marked by a `perf:`, `perf(scope):`
 or `Performance-Claim:` line in a commit. It cannot detect a claim made only
 in chat or a PR title. Mark those claims in a commit before testing.
@@ -110,7 +113,10 @@ models, give a worker access to a checkout or grant permission to merge.
 3. Give each builder its own task packet and a separate copy of the printed
    base. Isolate the sessions as described above. Collect the two changes
    privately. Use independent branches with that exact merge base.
-4. Use the printed task identifier. Inspect both packets for disclosures.
+4. Use the printed task identifier. Compare checks both original builder
+   packets before each round. Start a new split if either packet changed or
+   is missing, or if the old client did not record their hashes.
+   Inspect both review packets for disclosures.
    Give each reviewer one packet with the task and both anonymous patches.
 
    ```sh
@@ -176,7 +182,7 @@ models, give a worker access to a checkout or grant permission to merge.
 
 ## Require an improvement for each skill
 
-Use the [skill evaluation procedure](../skills/skill-evaluation/SKILL.md).
+Use the [skill evaluation procedure](https://github.com/karanmrn/kstack/blob/master/skills/skill-evaluation/SKILL.md).
 Freeze the model, host, tools, criteria and unseen positive and negative tasks
 before running. Use a trusted Python driver outside the repository. The driver
 must start a clean session on the chosen host, observe discovery and file
