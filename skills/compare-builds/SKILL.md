@@ -1,6 +1,6 @@
 ---
 name: compare-builds
-description: Use when two independent implementations need the same acceptance check and blind review of both patches before selection.
+description: Use when comparing two viable implementations from the same base or arranging blind review of competing patches. Start before either builder works.
 ---
 
 # Compare independent builds

@@ -1,6 +1,6 @@
 ---
 name: land-batch
-description: Use when checking one to three proposed changes together, separating a failing batch or verifying release evidence for an exact Git commit.
+description: Use when checking one to three proposed changes together before merge, isolating a failing batch or verifying release evidence for an exact commit. Default to preflight.
 ---
 
 # Check a landing batch

@@ -1,6 +1,6 @@
 ---
 name: software-factory
-description: Use when coordinating a project change from a user outcome through evidence, implementation, independent review and a safe handoff.
+description: Use when implementing a feature, fixing a bug, changing project behaviour or coordinating work from evidence to verified handoff. Skip general questions and read-only explanations.
 ---
 
 # Run a software change

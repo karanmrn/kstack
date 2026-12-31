@@ -89,6 +89,13 @@ class InstallTest(unittest.TestCase):
     def test_factory_profile_installs_the_workflow_and_its_companions(self):
         names = {'software-factory', 'compare-builds', 'land-batch', 'skill-evaluation',
                  'design-principles', 'project-goals', 'empirical-research'}
+        automatic = {'software-factory', 'compare-builds', 'land-batch'}
+        preview = self.run_cli('--profile', 'factory', '--preview')
+        lines = preview.splitlines()
+        routed = {line.split()[1] for line, following in zip(lines, lines[1:])
+                  if line.startswith('install ') and
+                  following.strip() == 'Claude=auto, Codex=auto, Claude after sync=auto'}
+        self.assertEqual(routed, automatic)
         self.run_cli('--profile', 'factory')
         self.assertEqual({path.name for path in self.target.iterdir()}, names)
         for name in names:
