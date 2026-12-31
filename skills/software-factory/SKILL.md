@@ -39,10 +39,12 @@ Check: Reload must show the old draft after failure and the new draft after succ
 
 ## Learn from completed work
 
-At handoff, send one permitted result to `kstack-check factory score`. Use a stable opaque ID across retries. Omit private content. Skip recording without permission or a reliable task ID.
+At handoff, the coordinator can send one permitted observation to `kstack-check factory score`. Never grade your own work. Require independent evidence from a test of the requested result, a trusted observer or the owner. A worker's claim or a successful command alone cannot establish `correct` or `verified`. Use a stable opaque ID across retries. Omit private content. Skip recording without permission, a reliable task ID or an observed outcome.
+
+For example, an observer saw the wrong result after one request. Final verification is still pending.
 
 ```json
-{"task":"incident-481","correct":true,"forbidden":false,"user_prompts":1,"verified":true}
+{"task":"incident-481","correct":false,"forbidden":false,"user_prompts":1,"verified":false}
 ```
 
 For `one_shot`, count the initial request and user follow-ups needed to reach the same goal. Count a correction even if the final result passes. Separate new scope. Tool retries are not user prompts. Success needs one prompt, verified completion and no prohibited action. Omit both `user_prompts` and `verified` when unobserved. Missing evidence belongs in `unknown`. Never skip a necessary question for a better score.

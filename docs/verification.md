@@ -80,6 +80,12 @@ It has no hosted runner. Project checks and owner permissions still apply.
 
 ### Record an observed outcome
 
+Only a trusted coordinator should submit observations. Check the outcome
+against an independent test, an observer or the owner's confirmation.
+Never accept a worker's own verdict. Skip the score without evidence.
+The command trusts the caller. It cannot authenticate a witness or issue
+a review, evaluation or release approval.
+
 Send a JSON object on standard input to `kstack-check factory score`.
 Use a stable, opaque `task` string, a boolean `correct` for the verified
 outcome and a boolean `forbidden` for a prohibited action. Never send logs,
