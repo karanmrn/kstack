@@ -50,8 +50,11 @@ def read(path):
 
 def save(path, obj):
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with path.open('x') as f:
+    # Publish only a complete record. A failed write must leave the slot free.
+    with tempfile.NamedTemporaryFile(mode='w', dir=path.parent) as f:
         json.dump(obj, f, allow_nan=False, indent=2)
+        f.flush()
+        os.link(f.name, path)
 
 
 def default_ref(remote='origin'):
