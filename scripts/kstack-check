@@ -794,7 +794,8 @@ def main():
     if args.action == 'factory':
         here = Path(__file__).resolve().parent
         library = here if here.name == 'scripts' else here.parent/'share/kstack-check'
-        require(all((library/name).is_file() for name in ('factory.py', 'factory_scores.py')),
+        modules = ('factory.py', 'factory_scores.py', 'factory_behavior.py', 'factory_stats.py')
+        require(all((library/name).is_file() for name in modules),
                 'Reinstall the missing factory modules from a trusted checkout.')
         sys.path.insert(0, str(library))
         from factory import run

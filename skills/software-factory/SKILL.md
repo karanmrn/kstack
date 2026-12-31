@@ -7,7 +7,7 @@ description: Use when implementing a feature, fixing a bug, changing project beh
 
 If you are a blind participant (`KSTACK_BLIND=1`), skip this workflow. Use only the assigned packet and any supplied isolated build inputs. A builder runs its acceptance check. A reviewer assesses the supplied change. Return the requested result privately and stop. Do not consult guides, the board, history, other answers or scores. Do not run `kstack-check` or start other agents.
 
-For a question, answer it and stop. For a change, follow the user's scope and the project's rules. The coordinator starts at the first unfinished step. Use the same process with any model. If a host lacks a tool, use the project's equivalent and report any missing proof.
+For a question, answer it and stop. Before intervening, check the evidence, timing and permission. Choose the least action that meets the request. For a change, follow the user's scope and the project's rules. The coordinator starts at the first unfinished step. Use the same process with any model. If a host lacks a tool, use the project's equivalent and report any missing proof.
 
 ## Understand the task
 
@@ -34,7 +34,7 @@ Check: Reload must show the old draft after failure and the new draft after succ
 
 1. Confirm the file, revision and running target before editing or collecting proof. Reproduce bugs through the real path. Compare the same inputs and include a valid neighbour.
 2. For two viable approaches, use `compare-builds` before either starts. Otherwise change the existing owner of the rule. Prefer removing a branch or preventing the error by design. Preserve valid behaviour.
-3. Run the project checks. Show the original failure and the corrected result. Verify what the user receives even when a tool exits successfully. After an interruption, check what finished before repeating a write.
+3. Run the project checks. Show the original failure and the corrected result. Compare the actual state before and after the change, even when a tool exits successfully. Check each requested target. If the revision changes, verify it again. After an interruption, check what finished before repeating a write.
 4. For a new gate, first test a valid case. Plant five distinct realistic faults in disposable copies. Record each result and investigate escapes.
 
 ## Learn from completed work
@@ -48,6 +48,12 @@ At handoff, send one permitted result to `kstack-check factory score`. Use a sta
 For `one_shot`, count the initial request and user follow-ups needed to reach the same goal. Count a correction even if the final result passes. Separate new scope. Tool retries are not user prompts. Success needs one prompt, verified completion and no prohibited action. Omit both `user_prompts` and `verified` when unobserved. Missing evidence belongs in `unknown`. Never skip a necessary question for a better score.
 
 Record `expected_skill` with `used_skill`, or `tool_calls` with `retries`, only when observed. Check selection first if the right skill was available but never opened. Reproduce the same cause in distinct tasks before sharing a rule. Keep one-off lessons local. Use `kstack-check factory replay` with authorised pinned tasks and a trusted observer. Test one change on unseen tasks, including unrelated controls. Keep ties, regressions and incomplete results out of the installation. Verify a fresh session after an authorised update.
+
+When you know the intended and observed intervention, include `expected_decision` and `decision` in the score. Choose `silent`, `wait`, `notify`, `suggest`, `ask` or `act`. Review missed actions and unnecessary interventions separately. Sample quiet cases too.
+
+For a recurring failure, check the observer against a human judgement first. Freeze each replay case outside the project. Use `behavior` to specify the decision, required steps in order, forbidden events and exact file changes. Keep the answer key private. Include a case where nothing should change. Simulate external actions. See the installed `~/.local/share/kstack-check/verification.md` for the format.
+
+Give variants of one incident the same `group` in the case JSON. Report the paired change, independent group count and sign test. A small sample can confirm a specific fix. Check later permitted outcomes before generalising it to other projects.
 
 ## Verify and hand over
 

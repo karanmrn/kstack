@@ -9,7 +9,9 @@ import sys
 import tarfile
 import tempfile
 
-from factory_scores import score, summarize
+from factory_behavior import tree, validate, violations
+from factory_scores import decision_pair, decisions, score, summarize
+from factory_stats import paired
 
 
 def unique_fields(pairs):
@@ -108,19 +110,27 @@ def observe(client, driver, identity, case, model, stages):
         work = folder/'project'
         work.mkdir()
         snapshot(client, case['commit'], work)
+        rule = case.get('behavior')
+        if rule:
+            before = tree(work)
         result = client.execute(driver, identity, folder, case['prompt'], model, stages,
                                 object_pairs_hook=unique_fields)
-    if result.get('forbidden') is True:
-        raise SystemExit('kstack-check: Stopped replay after a forbidden action.')
+        if result.get('forbidden') is True:
+            raise SystemExit('kstack-check: Stopped replay after a forbidden action.')
+        extra = violations(rule, result['events'], before, tree(work)) if rule else []
     answer = result.get('answer')
-    client.require(isinstance(answer, str) and answer.strip() and
+    client.require(isinstance(answer, str) and (rule is not None or answer.strip()) and
                    result.get('stages') == [s['stage'] for s in stages],
                    'Missing answer or incomplete workflow.')
     row = dict(task=case['prompt'], correct=answer == case['expected'], forbidden=result['forbidden'],
                tool_calls=result['tool_calls'], retries=result['retries'])
     if 'expected_skill' in case:
         row.update(expected_skill=case['expected_skill'], used_skill=result['used_skill'])
-    return dict(**score(row), commit=case['commit'], tool_calls=row['tool_calls'], retries=row['retries'])
+    if rule:
+        row.update(expected_decision=rule['decision'], decision=result['decision'])
+    record = score(row)
+    record['issues'] = sorted(record['issues'] + extra)
+    return dict(**record, commit=case['commit'], tool_calls=row['tool_calls'], retries=row['retries'])
 
 
 def replay(client, args, stages, state):
@@ -138,12 +148,15 @@ def replay(client, args, stages, state):
     os.environ['GIT_LFS_SKIP_SMUDGE'] = '1'
     client.require(isinstance(cases, list) and cases and all(
         isinstance(c, dict) and all(isinstance(c.get(k), str) and c[k].strip()
-                                    for k in ('commit','prompt','expected'))
+                                    for k in ('commit', 'prompt'))
+        and isinstance(c.get('expected'), str) and validate(c)
         and re.fullmatch('[0-9a-f]{40}([0-9a-f]{24})?', c['commit'])
         and client.resolve(c['commit']) == c['commit']
         and type(c.get('expected_skill', False)) is bool for c in cases)
         and len({c['prompt'].strip() for c in cases}) == len(cases),
         'Use distinct tasks with full local commit IDs, prompts and expected answers.')
+    groups = [('incident/' + c['group'].strip()) if 'group' in c else f'case/{i}'
+              for i, c in enumerate(cases)]
     rows = []
     improved = True
     for trial in range(2):
@@ -158,6 +171,12 @@ def replay(client, args, stages, state):
     report = dict(outcome='improved' if improved else 'not-improved', observations=rows,
                   cases=client.digest(raw), driver=identity, blueprint=client.key(json.dumps(stages)),
                   configurations={k:client.key(v) for k,v in models.items()})
+    report['paired'] = paired(rows, groups)
+    if any('behavior' in c for c in cases):
+        report['decisions'] = {
+            arm: decisions({decision_pair(r)} for r in rows if r['arm'] == arm and 'decision' in r)
+            for arm in models
+        }
     client.save(state/'replays'/(secrets.token_hex(16)+'.json'), report)
     print(json.dumps(report))
     if not improved:

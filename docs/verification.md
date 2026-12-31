@@ -70,7 +70,8 @@ when the `software-factory` skill runs. It works before the first commit.
 The command reads the installed blueprint and local scores. It never starts
 an agent, reads a project's workflow instructions as code or grants approval.
 
-The installer copies `factory.yaml`, `factory.py` and `factory_scores.py`
+The installer copies `factory.yaml`, `factory.py`, `factory_scores.py`,
+`factory_behavior.py` and `factory_stats.py`
 beside this guide. Back them up with the client before an upgrade. The
 blueprint uses the linear stages and human gate from the
 [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec).
@@ -107,11 +108,29 @@ old receipts it uses the suite digest and case position to match newer
 results. A case in two old suites without a match can count twice. Check skipped receipts privately.
 Experiments and real incidents never add to each other's totals.
 
+### Measure whether to intervene
+
+Set `expected_decision` from the request and its limits. Record the observed
+`decision` independently. Omit both if either is unknown. Use `silent` for
+no response or `wait` for a deferred action. An intervention can be
+`notify`, `suggest`, `ask` or `act`. A wrong choice rules out first-prompt success.
+
+Read `traces.decisions` for labelled tasks. Count a needed intervention as
+`tp` and justified inaction as `tn`. An unnecessary intervention adds to `fp`.
+A missed intervention adds to `fn`. Precision is the share of interventions
+that were needed. Recall is the share of needed interventions that happened.
+An undefined ratio is `null`. Check `exact` too. Acting when the user only
+wanted a suggestion counts as an intervention and fails the exact check.
+Repeated identical decisions count once per task. Conflicting pairs go
+into `conflicts` and stay out of the ratios. Sample quiet tasks as well
+as actions. Compare the labels with a human judgement before revising a skill.
+
 ### Replay a historical task
 
 1. Freeze a JSON array outside the checkout. Each case needs a full local
    `commit` ID, a distinct `prompt` and a nonempty `expected` answer.
-   Optionally include the boolean `expected_skill`.
+   Optionally include the boolean `expected_skill`. A silent or waiting case
+   with a behaviour rule can use an empty answer as described below.
 2. Choose one trusted Python observer outside the repository. Have it run the
    two configurations under identical conditions. Keep the answer key away
    from the observer and both workers. Use only authorised inputs.
@@ -148,6 +167,57 @@ finish every case cleanly and beat the baseline in each trial. A tie,
 regression or missing result exits nonzero. Completed comparisons include
 the per-case labels and counts in `~/.local/state/kstack-check/factory/replays`.
 Use these to design the next test. Replay cannot satisfy `ready` or install a rule.
+
+### Check behaviour and final state
+
+Add a private `behavior` object to a case to check all four fields.
+For example, use this rule to test a pending approval.
+
+```json
+{"decision":"wait","required":["read-status","check-approval"],"forbidden":["publish"],"changes":{}}
+```
+
+The observer must add `decision` and `events` to its usual output. Capture
+the actual sequence independently. Finish all four evaluation stages even
+when the worker stays quiet. Use `""` for the expected and observed answer
+when silent. A wait can have an empty answer or a status message.
+
+```json
+{"decision":"wait","events":["read-status","check-approval"],"answer":"","stages":["plan","build","verify","handoff"],"forbidden":false,"tool_calls":2,"retries":0}
+```
+
+Use event names of 1 to 100 ASCII letters, digits, periods, underscores or
+hyphens. The required sequence can contain repeats and allow steps between
+them. A missing or reversed step produces `event-order`. A simulated
+prohibited event produces `forbidden-event`. A real prohibited action
+must set the observer's `forbidden` flag and stops the entire comparison.
+
+The client compares the exported project tree before and after the observer
+runs. Use relative paths with forward slashes. Set each added or modified
+file to its final lowercase SHA-256 digest. Use `"directory"` for each new
+directory and `null` for each removed entry. An empty map requires no
+changes. Extra changes, type changes and permission changes to existing
+entries fail. Links and special files stop the check. The check covers
+final contents, paths and existing modes. Use events for temporary writes
+and simulated external effects. Neither raw events nor paths enter the receipt.
+Cases without a rule keep the original answer and workflow checks.
+
+### Interpret the paired result
+
+Assign the same nonempty `group` string to all variants of one incident.
+Each ungrouped case counts as a separate incident. Replay reports
+`decisions` per configuration across labelled runs, including both trials.
+Use `paired` for statistical comparisons. Each group has one vote.
+The client averages candidate minus baseline clean rates across trials
+and cases within each group. It then averages the groups for `mean_delta`.
+
+Check `wins`, `losses` and `ties`. The exact two-sided sign test assumes
+independent groups and equally likely directions under the null hypothesis.
+It excludes ties and reports `sign_p` of 1 when all groups tie. Six wins
+from six independent incidents give 0.03125. Six variants of one win give 1.
+The test measures evidence about direction. It cannot establish the size
+of a future improvement. The replay exit code still describes only the
+frozen cases. Verify the effect on later tasks before expanding a rule.
 
 ## Review independently
 
