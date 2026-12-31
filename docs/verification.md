@@ -57,7 +57,9 @@ No upstream skill is installed from a blocked proposal.
 
 3. Give each reviewer only the contents of their own packet in a fresh,
    isolated session. The packet contains the brief and a diff without commit
-   headers or index hashes. Check for names or secrets in the content itself.
+   headers or index hashes. Gitlink changes show the stored submodule
+   pointers without commit messages. Check the content for names, secrets
+   or identifying references before handing it over.
    Withhold the board, history, other answers and builder identity. Set
    `KSTACK_BLIND=1` before launching each blind builder or reviewer. The
    variable blocks checker commands. It cannot isolate an agent on its own.

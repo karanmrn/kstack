@@ -389,6 +389,22 @@ print(json.dumps(dict(loaded=h if asked else None,discovered=h,answer='yes' if a
         self.assertNotEqual(install().returncode, 0)
         self.assertEqual(path.read_text(), 'custom')
 
+    def test_packet_contains_gitlink_change_without_submodule_history(self):
+        self.git('-c','protocol.file.allow=always','submodule','add','-q',self.target,'nested')
+        base = self.commit('add module')
+        self.git('update-ref','refs/remotes/origin/main',base)
+        self.edit('nested/duration','101')
+        self.git('-C','nested','-c','user.name=Builder','-c','user.email=test@example.org',
+                 'commit','-qam','private subject')
+        self.commit('update module')
+        self.git('config','diff.submodule','log')
+        brief = self.root/'brief'
+        brief.write_text('Check the change.')
+        self.run_cli('review','--brief',brief,'--builder','oak','--reviewers','fir','elm')
+        packet = next((self.root/'.local/state/kstack-check/packets').glob('*/change.patch'))
+        self.assertNotIn('private subject',packet.read_text())
+        self.assertIn('+Subproject commit '+self.git('-C','nested','rev-parse','HEAD'),packet.read_text())
+
     def test_binary_marker_in_text_is_not_binary(self):
         self.edit('guide.md', 'Binary files do not belong here.')
         self.commit('text')

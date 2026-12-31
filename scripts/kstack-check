@@ -246,7 +246,7 @@ class Change:
 
     def patch(self):
         patch = git('diff', '--no-ext-diff', '--no-textconv', '--no-color', '--no-renames',
-                    self.base, self.head, '--')
+                    '--submodule=short', '--ignore-submodules=none', self.base, self.head, '--')
         patch = re.sub(rb'^index [0-9a-f]+\.\.[0-9a-f]+[^\n]*\n', b'', patch, flags=re.M)
         require(patch.strip(), 'No patch to review.')
         require(not re.search(rb'^Binary files .* differ$', patch, re.M), 'Binary changes need a separate, inspectable review packet.')
