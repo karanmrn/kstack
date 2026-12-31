@@ -182,7 +182,8 @@ def run(args, client):
                 client.require(client.read(traces/(key+'.json')) == record, 'Invalid stored score.')
             print(json.dumps(dict(issues=record['issues'])))
             return
-        summary = summarize(client.read(p) for p in traces.glob('*.json') if not p.is_symlink())
+        records = (client.read(p) for p in traces.glob('*.json') if not p.is_symlink())
+        summary = summarize(records, include_prompts=True)
         print(json.dumps(dict(workflow=stages, traces=summary, evaluations=evaluation_scores(client)), indent=2))
     except (OSError, KeyError, TypeError, ValueError, AttributeError, OverflowError, RecursionError,
             subprocess.SubprocessError, tarfile.TarError):

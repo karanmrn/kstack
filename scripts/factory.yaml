@@ -9,25 +9,25 @@
     "stages": {
       "plan": {
         "worker": "coordinator",
-        "prompt": "Check related failures. Freeze the goal, principle, evidence and acceptance check. Select only relevant skills.",
+        "prompt": "Check project goals and prior failures. Challenge unsupported assumptions. Use kstack-check brief for Goal, Principle, Evidence, Simplicity, Experiment and Check. Read only matching skills.",
         "outputs": "A neutral brief and the allowed scope.",
         "to": "build"
       },
       "build": {
         "worker": "builder",
-        "prompt": "Reproduce the failure. Isolate viable alternatives when permitted. Make the change and run the acceptance check.",
+        "prompt": "Reproduce the problem. Reuse the existing owner. Isolate viable alternatives when permitted. Run the smallest experiment and a valid control.",
         "outputs": "A candidate revision with reproduction and check results.",
         "to": "verify"
       },
       "verify": {
         "worker": "verifier",
-        "prompt": "Check independent reviews, regressions, required evaluations and project checks on the final revision. Report missing evidence.",
+        "prompt": "Verify the actual target and requested outcome. Check independent reviews, regressions, required evaluations and project checks on the final revision.",
         "outputs": "Evidence for this revision and remaining gaps.",
         "to": "handoff"
       },
       "handoff": {
         "worker": "coordinator",
-        "prompt": "Report the outcome, limitations and recovery steps. Stop before any unauthorised action.",
+        "prompt": "Report results, gaps and recovery. Record only permitted observations. Count user prompts separately from tool retries. Stop before any unauthorised action.",
         "outputs": "A private handoff for the owner.",
         "gates": {
           "permission": {

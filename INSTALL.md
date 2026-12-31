@@ -2,6 +2,8 @@
 
 ## Install
 
+For a model without a skill installer, start with the [working agreement](docs/working-agreement.md). Give the agent the relevant Markdown files from a trusted checkout. Point it at the project's own rules and tests. This path needs no account with a particular model provider.
+
 Install the core pack for your agents:
 
 ```bash
@@ -71,7 +73,7 @@ improvements to recurring failures against the current workflow and a run
 without the skill. Raw traces stay private. Blind participants skip this step.
 
 Install the [verification client](docs/verification.md) separately. Check
-that its help lists `factory`, `split`, `compare`, `platform` and `land`. Both review
+that its help lists `factory`, `brief`, `split`, `compare`, `platform` and `land`. Both review
 modes must specify the JSON response format in the generated task.
 Use a fresh isolated session for each blind assignment. Set
 `KSTACK_BLIND=1` before launch. Keep the normal startup guides, hooks and

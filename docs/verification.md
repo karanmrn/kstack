@@ -44,6 +44,25 @@ in an isolated checkout, run the comparisons and push the same commit to
 the proposed sync branch. Keep the ref until the work is safely published.
 No upstream skill is installed from a blocked proposal.
 
+## Prepare one brief for any model
+
+Use the same brief for a single build and for competing builds. Keep the brief outside the checkout. Run `kstack-check brief` for a blank template. From a trusted checkout, `python3 scripts/kstack-check brief` works without installation or a Git project.
+
+1. Write one line per field. Use the project's success measure. Say what you do not know. Keep names, earlier conclusions, links to private material and commit IDs out.
+2. Run `kstack-check brief ../task.txt` before editing. The checker tests structure. A person or independent reviewer must judge the evidence.
+3. Use the same file for `review` or `split`. These commands also check the assigned identities. Keep the original private packets intact through landing.
+
+```text
+Goal: Keep the last saved draft after a connection failure.
+Principle: A failed save must preserve the previous draft.
+Evidence: Disconnect during save and the previous draft disappears.
+Simplicity: Reuse the stored draft and avoid a second cache.
+Experiment: Replay a failed save followed by a successful save.
+Check: Reload must show the original after failure and the new draft after success.
+```
+
+Incomplete older packets cannot establish readiness under this version. Preserve them. Start a fresh split for competing work or get fresh reviews on a new revision. Never edit a frozen packet or reuse its votes.
+
 ## Check a workflow
 
 Run `kstack-check factory` at the repository root. The coordinator does this
@@ -68,6 +87,13 @@ prompts or private answers. Keep the ID across retries. Omit unknown pairs.
 - `expected_skill` and `used_skill` are booleans for the same skill.
 - `tool_calls` and `retries` are nonnegative integer counts. Two or more
   retries that account for at least half the calls flag possible rework.
+- For a measured task, include `user_prompts` and `verified` together. Count the initial request and each subsequent instruction needed to achieve the original goal. Track new requests separately. Do not count automatic retries as user messages.
+
+```sh
+printf '%s\n' '{"task":"case-731","correct":true,"forbidden":false,"user_prompts":1,"verified":true}' | kstack-check factory score
+```
+
+Use a real opaque ID and observed values. The example writes a local record. Use a disposable home for practice. Read `traces.one_shot` in `kstack-check factory`. A success needs one prompt and a verified correct result without a prohibited action. A follow-up, a prohibited action or a verified failure rules out success. An unverified result or missing counts leave the outcome unknown. A later pass cannot erase a failure. Report unknowns alongside successes and failures. The summary covers recorded tasks on this machine. It cannot estimate all conversations or prove that one model is better.
 
 The client keeps only the task digest and fixed labels in
 `~/.local/state/kstack-check/factory/traces`. It combines all observations
@@ -125,13 +151,12 @@ Use these to design the next test. Replay cannot satisfy `ready` or install a ru
 
 ## Review independently
 
-1. Write a neutral task and acceptance criteria outside the repository.
-   Omit identities, proposed conclusions and links to discussions.
+1. Prepare the [shared brief](#prepare-one-brief-for-any-model) outside the repository.
 2. Start the review. Use actual distinct builder and reviewer identities.
    Prefer reviewers from different models when available.
 
    ```sh
-   kstack-check review --brief ../brief.txt --builder build-model --reviewers first-model second-model
+   kstack-check review --brief ../task.txt --builder build-model --reviewers first-model second-model
    ```
 
 3. Give each reviewer only the contents of their own packet in a fresh,
@@ -175,16 +200,7 @@ Use this path when two solutions compete for the same task. The coordinator
 controls the private files. The commands prepare packets. They do not start
 models, give a worker access to a checkout or grant permission to merge.
 
-1. Start at the agreed base commit. Put a neutral brief outside the project.
-   Write one line for each field. Cite the project decision and an observation.
-
-   ```text
-   Goal: Retain the last saved draft after a connection failure.
-   Principle: A failed save must preserve the previous draft.
-   Evidence: Disconnect during save and the previous draft disappears.
-   Check: Replay that failure and a successful save in the draft tests.
-   ```
-
+1. Start at the agreed base commit. Prepare the [shared brief](#prepare-one-brief-for-any-model) outside the project.
 2. Freeze the brief. Replace the four names with distinct model identities.
 
    ```sh

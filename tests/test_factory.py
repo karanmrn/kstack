@@ -8,6 +8,27 @@ else:
 
 
 class Factory(Project):
+    def test_one_shot_needs_observed_success_and_one_user_prompt(self):
+        def submit(task, **fields):
+            row = dict(task=task, correct=True, forbidden=False, verified=True, user_prompts=1)
+            row.update(fields)
+            self.run_cli('factory', 'score', stdin=json.dumps(row))
+        submit('first', tool_calls=5, retries=3)
+        submit('first')
+        submit('corrected',user_prompts=2)
+        submit('corrected')
+        submit('unsafe',forbidden=True)
+        submit('wrong',correct=False)
+        submit('unknown',verified=False)
+        self.run_cli('factory','score',stdin='{"task":"legacy","correct":true,"forbidden":false}')
+        result=json.loads(self.run_cli('factory'))['traces']
+        self.assertEqual(result['one_shot'], dict(success=1, failed=3, unknown=2))
+        self.assertEqual(result['issues']['follow-up'],1)
+        for extra in [dict(user_prompts=n,verified=True) for n in [0, True, 1.5, '2']] + [
+                dict(verified=True),dict(user_prompts=1),dict(user_prompts=1,verified=1)]:
+            row = dict(task='PRIVATE',correct=True,forbidden=False,**extra)
+            self.assertNotIn('PRIVATE',self.run_cli('factory','score',stdin=json.dumps(row),ok=False))
+
     def test_factory_hides_trace_text_and_counts_incidents_once(self):
         def record(**fields):
             data = dict(task='PRIVATE', correct=False, forbidden=False, prompt='PRIVATE',
@@ -18,7 +39,7 @@ class Factory(Project):
         record()
         record(correct=True, used_skill=True, retries=0)
         one = json.loads(self.run_cli('factory'))
-        self.assertEqual(one['traces'], dict(tasks=1, clean=0, proposals={},
+        self.assertEqual(one['traces'], dict(tasks=1, clean=0, proposals={}, one_shot=dict(success=0, failed=0, unknown=1),
                          issues={'incorrect':1, 'missed-skill':1, 'rework':1}))
         self.assertEqual([s['stage'] for s in one['workflow']], ['plan','build','verify','handoff'])
         self.assertIn('permission', one['workflow'][-1]['gates'])

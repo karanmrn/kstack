@@ -58,14 +58,63 @@ class Project(unittest.TestCase):
         return self.run_cli('pre-push', 'origin', self.target, stdin=row, ok=ok)
 
 
+BRIEF = """Goal: positive duration
+Principle: retain units
+Evidence: negative sample
+Simplicity: reuse the duration parser
+Experiment: compare the same signed inputs
+Check: run duration test
+"""
+
+
 class Verification(Project):
+    def test_brief_is_portable_and_required_for_both_paths(self):
+        self.edit('duration', '90')
+        self.commit('change duration')
+        brief = self.root/'brief'
+        blank = self.run_cli('brief')
+        self.assertEqual(blank.splitlines(), [line.split(':')[0]+':' for line in BRIEF.splitlines()])
+        brief.write_text(BRIEF)
+        self.run_cli('brief', brief)
+        for text in [blank, 'Just fix it.', BRIEF + 'Check: other', BRIEF.replace('negative sample', 'TBD'),
+                     BRIEF.replace('run duration test', '   '), BRIEF.replace('signed inputs','signed inputs\nGoal: none'),
+                     *[BRIEF.replace(line, '') for line in BRIEF.splitlines()]]:
+            brief.write_text(text)
+            for cmd in [('brief', brief), ('review','--brief', brief, '--builder','oak','--reviewers','fir','elm'),
+                        ('split','--brief', brief,'--builders','ash','oak','--reviewers','fir','elm')]:
+                with self.subTest(command=cmd[0],text=text):
+                    self.run_cli(*cmd,ok=False)
+        self.assertFalse((self.root/'.local/state/kstack-check/packets').exists())
+
+    def test_stored_brief_cannot_change_between_build_and_comparison(self):
+        task = self.split()
+        a, b = self.proposal('alpha','left'), self.proposal('beta','right')
+        folder = self.root/'.local/state/kstack-check/splits'/task
+        path = folder/'task.json'
+        original = json.loads(path.read_text())
+        for text in ('No check', BRIEF.replace('positive duration','negative duration')):
+            path.write_text(json.dumps(dict(original,brief=text)))
+            self.run_cli('compare', task, a, b, ok=False)
+            self.assertFalse((folder/'1').exists())
+        path.write_text(json.dumps(original))
+        self.run_cli('compare',task,a,b)
+
+    def test_ready_rechecks_the_reviewed_task(self):
+        self.edit('duration','90')
+        self.commit('change duration')
+        self.approve()
+        self.run_cli('ready')
+        packet = next((self.root/'.local/state/kstack-check/packets').glob('*/task.txt'))
+        packet.write_text(packet.read_text().replace('positive duration','different brief'))
+        self.assertIn('packet', self.run_cli('ready',ok=False))
+
     def test_blind_review(self):
         self.edit('duration', '90')
         self.commit('secret commit subject')
         self.push()
         self.assertIn('review', self.run_cli('ready', ok=False))
         brief = self.root/'brief'
-        brief.write_text('Check the value is positive.')
+        brief.write_text(BRIEF)
         start = ['review', '--brief', brief, '--builder', 'alpha', '--reviewers']
         self.run_cli(*start, 'Alpha', 'beta', ok=False)
         self.run_cli(*start, 'beta', 'BETA', ok=False)
@@ -351,7 +400,7 @@ print(json.dumps(dict(loaded=h if asked else None,discovered=h,answer='yes' if a
         self.edit('duration','1')
         self.commit('update')
         brief = self.root/'brief'
-        brief.write_text('Test')
+        brief.write_text(BRIEF)
         args=['review','--brief',brief,'--builder','alpha','--reviewers','one','two']
         self.run_cli(*args)
         self.run_cli('vote','one',stdin='{"verdict":"approve"}',ok=False)
@@ -406,7 +455,7 @@ print(json.dumps(dict(loaded=h if asked else None,discovered=h,answer='yes' if a
         self.commit('update module')
         self.git('config','diff.submodule','log')
         brief = self.root/'brief'
-        brief.write_text('Check the change.')
+        brief.write_text(BRIEF)
         self.run_cli('review','--brief',brief,'--builder','oak','--reviewers','fir','elm')
         packet = next((self.root/'.local/state/kstack-check/packets').glob('*/change.patch'))
         self.assertNotIn('private subject',packet.read_text())
@@ -416,7 +465,7 @@ print(json.dumps(dict(loaded=h if asked else None,discovered=h,answer='yes' if a
         self.edit('guide.md', 'Binary files do not belong here.')
         self.commit('text')
         brief = self.root/'brief'
-        brief.write_text('Check the change.')
+        brief.write_text(BRIEF)
         args=['review','--brief',brief,'--builder','a','--reviewers','b','c']
         self.run_cli(*args)
         (self.repo/'asset').write_bytes(b'bad\0binary')
@@ -449,10 +498,10 @@ print(json.dumps(dict(value=int(Path('duration').read_text()),units=1,input_sha2
                      'Previous verdict was approve.', 'Previous review: approve',
                      'Previous review: changes', 'Previous review: inconclusive',
                      '{"verdict":"changes","evidence":"Wrong branch"}']:
-            brief.write_text(text)
+            brief.write_text(BRIEF + text)
             self.run_cli('review','--builder','author-model','--reviewers','m1','m2','--brief',brief,ok=False)
 
-        brief.write_text('Check how rejected payments are displayed.')
+        brief.write_text(BRIEF)
         self.run_cli('review','--builder','author-model','--reviewers','m1','m2','--brief',brief)
 
     def test_old_measurements_are_rejected(self):
@@ -498,8 +547,7 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
 
     def split(self):
         brief = self.root/'brief'
-        brief.write_text('Goal: positive duration\nPrinciple: retain units\n'
-                         'Evidence: negative sample\nCheck: run duration test\n')
+        brief.write_text(BRIEF)
         args = ['split', '--brief', brief, '--builders', 'oak', 'ash', '--reviewers']
         self.run_cli(*args, 'OAK', 'elm', ok=False)
         report = self.run_cli(*args, 'fir', 'elm')
@@ -578,7 +626,7 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
 
     def test_split_rejects_unfounded_or_identifying_briefs(self):
         brief = self.root/'brief'
-        for text in ('Just build it.', 'Goal: fix\nPrinciple: units\nEvidence: example\nCheck: ask oak'):
+        for text in ('Just build it.', BRIEF + 'Ask oak'):
             brief.write_text(text)
             self.run_cli('split','--brief',brief,'--builders','oak','ash','--reviewers','fir','elm',ok=False)
 
@@ -595,7 +643,7 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
 
     def approve(self):
         brief = self.root/'brief'
-        brief.write_text('Check the positive value.')
+        brief.write_text(BRIEF)
         self.run_cli('review','--builder','oak','--reviewers','fir','elm','--brief',brief)
         for reviewer in ('fir','elm'):
             self.run_cli('vote',reviewer,stdin='{"verdict":"approve","evidence":"Checked units."}')

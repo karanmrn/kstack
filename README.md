@@ -1,7 +1,9 @@
 # kstack
 
-kstack is a small, curated set of agent skills for running a dark software factory: agents that plan, build, review and ship code with little human help.
-Its core pack holds skills from six upstream families: [Addy Osmani's agent skills](https://github.com/addyosmani/agent-skills), [pstack](https://github.com/backnotprop/pstack), [tstack](https://github.com/t3dotgg/tstack), [rstack](https://github.com/michaelshimeles/rstack), [Matt Pocock's skills](https://github.com/mattpocock/skills) and [Kun Chen's tools](https://github.com/kunchenguid).
+Kstack gives people and coding agents a shared way to decide what to build, make the change and check the result.
+Start with [one request](docs/working-agreement.md#start-with-one-request). Use the [change guide](skills/software-factory/SKILL.md) as plain text or install the [factory profile](INSTALL.md#install-one-skill-or-a-profile). Each project defines what success means.
+
+The core pack holds skills from six upstream families: [Addy Osmani's agent skills](https://github.com/addyosmani/agent-skills), [pstack](https://github.com/backnotprop/pstack), [tstack](https://github.com/t3dotgg/tstack), [rstack](https://github.com/michaelshimeles/rstack), [Matt Pocock's skills](https://github.com/mattpocock/skills) and [Kun Chen's tools](https://github.com/kunchenguid).
 It also includes skills of its own, written from real fleet workflows.
 Each copied skill keeps an `UPSTREAM.md` with its source commit and licence. Star and follow the upstream repositories for the newest versions.
 
@@ -20,7 +22,7 @@ See [INSTALL.md](INSTALL.md) for installation and updates, and [CATALOG.md](CATA
 From a checkout, [preview one skill with its companions or choose a profile](INSTALL.md#install-one-skill-or-a-profile).
 Optional design, research and workflow skills use the [optional installer](INSTALL.md#optional-skills).
 See the [routing index](docs/routing-index.md) to find skills by task.
-See the [working agreement](docs/working-agreement.md) for general model, review and writing defaults.
+See the [working agreement](docs/working-agreement.md) for examples and a starter paragraph for your project.
 
 Read the [trial results for 17 kstack skills](docs/results.md) or [contribute a skill](CONTRIBUTING.md) with the [skill template](docs/skill-template.md).
 
