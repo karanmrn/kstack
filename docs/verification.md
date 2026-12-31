@@ -154,6 +154,9 @@ models, give a worker access to a checkout or grant permission to merge.
    with the extra reports. Return failed changes to their builders. Test the
    combined survivors again. If both halves pass alone, investigate the interaction.
 5. Complete the normal reviews and checks for each change and the final commit.
+   For a combined commit, use a separate checkout at the printed commit.
+   Run `kstack-check review`, collect the two votes and run `kstack-check ready`
+   there. The individual approvals cannot establish that the changes work together.
    Keep required pull requests, branch protections and merge queues. If the
    queue creates another commit, test that commit. The local hook cannot
    control a hosted merge or a machine without the hook.

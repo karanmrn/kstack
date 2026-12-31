@@ -68,6 +68,10 @@ class Verification(unittest.TestCase):
         packets = list((self.root/'.local/state/kstack-check/packets').glob('*/change.patch'))
         self.assertEqual(len(packets), 2)
         self.assertEqual(packets[0].read_bytes(), packets[1].read_bytes())
+        # The single-build brief digest uses universal newlines on Windows.
+        for path in packets:
+            task = path.with_name('task.txt')
+            task.write_bytes(task.read_text().replace('\n','\r\n').encode())
         text = packets[0].read_text()
         self.assertIn('+90', text)
         for private in ['Hidden Builder', 'secret commit', self.base, 'alpha', 'beta', 'gamma']:
@@ -521,3 +525,16 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
         self.env['KSTACK_BLIND'] = '1'
         for cmd in [('plan',), ('land', 'HEAD', '--push'), ('vote','fir')]:
             self.assertIn('coordinator',self.run_cli(*cmd,ok=False))
+
+    def test_approved_batch_needs_its_own_final_review(self):
+        self.results = {}
+        a = self.proposal('speed','100')
+        self.approve()
+        b = self.proposal('count','2')
+        self.approve()
+        tip = self.land(a,b).splitlines()[0].split()[1]
+        self.matrix(tip)
+        self.assertIn('review',self.land(a,b))
+        self.git('switch','--quiet','--detach',tip)
+        self.approve()
+        self.assertIn(tip,self.land(a,b,ok=True))

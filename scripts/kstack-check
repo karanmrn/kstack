@@ -239,10 +239,11 @@ class Change:
         require(name in record['reviewers'], 'Only an assigned reviewer may submit.')
         folder = ROOT/'packets'/record['packets'][record['reviewers'].index(name)]
         if 'pair' in record:
-            files = record['files']
+            intact = all(digest((folder/f).read_bytes()) == h for f,h in record['files'].items())
         else:
-            files = {'change.patch':record['patch'], 'task.txt':record['brief']}
-        require(all(digest((folder/f).read_bytes()) == h for f,h in files.items()), 'Review packet changed.')
+            intact = (digest((folder/'change.patch').read_bytes()) == record['patch'] and
+                      key((folder/'task.txt').read_text()) == record['brief'])
+        require(intact, 'Review packet changed.')
         vote = json.load(sys.stdin)
         if 'pair' in record:
             require(set(vote) == {'A','B'}, 'Assess both patches in one answer.')
