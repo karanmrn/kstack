@@ -576,6 +576,9 @@ def land(args, ref):
 def push_target(url):
     # A push URL can differ from the fetch remote. Its default can also change after fetch.
     try:
+        # Git resolves even a literal URL as a remote name when one matches.
+        require(git('ls-remote', '--get-url', '--', url).decode().rstrip('\n') == url,
+                'Ambiguous push destination. Use an explicit path or URL.')
         refs = git('ls-remote', '--symref', '--', url, 'HEAD', 'refs/heads/*').decode().splitlines()
     except subprocess.CalledProcessError:
         raise ValueError('Cannot check the destination default branch.') from None

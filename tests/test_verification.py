@@ -187,6 +187,23 @@ print(json.dumps(dict(value=int(Path('duration').read_text()),units=1,input_sha2
         self.git('--git-dir',url,'symbolic-ref','HEAD','refs/heads/missing')
         self.assertIn('Cannot identify', self.run_cli('pre-push','origin',url,stdin=row,ok=False))
 
+    def test_relative_push_url_cannot_select_a_different_remote_by_name(self):
+        self.git('init','-q','--bare','-b','release','target.git')
+        self.git('push','-q','./target.git','main:release')
+        self.git('remote','add','origin','target.git')
+        self.git('remote','add','target.git',self.target)
+        self.edit('duration', '102')
+        self.git('commit','-qam','ordinary change')
+        self.git('config','hook.kstack-check.command',shlex.join([sys.executable,str(CHECK),'pre-push']))
+        self.git('config','hook.kstack-check.event','pre-push')
+        push = subprocess.run(['git','push','-q','origin','HEAD:release'], text=True,
+                              cwd=self.repo, env=self.env, capture_output=True)
+        self.assertEqual(self.git('--git-dir','target.git','rev-parse','release'), self.base)
+        self.assertNotEqual(push.returncode, 0)
+        self.assertIn('Ambiguous push destination',push.stderr)
+        self.git('remote','set-url','origin','./target.git')
+        self.git('push','-q','origin','HEAD:topic')
+
     def test_compare_checks_each_builder_brief_before_spending_a_round(self):
         task = self.split()
         a = self.proposal('alpha','left')
