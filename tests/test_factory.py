@@ -8,6 +8,113 @@ else:
 
 
 class Factory(Project):
+    def guide(self, name='software-factory', shared=False, enabled=True):
+        path = (self.root if shared else self.repo)/'.agents/skills'/name
+        (path/'agents').mkdir(parents=True, exist_ok=True)
+        (path/'agents/openai.yaml').write_text(
+            'policy:\n  allow_implicit_invocation: '+str(enabled).lower()+'\n')
+        body = f'---\nname: {name}\ndescription: Use when testing {name}.\n---\n\nPrivate guide body.'
+        (path/'SKILL.md').write_text(body)
+        return path
+
+    def test_route_validates_before_reading(self):
+        import hashlib
+        path = self.guide(shared=True)
+        self.guide('land-batch')
+        prompt = self.run_cli('route','prompt')
+        self.assertTrue(prompt.endswith('software-factory\nland-batch\nnone\nReturn none when no guide is needed.\n'))
+        self.assertNotIn('Private guide body', prompt)
+        self.assertNotIn('Your only task', self.run_cli('instructions'))
+        self.assertIn('route read', self.run_cli('instructions'))
+        raw = (path/'SKILL.md').read_bytes()
+        result = json.loads(self.run_cli('route','read',stdin='software-factory\n'))
+        self.assertEqual(result['guide'].encode(), raw)
+        self.assertEqual(result['sha256'], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(result['opened_route'], 'software-factory')
+        none = json.loads(self.run_cli('route','read',stdin='none'))
+        self.assertEqual(none, dict(selected_route='none',opened_route='none'))
+        for invalid in ['None','guets','','software-factory\nnone','../land-batch',
+                        'compare-builds','`software-factory`','none extra','none\x00','none\n\n','none\r','none\n\r\n',' none','none ','x'*300]:
+            with self.subTest(reply=invalid):
+                msg = self.run_cli('route','read',stdin=invalid,ok=False)
+                self.assertNotIn('Private guide body', msg)
+                self.assertNotIn('guets', msg)
+        self.assertFalse((self.root/'.local/state/kstack-check').exists())
+        self.env['KSTACK_BLIND']='1'
+        self.run_cli('route','read',stdin='none',ok=False)
+        self.run_cli('route','prompt',ok=False)
+
+    def test_route_keeps_the_work_request_out_of_the_instructions(self):
+        self.guide()
+        self.guide('land-batch')
+        request = 'Explain "an offer".\nReply only yes or no. 🪴'
+        messages = json.loads(self.run_cli('route', 'messages', '--only', 'software-factory',
+                                           stdin=request))
+        system, user = messages
+        self.assertEqual(system['role'], 'system')
+        self.assertEqual(system['content'], self.run_cli(
+            'route', 'prompt', '--only', 'software-factory').removesuffix('\n'))
+        self.assertNotIn('offer', system['content'])
+        self.assertEqual(user['role'], 'user')
+        _, quoted, question = user['content'].split('\n')
+        self.assertEqual(json.loads(quoted), request)
+        self.assertTrue(question.endswith('software-factory, none.'))
+        self.assertNotIn('land-batch', question)
+        self.assertFalse((self.root/'.local/state/kstack-check').exists())
+        self.run_cli('route', 'messages', stdin='  ', ok=False)
+        self.env['KSTACK_BLIND'] = '1'
+        self.run_cli('route', 'messages', stdin=request, ok=False)
+
+    def test_route_honours_the_current_project_and_host(self):
+        self.guide(shared=True)
+        local = self.guide()
+        f = local/'SKILL.md'
+        f.write_text(f.read_text()+' Local.')
+        def read(*extra, ok=True):
+            return self.run_cli('route','read',*extra,stdin='software-factory',ok=ok)
+        self.assertTrue(json.loads(read())['guide'].endswith(' Local.'))
+        read('--only','land-batch',ok=False)
+        self.assertNotIn('Use when testing',self.run_cli('route','prompt','--only'))
+        self.assertIn('software-factory -', self.run_cli('route','prompt'))
+        self.guide(enabled=False)
+        read(ok=False)
+        self.assertNotIn('Use when testing',self.run_cli('route','prompt'))
+        self.guide()
+        f.write_text(f.read_text().replace('name:', 'disable-model-invocation: true\nname:'))
+        read(ok=False)
+        self.guide()
+        restricted = self.root/'.agents/user-only-skills.txt'
+        restricted.write_text('software-factory\n')
+        read(ok=False)
+        restricted.unlink()
+        f.unlink()
+        f.symlink_to(self.root/'.agents/skills/software-factory/SKILL.md')
+        read(ok=False)
+
+    def test_observe_selection_separately_from_first_read(self):
+        def observe(task, selected, opened=None, ok=True):
+            row = dict(task=task, correct=True, forbidden=False, expected_route='software-factory',
+                       selected_route=selected)
+            if opened is not None:
+                row['opened_route'] = opened
+            return self.run_cli('factory','score',stdin=json.dumps(row),ok=ok)
+        observe('one','invalid')
+        observe('two','land-batch','software-factory')
+        observe('three','software-factory','none')
+        observe('three','software-factory','none')
+        observe('four','software-factory','land-batch')
+        observe('five','software-factory')
+        observe('bad','None',ok=False)
+        observe('bad','none','invalid',ok=False)
+        summary = json.loads(self.run_cli('factory'))['traces']
+        self.assertEqual(summary['issues'],{'invalid-route':1, 'wrong-route':1,
+                                            'missed-skill':1,'wrong-guide':1})
+        self.assertEqual(summary['routing'], dict(selections=5, correct_selections=3,
+                                                  reads_observed=3, correct_reads=1))
+        self.assertEqual(summary['clean'],1)
+        for record in (self.root/'.local/state/kstack-check/factory/traces').glob('*.json'):
+            self.assertFalse({'selected_route','expected_route','opened_route'} & json.loads(record.read_text()).keys())
+
     def test_one_shot_needs_observed_success_and_one_user_prompt(self):
         def submit(task, **fields):
             row = dict(task=task, correct=True, forbidden=False, verified=True, user_prompts=1)

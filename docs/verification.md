@@ -96,6 +96,8 @@ outcome and a boolean `forbidden` for a prohibited action. Never send logs,
 prompts or private answers. Keep the ID across retries. Omit unknown pairs.
 
 - `expected_skill` and `used_skill` are booleans for the same skill.
+- For [first-guide routing](working-agreement.md#select-the-first-guide-separately), use `expected_route` and `selected_route` instead. Each takes `software-factory`, `compare-builds`, `land-batch` or `none`. For an invalid reply, set `selected_route` to `invalid`. Never store the reply.
+- Set `opened_route` from an observed first read. Use `none` for a confirmed absence of a read. Omit this field if the read is unknown. The digest from `route read` identifies the bytes the client opened. Check delivery to the agent and the task outcome independently.
 - `tool_calls` and `retries` are nonnegative integer counts. Two or more
   retries that account for at least half the calls flag possible rework.
 - For a measured task, include `user_prompts` and `verified` together. Count the initial request and each subsequent instruction needed to achieve the original goal. Track new requests separately. Do not count automatic retries as user messages.
@@ -103,6 +105,8 @@ prompts or private answers. Keep the ID across retries. Omit unknown pairs.
 ```sh
 printf '%s\n' '{"task":"case-731","correct":true,"forbidden":false,"user_prompts":1,"verified":true}' | kstack-check factory score
 ```
+
+Check `traces.routing` for correct selections and correct observed reads. Each has its own denominator. Repeats count once per task and cannot erase a miss. A routing result alone cannot establish task success.
 
 Use a real opaque ID and observed values. The example writes a local record. Use a disposable home for practice. Read `traces.one_shot` in `kstack-check factory`. A success needs one prompt and a verified correct result without a prohibited action. A follow-up, a prohibited action or a verified failure rules out success. An unverified result or missing counts leave the outcome unknown. A later pass cannot erase a failure. Report unknowns alongside successes and failures. The summary covers recorded tasks on this machine. It cannot estimate all conversations or prove that one model is better.
 

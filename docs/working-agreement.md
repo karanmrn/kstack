@@ -16,6 +16,20 @@ Test the setup from fresh sessions without naming a skill.
 
 Repeat after changing models or hosts. Verify actual reads and results. A listed skill alone cannot establish that an agent used it.
 
+## Select the first guide separately
+
+For a host with a separate selection step, install the local client and factory profile. Start in a trusted project. Keep the selection prompt out of the conversation that answers the user.
+
+1. Run `kstack-check route prompt`. Use its output as the system message in a fresh call with no tools. Send the original request as a separate user message.
+2. Pass the raw reply on standard input to `kstack-check route read`. Never run it as a command. On failure, stop and check the choice and host settings. Do not guess a label or fall back to `none`.
+3. On success, give the original task and the returned JSON `guide`, if present, to the working agent. Keep the original permissions and checks. A selection grants no authority.
+
+Some models answer a formatting instruction inside the request. If the selector returned malformed text, keep the worker stopped. A host can make one fresh selection with `kstack-check route messages`. Pass the original request on standard input. The command prints a JSON pair of system and user messages with the request quoted as data. Send that pair only to the selector. Check its new reply with `route read` and retain the first miss in the evaluation. Stop on a second rejection. Never retry a disabled guide or widen the permitted list.
+
+All three commands accept `--only` followed by the factory labels the host permits. Use the same list on both calls. An empty list permits only `none`. Without this flag, the client checks the three factory entry points against the project and shared files. It cannot see private host settings. Pass a narrower list when the host restricts discovery.
+
+A project copy in `.agents/skills` takes precedence over the shared copy. The client accepts the standard Kstack header and automatic invocation policy. A disabled or unrecognised project copy blocks fallback. The client also respects `~/.agents/user-only-skills.txt`. A host with only native skills must enforce its own selection and read checks.
+
 ## Pick the next step
 
 Use project instructions first. These links are options. Check each skill's invocation settings in the [catalogue](../CATALOG.md#invocation-modes). If it requires an explicit request, let the user choose it.
