@@ -547,3 +547,19 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
         self.git('switch','--quiet','--detach',tip)
         self.approve()
         self.assertIn(tip,self.land(a,b,ok=True))
+
+    def test_landing_permit_cannot_recreate_a_missing_branch(self):
+        tip = self.proposal('speed','100')
+        self.approve()
+        ticket = self.root/'.local/state/kstack-check/test-run/permit'
+        ticket.parent.mkdir()
+        ticket.write_text(json.dumps([self.base,tip,'refs/heads/main']))
+        self.env['KSTACK_LAND'] = str(ticket)
+        for previous in ('0'*40,self.base):
+            dest = 'refs/heads/main' if previous != self.base else 'refs/heads/other'
+            row = f'refs/heads/speed {tip} {dest} {previous}\n'
+            self.assertIn('permit',self.run_cli('pre-push','origin','local',stdin=row,ok=False))
+        row = f'refs/heads/speed {tip} refs/heads/main {self.base}\n'
+        self.run_cli('pre-push','origin','local',stdin=row)
+        self.assertFalse(ticket.exists())
+        self.run_cli('pre-push','origin','local',stdin=row,ok=False)

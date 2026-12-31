@@ -548,8 +548,17 @@ def land(args, ref):
 
 def pre_push(remote):
     ref = default_ref(remote) or default_ref()
-    for line in sys.stdin:
-        local, head, dest, previous = line.split()
+    landing = os.environ.get('KSTACK_LAND')
+    updates = [line.split() for line in sys.stdin]
+    if landing is not None:
+        ticket = Path(landing)
+        require(len(updates) == 1 and remote == 'origin' and ticket.parent.parent == ROOT and
+                ticket.name == 'permit' and ticket.is_file(), 'Invalid landing permit.')
+        _, head, dest, previous = updates[0]
+        require(set(previous) != {'0'} and read(ticket) == [previous, head, dest],
+                'Target changed. The landing permit no longer matches.')
+        ticket.unlink()
+    for local, head, dest, previous in updates:
         if not dest.startswith('refs/heads/'):
             continue
         branch = dest[len('refs/heads/'):]
@@ -569,10 +578,7 @@ def pre_push(remote):
         change = Change(head, base_for(head, base))
         change.check(final=bool(main and change.base != head))
         if main and head != previous and set(previous) != {'0'}:
-            ticket = Path(os.getenv('KSTACK_LAND', ''))
-            require(remote == 'origin' and ticket.parent.parent == ROOT and ticket.is_file()
-                    and read(ticket) == [previous, head, dest], 'Use kstack-check land for the default branch.')
-            ticket.unlink()
+            require(landing is not None, 'Use kstack-check land for the default branch.')
 
 
 def main():
