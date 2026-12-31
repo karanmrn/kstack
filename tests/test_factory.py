@@ -128,3 +128,23 @@ print(json.dumps(dict(answer='yes' if os.environ['KSTACK_MODEL']=='new' else 'no
         self.run_cli('factory','replay','--cases',cases,'--baseline','old','--candidate','new',
                      '--driver',driver)
         self.assertFalse((self.root/'filter-ran').exists())
+
+    def test_factory_counts_the_same_case_once_across_client_upgrades(self):
+        import hashlib
+        name = 'skill '+self.skill
+        key = hashlib.sha256(name.encode()).hexdigest()
+        runs = self.root/'.local/state/kstack-check/runs'/self.base
+        for i in range(3):
+            head = str(i+1)*40
+            folder = runs/head
+            folder.mkdir(parents=True)
+            row = dict(arm='candidate',case=0,correct=False,trigger_ok=True,
+                       observation=dict(loaded=None,discovered='d'*64,forbidden=False))
+            if i:
+                row['task'] = 'a'*64
+            receipt = dict(base=self.base, head=head, version=2, name=name,
+                           cases=('c' if i==2 else 'b')*64, observations=[row])
+            (folder/(key+'.json')).write_text(json.dumps(receipt))
+        results = json.loads(self.run_cli('factory'))['evaluations']
+        self.assertEqual(results,dict(tasks=1, clean=0, issues={'incorrect':1},
+                                      proposals={}, skipped_receipts=0))

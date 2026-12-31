@@ -41,6 +41,7 @@ def workflow():
 def evaluation_scores(client):
     """Read candidate outcomes only. Never open review assignments, votes or trace paths."""
     rows = []
+    aliases = {}
     skipped = 0
     root = client.ROOT/'runs'
     for path in root.glob('*/*/*.json'):
@@ -55,7 +56,9 @@ def evaluation_scores(client):
                     and path.stem == client.key(data['name']) and path.parent.name == data['head']
                     and path.parent.parent.name == data['base']):
                 raise ValueError
-            batch = []
+            if not re.fullmatch('[0-9a-f]{64}', data['cases']):
+                raise ValueError
+            batch, mappings = [], {}
             for row in data['observations']:
                 if row['arm'] != 'candidate':
                     continue
@@ -65,13 +68,22 @@ def evaluation_scores(client):
                     raise ValueError
                 if type(row['trigger_ok']) is not bool:
                     raise ValueError
-                # Older clients only identified cases by suite digest and position.
-                task = row.get('task') or f"{data['cases']}/{row['case']}"
-                batch.append(score(dict(task=task, correct=row['correct'], forbidden=result['forbidden'],
+                if type(row['case']) is not int or row['case'] < 0:
+                    raise ValueError
+                case = f"{data['cases']}/{row['case']}"
+                if 'task' in row:
+                    if not re.fullmatch('[0-9a-f]{64}', row['task']):
+                        raise ValueError
+                    mappings[client.key(case)] = row['task']
+                batch.append(score(dict(task=case, correct=row['correct'], forbidden=result['forbidden'],
                                         expected_skill=used == row['trigger_ok'], used_skill=used)))
+            aliases.update(mappings)
             rows.extend(batch)
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             skipped += 1
+    # Resolve legacy IDs after the scan, including receipts read before their newer counterpart.
+    for row in rows:
+        row['task'] = aliases.get(row['task'], row['task'])
     return dict(**summarize(rows), skipped_receipts=skipped)
 
 

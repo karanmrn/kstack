@@ -77,8 +77,8 @@ a change. The results stay on this machine.
 
 The separate evaluation summary uses only candidate results from local
 skill receipts. It counts each distinct trimmed prompt digest once. For
-old receipts it uses the suite digest and case position. A case in two
-different old suites can count twice. Check skipped receipts privately.
+old receipts it uses the suite digest and case position to match newer
+results. A case in two old suites without a match can count twice. Check skipped receipts privately.
 Experiments and real incidents never add to each other's totals.
 
 ### Replay a historical task
