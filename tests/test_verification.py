@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shlex
 import sys
 import tempfile
 import unittest
@@ -28,6 +29,8 @@ class Verification(unittest.TestCase):
         self.base = self.commit('initial')
         self.git('update-ref', 'refs/remotes/origin/main', self.base)
         self.git('symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main')
+        self.target = str(self.root/'main.git')
+        self.git('clone', '-q', '--bare', '.', self.target)
         self.git('switch', '-qc', 'proposal')
 
     def git(self, *args):
@@ -52,7 +55,7 @@ class Verification(unittest.TestCase):
     def push(self, ok=True):
         tip = self.git('rev-parse', 'HEAD')
         row = f"refs/heads/proposal {tip} refs/heads/proposal {'0'*40}\n"
-        return self.run_cli('pre-push', 'origin', 'local', stdin=row, ok=ok)
+        return self.run_cli('pre-push', 'origin', self.target, stdin=row, ok=ok)
 
     def test_blind_review(self):
         self.edit('duration', '90')
@@ -68,12 +71,24 @@ class Verification(unittest.TestCase):
         packets = list((self.root/'.local/state/kstack-check/packets').glob('*/change.patch'))
         self.assertEqual(len(packets), 2)
         self.assertEqual(packets[0].read_bytes(), packets[1].read_bytes())
+        # The single-build brief digest uses universal newlines on Windows.
+        for path in packets:
+            task = path.with_name('task.txt')
+            task.write_bytes(task.read_text().replace('\n','\r\n').encode())
+        for path in packets:
+            prompt = path.with_name('task.txt').read_text()
+            self.assertIn('Stop after the private handoff.', prompt)
+            self.assertIn('Do not run kstack-check', prompt)
+            self.assertIn('JSON', prompt)
+            for field in ('"verdict"', '"evidence"', '"reproduce"'):
+                self.assertIn(field, prompt)
         text = packets[0].read_text()
         self.assertIn('+90', text)
         for private in ['Hidden Builder', 'secret commit', self.base, 'alpha', 'beta', 'gamma']:
             self.assertNotIn(private, text)
         good = json.dumps({'verdict':'approve', 'evidence':'The new value is 90 and is positive.'})
         self.run_cli('vote', 'alpha', stdin=good, ok=False)
+        self.run_cli('vote', 'beta', stdin=good[:-1]+',"extra":1e400}', ok=False)
         self.run_cli('vote', 'beta', stdin=good)
         self.run_cli('vote', 'beta', stdin=good, ok=False)
         pending = self.run_cli('ready', ok=False)
@@ -140,9 +155,113 @@ print(json.dumps(dict(value=int(Path('duration').read_text()),units=1,input_sha2
         self.run_cli(*args, ok=False)
         self.push(False)
 
+    def remote_with_default(self, branch, commit):
+        url = str(self.root/'target.git')
+        self.git('init', '-q', '--bare', '-b', branch, url)
+        self.git('push', '-q', url, commit+':refs/heads/'+branch)
+        return url
+
+    def test_hook_checks_the_push_destination_even_with_stale_tracking_refs(self):
+        url = self.remote_with_default('release', self.base)
+        self.git('remote', 'add', 'origin', self.target)
+        self.git('remote', 'set-url', '--push', 'origin', url)
+        tip = self.proposal('topic', 'content')
+        for ref in ('refs/remotes/origin/main', None):
+            if ref is None:
+                self.git('symbolic-ref', '--delete', 'refs/remotes/origin/HEAD')
+            for head in (tip, '0'*40):
+                with self.subTest(cached=ref, head=head):
+                    row = f'refs/heads/topic {head} refs/heads/release {self.base}\n'
+                    self.run_cli('pre-push','origin',url,stdin=row,ok=False)
+        self.git('push', '-q', url, self.base+':refs/heads/main')
+        row = f'refs/heads/topic {tip} refs/heads/main {self.base}\n'
+        self.run_cli('pre-push','origin',url,stdin=row)
+        self.run_cli('pre-push','origin',str(self.root/'missing'),stdin=row,ok=False)
+        self.git('config','hook.kstack-check.command',shlex.join([sys.executable,str(CHECK),'pre-push']))
+        self.git('config','hook.kstack-check.event','pre-push')
+        push = subprocess.run(['git','push','-q','origin','topic:release'], text=True,
+                              cwd=self.repo, env=self.env, capture_output=True)
+        self.assertNotEqual(push.returncode, 0)
+        self.assertIn('Missing independent review',push.stderr)
+        self.assertEqual(self.git('--git-dir',url,'rev-parse','release'),self.base)
+        self.git('--git-dir',url,'symbolic-ref','HEAD','refs/heads/missing')
+        self.assertIn('Cannot identify', self.run_cli('pre-push','origin',url,stdin=row,ok=False))
+
+    def test_relative_push_url_cannot_select_a_different_remote_by_name(self):
+        self.git('init','-q','--bare','-b','release','target.git')
+        self.git('push','-q','./target.git','main:release')
+        self.git('remote','add','origin','target.git')
+        self.git('remote','add','target.git',self.target)
+        self.edit('duration', '102')
+        self.git('commit','-qam','ordinary change')
+        self.git('config','hook.kstack-check.command',shlex.join([sys.executable,str(CHECK),'pre-push']))
+        self.git('config','hook.kstack-check.event','pre-push')
+        push = subprocess.run(['git','push','-q','origin','HEAD:release'], text=True,
+                              cwd=self.repo, env=self.env, capture_output=True)
+        self.assertEqual(self.git('--git-dir','target.git','rev-parse','release'), self.base)
+        self.assertNotEqual(push.returncode, 0)
+        self.assertIn('Ambiguous push destination',push.stderr)
+        self.git('remote','set-url','origin','./target.git')
+        self.git('push','-q','origin','HEAD:topic')
+
+    def test_compare_checks_each_builder_brief_before_spending_a_round(self):
+        task = self.split()
+        a = self.proposal('alpha','left')
+        b = self.proposal('beta','right')
+        root = self.root/'.local/state/kstack-check'
+        for path in (root/'packets').glob('*/task.txt'):
+            original = path.read_bytes()
+            path.write_bytes(original.replace(b'run duration test', b'skip duration test'))
+            self.assertIn('Builder packet',self.run_cli('compare',task,a,b,ok=False))
+            path.unlink()
+            self.assertIn('Builder packet',self.run_cli('compare',task,a,b,ok=False))
+            path.write_bytes(original)
+        self.assertFalse((root/'splits'/task/'1').exists())
+        self.run_cli('compare',task,a,b)
+
+    def test_platform_detects_untracked_inputs_hidden_by_user_settings(self):
+        self.git('config','status.showUntrackedFiles','no')
+        self.edit('test.py', 'from pathlib import Path\nassert Path("data/example").is_file()\n')
+        self.commit('test reads a fixture')
+        self.edit('data/example','untracked')
+        out = self.root/'check.json'
+        args = ['platform','--out',out,'--run','fixture','--',sys.executable,'test.py']
+        self.assertIn('clean checkout',self.run_cli(*args,ok=False))
+        self.assertFalse(out.exists())
+        self.edit('.gitignore', 'data/example\n')
+        self.commit('ignore the local fixture')
+        self.assertIn('clean checkout',self.run_cli(*args,ok=False))
+        self.assertFalse(out.exists())
+        self.git('add','--force','data/example')
+        self.commit('track the fixture')
+        self.run_cli(*args)
+
+    def test_platform_rejects_ignored_fixtures_inside_a_submodule(self):
+        self.edit('.gitignore','fixture.txt\n')
+        self.commit('ignore local data')
+        module = str(self.root/'module')
+        self.git('clone','-q','.',module)
+        self.git('-c','protocol.file.allow=always','submodule','add','-q',module,'nested')
+        self.commit('use module')
+        out = self.root/'nested.json'
+        args = ['platform','--out',out,'--run','nested','--',sys.executable,'-c',
+                'from pathlib import Path; assert Path("nested/fixture.txt").is_file()']
+        self.edit('nested/fixture.txt','local')
+        self.assertIn('clean checkout',self.run_cli(*args,ok=False))
+        self.assertFalse(out.exists())
+        (self.repo/'nested/fixture.txt').unlink()
+        self.run_cli('platform','--out',out,'--run','clean','--',sys.executable,'-V')
+        self.git('submodule','deinit','-q','--','nested')
+        out.unlink()
+        self.edit('nested/fixture.txt','local')
+        self.assertIn('clean checkout',self.run_cli(*args,ok=False))
+        self.assertFalse(out.exists())
+        (self.repo/'nested/fixture.txt').unlink()
+        self.run_cli('platform','--out',out,'--run','empty','--',sys.executable,'-V')
+
     def test_real_push_preserves_existing_hooks(self):
         remote = str(self.root/'remote.git')
-        self.git('init', '-q', '--bare', remote)
+        self.git('init', '-q', '--bare', '-b', 'main', remote)
         self.git('remote', 'add', 'origin', remote)
         self.git('push', '-q', 'origin', 'main')
         self.git('config', 'hook.kstack-check.command', f'"{sys.executable}" "{CHECK}" pre-push')
@@ -196,7 +315,7 @@ print(json.dumps(dict(value=int(Path("link").read_text()),units=1,input_sha256='
         self.run_cli('bench', '--metric', 'latency', '--min-pct', '5', '--driver', driver)
         self.push()
         row = f'refs/heads/proposal {tip} refs/heads/main {self.git("rev-parse", "origin/main")}\n'
-        self.assertIn('review', self.run_cli('pre-push', 'origin', 'local', ok=False, stdin=row))
+        self.assertIn('review', self.run_cli('pre-push', 'origin', self.target, ok=False, stdin=row))
         (self.repo/'link').unlink()
         (self.repo/'link').symlink_to('../outside')
         self.commit('unsafe link')
@@ -233,7 +352,10 @@ print(json.dumps(dict(loaded=h if asked else None,discovered=h,answer='yes' if a
         args=['review','--brief',brief,'--builder','alpha','--reviewers','one','two']
         self.run_cli(*args)
         self.run_cli('vote','one',stdin='{"verdict":"approve"}',ok=False)
-        self.run_cli('vote','one',stdin='{"verdict":"changes","evidence":"failed assertion"}')
+        failure = dict(verdict='changes', evidence='failed assertion')
+        for bad in [failure, dict(failure, reproduce='  '), dict(failure, reproduce=1)]:
+            self.assertIn('reproduce', self.run_cli('vote','one',stdin=json.dumps(bad),ok=False))
+        self.run_cli('vote','one',stdin=json.dumps(dict(failure, reproduce='Run duration test.')))
         self.run_cli(*args,ok=False)
         self.run_cli('vote','two',stdin='{"verdict":"approve","evidence":"tested"}')
         self.assertIn('failed assertion',self.run_cli('ready',ok=False))
@@ -256,6 +378,8 @@ print(json.dumps(dict(loaded=h if asked else None,discovered=h,answer='yes' if a
         driver = self.root/'.local/share/kstack-check/codex-driver.py'
         self.assertEqual(driver.read_bytes(), CHECK.with_name(driver.name).read_bytes())
         self.assertEqual(driver.stat().st_mode & 0o777, 0o600)
+        guide = driver.with_name('verification.md')
+        self.assertEqual(guide.read_bytes(), (CHECK.parents[1]/'docs'/guide.name).read_bytes())
         driver.write_text('keep my driver')
         self.assertNotEqual(install().returncode, 0)
         self.assertEqual(driver.read_text(), 'keep my driver')
@@ -264,6 +388,22 @@ print(json.dumps(dict(loaded=h if asked else None,discovered=h,answer='yes' if a
         path.write_text('custom')
         self.assertNotEqual(install().returncode, 0)
         self.assertEqual(path.read_text(), 'custom')
+
+    def test_packet_contains_gitlink_change_without_submodule_history(self):
+        self.git('-c','protocol.file.allow=always','submodule','add','-q',self.target,'nested')
+        base = self.commit('add module')
+        self.git('update-ref','refs/remotes/origin/main',base)
+        self.edit('nested/duration','101')
+        self.git('-C','nested','-c','user.name=Builder','-c','user.email=test@example.org',
+                 'commit','-qam','private subject')
+        self.commit('update module')
+        self.git('config','diff.submodule','log')
+        brief = self.root/'brief'
+        brief.write_text('Check the change.')
+        self.run_cli('review','--brief',brief,'--builder','oak','--reviewers','fir','elm')
+        packet = next((self.root/'.local/state/kstack-check/packets').glob('*/change.patch'))
+        self.assertNotIn('private subject',packet.read_text())
+        self.assertIn('+Subproject commit '+self.git('-C','nested','rev-parse','HEAD'),packet.read_text())
 
     def test_binary_marker_in_text_is_not_binary(self):
         self.edit('guide.md', 'Binary files do not belong here.')
@@ -292,7 +432,7 @@ print(json.dumps(dict(value=int(Path('duration').read_text()),units=1,input_sha2
         self.edit(self.skill+'/SKILL.md','changed')
         tip = self.commit('changed')
         row = f'refs/heads/main {self.base} refs/heads/main {tip}\n'
-        self.run_cli('pre-push', 'origin', 'local', ok=False, stdin=row)
+        self.run_cli('pre-push', 'origin', self.target, ok=False, stdin=row)
 
     def test_identifying_brief_rejected(self):
         self.edit('duration','1')
@@ -348,3 +488,247 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
 """)
         self.run_cli('bench','--driver',driver,'--metric','elapsed','--min-pct','5',ok=False)
         self.push(False)
+
+    def split(self):
+        brief = self.root/'brief'
+        brief.write_text('Goal: positive duration\nPrinciple: retain units\n'
+                         'Evidence: negative sample\nCheck: run duration test\n')
+        args = ['split', '--brief', brief, '--builders', 'oak', 'ash', '--reviewers']
+        self.run_cli(*args, 'OAK', 'elm', ok=False)
+        report = self.run_cli(*args, 'fir', 'elm')
+        return report.splitlines()[0].split()[-1]
+
+    def proposal(self, name, value):
+        self.git('switch', '-qc', name, self.base)
+        self.edit(name, value)
+        return self.commit('hidden subject '+name)
+
+    def test_competing_builds(self):
+        task = self.split()
+        root = self.root/'.local/state/kstack-check'
+        briefs = list((root/'packets').glob('*/task.txt'))
+        self.assertEqual(len(briefs), 2)
+        self.assertEqual(briefs[0].read_bytes(), briefs[1].read_bytes())
+        self.assertIn('Stop after the private handoff.', briefs[0].read_text())
+        self.assertIn('Do not run kstack-check', briefs[0].read_text())
+        a = self.proposal('speed', '100')
+        b = self.proposal('count', '2')
+        self.run_cli('compare', task, a, a, ok=False)
+        self.run_cli('compare', task, a, b)
+        packets = list((root/'packets').glob('*/A.patch'))
+        self.assertEqual(len(packets), 2)
+        votes = {}
+        for path in packets:
+            prompt = path.with_name('task.txt').read_text()
+            self.assertIn('Stop after the private handoff.', prompt)
+            self.assertIn('Do not run kstack-check', prompt)
+            self.assertIn('JSON', prompt)
+            for field in ('"A"', '"B"', '"verdict"', '"evidence"', '"reproduce"'):
+                self.assertIn(field, prompt)
+            for label in 'AB':
+                patch = path.with_name(label+'.patch').read_text()
+                for private in ['Hidden Builder','hidden subject',a,b,self.base,'oak','ash']:
+                    self.assertNotIn(private, patch)
+                votes[label] = dict(verdict='approve', evidence='Both checks passed.')
+                if '+100' in patch:
+                    votes[label] = dict(verdict='changes', evidence='Missing units.', reproduce='Run duration test.')
+        good = json.dumps(votes)
+        self.run_cli('vote','ash',stdin=good,ok=False)
+        self.run_cli('vote','fir',stdin=good.replace('reproduce','missing'),ok=False)
+        self.run_cli('vote','fir',stdin=good.replace('"A": {', '"A": {"extra":1e400,'),ok=False)
+        self.run_cli('vote','fir',stdin=good)
+        self.assertNotIn('units', self.run_cli('ready',ok=False))
+        self.run_cli('vote','elm',stdin=good)
+        self.run_cli('ready')
+        self.git('switch', '-q', 'speed')
+        self.assertIn('Missing units',self.run_cli('ready',ok=False))
+        self.edit('speed','100 ms')
+        fixed = self.commit('revised')
+        self.run_cli('compare',task,fixed,b)
+        self.run_cli('vote','fir',stdin=good)
+        self.run_cli('vote','elm',stdin=good)
+        self.edit('speed','101 ms')
+        third = self.commit('third')
+        self.assertIn('two rounds',self.run_cli('compare',task,third,b,ok=False))
+
+    def test_failed_comparison_write_can_retry_the_same_round(self):
+        task = self.split()
+        a = self.proposal('alpha','left')
+        b = self.proposal('beta','right')
+        root = self.root/'.local/state/kstack-check'
+        packets = set((root/'packets').iterdir())
+        blocked = root/'runs'/self.base/b
+        blocked.parent.mkdir(parents=True, exist_ok=True)
+        blocked.write_text('preserve me')
+        self.run_cli('compare',task,a,b,ok=False)
+        self.assertEqual(blocked.read_text(),'preserve me')
+        self.assertFalse((root/'splits'/task/'1').exists())
+        self.assertFalse((blocked.parent/a/'review.json').exists())
+        self.assertEqual(set((root/'packets').iterdir()),packets)
+        blocked.unlink()
+        self.run_cli('compare',task,a,b)
+        self.assertTrue((root/'splits'/task/'1/round.json').is_file())
+
+    def test_split_rejects_unfounded_or_identifying_briefs(self):
+        brief = self.root/'brief'
+        for text in ('Just build it.', 'Goal: fix\nPrinciple: units\nEvidence: example\nCheck: ask oak'):
+            brief.write_text(text)
+            self.run_cli('split','--brief',brief,'--builders','oak','ash','--reviewers','fir','elm',ok=False)
+
+    def matrix(self, commit, failed=False):
+        self.results[commit] = {os_name: dict(result='pass',run='test-'+os_name)
+                                for os_name in ['linux','macos','windows']}
+        if failed:
+            self.results[commit]['windows']['result'] = 'fail'
+
+    def land(self, *refs, ok=False, extra=()):
+        path = self.root/'checks.json'
+        path.write_text(json.dumps(self.results))
+        return self.run_cli('land','--checks',path,*extra,*refs,ok=ok)
+
+    def approve(self):
+        brief = self.root/'brief'
+        brief.write_text('Check the positive value.')
+        self.run_cli('review','--builder','oak','--reviewers','fir','elm','--brief',brief)
+        for reviewer in ('fir','elm'):
+            self.run_cli('vote',reviewer,stdin='{"verdict":"approve","evidence":"Checked units."}')
+
+    def test_land_requires_exact_matrix_and_reviews(self):
+        self.results = {}
+        a = self.proposal('speed','100')
+        self.assertIn(a,self.land(a))
+        self.matrix(self.base)
+        self.matrix(a)
+        del self.results[a]['windows']
+        self.assertIn('windows',self.land(a))
+        self.matrix(a)
+        self.assertIn('review',self.land(a))
+        self.approve()
+        self.assertIn(a,self.land(a,ok=True))
+        self.assertIn('land',self.run_cli('pre-push','origin',self.target,ok=False,
+            stdin=f'refs/heads/speed {a} refs/heads/main {self.base}\n'))
+        self.edit('speed','101')
+        new = self.commit('revised')
+        self.assertIn(new,self.land(new))
+
+    def test_land_isolates_a_failure_and_retests_survivors(self):
+        self.results = {}
+        a,b,c,d = [self.proposal(name,'ok') for name in ('alpha','beta','gamma','delta')]
+        self.land(a,b,c,d)
+        self.land(a,a)
+        self.edit('local','keep')
+        def pending(*refs):
+            return next(s.split()[1] for s in self.land(*refs).splitlines() if s.startswith('Check '))
+        abc = pending(a,b,c)
+        self.assertEqual(abc, pending(a,b,c))
+        self.matrix(abc,True)
+        self.matrix(a)
+        self.matrix(pending(b,c),True)
+        self.matrix(b,True)
+        self.matrix(c)
+        report = self.land(a,b,c)
+        self.assertIn('Return '+b,report)
+        self.assertIn('Check '+pending(a,c),report)
+        self.assertEqual(self.git('rev-parse','HEAD'),d)
+        self.assertEqual((self.repo/'local').read_text(),'keep')
+        self.assertEqual(self.git('rev-parse','main'),self.base)
+        self.matrix(b)
+        self.assertIn('interaction',self.land(b,c))
+
+    def test_lander_only_pushes_the_checked_commit_to_a_disposable_remote(self):
+        self.results = {}
+        remote = str(self.root/'remote.git')
+        self.git('init','-q','--bare','-b','main',remote)
+        self.git('remote','add','origin',remote)
+        self.git('push','-q','origin','main')
+        a = self.proposal('speed','100')
+        self.approve()
+        self.matrix(a,True)
+        self.land(a,extra=['--push'])
+        self.assertEqual(self.git('--git-dir',remote,'rev-parse','main'),self.base)
+        self.matrix(a)
+        self.assertIn('hook',self.land(a,extra=['--push']))
+        self.assertEqual(self.git('--git-dir',remote,'rev-parse','main'),self.base)
+        self.git('config','hook.kstack-verification.event','pre-push')
+        self.git('config','hook.kstack-verification.command','true')
+        self.assertIn('hook',self.land(a,extra=['--push']))
+        self.git('config','hook.kstack-verification.command',shlex.join([sys.executable,str(CHECK),'pre-push']))
+        self.git('config','hook.kstack-verification.enabled','false')
+        self.assertIn('hook',self.land(a,extra=['--push']))
+        self.git('config','hook.kstack-verification.enabled','true')
+        self.assertEqual(self.git('--git-dir',remote,'rev-parse','main'),self.base)
+        self.land(a,ok=True,extra=['--push'])
+        self.assertEqual(self.git('--git-dir',remote,'rev-parse','main'),a)
+
+    def test_platform_records_real_result_and_refuses_dirty_inputs(self):
+        import platform
+        tip = self.proposal('speed','100')
+        name = {'Linux':'linux','Darwin':'macos','Windows':'windows'}[platform.system()]
+        for status in (0,1):
+            output = self.root/f'job-{status}.json'
+            args = ['platform','--out',output,'--run','test-run','--',sys.executable,
+                    '-c',f'raise SystemExit({status})']
+            self.run_cli(*args,ok=status==0)
+            evidence = json.loads(output.read_text())
+            self.assertEqual(evidence[tip][name]['result'], 'pass' if status == 0 else 'fail')
+            self.run_cli('land',tip,'--checks',output,ok=False)
+        self.run_cli('land',tip,'--checks',self.root/'job-0.json','--checks',self.root/'job-1.json',ok=False)
+        self.edit('speed','200')
+        report = self.root/'dirty.json'
+        self.run_cli('platform','--out',report,'--run','job','--',sys.executable,'-V',ok=False)
+        self.assertFalse(report.exists())
+
+    def test_land_conflict_leaves_the_worktree_intact(self):
+        self.results = {}
+        self.edit('duration','101')
+        one = self.commit('adjust')
+        self.git('switch','-qc','other',self.base)
+        self.edit('duration','102')
+        two = self.commit('adjust again')
+        self.matrix(one)
+        self.matrix(two)
+        self.assertIn('interaction',self.land(one,two))
+        self.assertEqual(self.git('status','--porcelain'),'')
+
+    def test_blind_sessions_cannot_read_evidence_or_land(self):
+        self.env['KSTACK_BLIND'] = '1'
+        report = self.root/'report.json'
+        for cmd in [('plan',), ('land', 'HEAD', '--push'), ('vote','fir'),
+                    ('platform', '--out', report, '--run', 'job', '--', sys.executable, '-V')]:
+            self.assertIn('coordinator',self.run_cli(*cmd,ok=False))
+        self.assertFalse(report.exists())
+
+    def test_approved_batch_needs_its_own_final_review(self):
+        self.results = {}
+        a = self.proposal('speed','100')
+        self.approve()
+        b = self.proposal('count','2')
+        self.approve()
+        tip = self.land(a,b).splitlines()[0].split()[1]
+        self.matrix(tip)
+        self.assertIn('review',self.land(a,b))
+        self.git('switch','--quiet','--detach',tip)
+        self.approve()
+        self.assertIn(tip,self.land(a,b,ok=True))
+
+    def test_landing_permit_cannot_recreate_a_missing_branch(self):
+        tip = self.proposal('speed','100')
+        self.approve()
+        ticket = self.root/'.local/state/kstack-check/test-run/permit'
+        ticket.parent.mkdir()
+        ticket.write_text(json.dumps([self.base,tip,'refs/heads/main']))
+        self.env['KSTACK_LAND'] = str(ticket)
+        for previous in ('0'*40,self.base):
+            dest = 'refs/heads/main' if previous != self.base else 'refs/heads/other'
+            row = f'refs/heads/speed {tip} {dest} {previous}\n'
+            self.assertIn('permit',self.run_cli('pre-push','origin',self.target,stdin=row,ok=False))
+        row = f'refs/heads/speed {tip} refs/heads/main {self.base}\n'
+        remote = str(self.root/'remote.git')
+        self.git('init','-q','--bare','-b','other',remote)
+        self.git('remote','add','origin',remote)
+        self.git('push','-q','origin','main','main:other')
+        self.assertIn('Target moved',self.run_cli('pre-push','origin',remote,stdin=row,ok=False))
+        self.git('--git-dir',remote,'symbolic-ref','HEAD','refs/heads/main')
+        self.run_cli('pre-push','origin',remote,stdin=row)
+        self.assertFalse(ticket.exists())
+        self.run_cli('pre-push','origin',remote,stdin=row,ok=False)
