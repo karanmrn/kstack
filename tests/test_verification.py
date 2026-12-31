@@ -647,6 +647,14 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
         moved = self.commit('move')
         self.assertIn('windows',self.land(moved))
 
+    def test_land_requires_native_checks_for_windows_packages(self):
+        self.results = {}
+        for suffix in ('msix','MSIXbundle','appx','appxbundle'):
+            tip = self.proposal('package.'+suffix,'build')
+            self.matrix(tip)
+            del self.results[tip]['windows']
+            self.assertIn('windows',self.land(tip))
+
     def test_land_preserves_explicit_windows_requirement_when_splitting(self):
         self.results = {}
         a = self.proposal('left','a')

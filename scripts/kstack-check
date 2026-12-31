@@ -527,7 +527,9 @@ def candidate(base, heads):
 
 
 def windows_files(base, tip):
-    return any(path.lower().endswith(('.bat', '.cmd', '.vcxproj', '.wixproj', '.msi'))
+    suffixes = ('.bat', '.cmd', '.vcxproj', '.wixproj', '.msi', '.msix', '.msixbundle',
+                '.appx', '.appxbundle', '.appinstaller', '.msm', '.msp')
+    return any(path.lower().endswith(suffixes)
                for path in changed_paths(base, tip))
 
 

@@ -154,8 +154,10 @@ models, give a worker access to a checkout or grant permission to merge.
    and CI. For a standing project requirement, the coordinator can set
    `git config --local kstack.requireWindows true` in the landing checkout.
 
-   The checker also requires Windows for changes to `.bat`, `.cmd`, `.vcxproj`,
-   `.wixproj` and `.msi` files, including deletions and renames. It cannot infer
+   The checker also requires Windows for batch files (`.bat`, `.cmd`), Windows
+   projects (`.vcxproj`, `.wixproj`) and installer files (`.msi`, `.msm`, `.msp`,
+   `.msix`, `.msixbundle`, `.appx`, `.appxbundle`, `.appinstaller`). It checks
+   deletions and both sides of renames. It cannot infer
    the intent of shared code or read the project's release policy.
    Otherwise no Windows report or waiver is necessary.
 
