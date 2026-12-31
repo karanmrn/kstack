@@ -205,7 +205,9 @@ Cases without a rule keep the original answer and workflow checks.
 ### Interpret the paired result
 
 Assign the same nonempty `group` string to all variants of one incident.
-Each ungrouped case counts as a separate incident. Replay reports
+Each ungrouped case counts as a separate incident. Only `behavior` enables
+the extra checks. Without that field, the client ignores blank or non-string
+group metadata from older cases. Replay reports
 `decisions` per configuration across labelled runs, including both trials.
 Use `paired` for statistical comparisons. Each group has one vote.
 The client averages candidate minus baseline clean rates across trials

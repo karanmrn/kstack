@@ -16,12 +16,17 @@ def events(names):
     return names
 
 
-def validate(case):
-    # Plain historical cases can carry unrelated private metadata. Never forward it.
-    if 'behaviour' in case:
-        raise ValueError('Use the behavior field')
-    if 'group' in case and (not isinstance(case['group'], str) or not case['group'].strip()):
+def incident(case, index):
+    group = case.get('group')
+    if isinstance(group, str) and group.strip():
+        return 'incident/' + group.strip()
+    # Plain legacy cases may use arbitrary metadata. Only a rule opts into strict validation.
+    if 'behavior' in case and 'group' in case:
         raise ValueError('Invalid group')
+    return f'case/{index}'
+
+
+def validate(case):
     expected = case['expected']
     if 'behavior' not in case:
         return bool(expected.strip())
