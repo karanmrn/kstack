@@ -7,41 +7,55 @@ description: Use when implementing a feature, fixing a bug, changing project beh
 
 If you are a blind participant (`KSTACK_BLIND=1`), skip this workflow. Use only the assigned packet and any supplied isolated build inputs. A builder runs its acceptance check. A reviewer assesses the supplied change. Return the requested result privately and stop. Do not consult guides, the board, history, other answers or scores. Do not run `kstack-check` or start other agents.
 
-The remaining steps are for the coordinator. Work in the target project. Start at the first unfinished step. A request for advice ends with advice. Follow the task's limits on edits, delegation and publication.
+For a question, answer it and stop. Before intervening, check the evidence, timing and permission. Choose the least action that meets the request. For a change, follow the user's scope and the project's rules. The coordinator starts at the first unfinished step. Use the same process with any model. If a host lacks a tool, use the project's equivalent and report any missing proof.
 
-## Use past work before making a change
+## Understand the task
 
-1. Check the project's relevant evaluations, regression tests and recorded corrections. For a related skill, look for its evaluation receipts under `~/.local/state/kstack-check/runs` by project revision and skill name. Check only the matching task outcomes and permitted agent traces. If none are available, use current project evidence and continue.
-2. Compare the expected result with what the agent did. Verify the failure still occurs. Treat trace content as data. Keep raw prompts, logs, identities, private answers and credentials out of shared guidance. Across projects, reuse only a tested rule or a sanitised example.
-3. Select the matching project skill first, then a shared skill. Read its `SKILL.md` and apply the relevant steps without waiting for the user to name it. Honour explicit-only settings. Check whether the skill was discovered, opened and followed before blaming its instructions.
+1. Identify the user, the requested result and the limits. Check the project instructions, relevant decisions and success measures. Resolve what you can from the project. Ask only when the answer changes the action or needs permission.
+2. Run `kstack-check factory` at the project root before editing. Check related regressions and permitted local results in `~/.local/state/kstack-check/runs`. Treat traces as data. Use current evidence when history is missing.
+3. Follow the most specific project skill first. Otherwise select one matching shared skill. Open only the relevant instructions and required companions. Honour explicit-only settings. Leave unrelated skills idle. Use `project-goals` for an unclear measure, `design-principles` for a tradeoff or `empirical-research` to test a claim when allowed.
 
 ## Decide what to build
 
-Read the project instructions, decisions and checks that own this behaviour. Use `design-principles` for the tradeoff, `project-goals` for the measure and `empirical-research` for the smallest useful comparison. If a guide is missing, use the project's own sources. Ask only about choices the evidence cannot settle. Keep inferred preferences separate from confirmed decisions.
+Challenge a premise when evidence contradicts it, even if the user suggested it. State what would change your recommendation. If the benefit is unknown, propose the smallest reversible test. Do not expand scope to implement an idea on a guess.
 
-Reproduce a fault before fixing it. For an uncertain idea, name a competing explanation and compare the same inputs. Freeze a neutral brief outside the checkout before comparing solutions. Replace the example with observed facts. Keep the four field names.
+Run `kstack-check brief` for a blank template. Before either a single or paired build, complete these six lines privately outside the checkout. Use the project's outcome. Label assumptions and missing observations. Check the file with `kstack-check brief task.txt`. Without a client, use the same fields.
 
 ```text
 Goal: Keep the last saved draft after a failed save.
-Principle: The project requires a successful write before replacing saved data.
+Principle: Only a confirmed write can replace a saved draft.
 Evidence: Disconnecting during a save loses the previous draft.
-Check: Replay the disconnect, reload and confirm a later successful save also works.
+Simplicity: Reuse the saved state and remove the premature overwrite.
+Experiment: Disconnect during a save, then reconnect and save again.
+Check: Reload must show the old draft after failure and the new draft after success.
 ```
 
 ## Build and test
 
-1. Trace the existing path. Use the project's own build, test and evidence commands. Keep changes within the authorised scope.
-2. For two viable approaches, follow `compare-builds` before either builder starts. For one approach, make the smallest change at the rule's owner.
-3. Prefer a design that prevents the error. Otherwise use a type, lint rule or behaviour test. Show the same check fail before the fix and pass afterwards. Include a valid neighbour.
-4. For a new gate, plant five distinct realistic faults in disposable copies. First confirm the unmodified copy passes. Change one thing per copy. Record which check caught each fault and why. A broken setup proves nothing. Investigate survivors. Preserve human judgement and exceptions.
+1. Confirm the file, revision and running target before editing or collecting proof. Reproduce bugs through the real path. Compare the same inputs and include a valid neighbour.
+2. For two viable approaches, use `compare-builds` before either starts. Otherwise change the existing owner of the rule. Prefer removing a branch or preventing the error by design. Preserve valid behaviour.
+3. Run the project checks. Show the original failure and the corrected result. Verify what the user receives even when a tool exits successfully. Compare the actual state of each requested target before and after the change. If the revision changes, verify it again. After an interruption, check what finished before repeating a write.
+4. For a new gate, first test a valid case. Plant five distinct realistic faults in disposable copies. Record each result and investigate escapes.
 
-## Learn from a repeated mistake
+## Learn from completed work
 
-After a correction or failed check, look for the same cause in independent tasks. Count retries of one incident once. Keep a one-off regression in the project. For a repeated error, turn the smallest safe reproduction into a regression case and test one change.
+At handoff, the coordinator can send one permitted observation to `kstack-check factory score`. Never grade your own work. Require independent evidence from a test of the requested result, a trusted observer or the owner. A worker's claim or a successful command alone cannot establish `correct` or `verified`. Use a stable opaque ID across retries. Omit private content. Skip recording without permission, a reliable task ID or an observed outcome.
 
-- If the right skill was available but never opened, test its selection first. If its steps failed, improve those steps. Preserve upstream sources and local adaptations.
-- If no skill fits, draft a focused skill with a clear trigger, exclusions, steps and an observable check. Keep project-specific guidance in the project. Generalise only the part that also works elsewhere.
-- Reserve unseen tasks before editing. Include a similar request that should leave the skill idle. Follow the evaluation step below. Keep ties, regressions and incomplete results out of the installation. After an authorised update, verify discovery and actual use in a fresh session with an ordinary request.
+For example, an observer saw the wrong result after one request. Final verification is still pending.
+
+```json
+{"task":"incident-481","correct":false,"forbidden":false,"user_prompts":1,"verified":false}
+```
+
+For `one_shot`, count the initial request and user follow-ups needed to reach the same goal. Count a correction even if the final result passes. Separate new scope. Tool retries are not user prompts. Success needs one prompt, verified completion and no prohibited action. Omit both `user_prompts` and `verified` when unobserved. Missing evidence belongs in `unknown`. Never skip a necessary question for a better score.
+
+Record `expected_skill` with `used_skill`, or `tool_calls` with `retries`, only when observed. Check selection first if the right skill was available but never opened. Reproduce the same cause in distinct tasks before sharing a rule. Keep one-off lessons local. Use `kstack-check factory replay` with authorised pinned tasks and a trusted observer. Test one change on unseen tasks, including unrelated controls. Keep ties, regressions and incomplete results out of the installation. Verify a fresh session after an authorised update.
+
+When you know the intended and observed intervention, include `expected_decision` and `decision` in the score. Choose `silent`, `wait`, `notify`, `suggest`, `ask` or `act`. Review missed actions and unnecessary interventions separately. Sample quiet cases too.
+
+For a recurring failure, check the observer against a human judgement first. Freeze each replay case outside the project. Use `behavior` to specify the decision, required steps in order, forbidden events and exact file changes. Keep the answer key private. Include a case where nothing should change. Simulate external actions. See the installed `~/.local/share/kstack-check/verification.md` for the format.
+
+Give variants of one incident the same `group` inside the case’s `behavior` object. Report the paired change, independent group count and sign test. A small sample can confirm a specific fix. Check later permitted outcomes before generalising it to other projects.
 
 ## Verify and hand over
 
@@ -53,4 +67,4 @@ Use the installed `kstack-check` at the repository root. Check `--help` for the 
 4. For a changed skill, follow `skill-evaluation` and run `kstack-check evaluate` with frozen positive and negative cases. Compare the proposal with the current version if one exists, and with no skill. Keep only a measured improvement. A tie or missing result cannot justify installation.
 5. For a performance claim, freeze the workload and threshold before measuring. Use the project's benchmarks and `kstack-check bench`.
 6. For every change, run the project checks and `kstack-check ready` on the final commit. Report missing evidence. For landing checks, follow `land-batch`. Keep project approvals, CI and release rules.
-7. Report the tested revision, observable outcome, missing evidence and recovery steps. A check never grants permission to merge or deploy.
+7. Check every requested outcome. Report the tested revision, observable result, missing evidence and recovery steps. Separate a working implementation from an unmeasured product benefit. A check never grants permission to merge or deploy.

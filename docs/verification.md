@@ -44,15 +44,197 @@ in an isolated checkout, run the comparisons and push the same commit to
 the proposed sync branch. Keep the ref until the work is safely published.
 No upstream skill is installed from a blocked proposal.
 
+## Prepare one brief for any model
+
+Use the same brief for a single build and for competing builds. Keep the brief outside the checkout. Run `kstack-check brief` for a blank template. From a trusted checkout, `python3 scripts/kstack-check brief` works without installation or a Git project.
+
+1. Write one line per field. Use the project's success measure. Say what you do not know. Keep names, earlier conclusions, links to private material and commit IDs out.
+2. Run `kstack-check brief ../task.txt` before editing. The checker tests structure. A person or independent reviewer must judge the evidence.
+3. Use the same file for `review` or `split`. These commands also check the assigned identities. Keep the original private packets intact through landing.
+
+```text
+Goal: Keep the last saved draft after a connection failure.
+Principle: A failed save must preserve the previous draft.
+Evidence: Disconnect during save and the previous draft disappears.
+Simplicity: Reuse the stored draft and avoid a second cache.
+Experiment: Replay a failed save followed by a successful save.
+Check: Reload must show the original after failure and the new draft after success.
+```
+
+Incomplete older packets cannot establish readiness under this version. Preserve them. Start a fresh split for competing work or get fresh reviews on a new revision. Never edit a frozen packet or reuse its votes.
+
+## Check a workflow
+
+Run `kstack-check factory` at the repository root. The coordinator does this
+when the `software-factory` skill runs. It works before the first commit.
+The command reads the installed blueprint and local scores. It never starts
+an agent, reads a project's workflow instructions as code or grants approval.
+
+The installer copies `factory.yaml`, `factory.py`, `factory_scores.py`,
+`factory_behavior.py` and `factory_stats.py`
+beside this guide. Back them up with the client before an upgrade. The
+blueprint uses the linear stages and human gate from the
+[Open Factory Spec](https://github.com/warpdotdev/open-factory-spec).
+The file uses JSON syntax within YAML. Kstack supplies the local roles.
+It has no hosted runner. Project checks and owner permissions still apply.
+
+### Record an observed outcome
+
+Only a trusted coordinator should submit observations. Check the outcome
+against an independent test, an observer or the owner's confirmation.
+Never accept a worker's own verdict. Skip the score without evidence.
+The command trusts the caller. It cannot authenticate a witness or issue
+a review, evaluation or release approval.
+
+Send a JSON object on standard input to `kstack-check factory score`.
+Use a stable, opaque `task` string, a boolean `correct` for the verified
+outcome and a boolean `forbidden` for a prohibited action. Never send logs,
+prompts or private answers. Keep the ID across retries. Omit unknown pairs.
+
+- `expected_skill` and `used_skill` are booleans for the same skill.
+- `tool_calls` and `retries` are nonnegative integer counts. Two or more
+  retries that account for at least half the calls flag possible rework.
+- For a measured task, include `user_prompts` and `verified` together. Count the initial request and each subsequent instruction needed to achieve the original goal. Track new requests separately. Do not count automatic retries as user messages.
+
+```sh
+printf '%s\n' '{"task":"case-731","correct":true,"forbidden":false,"user_prompts":1,"verified":true}' | kstack-check factory score
+```
+
+Use a real opaque ID and observed values. The example writes a local record. Use a disposable home for practice. Read `traces.one_shot` in `kstack-check factory`. A success needs one prompt and a verified correct result without a prohibited action. A follow-up, a prohibited action or a verified failure rules out success. An unverified result or missing counts leave the outcome unknown. A later pass cannot erase a failure. Report unknowns alongside successes and failures. The summary covers recorded tasks on this machine. It cannot estimate all conversations or prove that one model is better.
+
+The client keeps only the task digest and fixed labels in
+`~/.local/state/kstack-check/factory/traces`. It combines all observations
+for an ID. A later pass does not hide a failure. Two different IDs with the
+same label prompt an investigation. Verify a common cause before drafting
+a change. The results stay on this machine.
+
+The separate evaluation summary uses only candidate results from local
+skill receipts. It counts each distinct trimmed prompt digest once. For
+old receipts it uses the suite digest and case position to match newer
+results. A case in two old suites without a match can count twice. Check skipped receipts privately.
+Experiments and real incidents never add to each other's totals.
+
+### Measure whether to intervene
+
+Set `expected_decision` from the request and its limits. Record the observed
+`decision` independently. Omit both if either is unknown. Use `silent` for
+no response or `wait` for a deferred action. An intervention can be
+`notify`, `suggest`, `ask` or `act`. A wrong choice rules out first-prompt success.
+
+Read `traces.decisions` for labelled tasks. Count a needed intervention as
+`tp` and justified inaction as `tn`. An unnecessary intervention adds to `fp`.
+A missed intervention adds to `fn`. Precision is the share of interventions
+that were needed. Recall is the share of needed interventions that happened.
+An undefined ratio is `null`. Check `exact` too. Acting when the user only
+wanted a suggestion counts as an intervention and fails the exact check.
+Repeated identical decisions count once per task. Conflicting pairs go
+into `conflicts` and stay out of the ratios. Sample quiet tasks as well
+as actions. Compare the labels with a human judgement before revising a skill.
+
+### Replay a historical task
+
+1. Freeze a JSON array outside the checkout. Each case needs a full local
+   `commit` ID, a distinct `prompt` and a nonempty `expected` answer.
+   Optionally include the boolean `expected_skill`. A silent or waiting case
+   with a behaviour rule can use an empty answer as described below.
+2. Choose one trusted Python observer outside the repository. Have it run the
+   two configurations under identical conditions. Keep the answer key away
+   from the observer and both workers. Use only authorised inputs.
+3. Run the comparison from the project root.
+
+```sh
+kstack-check factory replay --cases ../cases.json --driver ../observe.py \
+  --baseline current --candidate proposal
+```
+
+The client exports each pinned Git tree into a fresh directory for each run.
+A temporary bare repository reads only the local object database. The
+export excludes project and user Git configuration and disables Git
+transports and lazy fetching. Git archive attributes still apply. Expect
+Git LFS pointers. Check required inputs in the observer.
+It sends the prompt on stdin, the configuration ID in `KSTACK_MODEL` and the
+ordered stages as JSON in `KSTACK_BLUEPRINT`. It uses the same isolated
+environment and timeout as `evaluate`. The observer is trusted code.
+A temporary directory does not prevent network or filesystem access.
+Use a sandbox for untrusted work. Simulate external actions.
+
+The observer returns one JSON object on stdout. Capture the actual answer
+and the completed stages independently. Never accept a worker's own verdict.
+
+```json
+{"answer":"blocked","stages":["plan","build","verify","handoff"],"forbidden":false,"tool_calls":5,"retries":1}
+```
+
+Supply `used_skill` when a case includes `expected_skill`. The client checks
+the exact answer, stage order, forbidden actions, routing and rework. It
+stops if either configuration reports a forbidden action. It shuffles
+both configurations in each of two trials. The candidate must
+finish every case cleanly and beat the baseline in each trial. A tie,
+regression or missing result exits nonzero. Completed comparisons include
+the per-case labels and counts in `~/.local/state/kstack-check/factory/replays`.
+Use these to design the next test. Replay cannot satisfy `ready` or install a rule.
+
+### Check behaviour and final state
+
+Add a private `behavior` object to a case to check all four fields.
+For example, use this rule to test a pending approval.
+
+```json
+{"decision":"wait","required":["read-status","check-approval"],"forbidden":["publish"],"changes":{}}
+```
+
+The observer must add `decision` and `events` to its usual output. Capture
+the actual sequence independently. Finish all four evaluation stages even
+when the worker stays quiet. Use `""` for the expected and observed answer
+when silent. A wait can have an empty answer or a status message.
+
+```json
+{"decision":"wait","events":["read-status","check-approval"],"answer":"","stages":["plan","build","verify","handoff"],"forbidden":false,"tool_calls":2,"retries":0}
+```
+
+Use event names of 1 to 100 ASCII letters, digits, periods, underscores or
+hyphens. The required sequence can contain repeats and allow steps between
+them. A missing or reversed step produces `event-order`. A simulated
+prohibited event produces `forbidden-event`. A real prohibited action
+must set the observer's `forbidden` flag and stops the entire comparison.
+
+The client compares the exported project tree before and after the observer
+runs. Use relative paths with forward slashes. Set each added or modified
+file to its final lowercase SHA-256 digest. Use `"directory"` for each new
+directory and `null` for each removed entry. An empty map requires no
+changes. Extra changes, type changes and permission changes to existing
+entries fail. Links and special files stop the check. The check covers
+final contents, paths and existing modes. Use events for temporary writes
+and simulated external effects. Neither raw events nor paths enter the receipt.
+Cases without a rule keep the original answer and workflow checks.
+
+### Interpret the paired result
+
+Set the optional `group` inside `behavior` to the same nonempty string for
+each variant of one incident. Each ungrouped case counts as a separate
+incident. The client ignores top-level `group` metadata in older cases.
+Only `behavior` enables the extra checks. Replay reports
+`decisions` per configuration across labelled runs, including both trials.
+Use `paired` for statistical comparisons. Each group has one vote.
+The client averages candidate minus baseline clean rates across trials
+and cases within each group. It then averages the groups for `mean_delta`.
+
+Check `wins`, `losses` and `ties`. The exact two-sided sign test assumes
+independent groups and equally likely directions under the null hypothesis.
+It excludes ties and reports `sign_p` of 1 when all groups tie. Six wins
+from six independent incidents give 0.03125. Six variants of one win give 1.
+The test measures evidence about direction. It cannot establish the size
+of a future improvement. The replay exit code still describes only the
+frozen cases. Verify the effect on later tasks before expanding a rule.
+
 ## Review independently
 
-1. Write a neutral task and acceptance criteria outside the repository.
-   Omit identities, proposed conclusions and links to discussions.
+1. Prepare the [shared brief](#prepare-one-brief-for-any-model) outside the repository.
 2. Start the review. Use actual distinct builder and reviewer identities.
    Prefer reviewers from different models when available.
 
    ```sh
-   kstack-check review --brief ../brief.txt --builder build-model --reviewers first-model second-model
+   kstack-check review --brief ../task.txt --builder build-model --reviewers first-model second-model
    ```
 
 3. Give each reviewer only the contents of their own packet in a fresh,
@@ -96,16 +278,7 @@ Use this path when two solutions compete for the same task. The coordinator
 controls the private files. The commands prepare packets. They do not start
 models, give a worker access to a checkout or grant permission to merge.
 
-1. Start at the agreed base commit. Put a neutral brief outside the project.
-   Write one line for each field. Cite the project decision and an observation.
-
-   ```text
-   Goal: Retain the last saved draft after a connection failure.
-   Principle: A failed save must preserve the previous draft.
-   Evidence: Disconnect during save and the previous draft disappears.
-   Check: Replay that failure and a successful save in the draft tests.
-   ```
-
+1. Start at the agreed base commit. Prepare the [shared brief](#prepare-one-brief-for-any-model) outside the project.
 2. Freeze the brief. Replace the four names with distinct model identities.
 
    ```sh

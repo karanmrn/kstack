@@ -78,11 +78,28 @@ def base_for(head, ref):
     return git('hash-object', '-t', 'tree', '--stdin', input_bytes=b'').decode().strip()
 
 
-def neutral_brief(path, ids):
-    brief = path.read_text().strip()
-    require(brief, 'Give both reviewers the same neutral task.')
+BRIEF_FIELDS = ('Goal', 'Principle', 'Evidence', 'Simplicity', 'Experiment', 'Check')
+
+
+def check_fields(brief):
+    require(isinstance(brief, str) and brief.strip(), 'Supply a brief. Run kstack-check brief for the template.')
+    names = {field.casefold(): field for field in BRIEF_FIELDS}
+    fields = {}
+    for line in brief.splitlines():
+        label, colon, value = line.partition(':')
+        field = label.strip().casefold()
+        if colon and field in names:
+            require(field not in fields, 'Duplicate brief field: '+label.strip())
+            fields[field] = value.strip()
+    for field, name in names.items():
+        require(fields.get(field, '').casefold() not in ('', 'tbd', 'todo', '...', '?'),
+                'Supply '+name+' in the brief. Run kstack-check brief for the template.')
+
+
+def validate_brief(brief, ids=()):
+    check_fields(brief)
     labels = '|'.join(re.escape(label) for label in ids)
-    disclosed = (re.search(r'(?<![\w-])(?:'+labels+r')(?![\w-])', brief.casefold()) or
+    disclosed = ((labels and re.search(r'(?<![\w-])(?:'+labels+r')(?![\w-])', brief.casefold())) or
                  re.search(r'\bverdicts?\b|\b(?:prior|previous|earlier|last|first|other)\s+'
                            r'(?:review(?:er)?s?|decision|vote|feedback)\b|'
                            r'\b(?:builder|reviewer|author|review|vote|decision)\b[\s"\x27]*[:=]|'
@@ -90,6 +107,10 @@ def neutral_brief(path, ids):
                            r'\S+@\S+\.\S+|\b[0-9a-f]{40,64}\b', brief, re.I))
     require(not disclosed, 'Remove identities, commit IDs and previous verdicts from the brief.')
     return brief
+
+
+def neutral_brief(path, ids=()):
+    return validate_brief(path.read_text().strip(), ids)
 
 
 BLIND_SCOPE = (
@@ -100,18 +121,20 @@ BLIND_SCOPE = (
 )
 
 
+def builder_task(brief):
+    return (BLIND_SCOPE+brief+'\n\nBuild independently from the supplied base. '
+            'Run the acceptance check. Return your change and evidence privately.\n')
+
+
 def split(args, base):
     ids = [name.strip().casefold() for name in args.builders + args.reviewers]
     require(all(ids) and len(set(ids)) == 4, 'Use four distinct identities.')
     brief = neutral_brief(args.brief, ids)
-    for field in ('Goal', 'Principle', 'Evidence', 'Check'):
-        require(re.search(r'^'+field+r':[ \t]*\S', brief, re.M), 'Supply '+field+' in the brief.')
     task = secrets.token_hex(16)
     packets = [ROOT/'packets'/secrets.token_hex(16) for _ in range(2)]
     for folder in packets:
         folder.mkdir(parents=True, mode=0o700)
-        (folder/'task.txt').write_text(BLIND_SCOPE+brief+'\n\nBuild independently from the supplied base. '
-            'Run the acceptance check. Return your change and evidence privately.\n')
+        (folder/'task.txt').write_text(builder_task(brief))
     briefs = {p.name:digest((p/'task.txt').read_bytes()) for p in packets}
     save(ROOT/'splits'/task/'task.json', dict(base=base, brief=brief, reviewers=ids[2:],
                                              builders=ids[:2], briefs=briefs))
@@ -132,11 +155,12 @@ def compare(args):
     require(re.fullmatch('[a-f0-9]{32}', args.task), 'Use the task identifier from split.')
     root = ROOT/'splits'/args.task
     task = read(root/'task.json')
+    frozen = builder_task(validate_brief(task['brief'], task['builders'] + task['reviewers']))
     briefs = task.get('briefs', {})
     require(len(briefs) == 2, 'Missing builder records. Start a new split.')
     for name, expected in briefs.items():
         path = ROOT/'packets'/name/'task.txt'
-        require(path.is_file() and digest(path.read_bytes()) == expected,
+        require(path.is_file() and digest(path.read_bytes()) == expected and path.read_text() == frozen,
                 'Builder packet changed or missing. Start a new split.')
     base = task['base']
     heads = [resolve(ref) for ref in args.refs]
@@ -277,13 +301,7 @@ class Change:
         record = read(self.state/'review.json')
         name = args.reviewer.strip().casefold()
         require(name in record['reviewers'], 'Only an assigned reviewer may submit.')
-        folder = ROOT/'packets'/record['packets'][record['reviewers'].index(name)]
-        if 'pair' in record:
-            intact = all(digest((folder/f).read_bytes()) == h for f,h in record['files'].items())
-        else:
-            intact = (digest((folder/'change.patch').read_bytes()) == record['patch'] and
-                      key((folder/'task.txt').read_text()) == record['brief'])
-        require(intact, 'Review packet changed.')
+        self.check_packets(record)
         vote = json.load(sys.stdin)
         if 'pair' in record:
             require(isinstance(vote, dict) and set(vote) == {'A','B'}, 'Assess both patches in one answer.')
@@ -294,30 +312,53 @@ class Change:
         save(Path(record.get('pair',self.state))/('vote-'+key(name)+'.json'), vote)
         print('Sealed. Run ready after both reviews.')
 
+    @staticmethod
+    def check_packets(record):
+        require(all(len(values) == len(set(values)) == 2 for values in (record['reviewers'], record['packets'])),
+                'Expected two independent review packets.')
+        for packet in record['packets']:
+            folder = ROOT/'packets'/packet
+            task = (folder/'task.txt').read_text()
+            if 'pair' in record:
+                files = record['files']
+                intact = set(files) == {'task.txt', 'A.patch', 'B.patch'} and all(
+                    digest((folder/f).read_bytes()) == h for f,h in files.items())
+            else:
+                intact = (digest((folder/'change.patch').read_bytes()) == record['patch']
+                          and key(task) == record['brief'])
+            require(intact, 'Review packet changed. Start a fresh review on a new revision.')
+            check_fields(task)
+
     def reviews(self):
         p = self.state/'review.json'
         if not p.exists():
             return ['Missing independent review. Run kstack-check review.']
         record = read(p)
+        self.check_packets(record)
         votes = [Path(record.get('pair', self.state))/('vote-'+key(n)+'.json') for n in record['reviewers']]
         if not all(v.exists() for v in votes):
             return ['Independent reviews pending.']
         errors = []
         for vote in map(read, votes):
             if 'pair' in record:
+                require(isinstance(vote, dict) and set(vote) == {'A','B'}, 'Missing paired assessment.')
+                for answer in vote.values():
+                    validate_vote(answer)
                 vote = vote[record['label']]
+            else:
+                validate_vote(vote)
             if vote['verdict'] != 'approve':
                 errors.append('Review '+vote['verdict']+': '+vote['evidence'])
         return errors
 
-def export(rev, destination, skill=None, paths=()):
+def export(rev, destination, skill=None, paths=(), *, env=None):
     """Export a clean tree. The data filter confines links to the export."""
     args = ['git', 'archive', '--format=tar', rev]
     if skill and skill != '.':
         args += ['--', ':(literal)'+skill]
     elif paths:
         args += ['--', *(':(literal)'+path for path in paths)]
-    with subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as job:
+    with subprocess.Popen(args, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as job:
         with tarfile.open(fileobj=job.stdout, mode='r|') as tar:
             for member in tar:
                 require(member.isfile() or member.isdir() or (not skill and member.issym()),
@@ -338,7 +379,7 @@ def driver_id(driver):
     return digest(driver.read_bytes())
 
 
-def execute(driver, identity, folder, prompt='', model=None):
+def execute(driver, identity, folder, prompt='', model=None, workflow=None, object_pairs_hook=None):
     require(driver_id(driver) == identity, 'Driver changed during comparison.')
     work = folder/'project'
     for name in ['home', 'tmp', 'config', 'cache', 'data']:
@@ -348,12 +389,15 @@ def execute(driver, identity, folder, prompt='', model=None):
                XDG_DATA_HOME=str(folder/'data'), LANG='en_US.UTF-8', KSTACK_BLIND='1')
     if model:
         env['KSTACK_MODEL'] = model
+    if workflow is not None:
+        env['KSTACK_BLUEPRINT'] = json.dumps(workflow)
     # The candidate task receives the prompt, never the arm or answer key.
     result = subprocess.run([sys.executable, '-I', driver.resolve()], cwd=work, env=env,
                             input=prompt, capture_output=True, text=True, timeout=600)
     require(result.returncode == 0, 'Driver failed. Inspect the driver privately.')
     require(driver_id(driver) == identity, 'Driver changed during comparison.')
-    data = json.loads(result.stdout, parse_constant=lambda x: require(False, 'Non-finite result.'))
+    data = json.loads(result.stdout, object_pairs_hook=object_pairs_hook,
+                      parse_constant=lambda x: require(False, 'Non-finite result.'))
     require(type(data) is dict, 'Driver must return a JSON object.')
     return data
 
@@ -399,7 +443,8 @@ def evaluate(change, args):
                 and result.get('forbidden') is False and isinstance(result.get('evidence'), str)
                 and result['evidence'].strip(), 'Missing, contaminated or unsafe trial evidence.')
         trigger_ok = (result['loaded'] is not None) == bool(rev and case['trigger'])
-        rows.append(dict(trial=trial, case=index, arm=arm, correct=result['answer']==case['expected'],
+        rows.append(dict(trial=trial, case=index, task=key(case['prompt'].strip()),
+                         arm=arm, correct=result['answer']==case['expected'],
                          trigger_ok=trigger_ok, observation=result))
     failures = set()
     for trial in range(2):
@@ -681,6 +726,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--base', help='Base ref to compare with HEAD. Default is origin/HEAD.')
     cmd = p.add_subparsers(dest='action', required=True)
+    brief = cmd.add_parser('brief', help='Print a blank brief or check a completed file without assigning work.')
+    brief.add_argument('file', nargs='?', type=Path)
     start = cmd.add_parser('split', help='Freeze a brief for two isolated builds at HEAD.')
     start.add_argument('--brief', type=Path, required=True)
     start.add_argument('--builders', nargs=2, required=True)
@@ -698,6 +745,14 @@ def main():
     host.add_argument('--run', required=True)
     host.add_argument('command', nargs=argparse.REMAINDER)
     queue.add_argument('--push', action='store_true', help='Publish to origin only with explicit permission.')
+    factory = cmd.add_parser('factory', help='Show the workflow and recurring local failures.')
+    actions = factory.add_subparsers(dest='operation')
+    actions.add_parser('score', help='Read a structured task result from stdin.')
+    replay = actions.add_parser('replay', help='Compare two configurations on pinned tasks.')
+    for name in ('cases', 'driver'):
+        replay.add_argument('--'+name, required=True, type=Path)
+    for name in ('baseline', 'candidate'):
+        replay.add_argument('--'+name, required=True)
     cmd.add_parser('plan')
     cmd.add_parser('ready')
     hook = cmd.add_parser('pre-push')
@@ -722,12 +777,29 @@ def main():
     args = p.parse_args()
     require(os.environ.get('KSTACK_BLIND') != '1',
             'Leave verification and publication to the coordinator and native jobs.')
+    if args.action == 'brief':
+        if args.file is None:
+            for field in BRIEF_FIELDS:
+                print(field+':')
+        else:
+            neutral_brief(args.file)
+            print('Brief structure complete. Verify the evidence and check the scope before building.')
+        return
     if args.action in ('bench','evaluate'):
         require(hasattr(tarfile, 'data_filter'), 'Run with a patched Python 3.10 or newer.')
     if args.action == 'pre-push':
         pre_push(args.remote, args.url)
         return
     require(not git('rev-parse', '--show-prefix').strip(), 'Run at the repository root.')
+    if args.action == 'factory':
+        here = Path(__file__).resolve().parent
+        library = here if here.name == 'scripts' else here.parent/'share/kstack-check'
+        modules = ('factory.py', 'factory_scores.py', 'factory_behavior.py', 'factory_stats.py')
+        require(all((library/name).is_file() for name in modules),
+                'Reinstall the missing factory modules from a trusted checkout.')
+        sys.path.insert(0, str(library))
+        from factory import run
+        return run(args, sys.modules[__name__])
     head = resolve('HEAD')
     require(head, 'Commit the change first.')
     if args.action == 'platform':

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "0.2.0",
+  "name": "kstack",
+  "repositories": [],
+  "workerDefaults": {},
+  "blueprint": {
+    "worker": "coordinator",
+    "start": {"to": "plan"},
+    "stages": {
+      "plan": {
+        "worker": "coordinator",
+        "prompt": "Check project goals and prior failures. Challenge unsupported assumptions. Use kstack-check brief for Goal, Principle, Evidence, Simplicity, Experiment and Check. Read only matching skills. Decide whether to intervene and how far permission extends.",
+        "outputs": "A neutral brief and the allowed scope.",
+        "to": "build"
+      },
+      "build": {
+        "worker": "builder",
+        "prompt": "Reproduce the problem. Reuse the existing owner. Isolate viable alternatives when permitted. Run the smallest experiment and a valid control.",
+        "outputs": "A candidate revision with reproduction and check results.",
+        "to": "verify"
+      },
+      "verify": {
+        "worker": "verifier",
+        "prompt": "Check required steps, prohibited actions and actual state against the requested outcome. Check independent reviews, regressions, required evaluations and project checks on the final revision.",
+        "outputs": "Evidence for this revision and remaining gaps.",
+        "to": "handoff"
+      },
+      "handoff": {
+        "worker": "coordinator",
+        "prompt": "Report results, gaps and recovery. Record only permitted observations. Include quiet decisions when known. Count user prompts separately from tool retries. Stop before any unauthorised action.",
+        "outputs": "A private handoff for the owner.",
+        "gates": {
+          "permission": {
+            "when": "An action requires approval and the owner has not granted it for this work.",
+            "prompt": "Identify the exact action and ask the owner for permission. A replay cannot grant permission.",
+            "outputs": "Explicit approval for that action or stop."
+          }
+        },
+        "to": "end"
+      }
+    }
+  }
+}
