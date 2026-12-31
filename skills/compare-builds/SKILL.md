@@ -5,7 +5,7 @@ description: Use when comparing two viable implementations from the same base or
 
 # Compare independent builds
 
-If you are a blind participant, use only the assigned packet and any supplied isolated build inputs. Return the requested result privately and stop.
+If you are a blind participant (`KSTACK_BLIND=1`), skip this workflow. Use only the assigned packet and any supplied isolated build inputs. A builder runs its acceptance check. A reviewer assesses the supplied change. Return the requested result privately and stop. Do not consult guides, the board, history, other answers or scores. Do not run `kstack-check` or start other agents.
 
 Only the coordinator follows the remaining steps. Keep private files outside the repository. Do not put names, findings, votes or packet paths on a shared board.
 

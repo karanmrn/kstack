@@ -5,7 +5,7 @@ description: Use when implementing a feature, fixing a bug, changing project beh
 
 # Run a software change
 
-If you are a blind participant (`KSTACK_BLIND=1`), follow only the assigned packet. A builder runs its acceptance check and returns the change and evidence privately. A reviewer returns the requested assessment privately. Stop there. Do not read other guides or the board, start workers or run coordinator commands.
+If you are a blind participant (`KSTACK_BLIND=1`), skip this workflow. Use only the assigned packet and any supplied isolated build inputs. A builder runs its acceptance check. A reviewer assesses the supplied change. Return the requested result privately and stop. Do not consult guides, the board, history, other answers or scores. Do not run `kstack-check` or start other agents.
 
 The remaining steps are for the coordinator. Work in the target project. Start at the first unfinished step. A request for advice ends with advice. Follow the task's limits on edits, delegation and publication.
 

@@ -5,6 +5,8 @@ description: Use when checking one to three proposed changes together before mer
 
 # Check a landing batch
 
+If you are a blind participant (`KSTACK_BLIND=1`), skip this workflow. Use only the assigned packet and any supplied isolated build inputs. A builder runs its acceptance check. A reviewer assesses the supplied change. Return the requested result privately and stop. Do not consult guides, the board, history, other answers or scores. Do not run `kstack-check` or start other agents.
+
 Only the landing coordinator runs this procedure. Default to preflight. Keep the project's required pull requests, merge queue and approvals. A passing batch grants no permission to publish.
 
 1. Read the target project's release rules. Fetch the destination branch. Check `kstack-check land --help` and `kstack-check platform --help`. If either command is missing, report the missing capability. Do not substitute an unchecked push.
