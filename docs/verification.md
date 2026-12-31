@@ -61,7 +61,9 @@ No upstream skill is installed from a blocked proposal.
    Use `inconclusive` when an independent check is impossible.
 4. Obtain one private JSON answer from each reviewer. Each must contain
    `verdict` (`approve`, `changes` or `inconclusive`) and a non-empty `evidence`
-   string. Include an observable failure and how to reproduce it for a block.
+   string. For `changes`, describe the failure and supply concrete steps in a
+   non-empty `reproduce` string. The checker includes this format in each
+   packet and verifies the packet before it accepts an answer.
    The coordinator records the two answers without sharing either one.
 
    ```sh

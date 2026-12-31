@@ -73,6 +73,11 @@ class Verification(unittest.TestCase):
         for path in packets:
             task = path.with_name('task.txt')
             task.write_bytes(task.read_text().replace('\n','\r\n').encode())
+        for path in packets:
+            prompt = path.with_name('task.txt').read_text()
+            self.assertIn('JSON', prompt)
+            for field in ('"verdict"', '"evidence"', '"reproduce"'):
+                self.assertIn(field, prompt)
         text = packets[0].read_text()
         self.assertIn('+90', text)
         for private in ['Hidden Builder', 'secret commit', self.base, 'alpha', 'beta', 'gamma']:
@@ -238,7 +243,10 @@ print(json.dumps(dict(loaded=h if asked else None,discovered=h,answer='yes' if a
         args=['review','--brief',brief,'--builder','alpha','--reviewers','one','two']
         self.run_cli(*args)
         self.run_cli('vote','one',stdin='{"verdict":"approve"}',ok=False)
-        self.run_cli('vote','one',stdin='{"verdict":"changes","evidence":"failed assertion"}')
+        failure = dict(verdict='changes', evidence='failed assertion')
+        for bad in [failure, dict(failure, reproduce='  '), dict(failure, reproduce=1)]:
+            self.assertIn('reproduce', self.run_cli('vote','one',stdin=json.dumps(bad),ok=False))
+        self.run_cli('vote','one',stdin=json.dumps(dict(failure, reproduce='Run duration test.')))
         self.run_cli(*args,ok=False)
         self.run_cli('vote','two',stdin='{"verdict":"approve","evidence":"tested"}')
         self.assertIn('failed assertion',self.run_cli('ready',ok=False))
@@ -384,6 +392,10 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
         self.assertEqual(len(packets), 2)
         votes = {}
         for path in packets:
+            prompt = path.with_name('task.txt').read_text()
+            self.assertIn('JSON', prompt)
+            for field in ('"A"', '"B"', '"verdict"', '"evidence"', '"reproduce"'):
+                self.assertIn(field, prompt)
             for label in 'AB':
                 patch = path.with_name(label+'.patch').read_text()
                 for private in ['Hidden Builder','hidden subject',a,b,self.base,'oak','ash']:
