@@ -173,7 +173,7 @@
       "name": "ci-cd-and-automation",
       "source": "addyosmani/agent-skills",
       "path": "skills/ci-cd-and-automation",
-      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
       "license": "MIT"
     },
     {
@@ -206,7 +206,7 @@
       "name": "code-simplification",
       "source": "addyosmani/agent-skills",
       "path": "skills/code-simplification",
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+      "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
       "license": "MIT"
     },
     {
@@ -1564,7 +1564,7 @@
       "family": "research",
       "source": "mvanhorn/last30days-skill",
       "path": "skills/last30days",
-      "commit": "d95277f2d684b4004383158cd71772e82dfd5cdb",
+      "commit": "9b89f81a79a0669066d2fcb3345424435c377040",
       "license": "MIT",
       "summary": "Research the last 30 days; doctor diagnoses broken sources."
     },
@@ -1672,7 +1672,7 @@
       "family": "research",
       "source": "typesafe-ai/skills",
       "path": "skills/typesafe-ai",
-      "commit": "302eea662c54bca6730873fe245bec1d69ebc23d",
+      "commit": "d8e0c1cf5c4f896804ce8498ea2a989af1aacdac",
       "license": "MIT",
       "summary": "TypeSafe integration craft for System One models (sometimes called Decision Models) such as Jev, which answer typed questions about..."
     },
