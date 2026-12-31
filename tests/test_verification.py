@@ -600,8 +600,7 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
         self.matrix(self.base)
         self.matrix(a)
         del self.results[a]['windows']
-        self.assertIn('windows',self.land(a))
-        self.matrix(a)
+        self.assertIn('windows',self.land(a,extra=['--require-windows']))
         self.assertIn('review',self.land(a))
         self.approve()
         self.assertIn(a,self.land(a,ok=True))
@@ -610,6 +609,58 @@ print(json.dumps(dict(value=len(items),result=sum(items),units=len(items),
         self.edit('speed','101')
         new = self.commit('revised')
         self.assertIn(new,self.land(new))
+
+    def test_land_defaults_to_linux_and_macos_and_honours_supplied_windows(self):
+        self.results = {}
+        tip = self.proposal('guide','updated')
+        self.approve()
+        self.matrix(tip)
+        reports = self.results[tip]
+        win = reports.pop('windows')
+        self.assertNotIn('windows',self.land(tip,ok=True))
+        for system in ('macos','linux'):
+            job = reports.pop(system)
+            self.assertIn(system,self.land(tip))
+            reports[system] = job
+        reports['windows'] = dict(result='pass',run=' ')
+        self.assertIn('windows',self.land(tip))
+        reports['windows'] = dict(result='fail',run='ci')
+        self.assertIn('failed windows',self.land(tip))
+        reports['windows'] = win
+        self.land(tip,ok=True,extra=['--require-windows'])
+
+    def test_land_respects_windows_policy_and_tracks_windows_files_across_renames(self):
+        self.results = {}
+        tip = self.proposal('guide','updated')
+        self.approve()
+        self.matrix(tip)
+        del self.results[tip]['windows']
+        self.git('config','kstack.requireWindows','true')
+        self.assertIn('windows',self.land(tip))
+        self.git('config','kstack.requireWindows','false')
+        self.land(tip,ok=True)
+        self.edit('install.CMD','setup')
+        cmd = self.commit('installer')
+        self.assertIn('windows',self.land(cmd))
+        self.git('update-ref','refs/remotes/origin/main',cmd)
+        self.git('mv','install.CMD','notes')
+        moved = self.commit('move')
+        self.assertIn('windows',self.land(moved))
+
+    def test_land_preserves_explicit_windows_requirement_when_splitting(self):
+        self.results = {}
+        a = self.proposal('left','a')
+        b = self.proposal('right','b')
+        tip = self.land(a,b).splitlines()[0].split()[1]
+        for head in (a,b):
+            self.matrix(head)
+            del self.results[head]['windows']
+        for system, flags in [('windows', []), ('linux', ['--require-windows'])]:
+            self.matrix(tip)
+            self.results[tip][system]['result'] = 'fail'
+            output = self.land(a,b,extra=flags)
+            for head in (a,b):
+                self.assertIn('Check '+head+' windows',output)
 
     def test_land_isolates_a_failure_and_retests_survivors(self):
         self.results = {}
