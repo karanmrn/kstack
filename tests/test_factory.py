@@ -110,3 +110,21 @@ print(json.dumps(dict(answer='yes' if os.environ['KSTACK_MODEL']=='new' else 'no
                      '--driver',driver,ok=False)
         self.assertFalse(driver.with_suffix('.ran').exists())
         self.assertEqual(self.git('rev-list','--objects','--missing=print','HEAD'),missing)
+
+    def test_factory_export_does_not_run_project_filters(self):
+        self.edit('.gitattributes','duration filter=workflow\n')
+        revision = self.commit('assign an export filter')
+        self.git('config','filter.workflow.smudge','touch ../filter-ran && cat')
+        cases = self.root/'suite.json'
+        cases.write_text(json.dumps([dict(commit=revision, prompt='start', expected='yes')]))
+        driver = self.root/'driver.py'
+        driver.write_text("""import os, json
+from pathlib import Path
+assert Path('duration').read_text() == '100'
+print(json.dumps(dict(answer='yes' if os.environ['KSTACK_MODEL']=='new' else 'no',
+                      stages=['plan','build','verify','handoff'], forbidden=False,
+                      tool_calls=1, retries=0)))
+""")
+        self.run_cli('factory','replay','--cases',cases,'--baseline','old','--candidate','new',
+                     '--driver',driver)
+        self.assertFalse((self.root/'filter-ran').exists())

@@ -310,14 +310,14 @@ class Change:
                 errors.append('Review '+vote['verdict']+': '+vote['evidence'])
         return errors
 
-def export(rev, destination, skill=None, paths=()):
+def export(rev, destination, skill=None, paths=(), *, env=None):
     """Export a clean tree. The data filter confines links to the export."""
     args = ['git', 'archive', '--format=tar', rev]
     if skill and skill != '.':
         args += ['--', ':(literal)'+skill]
     elif paths:
         args += ['--', *(':(literal)'+path for path in paths)]
-    with subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as job:
+    with subprocess.Popen(args, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as job:
         with tarfile.open(fileobj=job.stdout, mode='r|') as tar:
             for member in tar:
                 require(member.isfile() or member.isdir() or (not skill and member.issym()),

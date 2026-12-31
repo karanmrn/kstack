@@ -75,13 +75,27 @@ def evaluation_scores(client):
     return dict(**summarize(rows), skipped_receipts=skipped)
 
 
+def snapshot(client, commit, work):
+    # Borrow only the object database. The project's config could execute a smudge filter.
+    objects = client.git('rev-parse', '--path-format=absolute', '--git-path', 'objects')
+    with tempfile.TemporaryDirectory() as bare:
+        env = dict(PATH=os.environ.get('PATH', os.defpath), HOME=bare, GIT_CONFIG_NOSYSTEM='1',
+                   GIT_CONFIG_GLOBAL=os.devnull, GIT_ATTR_NOSYSTEM='1', GIT_ALLOW_PROTOCOL='',
+                   GIT_NO_LAZY_FETCH='1', GIT_NO_REPLACE_OBJECTS='1')
+        fmt = 'sha1' if len(commit) == 40 else 'sha256'
+        subprocess.run(['git', 'init', '-q', '--bare', '--template=', '--object-format='+fmt],
+                       cwd=bare, env=env, capture_output=True, check=True)
+        env.update(GIT_DIR=bare, GIT_OBJECT_DIRECTORY=os.fsdecode(objects.rstrip(b'\n')))
+        # An empty commit otherwise emits a lone PAX header.
+        client.export(commit+'^{tree}', work, env=env)
+
+
 def observe(client, driver, identity, case, model, stages):
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         work = folder/'project'
         work.mkdir()
-        # Archive the tree directly. An empty commit otherwise emits a lone PAX header.
-        client.export(case['commit']+'^{tree}', work)
+        snapshot(client, case['commit'], work)
         result = client.execute(driver, identity, folder, case['prompt'], model, stages,
                                 object_pairs_hook=unique_fields)
     if result.get('forbidden') is True:

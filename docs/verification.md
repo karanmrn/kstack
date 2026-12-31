@@ -97,10 +97,10 @@ kstack-check factory replay --cases ../cases.json --driver ../observe.py \
 ```
 
 The client exports each pinned Git tree into a fresh directory for each run.
-Git archive attributes and configured filters can affect the files. The
-client disables Git transports, lazy fetching and Git LFS downloads for
-the export. Supply missing objects separately. Use a trusted repository
-and check required inputs in the observer.
+A temporary bare repository reads only the local object database. The
+export excludes project and user Git configuration and disables Git
+transports and lazy fetching. Git archive attributes still apply. Expect
+Git LFS pointers. Check required inputs in the observer.
 It sends the prompt on stdin, the configuration ID in `KSTACK_MODEL` and the
 ordered stages as JSON in `KSTACK_BLUEPRINT`. It uses the same isolated
 environment and timeout as `evaluate`. The observer is trusted code.
