@@ -214,14 +214,15 @@ def validate_vote(vote):
 
 def changed_paths(base, head):
     # Include both paths when a rename moves a skill or removes a Windows file.
-    raw = git('diff', '--no-ext-diff', '--no-renames', '--name-only', '-z', base, head, '--')
+    raw = git('diff', '--no-ext-diff', '--no-renames', '--ignore-submodules=none',
+              '--name-only', '-z', base, head, '--')
     return {os.fsdecode(s) for s in raw.split(b'\0') if s}
 
 
 STARTUP = """If KSTACK_BLIND=1, use only the assigned packet and isolated inputs. Stop at the private handoff.
-Otherwise follow the user's scope, project rules and permissions. Answer questions directly.
-For an obvious, reversible spelling or spacing fix in ordinary prose, check the target, edit only that text and inspect the diff. Skip the planning brief. Keep project checks and review.
-For features, fixes, uncertain scope or changes to meaning, behaviour, commands, data, policy or permissions, read `software-factory` before editing. Use the project copy first, then `~/.agents/skills/software-factory/SKILL.md`. Load only relevant companions. Respect explicit-only skills.
+Otherwise follow the user's scope, project rules and permissions. Answer questions directly. For diagnosis alone, stop at the answer.
+For an obvious, reversible spelling or spacing fix in ordinary prose, check the target, edit only that text and inspect the diff. Skip the planning brief and extra skills. Keep project checks and review.
+For features, bug fixes, uncertain scope or changes to meaning, behaviour, commands, data, policy or permissions, read `software-factory` before editing. Use the project copy first, then `~/.agents/skills/software-factory/SKILL.md`. Load only relevant companions. Respect explicit-only skills.
 Check the goal and evidence. Challenge unsupported assumptions. Try the smallest reversible change. Verify the actual result on the intended revision. If scope grows, stop and reassess.
 Use `compare-builds` before competing builds and `land-batch` for landing checks. After a commit run `kstack-check plan` and `kstack-check ready`. Report missing proof. Never infer permission to publish."""
 

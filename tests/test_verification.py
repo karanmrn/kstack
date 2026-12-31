@@ -98,6 +98,17 @@ class Verification(Project):
         packet.write_text(packet.read_text()+'changed')
         self.run_cli(*common,'ready',ok=False)
 
+    def test_spelling_review_sees_hidden_submodule_change(self):
+        self.edit('README.txt', 'The word iss here.\n')
+        base = self.commit('add readme')
+        self.edit('README.txt', 'The word is here.\n')
+        self.commit('fix spelling')
+        self.assertIn('automatic spelling brief', self.run_cli('--base', base, 'plan'))
+        self.git('config', 'diff.ignoreSubmodules', 'all')
+        self.git('update-index', '--add', '--cacheinfo', '160000,'+base+',library')
+        self.git('commit', '-qm', 'add submodule')
+        self.assertNotIn('automatic spelling brief', self.run_cli('--base', base, 'plan'))
+
     def test_spelling_review_refuses_other_changes(self):
         old = 'We recieve one letter.\n'
         new = 'We receive one letter.\n'
