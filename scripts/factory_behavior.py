@@ -17,8 +17,9 @@ def events(names):
 
 
 def validate(case):
-    if case.keys() - {'commit', 'prompt', 'expected', 'expected_skill', 'group', 'behavior'}:
-        raise ValueError('Unknown case field')
+    # Plain historical cases can carry unrelated private metadata. Never forward it.
+    if 'behaviour' in case:
+        raise ValueError('Use the behavior field')
     if 'group' in case and (not isinstance(case['group'], str) or not case['group'].strip()):
         raise ValueError('Invalid group')
     expected = case['expected']

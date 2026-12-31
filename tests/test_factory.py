@@ -61,7 +61,7 @@ class Factory(Project):
         self.edit('duration', '90')
         self.commit('later work')
         cases = self.root/'suite.json'
-        cases.write_text(json.dumps([dict(commit=self.base,prompt='request',expected='PRIVATE')]))
+        cases.write_text(json.dumps([dict(commit=self.base,prompt='request',expected='PRIVATE', source='PRIVATE-incident')]))
         driver = self.root/'driver.py'
         program = """import json, os, sys
 from pathlib import Path
