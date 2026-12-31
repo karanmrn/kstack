@@ -218,6 +218,60 @@ def changed_paths(base, head):
     return {os.fsdecode(s) for s in raw.split(b'\0') if s}
 
 
+STARTUP = """If KSTACK_BLIND=1, use only the assigned packet and isolated inputs. Stop at the private handoff.
+Otherwise follow the user's scope, project rules and permissions. Answer questions directly.
+For an obvious, reversible spelling or spacing fix in ordinary prose, check the target, edit only that text and inspect the diff. Skip the planning brief. Keep project checks and review.
+For features, fixes, uncertain scope or changes to meaning, behaviour, commands, data, policy or permissions, read `software-factory` before editing. Use the project copy first, then `~/.agents/skills/software-factory/SKILL.md`. Load only relevant companions. Respect explicit-only skills.
+Check the goal and evidence. Challenge unsupported assumptions. Try the smallest reversible change. Verify the actual result on the intended revision. If scope grows, stop and reassess.
+Use `compare-builds` before competing builds and `land-batch` for landing checks. After a commit run `kstack-check plan` and `kstack-check ready`. Report missing proof. Never infer permission to publish."""
+
+SPELLING_BRIEF = """Goal: Correct one spelling error in the README.
+Principle: Preserve the meaning and every instruction.
+Evidence: The committed diff changes one word in a sentence.
+Simplicity: Keep all other text and file modes unchanged.
+Experiment: Read both versions in the supplied patch.
+Check: Confirm the spelling and context. Reject any change to meaning, commands or policy."""
+
+
+def spelling_only(base, head):
+    # Inspect committed blobs, independent of worktree edits, textconv and diff drivers.
+    files = changed_paths(base, head)
+    if len(files) != 1 or not files <= {'README.md', 'README.txt'}:
+        return False
+    path = files.pop()
+    versions = []
+    for ref in (base, head):
+        if not git('ls-tree', ref, '--', path).startswith(b'100644 blob '):
+            return False
+        blob = ref+':'+path
+        if int(git('cat-file', '-s', blob)) > 256 * 1024:
+            return False
+        data = git('cat-file', 'blob', blob)
+        if b'\0' in data:
+            return False
+        versions.append(data.splitlines(keepends=True))
+    before, after = versions
+    if len(before) != len(after):
+        return False
+    changed = [i for i, line in enumerate(before) if line != after[i]]
+    if len(changed) != 1:
+        return False
+    i = changed[0]
+    if any(mark in line for line in before[:i] for mark in (b'```', b'~~~', b'<')):
+        return False
+    a, b = before[i], after[i]
+    if not re.fullmatch(rb'[A-Z][a-zA-Z ,]+[.!?](?:\r?\n)?', a) or a.count(b' ') < 2:
+        return False
+    # Only an adjacent letter swap or one repeated letter. Reviewers judge meaning.
+    j = next((n for n, pair in enumerate(zip(a,b)) if pair[0] != pair[1]), 0)
+    if not j:
+        return False
+    if len(a) == len(b):
+        return a[j:j+2].islower() and a[j:j+2].isalpha() and b == a[:j]+a[j:j+2][::-1]+a[j+2:]
+    long, short = sorted((a,b), key=len, reverse=True)
+    return long[j-1:j].islower() and long[j:j+1] == long[j-1:j] and short == long[:j]+long[j+1:]
+
+
 class Change:
     def __init__(self, head, base):
         self.head, self.base = head, base
@@ -263,11 +317,18 @@ class Change:
             errors.extend(self.reviews())
         require(not errors, '\n'.join(errors)+'\nRun kstack-check plan for this revision.')
 
+    def spelling(self):
+        return not self.perf and not self.skills and spelling_only(self.base, self.head)
+
     def review(self, args):
         ids = [s.strip().casefold() for s in [args.builder, *args.reviewers]]
         require(all(ids) and len(set(ids)) == 3, 'Use a builder and two different reviewers.')
         require(self.head != self.base, 'No change to review.')
-        brief = neutral_brief(args.brief, ids)
+        if args.brief is None:
+            require(self.spelling(), 'Supply --brief for this change. Run kstack-check brief.')
+            brief = SPELLING_BRIEF
+        else:
+            brief = neutral_brief(args.brief, ids)
         patch = self.patch()
         folders = [ROOT/'packets'/secrets.token_hex(16) for _ in range(2)]
         record = self.state/'review.json'
@@ -726,6 +787,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--base', help='Base ref to compare with HEAD. Default is origin/HEAD.')
     cmd = p.add_subparsers(dest='action', required=True)
+    cmd.add_parser('instructions', help='Print portable startup guidance without changing settings.')
     brief = cmd.add_parser('brief', help='Print a blank brief or check a completed file without assigning work.')
     brief.add_argument('file', nargs='?', type=Path)
     start = cmd.add_parser('split', help='Freeze a brief for two isolated builds at HEAD.')
@@ -761,7 +823,7 @@ def main():
     review = cmd.add_parser('review')
     review.add_argument('--builder', required=True)
     review.add_argument('--reviewers', required=True, nargs=2)
-    review.add_argument('--brief', type=Path, required=True)
+    review.add_argument('--brief', type=Path, help='Required unless plan offers the automatic spelling brief.')
     cmd.add_parser('vote').add_argument('reviewer')
     ev = cmd.add_parser('evaluate')
     ev.add_argument('skill')
@@ -777,6 +839,9 @@ def main():
     args = p.parse_args()
     require(os.environ.get('KSTACK_BLIND') != '1',
             'Leave verification and publication to the coordinator and native jobs.')
+    if args.action == 'instructions':
+        print(STARTUP)
+        return
     if args.action == 'brief':
         if args.file is None:
             for field in BRIEF_FIELDS:
@@ -817,6 +882,8 @@ def main():
     if args.action == 'plan':
         print(change.base, '->', change.head, '\nPrivate evidence', change.state)
         print('Required: two independent reviews')
+        if change.spelling():
+            print('Available: automatic spelling brief. Omit --brief only for a spelling correction.')
         for name in change.skills:
             print('Required: evaluate', name)
         if change.perf:

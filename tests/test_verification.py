@@ -68,6 +68,63 @@ Check: run duration test
 
 
 class Verification(Project):
+    def test_portable_instructions(self):
+        text = self.run_cli('instructions')
+        self.assertIn('software-factory', text)
+        self.assertIn('KSTACK_BLIND', text)
+        self.assertIn('kstack-check ready', text)
+        self.assertLess(len(text), 1400)
+        self.assertFalse((self.root/'.local/state/kstack-check').exists())
+        self.env['KSTACK_BLIND'] = '1'
+        self.run_cli('instructions', ok=False)
+
+    def test_spelling_review_still_needs_both_votes(self):
+        self.edit('README.md', '# Manual\n\nWe recieve one letter.\n')
+        base = self.commit('add readme')
+        self.edit('README.md', '# Manual\n\nWe receive one letter.\n')
+        self.commit('fix spelling')
+        common = ['--base',base]
+        self.assertIn('automatic spelling brief', self.run_cli(*common, 'plan'))
+        args = [*common,'review','--builder','oak','--reviewers','fir','elm']
+        blank = self.root/'empty'
+        blank.write_text('')
+        self.run_cli(*args, '--brief',blank, ok=False)
+        self.run_cli(*args)
+        self.assertIn('pending', self.run_cli(*common, 'ready',ok=False))
+        for name in ('fir','elm'):
+            self.run_cli(*common,'vote',name,stdin=json.dumps(dict(verdict='approve',evidence='fixture')))
+        self.run_cli(*common,'ready')
+        packet = next((self.root/'.local/state/kstack-check/packets').glob('*/task.txt'))
+        packet.write_text(packet.read_text()+'changed')
+        self.run_cli(*common,'ready',ok=False)
+
+    def test_spelling_review_refuses_other_changes(self):
+        old = 'We recieve one letter.\n'
+        new = 'We receive one letter.\n'
+        for name, before, after, extra in [
+            ('README.md', old, 'We receive two letters.\n', None),
+            ('README.md', old, new, 'config'),
+            ('README.md', old, new, 'mode'),
+            ('README.md', 'Allow read.\n', 'Allow write.\n', None),
+            ('README.md', '~~~\n'+old+'~~~\n', '~~~\n'+new+'~~~\n', None),
+            ('README.md', 'Use [link](recieve).\n', 'Use [link](receive).\n', None),
+            ('AGENTS.md', old, new, None),
+            ('README.md', old, new, 'perf'),
+            ('code.py', old, new, None),
+        ]:
+            with self.subTest(name=name, after=after, extra=extra):
+                self.git('switch','-q','--detach',self.base)
+                self.edit(name, before)
+                base = self.commit('before')
+                self.edit(name, after)
+                if extra == 'config':
+                    self.edit('settings','public')
+                if extra == 'mode':
+                    (self.repo/name).chmod(0o755)
+                self.commit('perf: test' if extra == 'perf' else 'after')
+                self.run_cli('--base',base,'review','--builder','oak','--reviewers','fir','elm',ok=False)
+        self.assertFalse((self.root/'.local/state/kstack-check/packets').exists())
+
     def test_brief_is_portable_and_required_for_both_paths(self):
         self.edit('duration', '90')
         self.commit('change duration')
