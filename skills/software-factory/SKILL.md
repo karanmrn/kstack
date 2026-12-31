@@ -34,7 +34,7 @@ Check: Reload must show the old draft after failure and the new draft after succ
 
 1. Confirm the file, revision and running target before editing or collecting proof. Reproduce bugs through the real path. Compare the same inputs and include a valid neighbour.
 2. For two viable approaches, use `compare-builds` before either starts. Otherwise change the existing owner of the rule. Prefer removing a branch or preventing the error by design. Preserve valid behaviour.
-3. Run the project checks. Show the original failure and the corrected result. Compare the actual state before and after the change, even when a tool exits successfully. Check each requested target. If the revision changes, verify it again. After an interruption, check what finished before repeating a write.
+3. Run the project checks. Show the original failure and the corrected result. Verify what the user receives even when a tool exits successfully. Compare the actual state of each requested target before and after the change. If the revision changes, verify it again. After an interruption, check what finished before repeating a write.
 4. For a new gate, first test a valid case. Plant five distinct realistic faults in disposable copies. Record each result and investigate escapes.
 
 ## Learn from completed work
