@@ -10,10 +10,15 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 |---|---|---|
 | [14-day-stale-pr-close](../skills/14-day-stale-pr-close/SKILL.md) | Close stale contributor work. | [triage](../skills/triage/SKILL.md) |
 | [ahoy](../skills/ahoy/SKILL.md) | Recap a session and pending decisions. | [ketchup](../skills/ketchup/SKILL.md) |
+| [animate-expo](../skills/animate-expo/SKILL.md) | Build animations in React Native and Expo, making the decisions in the order that determines whether they feel right - should it... | - |
+| [animation-vocabulary](../skills/animation-vocabulary/SKILL.md) | Reverse-lookup glossary that turns a vague description of a web animation or motion effect into its exact term ("the bouncy thing when a... | - |
 | [api-and-interface-design](../skills/api-and-interface-design/SKILL.md) | Design durable interfaces. | [codebase-design](../skills/codebase-design/SKILL.md) |
+| [apple-design](../skills/apple-design/SKILL.md) | Apple's approach to interface design and fluid, physical motion, translated for the web. | - |
 | [architect](../skills/architect/SKILL.md) | Sketch competing module shapes. | [codebase-design](../skills/codebase-design/SKILL.md) |
 | [arena](../skills/arena/SKILL.md) | Compare independent candidate solutions. | [swarm](../skills/swarm/SKILL.md) |
+| [ask-emil](../skills/ask-emil/SKILL.md) | Ask which skill or flow fits your situation. | - |
 | [ask-matt](../skills/ask-matt/SKILL.md) | Choose a Matt Pocock workflow. | [using-agent-skills](../skills/using-agent-skills/SKILL.md) |
+| [ask-sonner](../skills/ask-sonner/SKILL.md) | Guide to Sonner, the React toast library - install and wire up the Toaster, pick the right toast() call, promise and loading toasts,... | - |
 | [astra-loop](../skills/astra-loop/SKILL.md) | Explore difficult alternatives iteratively. | [sol-loop](../skills/sol-loop/SKILL.md) |
 | [audit-agent-worktrees](../skills/audit-agent-worktrees/SKILL.md) | Assess ownership and removable checkouts. | [mac-disk-cleanup](../skills/mac-disk-cleanup/SKILL.md) |
 | [automate-me](../skills/automate-me/SKILL.md) | Capture a personal work style. | [user-guides](../skills/user-guides/SKILL.md) |
@@ -21,9 +26,11 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [babysit-pr](../skills/babysit-pr/SKILL.md) | Watch review and CI. | [no-mistakes](../skills/no-mistakes/SKILL.md) |
 | [benchmark-checklist](../skills/benchmark-checklist/SKILL.md) | Validate performance claims. | [principle-explain-the-number](../skills/principle-explain-the-number/SKILL.md) |
 | [blast-radius](../skills/blast-radius/SKILL.md) | Assess downstream breakage. | [code-review](../skills/code-review/SKILL.md) |
+| [break-ui](../skills/break-ui/SKILL.md) | Try to break a piece of UI by feeding it worst-case data - long names, unbreakable emails, one-letter names, missing fields, huge... | - |
 | [bro](../skills/bro/SKILL.md) | Simplify the previous reply. | [wait-what](../skills/wait-what/SKILL.md) |
 | [browser-testing-with-devtools](../skills/browser-testing-with-devtools/SKILL.md) | Verify a running page via DevTools. | [chrome-devtools-axi](../skills/chrome-devtools-axi/SKILL.md) |
 | [catch-up](../skills/catch-up/SKILL.md) | Reassess an old branch. | [ahoy](../skills/ahoy/SKILL.md) |
+| [choreograph](../skills/choreograph/SKILL.md) | Coordinate several elements that animate together - decide what moves, in what order, how much they overlap, and what stays still - so a... | - |
 | [chrome-devtools-axi](../skills/chrome-devtools-axi/SKILL.md) | Control Chrome from the CLI. | [browser-testing-with-devtools](../skills/browser-testing-with-devtools/SKILL.md) |
 | [ci-cd-and-automation](../skills/ci-cd-and-automation/SKILL.md) | Design delivery pipelines. | [ci-failure-attribution](../skills/ci-failure-attribution/SKILL.md) |
 | [ci-failure-attribution](../skills/ci-failure-attribution/SKILL.md) | Attribute a failed check. | [flaky-test-investigation](../skills/flaky-test-investigation/SKILL.md) |
@@ -49,14 +56,18 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [domain-modeling](../skills/domain-modeling/SKILL.md) | Agree on domain vocabulary. | [documentation-and-adrs](../skills/documentation-and-adrs/SKILL.md) |
 | [doubt-driven-development](../skills/doubt-driven-development/SKILL.md) | Independently challenge assumptions. | [interrogate](../skills/interrogate/SKILL.md) |
 | [ea](../skills/ea/SKILL.md) | Delegate work and keep a dated wiki. | [supervise-agent-fleet](../skills/supervise-agent-fleet/SKILL.md) |
+| [emil-design-eng](../skills/emil-design-eng/SKILL.md) | Build and polish UI motion and the invisible details that make an interface feel great. | - |
 | [empirical-research](../skills/empirical-research/SKILL.md) | Use when a proposed change or causal claim needs a comparison, a counterexample or a small experiment before a decision. | - |
 | [figure-it-out](../skills/figure-it-out/SKILL.md) | Design a repeatable custom workflow. | [planning-and-task-breakdown](../skills/planning-and-task-breakdown/SKILL.md) |
 | [file-pr](../skills/file-pr/SKILL.md) | Open a pull request. | [pr](../skills/pr/SKILL.md) |
+| [find-me-a-prompt](../skills/find-me-a-prompt/SKILL.md) | Look at a project and find which prompts from aiforui.dev/prompts are worth running on it, then run the one you pick. | - |
+| [fix-layout-shift](../skills/fix-layout-shift/SKILL.md) | Fix interfaces that move when they shouldn't, in one component or across a whole app - content that jumps when fonts, images, or data... | - |
 | [flaky-test-investigation](../skills/flaky-test-investigation/SKILL.md) | Investigate intermittent results. | [ci-failure-attribution](../skills/ci-failure-attribution/SKILL.md) |
 | [formal-verification](../skills/formal-verification/SKILL.md) | Choose checks for invariants. | [statechart](../skills/statechart/SKILL.md) |
 | [frontend-ui-engineering](../skills/frontend-ui-engineering/SKILL.md) | Build accessible interfaces. | [browser-testing-with-devtools](../skills/browser-testing-with-devtools/SKILL.md) |
 | [full-send](../skills/full-send/SKILL.md) | Deliver through merge. | [full-stop](../skills/full-stop/SKILL.md) |
 | [full-stop](../skills/full-stop/SKILL.md) | Prepare without merging. | [full-send](../skills/full-send/SKILL.md) |
+| [gestures](../skills/gestures/SKILL.md) | Build drag, swipe, and sheet interactions that track the finger 1:1 and stay interruptible. | - |
 | [gh-axi](../skills/gh-axi/SKILL.md) | Operate GitHub via AXI. | [file-pr](../skills/file-pr/SKILL.md) |
 | [git-guardrails-claude-code](../skills/git-guardrails-claude-code/SKILL.md) | Install a Git safety hook. | [git-workflow-and-versioning](../skills/git-workflow-and-versioning/SKILL.md) |
 | [git-workflow-and-versioning](../skills/git-workflow-and-versioning/SKILL.md) | Manage branches, commits and versions. | [resolving-merge-conflicts](../skills/resolving-merge-conflicts/SKILL.md) |
@@ -73,6 +84,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [idea-refine](../skills/idea-refine/SKILL.md) | Refine a rough idea. | [interview-me](../skills/interview-me/SKILL.md) |
 | [implement](../skills/implement/SKILL.md) | Implement one ticket. | [implement-spec](../skills/implement-spec/SKILL.md) |
 | [implement-spec](../skills/implement-spec/SKILL.md) | Integrate a ticket graph. | [implement](../skills/implement/SKILL.md) |
+| [improve-animations](../skills/improve-animations/SKILL.md) | Review, audit, and fix motion that already exists, in a diff, a component, or a whole app. | - |
 | [improve-codebase-architecture](../skills/improve-codebase-architecture/SKILL.md) | Find architectural improvements. | [codebase-design](../skills/codebase-design/SKILL.md) |
 | [in-your-own-words](../skills/in-your-own-words/SKILL.md) | Restate the user's goal. | [bro](../skills/bro/SKILL.md) |
 | [incremental-implementation](../skills/incremental-implementation/SKILL.md) | Deliver verifiable slices. | [planning-and-task-breakdown](../skills/planning-and-task-breakdown/SKILL.md) |
@@ -84,6 +96,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [ketchup-video](../skills/ketchup-video/SKILL.md) | Show a video recap. | [ketchup](../skills/ketchup/SKILL.md) |
 | [land-batch](../skills/land-batch/SKILL.md) | Use when checking one to three proposed changes together, separating a failing batch or verifying release evidence for an exact Git commit. | - |
 | [lavish](../skills/lavish/SKILL.md) | Collect visual feedback. | [vision](../skills/vision/SKILL.md) |
+| [learn-taste](../skills/learn-taste/SKILL.md) | Turn a session's design corrections into rules, with their why, in DESIGN.md, a project skill, or a lint check. | - |
 | [leaving-pr-comments](../skills/leaving-pr-comments/SKILL.md) | Write attributed GitHub replies. | [file-pr](../skills/file-pr/SKILL.md) |
 | [loop-me](../skills/loop-me/SKILL.md) | Specify recurring workflows. | [grilling](../skills/grilling/SKILL.md) |
 | [mac-disk-cleanup](../skills/mac-disk-cleanup/SKILL.md) | Reclaim Mac disk space. | [audit-agent-worktrees](../skills/audit-agent-worktrees/SKILL.md) |
@@ -92,6 +105,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [make-bot-ui](../skills/make-bot-ui/SKILL.md) | Connect a UI to a bot routine. | [lavish](../skills/lavish/SKILL.md) |
 | [megacook](../skills/megacook/SKILL.md) | Route work across subscriptions. | [delegate-to-model](../skills/delegate-to-model/SKILL.md) |
 | [migrate-to-shoehorn](../skills/migrate-to-shoehorn/SKILL.md) | Replace TypeScript test assertions. | [typescript-best-practices](../skills/typescript-best-practices/SKILL.md) |
+| [mobile-native](../skills/mobile-native/SKILL.md) | Make a web app feel native on a phone - the small CSS and meta-tag fixes that separate "a website in a browser" from something that... | - |
 | [modernize](../skills/modernize/SKILL.md) | Refresh an old change. | [catch-up](../skills/catch-up/SKILL.md) |
 | [no-comments](../skills/no-comments/SKILL.md) | Review unnecessary comments. | [no-prose](../skills/no-prose/SKILL.md) |
 | [no-mistakes](../skills/no-mistakes/SKILL.md) | Drive the no-mistakes pipeline. | [babysit-pr](../skills/babysit-pr/SKILL.md) |
@@ -99,6 +113,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [observability-and-instrumentation](../skills/observability-and-instrumentation/SKILL.md) | Instrument a service. | [shipping-and-launch](../skills/shipping-and-launch/SKILL.md) |
 | [openrouter](../skills/openrouter/SKILL.md) | Quote or query OpenRouter. | [delegate-to-model](../skills/delegate-to-model/SKILL.md) |
 | [performance-optimization](../skills/performance-optimization/SKILL.md) | Optimise measured performance. | [benchmark-checklist](../skills/benchmark-checklist/SKILL.md) |
+| [pick-ui-library](../skills/pick-ui-library/SKILL.md) | Pick the library for a frontend task from a curated list - primitives, toasts, drawers, command menus, OTP, numbers, charts,... | - |
 | [planning-and-task-breakdown](../skills/planning-and-task-breakdown/SKILL.md) | Plan ordered implementation work. | [to-tickets](../skills/to-tickets/SKILL.md) |
 | [poteto-help](../skills/poteto-help/SKILL.md) | Navigate pstack. | [ask-matt](../skills/ask-matt/SKILL.md) |
 | [poteto-mode](../skills/poteto-mode/SKILL.md) | Use the pstack working style. | [working-agreement](../skills/working-agreement/SKILL.md) |
@@ -129,6 +144,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [principle-test-behavior-not-implementation](../skills/principle-test-behavior-not-implementation/SKILL.md) | Test observable behaviour. | [tdd](../skills/tdd/SKILL.md) |
 | [principle-type-system-discipline](../skills/principle-type-system-discipline/SKILL.md) | Strengthen typed boundaries. | [typescript-best-practices](../skills/typescript-best-practices/SKILL.md) |
 | [project-goals](../skills/project-goals/SKILL.md) | Use when defining success for a project or subsystem, or deciding whether a reported metric proves a user outcome. | - |
+| [prototype](../skills/prototype/SKILL.md) | Build multiple genuinely different versions of a UI piece you describe, rendered behind a visual picker so you can flip through them... | - |
 | [quota-axi](../skills/quota-axi/SKILL.md) | Read local usage windows. | [delegate-to-model](../skills/delegate-to-model/SKILL.md) |
 | [recall](../skills/recall/SKILL.md) | Reconstruct prior work. | [ahoy](../skills/ahoy/SKILL.md) |
 | [reflect](../skills/reflect/SKILL.md) | Apply session lessons to skills. | [retro](../skills/retro/SKILL.md) |
@@ -167,6 +183,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [to-tickets](../skills/to-tickets/SKILL.md) | Create dependent tracker tickets. | [planning-and-task-breakdown](../skills/planning-and-task-breakdown/SKILL.md) |
 | [triage](../skills/triage/SKILL.md) | Triage tracker work. | [vision-md-triage-verdict](../skills/vision-md-triage-verdict/SKILL.md) |
 | [typescript-best-practices](../skills/typescript-best-practices/SKILL.md) | Review TypeScript idioms. | [principle-type-system-discipline](../skills/principle-type-system-discipline/SKILL.md) |
+| [ui-research](../skills/ui-research/SKILL.md) | Research a UI question before building - open the products, open-source components, and docs that solve it best, measure what they do... | - |
 | [unslop](../skills/unslop/SKILL.md) | Edit formulaic writing. | [technical-writing](../skills/technical-writing/SKILL.md) |
 | [user-guides](../skills/user-guides/SKILL.md) | Review and improve past exchanges. | [retro](../skills/retro/SKILL.md) |
 | [using-agent-skills](../skills/using-agent-skills/SKILL.md) | Select a workflow. | [ask-matt](../skills/ask-matt/SKILL.md) |
@@ -178,6 +195,7 @@ Optional skills remain opt-in. Their install families and upstream links appear 
 | [why](../skills/why/SKILL.md) | Recover decision history. | [how](../skills/how/SKILL.md) |
 | [wizard](../skills/wizard/SKILL.md) | Generate a guided setup script. | [user-guides](../skills/user-guides/SKILL.md) |
 | [working-agreement](../skills/working-agreement/SKILL.md) | Set engineering and evidence expectations. | [shipping-and-launch](../skills/shipping-and-launch/SKILL.md) |
+| [write-swift](../skills/write-swift/SKILL.md) | How to write modern Swift well - modeling with value types, Swift 6 data-race safety and approachable concurrency (@concurrent,... | - |
 | [writing-beats](../skills/writing-beats/SKILL.md) | Write a sequence of teaching beats. | [writing-shape](../skills/writing-shape/SKILL.md) |
 | [writing-for-agents](../skills/writing-for-agents/SKILL.md) | Write instructions for agents. | [technical-writing](../skills/technical-writing/SKILL.md) |
 | [writing-fragments](../skills/writing-fragments/SKILL.md) | Gather raw writing material. | [writing-shape](../skills/writing-shape/SKILL.md) |
@@ -203,12 +221,6 @@ These skills are opt-in. Install a family with `python3 scripts/install.py --opt
 
 | Skill | Install family | Availability | Task |
 |---|---|---|---|
-| [animate](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/animate) | design | Installable | Build an animation from scratch, making the decisions in the order that determines whether it feels right - should it animate at all,... |
-| [animate-expo](https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/animate-expo) | design | Installable | Build animations in React Native and Expo, making the decisions in the order that determines whether they feel right - should it... |
-| [animation-performance](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/animation-performance) | design | Installable | Keep web animations inside the frame budget - animate composite-only properties, keep motion off the main thread when the page is busy,... |
-| [animation-vocabulary](https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/animation-vocabulary) | design | Installable | Reverse-lookup glossary that turns a vague description of a web animation or motion effect into its exact term ("the bouncy thing when a... |
-| [apple-design](https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/apple-design) | design | Installable | Apple's approach to interface design and fluid, physical motion, translated for the web. |
-| [ask-sonner](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/ask-sonner) | design | Installable | Guide to Sonner, the React toast library - install and wire up the Toaster, pick the right toast() call, promise and loading toasts,... |
 | [better-accessibility](https://github.com/jakubkrehel/skills/tree/0c1a63218beb7600046ab5e8b5bd6b6518468a36/skills/better-accessibility) | design | Installable | Reviews and fixes keyboard and focus behavior, ARIA, accessible names, forms, screen-reader announcements, motion and zoom against WCAG 2.2. |
 | [better-colors](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/better-colors) | design | Installable | Builds and checks color systems by generating palettes, naming semantic tokens, converting between formats and measuring contrast. |
 | [better-interface](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/better-interface) | design | Installable | Reviews a screen, flow or whole interface across accessibility, layout, writing, typography, color, UI polish and motion, and returns... |
@@ -218,49 +230,33 @@ These skills are opt-in. Install a family with `python3 scripts/install.py --opt
 | [better-ui](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/better-ui) | design | Installable | Polishes surfaces and icons with exact values for border radius, optical alignment, shadows and icon states. |
 | [better-writing](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/better-writing) | design | Installable | Writes and reviews interface copy, from labels and errors to empty states and confirmations, so it matches the product's voice and tells... |
 | [break](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/break) | design | Installable | Renders a component you choose under every scenario that can reach it on a temporary page and stress tests it. |
-| [break-ui](https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/break-ui) | design | Installable | Try to break a piece of UI by feeding it worst-case data - long names, unbreakable emails, one-letter names, missing fields, huge... |
 | [build-design](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/build-design) | design | Installable | Builds UI from a Figma file or a design image so it matches the design, using the project's existing tokens and components. |
 | [build-iterated-agentic-loop](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/build-iterated-agentic-loop/skills/build-iterated-agentic-loop) | workflows | Installable | build a repo-local skill and install a matching iterated coding-agent GitHub Actions workflow, prompt, memory file, and reference templates |
-| [choreograph](https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/choreograph) | design | Installable | Coordinate several elements that animate together - decide what moves, in what order, how much they overlap, and what stays still - so a... |
 | [component-wall](https://github.com/shadcn-labs/skills/tree/907764fe95138a45ab40094a81275bc68e78aac7/skills/component-wall) | design | Installable | Render a light or dark component wall video from just a UI library URL, or use supplied screenshots. |
 | [design-control-loop](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/design-control-loop/skills/design-control-loop) | workflows | Installable | interview the user to design an agentic control loop (sensor, controller, actuator under disturbances) tailored to their codebase, then... |
 | [design-taste-frontend](https://github.com/Leonxlnx/taste-skill/tree/bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb/skills/taste-skill) | design | Link-only | Design, build or critique distinctive websites, landing pages, product pages, portfolios and working web dashboards. |
-| [emil-design-eng](https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/emil-design-eng) | design | Installable | Build and polish UI motion and the invisible details that make an interface feel great. |
 | [explain-interface](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/explain-interface) | design | Installable | Explains how a website, a visual effect or an animation was built, from a live URL or a screenshot. |
-| [find-animation-opportunities](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/find-animation-opportunities) | design | Installable | Search a codebase or UI for places that don't animate but should, and reject everything that shouldn't. |
-| [fix-layout-shift](https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/fix-layout-shift) | design | Installable | Fix interfaces that move when they shouldn't, in one component or across a whole app - content that jumps when fonts, images, or data... |
-| [gestures](https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/gestures) | design | Installable | Build drag, swipe, and sheet interactions that track the finger 1:1 and stay interruptible. |
 | [icon-set-audit](https://github.com/shadcn-labs/skills/tree/5316082202ab6a7e0779b16b5c58b846c006a460/skills/icon-set-audit) | design | Installable | Audit an existing SVG icon set and prioritize inconsistencies by visibility and repair cost. |
 | [icon-set-extend](https://github.com/shadcn-labs/skills/tree/5316082202ab6a7e0779b16b5c58b846c006a460/skills/icon-set-extend) | design | Installable | Add new SVG icons or restyle selected existing icons so they match an established set. |
 | [icon-set-generator](https://github.com/shadcn-labs/skills/tree/5316082202ab6a7e0779b16b5c58b846c006a460/skills/icon-set-generator) | design | Installable | Create a new product-specific SVG icon system on a fixed visual specification. |
-| [improve-animations](https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/improve-animations) | design | Installable | Review, audit, and fix motion that already exists, in a diff, a component, or a whole app. |
 | [improve-claude-md](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/improve-claude-md/skills/improve-claude-md) | workflows | Installable | improve a CLAUDE.md file using <important if> blocks to improve instruction adherence |
 | [interface-review](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/interface-review) | design | Installable | Reviews a branch, pull request or uncommitted change for the interface problems it introduced or regressed, across accessibility,... |
-| [interrupt-ui](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/interrupt-ui) | design | Installable | Make every animation interruptible - interrupt each one halfway, find the ones that jump, restart, ignore clicks, or block the page, and... |
 | [last30days](https://github.com/mvanhorn/last30days-skill/tree/9b89f81a79a0669066d2fcb3345424435c377040/skills/last30days) | research | Installable | Research the last 30 days; doctor diagnoses broken sources. |
-| [learn-taste](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/learn-taste) | design | Installable | Turn a session's design corrections into rules, with their why, in DESIGN.md, a project skill, or a lint check. |
 | [logo-rush](https://github.com/shadcn-labs/skills/tree/907764fe95138a45ab40094a81275bc68e78aac7/skills/logo-rush) | design | Installable | Generate a seven-second, 16:9 logo montage from a website URL, brand codebase or local logo. |
-| [mobile-native](https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/mobile-native) | design | Installable | Make a web app feel native on a phone - the small CSS and meta-tag fixes that separate "a website in a browser" from something that... |
 | [narrow-react-prop-types](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/narrow-react-prop-types/skills/narrow-react-prop-types) | workflows | Installable | narrow React component prop types to match live code paths |
-| [pick-ui-library](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/pick-ui-library) | design | Installable | Pick the library for a frontend task from a curated list - primitives, toasts, drawers, command menus, OTP, numbers, charts,... |
 | [post-jump](https://github.com/shadcn-labs/skills/tree/907764fe95138a45ab40094a81275bc68e78aac7/skills/post-jump) | design | Installable | Render a post-jump video from just a website URL or a brand codebase. |
-| [prototype](https://github.com/emilkowalski/skills/tree/3ee2f065beba5b627beba0217d79d17b9c2a8423/skills/prototype) | design | Installable | Build multiple genuinely different versions of a UI piece you describe, rendered behind a visual picker so you can flip through them... |
-| [remove-animations](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/remove-animations) | design | Installable | Find the animations an interface doesn't need and remove them - motion on keyboard actions, high-frequency surfaces, functional data,... |
-| [review-animations](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/review-animations) | design | Installable | Reviews animation and motion code against a high craft bar derived from Emil Kowalski's design engineering philosophy. |
 | [rpi](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/rpi/skills/rpi) | workflows | Installable | Only use when the user explicitly invokes this skill by name. |
 | [security-threat-model](https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/security-threat-model) | workflows | Installable | Repository-grounded threat modeling that enumerates trust boundaries, assets, attacker capabilities, abuse paths, and mitigations, and... |
 | [show-me](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/show-me/skills/show-me) | workflows | Installable | Help the user understand the current topic visually with concise diagrams, code-shape sketches, and focused HTML artifacts. |
 | [state-machine](https://github.com/jakubkrehel/skills/tree/2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a/skills/state-machine) | design | Installable | Renders every state of a component you choose on a throwaway page, with mock data and a switcher, so you can work on each state. |
 | [taste-copywriting](https://github.com/Leonxlnx/taste-skill/tree/bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb/skills/taste-copywriting) | design | Installable | Write or edit website and interface copy in ordinary language. |
 | [typesafe-ai](https://github.com/typesafe-ai/skills/tree/d8e0c1cf5c4f896804ce8498ea2a989af1aacdac/skills/typesafe-ai) | research | Installable | TypeSafe integration craft for System One models (sometimes called Decision Models) such as Jev, which answer typed questions about... |
-| [ui-research](https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills/ui-research) | design | Installable | Research a UI question before building - open the products, open-source components, and docs that solve it best, measure what they do... |
 | [upskill](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/upskill) | workflows | Installable | Studies a project and your past agent sessions on it, proposes the skills, hooks and automations that would have saved you the most... |
 | [variant](https://github.com/jakubkrehel/skills/tree/0c1a63218beb7600046ab5e8b5bd6b6518468a36/skills/variant) | design | Installable | Builds variants of a component for you to compare and refine. |
 | [vercel-composition-patterns](https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/composition-patterns) | design | Link-only | React composition patterns that scale. |
 | [vercel-react-best-practices](https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/react-best-practices) | design | Link-only | React and Next.js performance optimization guidelines from Vercel Engineering. |
 | [viewport-audit](https://github.com/jakubkrehel/skills/tree/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/viewport-audit) | design, workflows | Installable | Audits your app at every width from phone to desktop, fixes what breaks or looks awkward and saves annotated before and after... |
 | [visual-pr](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/visual-pr/skills/visual-pr) | workflows | Installable | Only use when the user explicitly invokes this skill by name. |
-| [write-swift](https://github.com/emilkowalski/skills/tree/5feb47473c2b4f0b160c7d82f5361e0669e6864f/skills/write-swift) | design | Installable | How to write modern Swift well - modeling with value types, Swift 6 data-race safety and approachable concurrency (@concurrent,... |
 <!-- optional-skills:end -->
 
 ## Common boundaries
