@@ -69,7 +69,8 @@ class OverrideTest(unittest.TestCase):
         installed = kstack_sync.installed_kstack_skills(manifest, home, REPO_ROOT)
         self.assertEqual(set(installed), names)
         exempt = set(manifest["agent_invocable"])
-        self.assertEqual(exempt, names - {"skill-evaluation"})
+        design = {"break-ui", "emil-design-eng", "fix-layout-shift", "gestures", "improve-animations", "mobile-native"}
+        self.assertEqual(exempt, names - {"skill-evaluation"} | design)
         choices = {"compare-builds": "off", "land-batch": "user-invocable-only"}
         self.write_settings({"skillOverrides": choices})
         self.assertEqual(kstack_sync.apply_overrides(self.settings, installed, exempt),

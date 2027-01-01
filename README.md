@@ -3,7 +3,7 @@
 Kstack gives people and coding agents a shared way to decide what to build, make the change and check the result.
 Start with [one request](docs/working-agreement.md#start-with-one-request). Use the [change guide](skills/software-factory/SKILL.md) as plain text or install the [factory profile](INSTALL.md#install-one-skill-or-a-profile). Each project defines what success means.
 
-The core pack holds skills from six upstream families: [Addy Osmani's agent skills](https://github.com/addyosmani/agent-skills), [pstack](https://github.com/backnotprop/pstack), [tstack](https://github.com/t3dotgg/tstack), [rstack](https://github.com/michaelshimeles/rstack), [Matt Pocock's skills](https://github.com/mattpocock/skills) and [Kun Chen's tools](https://github.com/kunchenguid).
+The core pack holds skills from seven upstream families: [Addy Osmani's agent skills](https://github.com/addyosmani/agent-skills), [pstack](https://github.com/backnotprop/pstack), [tstack](https://github.com/t3dotgg/tstack), [rstack](https://github.com/michaelshimeles/rstack), [Matt Pocock's skills](https://github.com/mattpocock/skills), [Kun Chen's tools](https://github.com/kunchenguid) and [Emil Kowalski's design skills](https://github.com/emilkowalski/skills).
 It also includes skills of its own, written from real fleet workflows.
 Each copied skill keeps an `UPSTREAM.md` with its source commit and licence. Star and follow the upstream repositories for the newest versions.
 
@@ -232,6 +232,24 @@ The referenced [kun](https://github.com/kunchenguid/kun) skill has no recorded l
 | [`vision`](skills/vision/) | Draft and stress-test a repository's vision - in an existing VISION.md, or otherwise as the Vision section of STRATEGY.md - then iterate... | Kun Chen |
 | [`vision-md-triage-verdict`](skills/vision-md-triage-verdict/) | Use before final triage when VISION.md or STRATEGY.md contains the repository vision. | Kun Chen |
 | [`whathappened`](skills/whathappened/) | Brief what just happened on a topic and map public opinion from X (Twitter) only. | Kun Chen |
+| [`animate-expo`](skills/animate-expo/) | Build animations in React Native and Expo, making the decisions in the order that determines whether they feel right - should it... | Emil Kowalski |
+| [`animation-vocabulary`](skills/animation-vocabulary/) | Reverse-lookup glossary that turns a vague description of a web animation or motion effect into its exact term ("the bouncy thing when a... | Emil Kowalski |
+| [`apple-design`](skills/apple-design/) | Apple's approach to interface design and fluid, physical motion, translated for the web. | Emil Kowalski |
+| [`ask-emil`](skills/ask-emil/) | Ask which skill or flow fits your situation. | Emil Kowalski |
+| [`ask-sonner`](skills/ask-sonner/) | Guide to Sonner, the React toast library - install and wire up the Toaster, pick the right toast() call, promise and loading toasts,... | Emil Kowalski |
+| [`break-ui`](skills/break-ui/) | Try to break a piece of UI by feeding it worst-case data - long names, unbreakable emails, one-letter names, missing fields, huge... | Emil Kowalski |
+| [`choreograph`](skills/choreograph/) | Coordinate several elements that animate together - decide what moves, in what order, how much they overlap, and what stays still - so a... | Emil Kowalski |
+| [`emil-design-eng`](skills/emil-design-eng/) | Build and polish UI motion and the invisible details that make an interface feel great. | Emil Kowalski |
+| [`find-me-a-prompt`](skills/find-me-a-prompt/) | Look at a project and find which prompts from aiforui.dev/prompts are worth running on it, then run the one you pick. | Emil Kowalski |
+| [`fix-layout-shift`](skills/fix-layout-shift/) | Fix interfaces that move when they shouldn't, in one component or across a whole app - content that jumps when fonts, images, or data... | Emil Kowalski |
+| [`gestures`](skills/gestures/) | Build drag, swipe, and sheet interactions that track the finger 1:1 and stay interruptible. | Emil Kowalski |
+| [`improve-animations`](skills/improve-animations/) | Review, audit, and fix motion that already exists, in a diff, a component, or a whole app. | Emil Kowalski |
+| [`learn-taste`](skills/learn-taste/) | Turn a session's design corrections into rules, with their why, in DESIGN.md, a project skill, or a lint check. | Emil Kowalski |
+| [`mobile-native`](skills/mobile-native/) | Make a web app feel native on a phone - the small CSS and meta-tag fixes that separate "a website in a browser" from something that... | Emil Kowalski |
+| [`pick-ui-library`](skills/pick-ui-library/) | Pick the library for a frontend task from a curated list - primitives, toasts, drawers, command menus, OTP, numbers, charts,... | Emil Kowalski |
+| [`prototype`](skills/prototype/) | Build multiple genuinely different versions of a UI piece you describe, rendered behind a visual picker so you can flip through them... | Emil Kowalski |
+| [`ui-research`](skills/ui-research/) | Research a UI question before building - open the products, open-source components, and docs that solve it best, measure what they do... | Emil Kowalski |
+| [`write-swift`](skills/write-swift/) | How to write modern Swift well - modeling with value types, Swift 6 data-race safety and approachable concurrency (@concurrent,... | Emil Kowalski |
 | [`astra-loop`](skills/astra-loop/) | Use when the user says "astra loop", "boil the ocean", "100x", "extreme creativity", "think of every possibility", or "go all out". | kstack |
 | [`audit-agent-worktrees`](skills/audit-agent-worktrees/) | Use when auditing old agent worktrees or loose clones for unpushed work, active owners and safe removal. | kstack |
 | [`ci-failure-attribution`](skills/ci-failure-attribution/) | Use when a CI check fails and you need to determine whether the change caused the failure. | kstack |

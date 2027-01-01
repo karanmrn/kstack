@@ -236,7 +236,8 @@ The command does these steps:
    It reports same-name folders and recognised aliases with uncertain ownership and leaves their settings unchanged.
    Project-only installations are not scanned unless sync is configured to scan them.
    The `agent_invocable` list in `kstack.json` exempts skills from new overrides.
-   It lists `software-factory`, `compare-builds` and `land-batch`.
+   It lists `software-factory`, `compare-builds`, `land-batch` and six of Emil Kowalski's design skills:
+   `emil-design-eng`, `improve-animations`, `gestures`, `mobile-native`, `fix-layout-shift` and `break-ui`.
    Sync preserves existing overrides, including choices for exempt skills. Remove an override yourself to restore its source policy.
    Sync preserves existing settings bytes and inserts new override entries.
    Sync does not change other keys or other skills. See `CATALOG.md` for host policies and their limits.
