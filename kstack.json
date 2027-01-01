@@ -254,7 +254,7 @@
       "name": "code-review-and-quality",
       "source": "addyosmani/agent-skills",
       "path": "skills/code-review-and-quality",
-      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
       "license": "MIT"
     },
     {
@@ -330,7 +330,7 @@
       "name": "debugging-and-error-recovery",
       "source": "addyosmani/agent-skills",
       "path": "skills/debugging-and-error-recovery",
-      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
       "license": "MIT"
     },
     {
@@ -452,7 +452,7 @@
       "name": "frontend-ui-engineering",
       "source": "addyosmani/agent-skills",
       "path": "skills/frontend-ui-engineering",
-      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
       "license": "MIT"
     },
     {
@@ -788,7 +788,7 @@
       "name": "performance-optimization",
       "source": "addyosmani/agent-skills",
       "path": "skills/performance-optimization",
-      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
       "license": "MIT"
     },
     {
@@ -816,7 +816,7 @@
       "name": "poteto-mode",
       "source": "backnotprop/pstack",
       "path": "skills/poteto-mode",
-      "commit": "b5041504c48fc9b357237d79e1fb6ebcbfe277ce",
+      "commit": "b5c32a3cc6cf2cefbaf1e5c35b933d614635ad5f",
       "license": "MIT"
     },
     {
@@ -1076,7 +1076,7 @@
       "name": "security-and-hardening",
       "source": "addyosmani/agent-skills",
       "path": "skills/security-and-hardening",
-      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
       "license": "MIT"
     },
     {
@@ -1111,7 +1111,7 @@
       "name": "shipping-and-launch",
       "source": "addyosmani/agent-skills",
       "path": "skills/shipping-and-launch",
-      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
       "license": "MIT"
     },
     {
@@ -1227,7 +1227,7 @@
       "name": "test-driven-development",
       "source": "addyosmani/agent-skills",
       "path": "skills/test-driven-development",
-      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
       "license": "MIT"
     },
     {
@@ -1531,7 +1531,7 @@
       "family": "design",
       "source": "shadcn-labs/skills",
       "path": "skills/icon-set-audit",
-      "commit": "5316082202ab6a7e0779b16b5c58b846c006a460",
+      "commit": "eb71a1c81f339eb86dc541267e82b2cad469e03b",
       "license": "MIT",
       "summary": "Audit an existing SVG icon set and prioritize inconsistencies by visibility and repair cost."
     },
@@ -1540,7 +1540,7 @@
       "family": "design",
       "source": "shadcn-labs/skills",
       "path": "skills/icon-set-extend",
-      "commit": "5316082202ab6a7e0779b16b5c58b846c006a460",
+      "commit": "eb71a1c81f339eb86dc541267e82b2cad469e03b",
       "license": "MIT",
       "summary": "Add new SVG icons or restyle selected existing icons so they match an established set."
     },
@@ -1549,7 +1549,7 @@
       "family": "design",
       "source": "shadcn-labs/skills",
       "path": "skills/icon-set-generator",
-      "commit": "5316082202ab6a7e0779b16b5c58b846c006a460",
+      "commit": "eb71a1c81f339eb86dc541267e82b2cad469e03b",
       "license": "MIT",
       "summary": "Create a new product-specific SVG icon system on a fixed visual specification."
     },
@@ -1567,7 +1567,7 @@
       "family": "design",
       "source": "shadcn-labs/skills",
       "path": "skills/logo-rush",
-      "commit": "907764fe95138a45ab40094a81275bc68e78aac7",
+      "commit": "eb71a1c81f339eb86dc541267e82b2cad469e03b",
       "license": "MIT",
       "summary": "Generate a seven-second, 16:9 logo montage from a website URL, brand codebase or local logo."
     },
@@ -1579,6 +1579,15 @@
       "commit": "907764fe95138a45ab40094a81275bc68e78aac7",
       "license": "MIT",
       "summary": "Render a post-jump video from just a website URL or a brand codebase."
+    },
+    {
+      "name": "launch-film",
+      "family": "design",
+      "source": "shadcn-labs/skills",
+      "path": "skills/launch-film",
+      "commit": "eb71a1c81f339eb86dc541267e82b2cad469e03b",
+      "license": "MIT",
+      "summary": "Make a 34-second launch film with sound from a website URL, brand codebase or brief."
     },
     {
       "name": "improve-claude-md",
