@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/debugging-and-error-recovery` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/debugging-and-error-recovery) at commit `57d90c8`.
+This folder is a copy of `skills/debugging-and-error-recovery` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/debugging-and-error-recovery) at commit `abeb209`.
 kstack adds only this file.
 Report problems with the skill upstream.
 

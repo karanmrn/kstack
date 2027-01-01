@@ -1,6 +1,6 @@
 # Upstream
 
-This folder is a copy of `skills/performance-optimization` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/702dac3bb2282d8c88c003acb15070e21331cd08/skills/performance-optimization) at commit `702dac3`.
+This folder is a copy of `skills/performance-optimization` from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/performance-optimization) at commit `abeb209`.
 kstack adds this file.
 kstack also bundles upstream shared references in `references/shared/` and updates local links to use them.
 Report problems with the skill upstream.
