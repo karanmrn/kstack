@@ -2,6 +2,8 @@
 
 ## Install
 
+For automatic selection, [set up the short startup instructions](docs/working-agreement.md#start-with-one-request) once per host. The factory profile installs the guides. Skill installation alone cannot control how a host selects them.
+
 For a model without a skill installer, start with the [working agreement](docs/working-agreement.md). Give the agent the relevant Markdown files from a trusted checkout. Point it at the project's own rules and tests. This path needs no account with a particular model provider.
 
 Install the core pack for your agents:

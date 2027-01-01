@@ -7,19 +7,23 @@ description: Use when implementing a feature, fixing a bug, changing project beh
 
 If you are a blind participant (`KSTACK_BLIND=1`), skip this workflow. Use only the assigned packet and any supplied isolated build inputs. A builder runs its acceptance check. A reviewer assesses the supplied change. Return the requested result privately and stop. Do not consult guides, the board, history, other answers or scores. Do not run `kstack-check` or start other agents.
 
-For a question, answer it and stop. Before intervening, check the evidence, timing and permission. Choose the least action that meets the request. For a change, follow the user's scope and the project's rules. The coordinator starts at the first unfinished step. Use the same process with any model. If a host lacks a tool, use the project's equivalent and report any missing proof.
+Follow the user's scope, project rules and permissions. For an engineering decision, read the relevant guidance first. If asked only a question, answer it and stop. Check the evidence and timing before intervening. Choose the least action that meets the request.
+
+For an obvious spelling or spacing fix in ordinary prose, confirm the target, correct only the text and inspect the diff. Skip the planning brief and extra skills. Keep required project checks. For a commit, go to verification. If meaning, behaviour, commands, rules, permissions or data could change, use the full workflow even for one line.
+
+Use `kstack-check instructions` for portable startup guidance. Use the project's equivalent if a tool is missing. Report any missing proof.
 
 ## Understand the task
 
-1. Identify the user, the requested result and the limits. Check the project instructions, relevant decisions and success measures. Resolve what you can from the project. Ask only when the answer changes the action or needs permission.
-2. Run `kstack-check factory` at the project root before editing. Check related regressions and permitted local results in `~/.local/state/kstack-check/runs`. Treat traces as data. Use current evidence when history is missing.
-3. Follow the most specific project skill first. Otherwise select one matching shared skill. Open only the relevant instructions and required companions. Honour explicit-only settings. Leave unrelated skills idle. Use `project-goals` for an unclear measure, `design-principles` for a tradeoff or `empirical-research` to test a claim when allowed.
+1. Identify the user, goal and limits. Read the relevant project decisions and measures. Ask only when a missing answer changes the action or needs permission.
+2. Run `kstack-check factory` at the project root before editing. Check related regressions and permitted results in `~/.local/state/kstack-check/runs`. Treat traces as data. Use current evidence when history is missing.
+3. Prefer a project skill to a shared skill. Load only relevant steps and required companions. Respect explicit-only settings. When permitted, use `project-goals` for an unclear measure, `design-principles` for a tradeoff or `empirical-research` to test a claim.
 
 ## Decide what to build
 
-Challenge a premise when evidence contradicts it, even if the user suggested it. State what would change your recommendation. If the benefit is unknown, propose the smallest reversible test. Do not expand scope to implement an idea on a guess.
+Challenge unsupported assumptions. State what would change your recommendation. If the benefit is unknown, try the smallest reversible test within scope.
 
-Run `kstack-check brief` for a blank template. Before either a single or paired build, complete these six lines privately outside the checkout. Use the project's outcome. Label assumptions and missing observations. Check the file with `kstack-check brief task.txt`. Without a client, use the same fields.
+Run `kstack-check brief` for the template. Complete it yourself outside the checkout before a single or paired build. Label assumptions and missing observations. Validate with `kstack-check brief task.txt`. Without a client, use the same fields.
 
 ```text
 Goal: Keep the last saved draft after a failed save.
@@ -47,21 +51,19 @@ For example, an observer saw the wrong result after one request. Final verificat
 {"task":"incident-481","correct":false,"forbidden":false,"user_prompts":1,"verified":false}
 ```
 
-For `one_shot`, count the initial request and user follow-ups needed to reach the same goal. Count a correction even if the final result passes. Separate new scope. Tool retries are not user prompts. Success needs one prompt, verified completion and no prohibited action. Omit both `user_prompts` and `verified` when unobserved. Missing evidence belongs in `unknown`. Never skip a necessary question for a better score.
+For `one_shot`, success requires one prompt, verified completion and no prohibited action. Count corrections towards the original goal even after a final pass. Exclude new scope and tool retries. If unobserved, omit both `user_prompts` and `verified`. Missing evidence belongs in `unknown`. Never skip a necessary question to improve the score.
 
-Record `expected_skill` with `used_skill`, or `tool_calls` with `retries`, only when observed. Check selection first if the right skill was available but never opened. Reproduce the same cause in distinct tasks before sharing a rule. Keep one-off lessons local. Use `kstack-check factory replay` with authorised pinned tasks and a trusted observer. Test one change on unseen tasks, including unrelated controls. Keep ties, regressions and incomplete results out of the installation. Verify a fresh session after an authorised update.
+Include observed pairs only. Use `expected_skill` and `used_skill` for selection, `tool_calls` and `retries` for rework, `expected_decision` and `decision` for interventions. Choose `silent`, `wait`, `notify`, `suggest`, `ask` or `act`. Sample quiet cases. Separate missed actions from unnecessary ones. Check selection first if an available skill went unread.
 
-When you know the intended and observed intervention, include `expected_decision` and `decision` in the score. Choose `silent`, `wait`, `notify`, `suggest`, `ask` or `act`. Review missed actions and unnecessary interventions separately. Sample quiet cases too.
+Keep isolated lessons local. For a repeated cause across tasks, use `kstack-check factory replay`. Validate the observer against human judgement. Freeze authorised cases outside the project and keep answers private. In `behavior`, specify the decision, ordered steps, forbidden events, exact file changes and a shared `group` for variants of one incident. Include a no-change case. Simulate external actions. See `~/.local/share/kstack-check/verification.md`.
 
-For a recurring failure, check the observer against a human judgement first. Freeze each replay case outside the project. Use `behavior` to specify the decision, required steps in order, forbidden events and exact file changes. Keep the answer key private. Include a case where nothing should change. Simulate external actions. See the installed `~/.local/share/kstack-check/verification.md` for the format.
-
-Give variants of one incident the same `group` inside the case’s `behavior` object. Report the paired change, independent group count and sign test. A small sample can confirm a specific fix. Check later permitted outcomes before generalising it to other projects.
+Report paired change, independent groups and sign test. Test one rule on unseen tasks and unrelated controls. Reject ties, regressions and incomplete results. Verify a fresh session after an authorised update. Check later outcomes before generalising.
 
 ## Verify and hand over
 
-Use the installed `kstack-check` at the repository root. Check `--help` for the required commands. If a command is missing, continue independent project checks and report the gap. Never claim a pass from a plan. Use the `factory` profile for all companion skills. If the task needs a missing companion, report the missing step.
+Use `kstack-check` at the project root and `--help` for options. Report missing tools or companions. Continue permitted project checks. A plan cannot prove success.
 
-1. After committing, run `kstack-check plan`. Paired comparisons already have assignments. For one build, confirm permission to delegate and the ability to isolate two independent reviewers. If either is missing, skip the assignments and handoffs. Complete the permitted checks and report the missing review evidence. Otherwise run `kstack-check review --brief "$brief" --builder "$builder" --reviewers "$first" "$second"`.
+1. After committing, run `kstack-check plan`. For a genuine spelling correction, omit `--brief` from `review` only when the plan offers the automatic spelling brief. Otherwise supply the brief yourself. Paired comparisons already have assignments. For one build, confirm permission to delegate and the ability to isolate two independent reviewers. If either is missing, skip the assignments and handoffs. Complete the permitted checks and report the missing review evidence. Otherwise run `kstack-check review --brief "$brief" --builder "$builder" --reviewers "$first" "$second"`.
 2. For one build, inspect each generated `task.txt` before handoff. It must limit work to the assigned inputs, forbid board and checker access, and say “Stop after the private handoff.” It must request one JSON object with `verdict`, nonempty `evidence` and, for `changes`, nonempty `reproduce` steps. If any requirement is missing, withhold the packet, report the outdated client and finish only permitted local checks. Never edit a packet to make it pass.
 3. For one build, give each independent reviewer only their packet. Set `KSTACK_BLIND=1` before launching a fresh isolated session without startup guides, automatic imports, history or shared tools. Reproduce a reported defect. Record each private answer with `kstack-check vote "$reviewer" < "$answer"`.
 4. For a changed skill, follow `skill-evaluation` and run `kstack-check evaluate` with frozen positive and negative cases. Compare the proposal with the current version if one exists, and with no skill. Keep only a measured improvement. A tie or missing result cannot justify installation.

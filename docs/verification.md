@@ -46,7 +46,11 @@ No upstream skill is installed from a blocked proposal.
 
 ## Prepare one brief for any model
 
-Use the same brief for a single build and for competing builds. Keep the brief outside the checkout. Run `kstack-check brief` for a blank template. From a trusted checkout, `python3 scripts/kstack-check brief` works without installation or a Git project.
+The agent prepares the brief. A user can describe the outcome in ordinary language. A question needs no build. For an obvious spelling or spacing correction in ordinary prose, check the target and inspect the diff without a planning brief. Keep all project checks. If meaning or behaviour could change, use the full workflow.
+
+For a commit, run `kstack-check plan`. When it offers the automatic spelling brief, an agent correcting a spelling mistake can omit `--brief` from `review`. This option covers a narrow case. Only a single adjacent letter swap or repeated letter in a plain sentence in an existing root `README.md` or `README.txt` qualifies. The checker examines committed files. It rejects extra paths, mode changes and performance claims. Both reviewers must check spelling, meaning and context. If the option is absent, prepare the brief before review. An explicit brief is always validated.
+
+Use the same brief for a substantive single build and for competing builds. Keep the brief outside the checkout. Run `kstack-check brief` for a blank template. From a trusted checkout, `python3 scripts/kstack-check brief` works without installation or a Git project.
 
 1. Write one line per field. Use the project's success measure. Say what you do not know. Keep names, earlier conclusions, links to private material and commit IDs out.
 2. Run `kstack-check brief ../task.txt` before editing. The checker tests structure. A person or independent reviewer must judge the evidence.
@@ -75,7 +79,7 @@ The installer copies `factory.yaml`, `factory.py`, `factory_scores.py`,
 beside this guide. Back them up with the client before an upgrade. The
 blueprint uses the linear stages and human gate from the
 [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec).
-The file uses JSON syntax within YAML. Kstack supplies the local roles.
+Kstack supports version `0.2.0` in the order `plan`, `build`, `verify`, `handoff`. The client rejects unsupported versions, a different sequence or a missing permission gate. Keep project rules in project guidance. The file uses JSON syntax within YAML.
 It has no hosted runner. Project checks and owner permissions still apply.
 
 ### Record an observed outcome
@@ -263,7 +267,7 @@ frozen cases. Verify the effect on later tasks before expanding a rule.
    kstack-check ready
    ```
 
-5. Keep findings in a private handoff, even after the pair is complete. Recheck fixes on the new
+5. Keep the brief, votes and findings outside the patch. Reviewers receive the brief in `task.txt`. The coordinator checks the private evidence separately. Recheck fixes on the new
    revision. Retain the old evidence. Do not change an existing vote.
 
 The CLI rejects duplicate identities, self-review and repeated submissions.

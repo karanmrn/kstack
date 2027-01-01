@@ -9,8 +9,8 @@
     "stages": {
       "plan": {
         "worker": "coordinator",
-        "prompt": "Check project goals and prior failures. Challenge unsupported assumptions. Use kstack-check brief for Goal, Principle, Evidence, Simplicity, Experiment and Check. Read only matching skills. Decide whether to intervene and how far permission extends.",
-        "outputs": "A neutral brief and the allowed scope.",
+        "prompt": "Respect scope and permissions. Answer unrelated questions directly. For a simple prose typo, inspect the target and diff without a planning brief. For engineering work, read the matching guide before the first decision, even for a short answer. Stop at the requested scope. Before a build, check project goals and prior failures, challenge assumptions and complete kstack-check brief yourself.",
+        "outputs": "The permitted scope and, for substantive work, a neutral brief.",
         "to": "build"
       },
       "build": {

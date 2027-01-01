@@ -4,11 +4,17 @@ Use the same method with any model. Respect the project's rules, the user's scop
 
 ## Start with one request
 
-A team can add this paragraph to its project instructions. Replace the brackets with project facts. Keep the project's existing safety and review rules.
+Run `kstack-check instructions` once. Without an installation, use `python3 scripts/kstack-check instructions` from a trusted checkout. The command prints a short rule and writes nothing. Put the output in the host's global instructions or the project's existing agent guide. Keep the project's own checks. Add the user outcome, constraint and test that settle local choices.
 
-> Our users need [outcome]. Use [project decision or measure] to judge tradeoffs. Protect [constraint]. Verify with [command or observation]. For changes, follow the shared software-factory guide at [path to SKILL.md]. Read only the relevant companion instructions. Before handoff, check the result against the original request. Report missing proof.
+For a host without native skills, give it access to the [change guide](../skills/software-factory/SKILL.md) as plain text. Keep specialist guides available on demand. Respect explicit invocation settings. Never change a requested model silently.
 
-For an agent without native skill support, give it this file and the [change guide](../skills/software-factory/SKILL.md) as plain text. Use the host's own tools. If it cannot run a required check, name the gap. Never change a requested model silently.
+Test the setup from fresh sessions without naming a skill.
+
+1. Ask a question. Check that the agent answers it without starting a build.
+2. Request a harmless spelling correction. Check the diff and confirm the agent skipped the planning brief.
+3. Request a one-line change to a default permission in a disposable project. Confirm the agent checked local policy, prepared the brief and tested both an allowed and a denied case.
+
+Repeat after changing models or hosts. Verify actual reads and results. A listed skill alone cannot establish that an agent used it.
 
 ## Pick the next step
 
